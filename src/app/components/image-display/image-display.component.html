@@ -1,0 +1,50 @@
+<ion-grid [id]="this.uniqId">
+	<ion-row>
+		<ion-col [size]="12 / noOfImagesAcross" *ngFor="let imageObj of imageArray; let i = index">
+			<div class="imageContainer" *ngIf="imageObj?.image !== 'noImage'">
+				<img
+					*ngIf="imageObj?.image != ''"
+					[src]="imageObj?.image"
+					alt="Please draw a sketch"
+					style="height: auto; width: auto; text-align: center"
+					(click)="imageClickFunction(i)"
+				/>
+				<!-- loading -->
+				<ion-spinner class="iconSpinner" *ngIf="imageObj?.image === ''" name="bubbles"></ion-spinner>
+
+				<!-- delete button -->
+				<ion-icon
+					*ngIf="!disableDeleteButton"
+					(click)="this.deleteImage.emit(i)"
+					class="buttonShift"
+					name="trash-outline"
+				></ion-icon>
+				<!-- upload icon success -->
+				<ion-icon
+					*ngIf="imageObj.uploaded === true"
+					class="iconUploadedShift"
+					name="cloud-done-outline"
+					style="color: var(--ion-color-success)"
+				></ion-icon>
+				<!-- upload icon fail-->
+				<ion-icon
+					*ngIf="imageObj.uploadError === true"
+					class="iconUploadedShift"
+					name="cloud-offline-outline"
+					style="color: var(--ion-color-danger)"
+				></ion-icon>
+				<!-- edit image -->
+				<ion-icon
+					(click)="this.editImage.emit(i)"
+					*ngIf="imageObj.edit === true && !disableEditButton"
+					class="iconEditShift"
+					name="create-outline"
+				></ion-icon>
+				<ion-progress-bar
+					*ngIf="imageObj.uploadProgress >= 0 && imageObj.uploaded !== true && imageObj.uploadError !== true"
+					[value]="imageObj.uploadProgress"
+				></ion-progress-bar>
+			</div>
+		</ion-col>
+	</ion-row>
+</ion-grid>

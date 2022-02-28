@@ -1,0 +1,40 @@
+<div *ngIf="!users">
+  <ion-item>
+    <ion-label><strong>To: </strong></ion-label>
+    <ion-skeleton-text animated></ion-skeleton-text>
+  </ion-item>
+  <ion-item>
+    <ion-label><strong>Message: </strong></ion-label>
+    <ion-textarea>
+      <ion-skeleton-text animated></ion-skeleton-text>
+    </ion-textarea>
+  </ion-item>
+  <div style="text-align: center;">
+    <ion-button type="send">
+      <ion-skeleton-text animated></ion-skeleton-text>
+    </ion-button>
+  </div>
+</div>
+
+<div *ngIf="users" style="margin: 20px 10px; padding: 20px 10px;">
+  <form (ngSubmit)="sendMessage()">
+
+    <ion-item>
+      <ion-label><strong>To:</strong></ion-label>
+      <!-- <ion-select #i interface="popover" style="text-align: left;" name="to" [(ngModel)]="toUser" value="toUser" (ionChange)="onSelect(i)"> -->
+      <ion-select #i interface="popover" style="text-align: left;" name="to" [value]="toUser" (ionChange)="onSelect(i)">
+        <ion-select-option *ngFor="let u of users; let i = index;" [value]="u.id">
+          {{ u.fname + ' ' + u.lname }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-label><strong>Message: </strong></ion-label>
+      <ion-textarea name="message" [(ngModel)]='newMessage.text'></ion-textarea>
+    </ion-item>
+    <div style="text-align: center;">
+      <ion-button type="send">Send</ion-button>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,11 @@
+<ion-item
+	button
+	*ngFor="let t of popOverList"
+	(click)="goTo(t.url)"
+
+	class="fields rounded-edges"
+	lines="none"
+>
+	<ion-icon [name]="t.icon" slot="start"></ion-icon>
+	<ion-label>{{ t.title }}</ion-label>
+</ion-item>

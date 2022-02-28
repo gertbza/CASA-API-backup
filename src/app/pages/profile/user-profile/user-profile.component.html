@@ -1,0 +1,93 @@
+<ion-content class="cms-header cms-segment-bar">
+	<form [formGroup]="userProfileForm" (ngSubmit)="submit()">
+		<!-- title -->
+		<ion-item>
+			<ion-label position="stacked">Title</ion-label>
+			<ion-select formControlName="title" placeholder="Please select your title" interface="popover">
+				<ion-select-option value="Mr">Mr</ion-select-option>
+				<ion-select-option value="Mrs">Mrs</ion-select-option>
+				<ion-select-option value="Miss">Miss</ion-select-option>
+				<ion-select-option value="Prof">Prof</ion-select-option>
+				<ion-select-option value="Dr">Dr</ion-select-option>
+			</ion-select>
+		</ion-item>
+
+		<!-- full name -->
+		<ion-item>
+			<ion-label position="stacked">Full names</ion-label>
+			<ion-input type="text" formControlName="fullNames" placeholder="Please enter your full names"></ion-input>
+			<div *ngIf="!userProfileForm.get('fullNames').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('fullNames').hasError('maxlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be longer than 30 characters.
+				</div>
+				<div *ngIf="userProfileForm.get('fullNames').hasError('minlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be shorter than 3 characters.
+				</div>
+			</div>
+		</ion-item>
+
+		<!-- Mobile number -->
+		<ion-item>
+			<ion-label position="stacked">Mobile number</ion-label>
+			<ion-input
+				type="number"
+				formControlName="mobileNumber"
+				placeholder="Please enter mobile number, e.g. 082 345 6789"
+			></ion-input>
+			<div *ngIf="!userProfileForm.get('mobileNumber').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('mobileNumber').hasError('maxlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be longer than 30 characters.
+				</div>
+			</div>
+		</ion-item>
+
+		<!-- Tel number -->
+		<ion-item>
+			<ion-label position="stacked">Tel number</ion-label>
+			<ion-input
+				type="number"
+				formControlName="telNumber"
+				placeholder="Please enter mobile number, e.g. 082 345 6789"
+			></ion-input>
+			<div *ngIf="!userProfileForm.get('telNumber').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('telNumber').hasError('maxlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be longer than 30 characters.
+				</div>
+			</div>
+		</ion-item>
+
+		<!-- registered address input -->
+		<ion-list style="border-bottom: 1px solid rgba(0, 0, 0, 0.13) !important; padding-top: 0px">
+			<ion-list-header style="max-height: 20px">
+				<ion-label style="font-size: 12px">Registered address </ion-label>
+				<!-- <ion-button
+						(click)="this.navigateService.navigate(this.userProfileForm.value.resAddr)"
+						fill="clear"
+						><ion-icon name="navigate-outline"></ion-icon
+					></ion-button> -->
+			</ion-list-header>
+
+			<GooglePlacesSearchComponent
+				class="input-padding"
+				style="width: 100%"
+				adressType="geocode"
+				(setAddress)="this.userProfileForm.controls['resAddr'].setValue($event['formatted_address'])"
+				[valueInParentComponent]="this.userProfileForm.value.resAddr"
+			>
+			</GooglePlacesSearchComponent>
+		</ion-list>
+	</form>
+
+	<p style="margin-left: 16px">POPIA Disclaimer</p>
+
+	<!-- button -->
+	<div class="ion-text-center">
+		<ion-button [disabled]="!this.userProfileForm.valid" (click)="submit()" style="width: 96%">
+			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Submit
+		</ion-button>
+	</div>
+</ion-content>

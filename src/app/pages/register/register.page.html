@@ -1,0 +1,114 @@
+<ion-header>
+	<ion-toolbar color="primary">
+		<img slot="start" class="logo" src="/assets/icons/icon-50x50.png" />
+		<ion-title>Register</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<div style="text-align: center; align-items: center; padding: 15px 15px">
+		<!-- <ion-img src='/assets/icons/logo-192x192.png' style="width:100px; height: auto; margin: auto auto;"></ion-img> -->
+
+		<form [formGroup]="registerForm">
+			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
+				<ion-grid>
+					<ion-row>
+						<ion-col>
+							<h6 style="color: orangered">
+								Please note that we do not currently take new registrations. You can complete the form
+								to register your email and we will notify you when we launch!
+							</h6>
+							<h4>Please enter the following information to create your account.</h4>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">First name</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="fname"
+								type="text"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.fname.valid  && (registerForm.controls.fname.touched || submitted)"
+							>
+								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Last name</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="lname"
+								type="text"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.lname.valid  && (registerForm.controls.lname.touched || submitted)"
+							>
+								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="email"
+								type="email"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.email.valid  && (registerForm.controls.email.touched || submitted)"
+							>
+								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Password</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="password"
+								type="password"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.password.valid  && (registerForm.controls.password.touched || submitted)"
+							>
+								<p class="invalid">
+									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									character
+								</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<p style="color: grey">
+						Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
+						special character
+					</p>
+
+					<!-- Save button -->
+					<ion-row>
+						<ion-col style="text-align: center">
+							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Submit</ion-button>
+						</ion-col>
+					</ion-row>
+				</ion-grid>
+			</ion-card>
+		</form>
+
+		<ion-card style="margin: 20px auto; padding: 20px 10px">
+			<ion-button color="primary" routerLink="/login">Return to login</ion-button>
+		</ion-card>
+	</div>
+</ion-content>

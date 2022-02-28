@@ -1,0 +1,28 @@
+<ion-content>
+	<ion-searchbar [(ngModel)]="searchText"></ion-searchbar>
+
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div *ngFor="let d of users | simpleFilter: searchText:'name'">
+		<ng-container>
+			<!-- Messages FROM user - aligned RIGHT -->
+			<ion-item style="padding: 10px">
+				<app-avatar
+					slot="start"
+					[userId]="d?.id"
+					[firstName]="d?.fname"
+					[lastName]="d?.lname"
+					size="50"
+					[round]="true"
+					(click)="onAvatar(d?.id)"
+				>
+				</app-avatar>
+				<ion-label (click)="contactSelect(d)">
+					<strong [innerHTML]="d.name | highlight: searchText"></strong>
+				</ion-label>
+			</ion-item>
+		</ng-container>
+	</div>
+</ion-content>

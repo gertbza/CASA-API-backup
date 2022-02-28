@@ -1,0 +1,62 @@
+<app-toolbar showBackButton="true"></app-toolbar>
+
+<ion-content class="ion-padding">
+  <div style="text-align: center">
+    <h2>Personal Details</h2>
+    <app-avatar
+      [userId]="personalInfo?.id"
+      [firstName]="personalInfo?.fname"
+      [lastName]="personalInfo?.lname"
+      size="75"
+      [round]="true"
+    ></app-avatar>
+    <h3 id="profile-name">{{personalInfo?.profile?.fullNames }} {{personalInfo?.lname}}</h3>
+  </div>
+
+  <ion-card>
+    <ion-item>
+      <ion-label position="floating">Title</ion-label>
+      <p>{{ personalInfo?.profile?.title }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Full Names</ion-label>
+      <p>{{ personalInfo?.profile?.fullNames }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Preferred Name</ion-label>
+      <p>{{ personalInfo?.fname }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Surname </ion-label>
+      <p>{{ personalInfo?.lname }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Cell Number </ion-label>
+      <p>{{ personalInfo?.profile?.mobileNumber }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Telephone Number</ion-label>
+      <p>{{ personalInfo?.profile?.telNumber }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Residential Address </ion-label>
+      <p>{{ personalInfo?.profile?.resAddr }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">ID Number </ion-label>
+      <p>{{ personalInfo?.profile?.idNumber }}</p>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Income Tax number </ion-label>
+      <p>{{ personalInfo?.profile?.incomeTaxNumber }}</p>
+    </ion-item>
+  </ion-card>
+</ion-content>

@@ -1,0 +1,40 @@
+<app-toolbar></app-toolbar>
+
+<ion-content>
+	<div style="margin: 0 auto; max-width: 90%; text-align: center">
+		<br />
+		<h1>CASA Mobile App</h1>
+		<p>
+			&copy; {{ globals.configData.copyrightYear }} -
+			<a href="https://www.smartmob.co.za" target="_blank">{{ globals.configData.companyName }}</a>
+		</p>
+		<p><strong>App version:</strong> {{ globals.configData.appVersion }}</p>
+		<p><strong>Version date:</strong> {{ globals.configData.versionDate }}</p>
+		<h3>Developers:</h3>
+		<p>Gert Botha<br />Guy Simmons<br />Lize de Villiers<br />Gerdo Breytenbach</p>
+		<h3>Device data:</h3>
+		<!-- <p *ngIf="globals.deviceInfo.appBuild">
+			<strong>App Build: </strong>{{globals.deviceInfo.appBuild | titlecase}}
+		</p> -->
+		<p *ngIf="globals.deviceInfo.appVersion">
+			<strong>App Version: </strong>{{globals.deviceInfo.appVersion | titlecase}}
+		</p>
+		<p *ngIf="globals.deviceInfo.isVirtual">
+			<strong>Is Virtual: </strong>{{globals.deviceInfo.isVirtual ? 'Yes' : 'No'}}
+		</p>
+		<p *ngIf="globals.deviceInfo.manufacturer">
+			<strong>Manufacturer: </strong>{{globals.deviceInfo.manufacturer | titlecase}}
+		</p>
+		<p *ngIf="globals.deviceInfo.model"><strong>Model: </strong>{{globals.deviceInfo.model | titlecase}}</p>
+		<!-- <p *ngIf="globals.deviceInfo.operatingSystem">
+			<strong>Operating System: </strong>{{globals.deviceInfo.operatingSystem | titlecase}}
+		</p>
+		<p *ngIf="globals.deviceInfo.osVersion">
+			<strong>OS Version: </strong>{{globals.deviceInfo.osVersion | titlecase}}
+		</p> -->
+		<p *ngIf="globals.deviceInfo.platform">
+			<strong>Platform: </strong>{{globals.deviceInfo.platform | titlecase}}
+		</p>
+		<p *ngIf="globals.deviceInfo.uuid"><strong>UUID: </strong>{{globals.deviceInfo.uuid}}</p>
+	</div>
+</ion-content>

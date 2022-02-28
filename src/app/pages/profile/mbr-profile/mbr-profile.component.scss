@@ -1,0 +1,48 @@
+.avatar {
+	margin: auto;
+}
+
+// location input adjustments
+:host ::ng-deep .input-padding {
+	input {
+		padding-top: 0px;
+		padding-bottom: 0px;
+	}
+}
+:host ion-list-header {
+	min-height: 35px;
+}
+
+// structural damage input
+.radio-label-padding {
+	padding: 0px 15px;
+}
+
+// time input
+.time-input {
+	ion-row {
+		width: 100%;
+		max-width: 350px;
+
+		.a {
+			display: inline-block;
+			padding-left: 0px;
+			ion-item {
+				text-align: left !important;
+				display: inline-block;
+				--padding-start: 0px;
+				ion-datetime {
+					padding-bottom: 10px;
+				}
+			}
+		}
+		.b {
+			ion-item {
+				// text-align: right !important;
+				ion-datetime {
+					padding-bottom: 10px;
+				}
+			}
+		}
+	}
+}

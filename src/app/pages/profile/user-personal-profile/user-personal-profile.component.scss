@@ -1,0 +1,10 @@
+// location input adjustments
+:host ::ng-deep .input-padding {
+	input {
+		padding-top: 0px;
+		padding-bottom: 0px;
+	}
+}
+:host ion-list-header {
+	min-height: 35px;
+}

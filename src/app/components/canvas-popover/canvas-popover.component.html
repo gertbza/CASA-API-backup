@@ -1,0 +1,96 @@
+<ion-content scroll="false" [forceOverscroll]="false">
+	<ion-grid class="main-grid" style="padding: 0">
+		<ion-row *ngIf="sketchDraw">
+			<ion-col
+				*ngFor="let colour of colours"
+				[style.background]="colour"
+				class="colour-block"
+				tappable
+				(click)="selectColour(colour)"
+			></ion-col>
+		</ion-row>
+
+		<ion-radio-group [(ngModel)]="selectedColour" *ngIf="sketchDraw">
+			<ion-row style="border-top: white; border-top-width: 3">
+				<ion-col *ngFor="let colour of colours" class="colour-select">
+					<ion-radio [value]="colour" (click)="selectColour(colour)"></ion-radio>
+				</ion-col>
+			</ion-row>
+		</ion-radio-group>
+
+		<ion-row class="ion-align-items-center ion-text-center" *ngIf="sketchDraw">
+			<ion-col size="9" style="padding: 0">
+				<ion-range min="2" max="20" color="primary" [(ngModel)]="lineWidth">
+					<ion-icon style="color: var(--ion-color-dark)" size="small" slot="start" name="brush"></ion-icon>
+					<ion-icon style="color: var(--ion-color-dark)" slot="end" name="brush"></ion-icon>
+				</ion-range>
+			</ion-col>
+			<ion-col size="1" style="padding: 0">
+				<ion-icon
+					src="assets/icons/eraser_icon.svg"
+					style="color: var(--ion-color-dark); height: 32px; width: 32px"
+					size="large"
+					(click)="erase()"
+				></ion-icon>
+			</ion-col>
+			<ion-col size="1" style="padding: 0">
+				<ion-icon
+					name="trash-outline"
+					style="color: var(--ion-color-dark)"
+					size="large"
+					(click)="clearDrawingAndAddWhiteBackground()"
+				></ion-icon>
+			</ion-col>
+			<ion-col size="1" style="padding: 0">
+				<ion-icon
+					name="close-circle-outline"
+					style="color: var(--ion-color-dark)"
+					size="large"
+					(click)="closeModal()"
+				></ion-icon>
+			</ion-col>
+		</ion-row>
+
+		<app-popover-modal-toolbar
+			*ngIf="signatureDraw"
+			headerTitle="Signature pad"
+			(closeButton)="closePopover(false)"
+		></app-popover-modal-toolbar>
+
+		<ion-row #canvasRow class="canvas-flex" style="background-color: white">
+			<canvas
+				#newQuoteCanvas
+				(touchstart)="startDrawing($event)"
+				(touchmove)="moved($event)"
+				(touchend)="endDrawing($event)"
+				(mousedown)="startDrawing($event)"
+				(mousemove)="moved($event)"
+				(mouseup)="endDrawing($event)"
+			></canvas>
+		</ion-row>
+
+		<ion-row style="padding: 0; background-color: white; border-top: grey 1px solid" *ngIf="signatureDraw">
+			<ion-col>
+				<ion-button
+					(click)="closePopover(true)"
+					style="width: 100%; height: 40px; --box-shadow: white; --background: white"
+				>
+					<ion-icon style="color: black; font-size: xxx-large" name="checkmark-circle-outline"></ion-icon>
+				</ion-button>
+			</ion-col>
+		</ion-row>
+
+		<ion-row style="padding: 0; background-color: white" *ngIf="sketchDraw">
+			<ion-col style="padding-top: 10px">
+				<ion-button color="primary" (click)="saveAndClose()" style="width: 100%; height: 40px"
+					>Save & Close</ion-button
+				>
+			</ion-col>
+			<ion-col style="padding-top: 10px">
+				<ion-button color="primary" (click)="saveAndNew()" style="width: 100%; height: 40px"
+					>Save & New</ion-button
+				>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
+</ion-content>

@@ -1,0 +1,10 @@
+<input
+	class="input input-padding"
+	type="text"
+	placeholder="Please enter address"
+	[readonly]="readOnly"
+	#addresstext
+	(ngModelChange)="this.onValueInParentComponentChanged.emit($event)"
+	[ngModel]="valueInParentComponent"
+/>
+<!-- class="native-input sc-ion-input-md" -->

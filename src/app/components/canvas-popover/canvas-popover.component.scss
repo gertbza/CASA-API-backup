@@ -1,0 +1,32 @@
+canvas {
+	display: block !important;
+	margin: 0 auto;
+	background: #ffffff;
+}
+
+.ion-padding-vertical {
+	padding-bottom: 0;
+}
+
+.colour-block {
+	height: 40px;
+}
+
+.colour-select {
+	height: 35px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.canvas-flex {
+	flex: 1 1 auto;
+	// display: block !important;
+}
+
+.main-grid {
+	display: flex;
+	flex-flow: column;
+	height: 100%;
+	padding: 0;
+}

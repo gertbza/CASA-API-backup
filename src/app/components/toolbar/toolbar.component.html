@@ -1,0 +1,27 @@
+<ion-header>
+	<ion-toolbar class="toolbar-header">
+		<ion-buttons slot="start">
+			<ion-menu-button autoHide="true" *ngIf="showBackButton == 'false'"></ion-menu-button>
+			<ion-back-button *ngIf="showBackButton == 'true'" defaultHref="{{ navPath }}"></ion-back-button>
+		</ion-buttons>
+
+		<ion-title>{{ pageTitle }}</ion-title>
+
+		<!-- <img slot="primary" class="profile-image" [src]="userProfile?.myphoto" (click)="myProfile()"> -->
+		<ion-icon
+			*ngIf="showLocation"
+			slot="end"
+			size="large"
+			name="location-outline"
+			(click)="onLocation()"
+		></ion-icon>
+		<ion-icon
+			slot="end"
+			size="large"
+			name="help-circle-outline"
+			(click)="helpService.getHelp($event, index)"
+		></ion-icon>
+
+		<img slot="end" class="toolbar-logo" src="/assets/icons/icon-50x50.png" />
+	</ion-toolbar>
+</ion-header>

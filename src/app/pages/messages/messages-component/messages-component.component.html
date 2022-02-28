@@ -1,0 +1,109 @@
+<ion-content>
+	<ion-searchbar [(ngModel)]="searchText"></ion-searchbar>
+
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+	<ion-grid>
+		<ion-row>
+			<ion-col>
+				<!--Show message for no results-->
+				<ion-row *ngIf="messageService.Messages?.length === 0">
+					<ion-col class="ion-text-center">No messages to display</ion-col>
+				</ion-row>
+
+				<div
+					*ngFor="
+						let d of messageService.Messages
+							| simpleFilter: searchText:'timeStamp,text,from_name,to_name, messageType_type'
+					"
+				>
+					<ng-container *ngIf="d?.messageType_type === 'mes'">
+						<!-- Messages FROM user - aligned RIGHT -->
+						<ion-item *ngIf="d?.from_id === globals.configData.userId">
+							<app-avatar
+								slot="end"
+								[userId]="d?.to_id"
+								[firstName]="d?.to_fname"
+								[lastName]="d?.to_lname"
+								[size]="50"
+								[round]="true"
+								(click)="onAvatar(d?.to_id)"
+							></app-avatar>
+
+							<ion-label style="text-align: right" text-wrap>
+								<p class="from-to" [innerHTML]="d?.from_name + ' -> ' + d?.to_name"></p>
+								<p class="date" [innerHTML]="d?.timeStamp"></p>
+								<p [innerHTML]="d?.text"></p>
+							</ion-label>
+
+							<ion-icon
+								*ngIf="!d?.to_systemUser"
+								slot="start"
+								name="arrow-undo-outline"
+								(click)="onReply(d?.to_id)"
+							></ion-icon>
+						</ion-item>
+
+						<!-- Messages TO user - Cards aligned LEFT -->
+						<ion-item *ngIf="d?.from_id !== globals.configData.userId">
+							<app-avatar
+								slot="start"
+								[userId]="d?.from_id"
+								[firstName]="d?.from_fname"
+								[lastName]="d?.from_lname"
+								[size]="50"
+								[round]="true"
+								(click)="onAvatar(d?.from_id)"
+							></app-avatar>
+
+							<ion-label text-wrap>
+								<p class="from-to" [innerHTML]="d?.from_name + ' -> ' + d?.to_name"></p>
+								<p class="date" [innerHTML]="d?.timeStamp"></p>
+								<p [innerHTML]="d?.text"></p>
+							</ion-label>
+							<ion-icon
+								*ngIf="!d?.from_systemUser"
+								slot="end"
+								name="arrow-undo-outline"
+								(click)="onReply(d?.from_id)"
+							></ion-icon>
+						</ion-item>
+					</ng-container>
+
+					<!-- ADVERTS -->
+					<ion-card class="advert" *ngIf="d?.messageType_type === 'ads'">
+						<p [innerHTML]="d?.text"></p>
+					</ion-card>
+
+					<!-- SYSTEM MESSAGES  -->
+					<ion-card class="system" *ngIf="d?.messageType_type === 'sys'">
+						<p class="date" [innerHTML]="d?.timeStamp"></p>
+						<!--| date: 'dd MMM yyyy HH:mm:ss'-->
+						<p [innerHTML]="d?.text"></p>
+					</ion-card>
+				</div>
+
+				<div
+					*ngIf="messageService.contactSelected"
+					style="text-align: center; margin: 7%; opacity: 0.5; font-size: smaller"
+				>
+					Pull down to show all messages
+				</div>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
+
+	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+	<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
+		<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+		</ion-infinite-scroll-content>
+	</ion-infinite-scroll>
+
+	<!-- FAB button to send message -->
+	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
+		<ion-fab-button (click)="messageService.newMessage()">
+			<ion-icon name="add"></ion-icon>
+		</ion-fab-button>
+	</ion-fab>
+</ion-content>

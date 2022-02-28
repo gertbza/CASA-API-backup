@@ -1,0 +1,177 @@
+import { Injectable } from '@angular/core';
+import { AlertController, LoadingController, ToastController } from '@ionic/angular';
+import { PopoverController } from '@ionic/angular';
+import { PopoverComponent } from '@components/popover/popover.component';
+
+@Injectable({
+	providedIn: 'root',
+})
+export class PopupHelper {
+	constructor(
+		private loadingCtrl: LoadingController,
+		private alertCtrl: AlertController,
+		private toastCtrl: ToastController,
+		private popoverController: PopoverController
+	) {}
+
+	loader: any;
+
+	async showLoading(message: string) {
+		this.loader = await this.loadingCtrl.create({
+			message: message,
+			translucent: false,
+		});
+
+		return await this.loader.present();
+	}
+
+	async dismissLoading() {
+		if (this.loader) {
+			return await this.loader.dismiss();
+		}
+	}
+
+	showAlert(title: string, subTitle: string): Promise<boolean> {
+		return new Promise<boolean>(async (resolve) => {
+			const alert = await this.alertCtrl.create({
+				header: title,
+				subHeader: subTitle,
+				buttons: ['OK'],
+				translucent: false,
+				backdropDismiss: false,
+			});
+
+			alert.onDidDismiss().then(() => {
+				resolve(true);
+			});
+			await alert.present();
+		});
+	}
+
+	showError(subTitle: string): Promise<boolean> {
+		return new Promise<boolean>(async (resolve) => {
+			const alert = await this.alertCtrl.create({
+				header: 'Error',
+				subHeader: subTitle,
+				buttons: ['OK'],
+				translucent: false,
+			});
+
+			alert.onDidDismiss().then(() => {
+				resolve(true);
+			});
+			await alert.present();
+		});
+	}
+
+	async showToast(message: string, colourString: string) {
+		const toast = await this.toastCtrl.create({
+			message: message,
+			duration: 4500,
+			color: colourString,
+			buttons: [
+				{
+					text: 'Ok',
+					role: 'cancel',
+				},
+			],
+			translucent: false,
+			position: 'bottom',
+			cssClass: 'toastFromBottom',
+		});
+		await toast.present();
+	}
+
+	async showPopup(message: string, success: boolean) {
+		const popover = await this.popoverController.create({
+			component: PopoverComponent,
+			componentProps: {
+				message: message,
+				buttons: { confirm: true, cancel: true },
+				title: 'Public profile',
+			},
+			translucent: true,
+		});
+		return await popover.present();
+	}
+
+	async showAlertWithCallback(title: string, subTitle: string, callback: () => void) {
+		const alert = await this.alertCtrl.create({
+			header: title,
+			subHeader: subTitle,
+			buttons: [
+				{
+					text: 'OK',
+					handler: () => {
+						callback();
+					},
+				},
+			],
+		});
+		await alert.present();
+	}
+
+	async showConfirm(
+		title: string,
+		subTitle: string,
+		buttonConfirm: string,
+		callbackConfirm: () => void,
+		buttonCancel: string,
+		callbackCancel: () => void
+	) {
+		let alert = await this.alertCtrl.create({
+			header: title,
+			message: subTitle,
+
+			buttons: [
+				{
+					text: buttonCancel,
+					role: 'cancel',
+					handler: () => {
+						if (callbackCancel) callbackCancel();
+					},
+				},
+				{
+					text: buttonConfirm,
+					handler: () => {
+						if (callbackConfirm) callbackConfirm();
+					},
+				},
+			],
+		});
+		await alert.present();
+	}
+
+	async showConfirmReturnTrueFalse(
+		title: string,
+		subTitle: string,
+		buttonConfirm: string,
+		buttonCancel: string
+	): Promise<boolean> {
+		return new Promise<boolean>(async (resolve) => {
+			const alert = await this.alertCtrl.create({
+				header: title,
+				subHeader: subTitle,
+				buttons: [
+					{
+						text: buttonCancel,
+						role: 'cancel',
+					},
+					{
+						text: buttonConfirm,
+						role: 'accept',
+					},
+				],
+			});
+
+			alert.onDidDismiss().then((data) => {
+				if (data.role === 'accept') {
+					resolve(true);
+				} else if (data.role === 'cancel') {
+					resolve(false);
+				}
+			});
+			await alert.present();
+		});
+	}
+}

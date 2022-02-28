@@ -1,0 +1,178 @@
+<ion-header>
+  <ion-toolbar class="toolbar-header">
+    <ion-title>FILTER QUOTES</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="close()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Status</ion-label>
+        <ion-select interface="popover" [(ngModel)]="filter.status">
+          <ion-select-option>None</ion-select-option>
+          <ion-select-option *ngIf="slide === 'new' || slide === 'own' || source === 'contracts'">Pending</ion-select-option>
+          <ion-select-option *ngIf="slide === 'submitted' || source === 'contracts'">Submitted</ion-select-option>
+          <ion-select-option>Closed</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'quotes'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Due date</ion-label>
+        <ion-select interface="popover" (ionChange)="checkSelection($event,'due')" [(ngModel)]="filter.due">
+          <ion-select-option>None</ion-select-option>
+          <ion-select-option>Today</ion-select-option>
+          <ion-select-option>Tomorrow</ion-select-option>
+          <ion-select-option>This Week</ion-select-option>
+          <ion-select-option>Next {{filter.dueDays}} Days</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'quotes'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Posted</ion-label>
+        <ion-select (ionChange)="checkSelection($event,'posted')" interface="popover" [(ngModel)]="filter.posted">
+          <ion-select-option>None</ion-select-option>
+          <ion-select-option>Today</ion-select-option>
+          <ion-select-option>This Week</ion-select-option>
+          <ion-select-option>Last {{filter.postedDays}} days</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'contracts'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Start date</ion-label>
+        <ion-select interface="popover" (ionChange)="checkSelection($event,'startDate')" [(ngModel)]="filter.startDate">
+          <ion-select-option>Today</ion-select-option>
+          <ion-select-option>Tomorrow</ion-select-option>
+          <ion-select-option>This Week</ion-select-option>
+          <ion-select-option>Next x Days</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'contracts'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Signed Date</ion-label>
+        <ion-select interface="popover" (ionChange)="checkSelection($event,'signedDate')"
+          [(ngModel)]="filter.signedDate">
+          <ion-select-option>Today</ion-select-option>
+          <ion-select-option>This Week</ion-select-option>
+          <ion-select-option>Last x Days</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'contracts'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Location</ion-label>
+        <ion-input [(ngModel)]="filter.location" placeholder="Enter surbub location"></ion-input>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'contracts'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Signed Date</ion-label>
+        <ion-select interface="popover" (ionChange)="checkSelection($event,'signedDate')"
+          [(ngModel)]="filter.signedDate">
+          <ion-select-option>Today</ion-select-option>
+          <ion-select-option>This Week</ion-select-option>
+          <ion-select-option>Last x Days</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="source === 'contracts'">
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label position="floating">Location</ion-label>
+        <br>
+        <GooglePlacesSearchComponent (setAddress)="getAddress($event)" adressType="geocode"></GooglePlacesSearchComponent>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+ 
+  <ion-card *ngFor="let i of skills">
+    <ion-card-header (click)="expandItem(i)" class="board-card-header">
+      <ion-grid>
+        <ion-row>
+          <ion-col size='10'>
+            <ion-card-title>{{ i.section }}</ion-card-title>
+            <ion-card-subtitle>Selected Skills: <span *ngFor="let selected of i.selected">{{selected}} </span>
+            </ion-card-subtitle>
+          </ion-col>
+          <ion-col size='2'>
+            <ion-icon [name]="i.expanded ? 'remove-outline' : 'add-outline'"></ion-icon>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-header>
+    <app-expandable expandHeight="100%" [expanded]="i.expanded">
+      <ion-card-content class="board-card-content">
+        <ion-grid *ngIf="i.skills">
+          <ion-row *ngFor="let skill of i.skills">
+            <ion-col class="board-col">
+              <ion-item lines="none">
+                <ion-label>{{ skill.name }}</ion-label>
+                <ion-checkbox checked="false"
+                  (click)="setSkill(i.section, skill.name, skill.id, skill.checked = !skill.checked)">
+                </ion-checkbox>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+        </ion-grid>
+      </ion-card-content>
+    </app-expandable>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label>Show Hidden Quotes</ion-label>
+        <ion-toggle [(ngModel)]="filter.hidden" color="primary"></ion-toggle>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label>Show Only Bookmarked</ion-label>
+        <ion-toggle [(ngModel)]="filter.booked" color="primary"></ion-toggle>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar color="light">
+    <ion-button expand="block" (click)="filterSearch()">
+      <ion-icon name="checkmark-outline" slot="icon-left"></ion-icon>Apply Filter
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

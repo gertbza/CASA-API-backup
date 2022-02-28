@@ -1,0 +1,29 @@
+ion-menu-button ion-icon {
+	color: var(--ion-color-light-contrast) !important;
+}
+
+ion-icon {
+	color: var(--ion-color-light-contrast);
+}
+
+// TODO - fix menu button color for iOS
+
+.profile-image {
+	border-radius: 100%;
+	width: 55px;
+	height: 45px;
+	padding: 0 5px;
+}
+
+.toolbar-header {
+	--background: var(--ion-color-light);
+	--color: var(--ion-color-light-contrast);
+	--ion-font-family: 'DMSans';
+}
+
+.toolbar-logo {
+	background: var(--ion-color-light);
+	border-radius: 4px;
+	margin: 0 5px;
+	padding: 2px 2px;
+}

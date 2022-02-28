@@ -1,0 +1,56 @@
+:host {
+	// --st-base-color-inactive: rgba(255,255,255,0.4);
+	// --st-base-color-active: var(--ion-color-secondary);
+	// --st-icon-color-active: var(--ion-color-secondary-tint);
+	// --st-indicator-color: var(--ion-color-secondary-tint);
+	--super-tab-width: 100%;
+}
+
+.advert {
+	background-color: rgba(var(--ion-color-primary-rgb), 0.8);
+	color: var(--ion-color-primary-contrast);
+	text-align: center;
+	padding: 10px 10px;
+	margin-right: 0%;
+	margin-left: 0%;
+}
+
+.system {
+	background-color: rgba(var(--ion-color-warning-rgb), 0.5);
+	color: var(--ion-color-warning-rgb-contrast);
+	text-align: center;
+	padding: 10px 10px;
+	margin-right: 0%;
+	margin-left: 0%;
+}
+
+.date {
+	// margin: 5px auto;
+	font-size: smaller;
+}
+
+.from-to {
+	// margin: 5px auto;
+	// font-size: medium;
+	font-weight: bold;
+}
+
+.ngx-text-highlight {
+	background: var(--ion-color-primary);
+	color: var(--ion-color-primary-contrast);
+}
+
+.profile-image {
+	border-radius: 100%;
+	width: 45px;
+	height: 45px;
+	padding: 10px 10px;
+}
+
+:host {
+	--st-base-color-inactive: rgba(255, 255, 255, 0.4);
+	--st-base-color-active: var(--ion-color-secondary);
+	--st-icon-color-active: var(--ion-color-secondary-tint);
+	--st-indicator-color: var(--ion-color-secondary-tint);
+	--super-tab-width: 100%;
+}

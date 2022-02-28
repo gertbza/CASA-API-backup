@@ -1,0 +1,29 @@
+import { NgxLoggerLevel } from 'ngx-logger';
+
+export const environment = {
+	production: true,
+
+	// PWA Push notifications
+	firebaseConfig: {
+		apiKey: 'AIzaSyAP1zFE2ip5vtgvK7TVlp6W_gs2rBRVuyo',
+		authDomain: 'sm-za-vk-mobile-dev.firebaseapp.com',
+		projectId: 'sm-za-vk-mobile-dev',
+		storageBucket: 'sm-za-vk-mobile-dev.appspot.com',
+		messagingSenderId: '311320119340',
+		appId: '1:311320119340:web:06caaa471a70344728e989',
+		measurementId: 'G-RVK11FMW70',
+	},
+
+	// Endpoint configuration
+	// baseUrl: 'http://localhost:3000/dev',
+	baseUrl: 'https://casa-app.co.za/dev',
+	stockApiUrl: 'https://casa-app.co.za/stockapi',
+
+	// NGX-logger ocnfiguration
+	apiUrl: '', // Not required for debug environment
+	logLevel: NgxLoggerLevel.OFF,
+	serverLogLevel: NgxLoggerLevel.OFF,
+
+	// update check interval
+	updateCheckInterval: 86400000, // 1 day
+};

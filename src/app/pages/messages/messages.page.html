@@ -1,0 +1,25 @@
+<app-toolbar></app-toolbar>
+
+<ion-content> 
+    <super-tabs>
+        <super-tabs-toolbar slot = "top" color = "light">
+            <super-tab-button>
+                <ion-label color = "dark">Messages</ion-label>
+            </super-tab-button>
+
+            <super-tab-button>
+                <ion-label color = "dark">Contacts</ion-label>
+            </super-tab-button>
+        </super-tabs-toolbar>
+
+        <super-tabs-container>
+            <super-tab>
+                <app-messages-component></app-messages-component>
+            </super-tab>
+
+            <super-tab>
+                <app-contacts-component></app-contacts-component>
+            </super-tab>
+        </super-tabs-container>
+    </super-tabs>
+</ion-content>

@@ -1,0 +1,11 @@
+<ion-content class="ion-padding">
+	<div class="ion-padding">
+		<div style="font-size: 120%; display: inline-block; text-align: center">{{ message }}</div>
+	</div>
+
+	<div style="text-align: center">
+		<ion-button *ngIf="buttons.cancel" fill="outline" color="dark"> Cancel </ion-button>
+
+		<ion-button *ngIf="buttons.confirm" fill="outline"> Confirm </ion-button>
+	</div>
+</ion-content>

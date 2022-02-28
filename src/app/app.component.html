@@ -1,0 +1,125 @@
+<ion-app>
+	<ng-container *ngIf="this.globals.configData.appInitialized">
+		<ion-split-pane contentId="menu-content">
+			<ion-menu contentId="menu-content" class="app-sidemenu">
+				<ion-header>
+					<ion-grid
+						style="
+							background: var(--ion-color-primary);
+							color: var(--ion-color-primary-contrast);
+							margin: auto 0;
+						"
+					>
+						<ion-row>
+							<ion-grid>
+								<ion-row>
+									<ion-col style="text-align: center; margin: auto 0">
+										<ion-img class="menu-logo" src="assets/icons/logo-192x192.png"></ion-img>
+										<h4>Welcome to the <br />CASA Mobile App</h4>
+									</ion-col>
+								</ion-row>
+							</ion-grid>
+						</ion-row>
+					</ion-grid>
+				</ion-header>
+
+				<ion-content>
+					<!-- Installation button for PWA -->
+					<ion-grid>
+						<ion-row>
+							<ion-col style="text-align: center">
+								<ion-button *ngIf="globals.pwaButton" (click)="addPwaToHomeScreen()">
+									Install to Home Screen
+								</ion-button>
+							</ion-col>
+						</ion-row>
+					</ion-grid>
+
+					<ion-list>
+						<ion-list-header>
+							<ion-label><h1>Menu</h1></ion-label>
+						</ion-list-header>
+						<ion-menu-toggle autoHide="false" *ngFor="let p of globals.menu; let i = index">
+							<ng-container *ngIf="p?.visible != false">
+								<ion-item [routerLink]="p.url">
+									<ion-icon slot="start" [name]="p.icon"></ion-icon>
+									<ion-label>
+										{{ p.title }}
+									</ion-label>
+								</ion-item>
+							</ng-container>
+						</ion-menu-toggle>
+					</ion-list>
+
+					<!-- <ion-list>
+					<ion-list-header>
+						<ion-label><h1>Member Menu</h1></ion-label>
+					</ion-list-header>
+					<ion-menu-toggle autoHide="false" *ngFor="let p of globals.memberMenu; let i = index">
+						<ng-container *ngIf="p?.visible != false">
+							<ion-item [routerLink]="p.url">
+								<ion-icon slot="start" [name]="p.icon"></ion-icon>
+								<ion-label>
+									{{ p.title }}
+								</ion-label>
+							</ion-item>
+						</ng-container>
+					</ion-menu-toggle>
+				</ion-list> -->
+
+					<!-- <div *ngIf="globals.configData.adsEnabled">
+					<ion-card class="ad"> AD PLACEHOLDER </ion-card>
+				</div> -->
+
+					<ion-list>
+						<ion-list-header>
+							<ion-label><h1>General Menu</h1></ion-label>
+						</ion-list-header>
+						<ion-menu-toggle autoHide="false" *ngFor="let p of globals.generalMenu; let i = index">
+							<ng-container *ngIf="p.visible != false">
+								<ion-item [routerLink]="p.url">
+									<ion-icon slot="start" [name]="p.icon"></ion-icon>
+									<ion-label>
+										{{ p.title }}
+									</ion-label>
+								</ion-item>
+							</ng-container>
+						</ion-menu-toggle>
+					</ion-list>
+
+					<ion-list>
+						<ion-list-header>
+							<ion-label><h1>Other Menu</h1></ion-label>
+						</ion-list-header>
+						<ion-menu-toggle autoHide="false" *ngFor="let p of globals.userMenu; let i = index">
+							<ng-container *ngIf="p.visible != false">
+								<ion-item [routerLink]="p.url">
+									<ion-icon slot="start" [name]="p.icon"></ion-icon>
+									<ion-label>
+										{{ p.title }}
+									</ion-label>
+								</ion-item>
+							</ng-container>
+						</ion-menu-toggle>
+					</ion-list>
+
+					<!-- <div *ngIf="globals.configData.adsEnabled">
+					<ion-card class="ad"> AD PLACEHOLDER </ion-card>
+				</div> -->
+
+					<!-- TODO - Add copyright symbol from final font selected -->
+					<div class="company-info">
+						<p>
+							&copy; {{ globals.configData.copyrightYear }} -
+							<a href="https://www.smartmob.co.za" target="_blank">SmartMob</a>
+						</p>
+						<p>App version: {{ globals.configData.appVersion }}</p>
+						<p>Version date: {{ globals.configData.versionDate }}</p>
+					</div>
+				</ion-content>
+			</ion-menu>
+
+			<ion-router-outlet id="menu-content"></ion-router-outlet>
+		</ion-split-pane>
+	</ng-container>
+</ion-app>

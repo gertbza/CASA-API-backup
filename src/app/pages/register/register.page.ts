@@ -1,0 +1,91 @@
+import { Component, OnInit } from '@angular/core';
+import { RestService } from '@services/rest.service';
+import { Router } from '@angular/router';
+import { AlertController, MenuController, PopoverController } from '@ionic/angular';
+import { catchError, finalize, map } from 'rxjs/operators';
+import { NewUserObj } from '@models/newUserObj.model';
+import { PopupHelper } from '@utils/popup-helper';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { NGXLogger } from 'ngx-logger';
+import { AuthService } from '@services/auth.service';
+
+@Component({
+	selector: 'app-register',
+	templateUrl: './register.page.html',
+	styleUrls: ['./register.page.scss'],
+})
+export class RegisterPage implements OnInit {
+	registerForm: FormGroup;
+	submitted: boolean = false;
+
+	users: RestService;
+	newUser = new NewUserObj();
+
+	showPinEntry: Boolean = false;
+
+	// TODO - Split messages and users services
+
+	constructor(
+		private restService: RestService,
+		private popup: PopupHelper,
+		private router: Router,
+		public alertController: AlertController,
+		private formBuilder: FormBuilder,
+		private logger: NGXLogger,
+		private popoverController: PopoverController,
+		private authService: AuthService,
+		private menu: MenuController
+	) {
+		this.users = this.restService;
+	}
+
+	ngOnInit() {
+		this.showPinEntry = false;
+
+		this.registerForm = this.formBuilder.group({
+			fname: [
+				this.newUser.fname,
+				Validators.compose([
+					Validators.maxLength(30),
+					Validators.pattern('[a-zA-Z0-9 -]*'),
+					Validators.required,
+				]),
+			],
+			lname: [
+				this.newUser.lname,
+				Validators.compose([
+					Validators.maxLength(30),
+					Validators.pattern('[a-zA-Z0-9 -]*'),
+					Validators.required,
+				]),
+			],
+			email: [
+				this.newUser.email,
+				Validators.compose([
+					Validators.maxLength(50),
+					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
+					Validators.email,
+					Validators.required,
+				]),
+			],
+			password: [
+				this.newUser.password,
+				Validators.compose([
+					Validators.maxLength(20),
+					Validators.minLength(8),
+					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
+					Validators.required,
+				]),
+			],
+		});
+	}
+
+	onRegister() {
+		this.submitted = true;
+
+		this.newUser = this.registerForm.value;
+		this.newUser.roles = ['agent']; // TODO - get roles from database and return id, not name
+
+		this.authService.signup(this.newUser);
+	}
+}

@@ -1,0 +1,19 @@
+<ion-item>
+	<ion-item lines="none">
+		<ion-label position="floating">Date</ion-label>
+		<ion-datetime
+			[value]="dateAndTime | date: 'yyyy-MM-dd':'+0200':'en-SA'"
+			readonly
+			displayFormat="DD MMM YYYY"
+		></ion-datetime>
+	</ion-item>
+	<ion-item slot="end" lines="none">
+		<ion-label position="floating">Time</ion-label>
+		<ion-datetime
+			[value]="dateAndTime | date: 'HH:mm':'+0200':'en-SA'"
+			readonly
+			display-format="HH:mm"
+			picker-format="HH:mm"
+		></ion-datetime>
+	</ion-item>
+</ion-item>

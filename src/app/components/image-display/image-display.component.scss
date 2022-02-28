@@ -1,0 +1,43 @@
+// moves the position of the dustbin icon/button
+.imageContainer {
+	position: relative !important;
+	height: 100px;
+	img {
+		width: 100%;
+		height: 100px !important;
+		display: block;
+		margin: auto;
+	}
+	.buttonShift {
+		background-color: black;
+		border-radius: 20px;
+		padding: 5px;
+		position: absolute;
+		top: 0;
+		right: 0;
+		color: white;
+	}
+	.iconUploadedShift {
+		background-color: black;
+		border-radius: 20px;
+		padding: 5px;
+		position: absolute;
+		top: 0;
+		left: 0;
+	}
+
+	.iconEditShift {
+		background-color: black;
+		border-radius: 20px;
+		padding: 5px;
+		position: absolute;
+		top: 26px;
+		right: 0;
+		color: white;
+	}
+
+	.iconSpinner {
+		display: block;
+		margin: auto;
+	}
+}

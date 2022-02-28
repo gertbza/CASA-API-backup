@@ -1,0 +1,30 @@
+ul {
+    list-style-type: disc;
+  }
+
+.table-heading{
+  text-align: center;
+  background: lightgray;
+  font-weight: bold;
+}
+
+ion-item ion-label {
+  font-size: smaller !important;
+  color: darkslategray !important;
+}
+
+ion-item ion-checkbox disabled:checked {
+  font-size: smaller !important;
+  color: darkslategray !important;
+}
+
+.profile-image {
+  display: block;
+  border-radius: 100px;
+  border: 1px solid #fff;
+  width: 100px;
+  height: 100px;
+  margin: 30px auto;
+  // box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.7);
+}
+

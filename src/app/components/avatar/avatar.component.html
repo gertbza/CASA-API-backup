@@ -1,0 +1,24 @@
+<div *ngIf="dataReady">
+	<div
+		*ngIf="!photoUrl"
+		class="text-circle"
+		[ngStyle]="{
+			'background-color': backgroundColor,
+			'width.px': size,
+			'height.px': size
+		}"
+	>
+		<p style="color: white">{{ initials }}</p>
+	</div>
+
+	<div
+		*ngIf="photoUrl"
+		class="img-circle"
+		[ngStyle]="{
+			'width.px': size,
+			'height.px': size
+		}"
+	>
+		<ion-img [src]="photoUrl"></ion-img>
+	</div>
+</div>

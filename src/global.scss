@@ -1,0 +1,410 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import '~@ionic/angular/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+@import '~@ionic/angular/css/normalize.css';
+@import '~@ionic/angular/css/structure.css';
+@import '~@ionic/angular/css/typography.css';
+@import '~@ionic/angular/css/display.css';
+
+/* Optional CSS utils that can be commented out */
+@import '~@ionic/angular/css/padding.css';
+@import '~@ionic/angular/css/float-elements.css';
+@import '~@ionic/angular/css/text-alignment.css';
+@import '~@ionic/angular/css/text-transformation.css';
+@import '~@ionic/angular/css/flex-utils.css';
+
+// Casa specific fonts
+
+// Full Calendar
+// @import '~@fullcalendar/core/main.css';
+// @import '~@fullcalendar/daygrid/main.css';
+
+// this is for the image viewer when the image is selected
+@import '~viewerjs/dist/viewer.css';
+
+// App specific fonts
+
+@font-face {
+	font-family: 'DMSans';
+	src: url('assets/font/DMSans-Regular.ttf');
+}
+
+.home-page-header {
+	background-image: url('/assets/home-header-background.png');
+	background-repeat: no-repeat;
+	background-size: cover;
+	display: flex;
+	height: 35%;
+	align-items: top;
+	padding: 25px 25px;
+	color: var(--ion-color-primary-contrast);
+	font-family: 'DMSans';
+}
+
+.ad {
+	text-align: center;
+	padding: 35px 25px;
+	background: var(--ion-color-primary);
+	color: #fff;
+}
+
+.company-info {
+	text-align: center;
+	color: var(--ion-color-medium);
+	font-size: small;
+}
+
+/////////////////// Login and other forms //////////////////////////
+.invalid {
+	// border: 1px solid;
+	color: var(--ion-color-danger);
+	font-size: smaller;
+	font-style: bold;
+}
+
+.form-label {
+	font-size: larger;
+	color: var(--ion-color-dark);
+}
+
+.form-input {
+	color: var(--ion-color-medium);
+}
+
+// This class is used to auto fit an image in a bounding box. The image has to be loaded as a background-image
+// Sample use:
+//      <img class = "img-bounding-box" src="/assets/1x1.png" style="background-image: url('/assets/logos/serengeti-poa.png')">
+.img-bounding-box {
+	background-repeat: no-repeat;
+	background-size: contain;
+	background-position: center;
+}
+
+* {
+	--ion-font-family: 'DMSans';
+}
+:root {
+	--ion-color-white: #ffffff;
+}
+
+// Class to highlight Search Terms
+
+.success {
+	h2 {
+		color: var(--ion-color-success) !important;
+	}
+}
+
+.invalid,
+.alert-title {
+	h2 {
+		color: var(--ion-color-danger) !important;
+	}
+}
+
+.err-msg {
+	color: var(--ion-color-danger) !important;
+	font-size: 10px;
+	font-weight: bold;
+}
+
+// Profile sliders formatting
+// The following must be in global to work
+
+.swiper-pagination {
+	top: 15px;
+	max-height: 30px;
+}
+
+.swiper-pagination-bullet {
+	width: 30px;
+	height: 30px;
+	text-align: center;
+	line-height: 30px;
+	font-size: 14px;
+	color: var(--ion-color-secondary-contrast);
+	background: var(--ion-color-secondary);
+}
+
+.swiper-pagination-bullet-active {
+	color: var(--ion-color-primary-contrast);
+	background: var(--ion-color-primary);
+}
+
+.popover-width-normal {
+	--min-width: 25%;
+	padding: 20px 20px;
+}
+
+.popover-width-medium {
+	--min-width: 50%;
+	padding: 20px 20px;
+}
+
+.popover-width-large {
+	--min-width: 80%;
+	padding: 20px 20px;
+}
+
+//custom class for popover in quality inspection
+.my-custom-popover-class .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+	ion-content {
+		ion-grid {
+			ion-row:last-child {
+				min-height: 200px;
+			}
+		}
+	}
+}
+
+ion-icon {
+	color: var(--ion-color-dark);
+}
+
+//custom class for popover in helpdesk (assignTicket)
+.assignTicket-popover-class .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+	ion-content {
+		ion-grid {
+			ion-row:last-child {
+				min-height: 200px;
+			}
+		}
+	}
+}
+
+.tab-popover-class {
+	top: -170px !important;
+	// top: -25%!important;
+}
+
+.cart-popover-class {
+	--min-width: 80%;
+	--min-height: 80%;
+	padding: 20px 20px;
+	// top: -425px !important;
+	// left: -72px !important;
+	// transform-origin: left top;
+	// margin: 50px;
+	// height: 550px;
+	// width: 75%;
+}
+
+// ion-popover {
+//     div.popover-wrapper {
+//         div.popover-content {
+//             top: 0px !important;
+//             left: 0px !important;
+//             transform-origin: left top;
+//             margin: 50px;
+// 			height: 550px;
+// 			width: 75%;
+//       }
+//     }
+
+// }
+//custom class for popover in helpdesk (updateStatus)
+.updateStatus-popover-class .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+	ion-content {
+		ion-grid {
+			ion-row:last-child {
+				min-height: 200px;
+			}
+		}
+	}
+}
+
+//custom class for popover for quote rejection
+.popover-reject-quote .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+}
+
+//custom class for e-mail report quote popover
+.popover-email-accident-report .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+}
+
+//custom class for e-mail report quote popover
+.popover-add-user-vehicle .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+	--height: 90%;
+}
+
+// set the hight of the agm-info-window so there is no scroll
+.gm-style-iw,
+.gm-style-iw-d {
+	max-height: 500px !important;
+}
+// set the background of the agm-info-window to black. the only issue is the close button can't be seen
+// .gm-style-iw-d,
+// .gm-style-iw-c {
+// 	background-color: black !important;
+// 	background:black !important
+// }
+
+// set the text color of the agm-info-window to black.
+.agm-info-window-content {
+	color: black !important;
+}
+
+// This is the css for the required asterisk on input fields
+.requiredAsterisk {
+	color: red;
+}
+
+//custom class for signature popover
+.signature-popover-class .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 95%;
+	--max-width: 450px;
+	ion-content {
+		ion-grid {
+			.canvas-flex {
+				min-height: 394px;
+			}
+		}
+	}
+}
+
+//custom class for scanner popover
+.scanner-popover-class .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
+	--max-width: 80vh;
+	--max-height: 95vh;
+	// ion-content {
+	// 	ion-grid {
+	// 		ion-row:last-child {
+	// 			min-height: 200px;
+	// 		}
+	// 	}
+	// }
+}
+
+// this is for the status ribbon show on item lists
+.corner-ribbon {
+	width: 225px;
+	position: absolute;
+	top: 25px;
+	right: -65px;
+	text-align: center;
+	line-height: 35px;
+	letter-spacing: 1px;
+	// color: black;
+	transform: rotate(45deg);
+	-webkit-transform: rotate(45deg);
+	z-index: 5;
+}
+
+// used for list pages that have a grid with icons
+.listGridWithIcons {
+	ion-row:not(:first-child) {
+		ion-col:first-of-type {
+			max-width: 30px !important;
+		}
+	}
+
+	.iconCol {
+		max-width: 30px !important;
+	}
+	ion-col {
+		padding: 0px;
+	}
+	ion-icon {
+		vertical-align: middle;
+	}
+	span {
+		vertical-align: middle;
+	}
+}
+
+// adjust buttons in the ion-items to look the same
+.ion-item-with-button {
+	// --inner-padding-end: 0px;
+	pointer-events: auto; // this was add so buttons in items are clickable when form is disabled
+	ion-button {
+		height: auto;
+		ion-icon {
+			font-size: 32px !important;
+		}
+	}
+}
+
+// this is for the scanned items section on many pages. this is to make then all look similar without having to edit each one
+.productItemWithScanner {
+	margin: 5px 0px 10px 0px;
+	display: block;
+	.productDescription {
+		display: flex;
+		align-items: center;
+		font-size: 18px;
+		ion-button {
+			margin-left: auto;
+		}
+	}
+
+	.productQty {
+		font-size: 15px;
+	}
+	.serialNumberHeading {
+		font-size: 15px;
+	}
+	.serialNumbers {
+		display: flex;
+		align-items: center;
+		font-size: 18px;
+		padding-left: 10px;
+		p {
+			overflow: auto;
+			white-space: initial;
+		}
+		ion-button {
+			margin-left: auto;
+			margin-right: 10px;
+		}
+	}
+}

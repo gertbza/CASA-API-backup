@@ -1,0 +1,88 @@
+<ion-header>
+	<ion-toolbar color="var(-ion-color-light">
+		<img slot="start" class="logo" src="/assets/icons/icon-50x50.png" />
+		<ion-title>Welcome to CASA</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<div style="text-align: center; align-items: center; padding: 15px 15px">
+		<!-- <ion-img src='/assets/icons/logo-192x192.png' style="width:100px; height: auto; margin: auto auto;"></ion-img> -->
+
+		<form [formGroup]="loginForm">
+			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
+				<ion-grid>
+					<ion-row>
+						<ion-col>
+							<h4>Please enter your detail to login</h4>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="email"
+								type="email"
+								(keyup.enter)="onLogin()"
+							></ion-input>
+							<ng-container
+								*ngIf="!loginForm.controls.email.valid  && (loginForm.controls.email.touched || loginSubmitted)"
+							>
+								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Password</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="password"
+								type="password"
+								(keyup.enter)="onLogin()"
+							></ion-input>
+							<ng-container
+								*ngIf="!loginForm.controls.password.valid  && (loginForm.controls.password.touched || loginSubmitted)"
+							>
+								<p class="invalid">
+									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									character
+								</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+
+					<!-- Save button -->
+					<ion-row>
+						<ion-col style="text-align: center">
+							<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>
+						</ion-col>
+					</ion-row>
+				</ion-grid>
+				<ion-button color="secondary" routerLink="/register">Register</ion-button>
+				<br />
+				<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
+				<br />
+			</ion-card>
+		</form>
+
+		<ion-card style="margin: 20px auto; padding: 20px 20px; background-color: black; color: lightgray">
+			<p>
+				For official information and updates regarding COVID-19, visit the South African Department of Health's
+				website at
+			</p>
+			<a style="color: #657f59" href="https://sacoronavirus.co.za/" target="_blank">SACorononavirus.co.za</a>
+			<br />
+		</ion-card>
+
+		<p style="color: gray">
+			&copy; {{ globals.configData.copyrightYear }} -
+			<a href="https://www.smartmob.co.za" target="_blank">SmartMob</a>
+		</p>
+		<p style="color: gray">App version: {{ globals.configData.appVersion }}</p>
+		<p style="color: gray">Version date: {{ globals.configData.versionDate }}</p>
+	</div>
+</ion-content>

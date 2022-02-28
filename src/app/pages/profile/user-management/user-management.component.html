@@ -1,0 +1,74 @@
+<!-- search bar -->
+<ion-searchbar [(ngModel)]="searchText"></ion-searchbar>
+
+<!-- shows all the users -->
+<ng-container *ngIf="profileService.dataLoaded">
+	<ion-item
+		*ngFor="let item of profileService.getUsersResults | simpleFilter: searchText:'name,email,mobileNumber,resAddr'"
+	>
+		<ion-grid style="padding: 0px">
+			<!-- user Name -->
+			<ion-row>
+				<ion-col size="1">
+					<ion-icon name="person-outline"></ion-icon>
+				</ion-col>
+				<ion-col size="11">
+					<b><span class="span-align" [innerHTML]="item.name | highlight: searchText"></span></b>
+				</ion-col>
+			</ion-row>
+
+			<!-- user mobile number -->
+			<ion-row *ngIf="item.profile.mobileNumber">
+				<ion-col size="1">
+					<ion-icon name="call-outline"></ion-icon>
+				</ion-col>
+				<ion-col size="11">
+					<span class="span-align" [innerHTML]="item.profile.mobileNumber | highlight: searchText"></span>
+				</ion-col>
+			</ion-row>
+
+			<!-- user email -->
+			<ion-row *ngIf="item.email">
+				<ion-col size="1">
+					<ion-icon name="mail-outline"></ion-icon>
+				</ion-col>
+				<ion-col size="11">
+					<span class="span-align" [innerHTML]="item.email | highlight: searchText"></span>
+				</ion-col>
+			</ion-row>
+
+			<!-- user address -->
+			<ion-row *ngIf="item.profile.resAddr">
+				<ion-col size="1">
+					<ion-icon name="location-outline"></ion-icon>
+				</ion-col>
+				<ion-col size="11">
+					<span class="span-align" [innerHTML]="item.profile.resAddr | highlight: searchText"></span>
+				</ion-col>
+			</ion-row>
+
+			<!-- role select -->
+			<ion-row>
+				<ion-col size="1">
+					<!-- <ion-icon name="location-outline"></ion-icon> -->
+				</ion-col>
+				<ion-col size="11">
+					<ion-item lines="none" class="leftPadding" style="--padding-start: 0px">
+						<ion-label style="margin-top: 0px">Role:</ion-label>
+						<ion-select
+							style="padding-top: 0px"
+							multiple="true"
+							placeholder="Select role"
+							[(ngModel)]="item.roleArray"
+							(ionChange)="roleChange($event.detail.value)"
+						>
+							<ion-select-option *ngFor="let role of profileService.allUserRoles" [value]="role.id">{{
+								role.description
+							}}</ion-select-option>
+						</ion-select>
+					</ion-item>
+				</ion-col>
+			</ion-row>
+		</ion-grid>
+	</ion-item>
+</ng-container>

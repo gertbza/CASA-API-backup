@@ -1,0 +1,110 @@
+import { PopoverComponent } from '@components/popover/popover.component';
+import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
+import { ImageDisplayComponent } from './../../app/components/image-display/image-display.component';
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { IonicModule } from '@ionic/angular';
+
+import { HttpClientModule } from '@angular/common/http';
+import { ExpandableComponent } from '@components/expandable/expandable.component';
+import { ToolbarComponent } from '@components/toolbar/toolbar.component';
+import { CameraComponent } from '@components/camera/camera.component';
+import { ImageCropperModule } from 'ngx-image-cropper';
+import { GooglePlacesSearchComponent } from '@components/google-places-search/google-places-search.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { PersonalInfoComponent } from '@pages/profile-edit/personal-info/personal-info.component';
+import { GetPinComponent } from '@components/get-pin/get-pin.component';
+import { CodeInputModule } from 'angular-code-input';
+import { AgmCoreModule } from '@agm/core';
+import { UserBioComponent } from '@components/user-bio/user-bio.component';
+import { SendMessageComponent } from '@components/send-message/send-message.component';
+import { HelpComponent } from '@components/help/help.component';
+import { PublicProfileComponent } from '@pages/profile-edit/public-profile/public-profile.component';
+import { DecodeHtmlStringPipe } from 'app/pipes/decode-html-string.pipe';
+import { AvatarComponent } from '@components/avatar/avatar.component';
+import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
+
+import { SimpleFilterPipe } from 'app/pipes/simple-filter.pipe';
+import { HighlightPipe } from 'app/pipes/highlight.pipe';
+import { EditorModule } from '@tinymce/tinymce-angular';
+import { SuperTabsModule } from '@ionic-super-tabs/angular';
+import { ButtonRowComponent } from '@components/button-row/button-row.component';
+
+import { PopoverModalToolbarComponent } from '@components/popover-modal-toolbar/popover-modal-toolbar.component';
+import { DateTimeBarComponent } from '@components/date-time-bar/date-time-bar.component';
+import { CodeScannerComponent } from '@components/code-scanner/code-scanner.component';
+// import { StorageService } from 'app/core/services/storage.service';
+import { BarcodeScannerLivestreamModule } from 'ngx-barcode-scanner';
+import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component';
+import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
+
+@NgModule({
+	declarations: [
+		ToolbarComponent,
+		ExpandableComponent,
+		CameraComponent,
+		GooglePlacesSearchComponent,
+		PersonalInfoComponent,
+		PublicProfileComponent,
+		GetPinComponent,
+		UserBioComponent,
+		SendMessageComponent,
+		HelpComponent,
+		DecodeHtmlStringPipe,
+		AvatarComponent,
+		TabBarPopoverComponent,
+		HighlightPipe,
+		SimpleFilterPipe,
+		ImageDisplayComponent,
+		ButtonRowComponent,
+		CanvasPopoverComponent,
+		PopoverModalToolbarComponent,
+		DateTimeBarComponent,
+		CodeScannerComponent,
+		InfoBlurbComponent,
+		CartPopoverComponent,
+		PopoverComponent,
+	],
+	imports: [
+		CommonModule,
+		IonicModule,
+		HttpClientModule,
+		ImageCropperModule,
+		FormsModule,
+		ReactiveFormsModule,
+		// AwaitingReceiptPageModule,
+		// AwaitingStorePageModule,
+		CodeInputModule,
+		AgmCoreModule,
+		EditorModule,
+		BarcodeScannerLivestreamModule,
+	],
+	exports: [
+		ToolbarComponent,
+		ExpandableComponent,
+		CameraComponent,
+		GooglePlacesSearchComponent,
+		PersonalInfoComponent,
+		PublicProfileComponent,
+		GetPinComponent,
+		AgmCoreModule,
+		EditorModule,
+		// AwaitingReceiptPageModule,
+		// AwaitingStorePageModule,
+		SuperTabsModule,
+		ButtonRowComponent,
+		DecodeHtmlStringPipe,
+		AvatarComponent,
+		HighlightPipe,
+		SimpleFilterPipe,
+		ImageDisplayComponent,
+		CodeScannerComponent,
+		InfoBlurbComponent,
+		CartPopoverComponent,
+		PopoverComponent,
+	],
+	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent],
+	providers: [],
+	// providers: [StorageService],
+})
+export class SharedModule {}

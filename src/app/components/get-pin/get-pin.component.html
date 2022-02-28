@@ -1,0 +1,13 @@
+<div style="margin: 0 auto; padding: 20px 20px;">
+  <p style="padding: 10px auto; margin: 20px auto; text-align: center;">Please enter the 6 digit PIN that was sent to you via email</p>
+  
+  <code-input
+    [isCodeHidden]="false"
+    [isNonDigitsCode]="false"
+    [codeLength]="6"
+    [initialFocusField]="0"
+    (codeChanged)="onCodeChanged($event)"
+    (codeCompleted)="onCodeCompleted($event)">
+  </code-input>
+
+</div>

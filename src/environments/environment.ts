@@ -1,0 +1,41 @@
+// This file can be replaced during build by using the `fileReplacements` array.
+// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
+// The list of file replacements can be found in `angular.json`.
+
+import { NgxLoggerLevel } from 'ngx-logger';
+
+export const environment = {
+	production: false,
+
+	// PWA Push notifications
+	firebaseConfig: {
+		apiKey: 'AIzaSyAP1zFE2ip5vtgvK7TVlp6W_gs2rBRVuyo',
+		authDomain: 'sm-za-vk-mobile-dev.firebaseapp.com',
+		projectId: 'sm-za-vk-mobile-dev',
+		storageBucket: 'sm-za-vk-mobile-dev.appspot.com',
+		messagingSenderId: '311320119340',
+		appId: '1:311320119340:web:06caaa471a70344728e989',
+		measurementId: 'G-RVK11FMW70',
+	},
+	// Endpoint configuration
+	// baseUrl: 'http://localhost:3000/dev',
+	baseUrl: 'https://casa-app.co.za/dev',
+	stockApiUrl: 'https://casa-app.co.za/stockapi',
+
+	// NGX-logger configuration
+	apiUrl: '', // Not required for debug environment
+	logLevel: NgxLoggerLevel.TRACE,
+	serverLogLevel: NgxLoggerLevel.OFF,
+
+	// update check interval
+	updateCheckInterval: 30000,
+};
+
+/*
+ * For easier debugging in development mode, you can import the following file
+ * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
+ *
+ * This import should be commented out in production mode because it will have a negative impact
+ * on performance if an error is thrown.
+ */
+// import 'zone.js/dist/zone-error';  // Included with Angular CLI.

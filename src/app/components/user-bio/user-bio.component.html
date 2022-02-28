@@ -1,0 +1,56 @@
+<div style="text-align: center" class="ion-padding">
+	<app-avatar
+		[userId]="user?.id"
+		[firstName]="user?.fname"
+		[lastName]="user?.lname"
+		size="75"
+		[round]="true"
+	></app-avatar>
+
+	<p>
+		<strong>{{ user?.fname }} {{ user?.lname }}</strong>
+	</p>
+
+	<!-- <ion-grid>
+    <ion-row>
+
+      <ion-col style="text-align: center" size="4"> -->
+	<ion-button *ngIf="buttons.message" extend="block" color="primary" size="small" (click)="sendMessage(user?.id)">
+		<ion-icon name="mail"></ion-icon>&nbsp;Message
+	</ion-button>
+	<!-- </ion-col> -->
+
+	<!-- <ion-col style="text-align: center" size="4"> -->
+	<!-- <ion-button extend="block" color="primary" size="small" href="tel:{{tel}}> -->
+	<ion-button *ngIf="buttons.call" extend="block" color="success" size="small">
+		<ion-icon name="call"></ion-icon>&nbsp;Call
+	</ion-button>
+	<!-- </ion-col> -->
+
+	<!-- <ion-col style="text-align: center" size="4"> -->
+	<!-- <ion-button extend="block" color="success" href="tel:{{tel}}">
+          <ion-icon name="call"></ion-icon>&nbsp;&nbsp;<ion-label>Call</ion-label></ion-button
+        > -->
+	<ion-button *ngIf="buttons.book" size="small" color="secondary">
+		<ion-icon name="book"></ion-icon>&nbsp;Book
+	</ion-button>
+	<!-- </ion-col>
+
+    </ion-row>
+  </ion-grid> -->
+
+	<!-- <ion-button color="tertiary" primary expand="block" size="small" (click)="navigate();">
+    <ion-icon name="navigate"></ion-icon>&nbsp;&nbsp;
+    <ion-label> Navigate To User</ion-label>
+  </ion-button> -->
+
+	<ion-item>
+		<ion-label position="stacked">Tagline</ion-label>
+		<ion-textarea readonly>{{ user?.tagline || '' | decodeHtmlString }}</ion-textarea>
+	</ion-item>
+
+	<ion-item>
+		<ion-label position="stacked">Bio</ion-label>
+		<ion-textarea readonly>{{ user?.bio || '' | decodeHtmlString }}</ion-textarea>
+	</ion-item>
+</div>

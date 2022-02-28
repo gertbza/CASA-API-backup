@@ -1,0 +1,17 @@
+ion-split-pane {
+	--side-max-width: 120px;
+}
+
+.menu-logo {
+	max-width: 120px;
+	height: auto;
+	margin: auto auto;
+	background: rgba(255, 255, 255, 1);
+	border-radius: 5px;
+	padding: 5px 5px;
+}
+
+.menu-header {
+	background-color: var(--color-primary);
+	color: var(--ion-color-primary-contrast);
+}
