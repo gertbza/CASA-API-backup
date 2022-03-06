@@ -18,8 +18,8 @@ export const environment = {
 		measurementId: 'G-RVK11FMW70',
 	},
 	// Endpoint configuration
-	// baseUrl: 'http://localhost:3000/dev',
-	baseUrl: 'https://casa-app.co.za/dev',
+	baseUrl: 'http://localhost:3000/dev',
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	stockApiUrl: 'https://casa-app.co.za/stockapi',
 
 	// NGX-logger configuration

@@ -7,14 +7,10 @@ import { IonicModule } from '@ionic/angular';
 import { StorePageRoutingModule } from './store-routing.module';
 
 import { StorePage } from './store.page';
+import { SharedModule } from '@shared/SharedModules/shared.module';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    StorePageRoutingModule
-  ],
-  declarations: [StorePage]
+	imports: [CommonModule, FormsModule, IonicModule, SharedModule, StorePageRoutingModule],
+	declarations: [StorePage],
 })
 export class StorePageModule {}

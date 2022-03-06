@@ -1,12 +1,7 @@
 <app-toolbar></app-toolbar>
 
 <ion-content class="ion-padding">
-	<h2>The app is being expanded!</h2>
-	<p>
-		As the app is being upgraded with more features to come, these features will be followed with relatable settings
-		to best use the app for you!
-	</p>
-	<!-- <h2>Privacy</h2>
+	<h2>Privacy</h2>
 	<ion-item>
 		<ion-toggle slot="start"></ion-toggle>Share mobile number to anyone
 		<ion-icon
@@ -27,9 +22,9 @@
 			name="help-circle-outline"
 			(click)="helpService.getHelp($event, 101)"
 		></ion-icon>
-	</ion-item> -->
+	</ion-item>
 
-	<!-- <ion-item>
+	<ion-item>
 		<ion-toggle
 			[checked]="globServs.autoRefreshMessages"
 			slot="start"
@@ -42,12 +37,10 @@
 			name="help-circle-outline"
 			(click)="helpService.getHelp($event, 102)"
 		></ion-icon>
-	</ion-item> -->
-	<ion-button (click)="enablePushNotifications()" expand="block" shape="round">
-		Start push notification service worker and show Token
-	</ion-button>
+	</ion-item>
+	<br />
+	<ion-button (click)="enablePushNotifications()" shape="round"> Show push notification token </ion-button>
 	<ion-text>
-		<h4>Token</h4>
 		<p>{{pushToken}}</p>
 	</ion-text>
 </ion-content>

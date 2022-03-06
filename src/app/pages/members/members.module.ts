@@ -7,14 +7,10 @@ import { IonicModule } from '@ionic/angular';
 import { MembersPageRoutingModule } from './members-routing.module';
 
 import { MembersPage } from './members.page';
+import { SharedModule } from '@shared/SharedModules/shared.module';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    MembersPageRoutingModule
-  ],
-  declarations: [MembersPage]
+	imports: [CommonModule, FormsModule, IonicModule, SharedModule, MembersPageRoutingModule],
+	declarations: [MembersPage],
 })
 export class MembersPageModule {}

@@ -61,7 +61,7 @@ export class GlobalsService {
 
 		{
 			title: 'Events',
-			url: 'events',
+			url: 'app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
 			index: 3,
@@ -69,7 +69,7 @@ export class GlobalsService {
 		},
 		{
 			title: 'Store',
-			url: 'store',
+			url: 'app/tabs/store',
 			icon: 'cart-outline',
 			visible: true,
 			index: 4,
@@ -77,7 +77,7 @@ export class GlobalsService {
 		},
 		{
 			title: 'Members',
-			url: 'members',
+			url: 'app/tabs/members',
 			icon: 'people-outline',
 			visible: true,
 			index: 5,
@@ -190,32 +190,23 @@ export class GlobalsService {
 			index: 2,
 		},
 		{
-			title: 'Stock',
-			url: 'stock-register',
-			icon: 'list-outline',
+			title: 'Events',
+			url: 'events',
+			icon: 'calendar-outline',
 			index: 3,
-			allowed: true,
 		},
 		{
-			title: 'Receiving',
-			url: 'receiving',
-			icon: 'download-outline',
+			title: 'Store',
+			url: 'store',
+			icon: 'cart-outline',
 			index: 4,
 			allowed: true,
 		},
 		{
-			title: 'Dispatching',
-			url: 'dispatching',
-			icon: 'share-outline',
+			title: 'Members',
+			url: 'members',
+			icon: 'people-outline',
 			index: 5,
-			allowed: true,
-		},
-
-		{
-			title: 'Installations',
-			url: 'installations',
-			icon: 'clipboard-outline',
-			index: 6,
 			allowed: true,
 		},
 	];
@@ -255,8 +246,8 @@ export class GlobalsService {
 		tokenKey: '',
 
 		// Version information
-		appVersion: '0.0.1',
-		versionDate: '2022-02-25',
+		appVersion: '0.0.1a',
+		versionDate: '2022-03-06',
 
 		// Copyright information
 		companyName: 'SmartMob',
