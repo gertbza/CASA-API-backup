@@ -137,7 +137,7 @@ export class MessagesService {
 	async getMessagePage(pageNumber: number, noOfRows: number) {
 		try {
 			return this.httpClient
-				.get<any>(this.url + `/dyn/messages?page=${pageNumber}&rows=${noOfRows}`) //, this.options
+				.get<any>(this.url + `/dyn/messages?page=${pageNumber}&rows=${noOfRows}`, this.options) //, this.options
 				.toPromise();
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get messages', 'danger');

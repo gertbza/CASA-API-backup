@@ -1,5 +1,195 @@
 <app-toolbar></app-toolbar>
 
-<ion-content class="ion-padding">
-	<p>Events page</p>
+<ion-content> 
+    <super-tabs>
+        <super-tabs-toolbar slot = "top" color = "light">
+            <super-tab-button>
+                <ion-label color = "dark">PAST</ion-label>
+            </super-tab-button>
+
+            <super-tab-button>
+                <ion-label color = "dark">PLANNED</ion-label>
+            </super-tab-button>
+        </super-tabs-toolbar>
+
+        <super-tabs-container>
+            <super-tab>
+				<ion-searchbar [(ngModel)]="searchTextPAST"></ion-searchbar>
+				
+				<div
+				*ngFor="let event of exampleSearch | simpleFilter:searchTextPAST:'event_name,date,meeting_id,RSVP_code,status';let i = index"
+			>
+			
+
+				<ion-item *ngIf="event.flag?.status === 'Completed'">
+					<!-- status ribbon -->
+					<div *ngIf="event?.flag?.status" class="corner-ribbon">
+						<p
+							[innerHTML]="event?.flag?.status | highlight:searchTextPAST"
+							[ngStyle]="{ background: event.flag.html_colour }"
+						></p>
+					</div>
+
+					<ion-grid class="listGridWithIcons">
+						<!-- Event Name -->
+						<ion-row>
+							<ion-col style="padding: 0px" size="8">
+								<h3 [innerHTML]="event?.event_name | highlight:searchTextPAST"></h3>
+							</ion-col>
+						</ion-row>
+					
+						<!-- Event Date -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="calendar-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span
+									[innerHTML]="event?.date | highlight:searchTextPAST"
+								></span>
+							</ion-col>
+						</ion-row>
+					
+						<!-- Meeting ID -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="alert-circle-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span
+									[innerHTML]="'Meeting ID: '+event.meeting_id | highlight:searchTextPAST"
+								></span>
+							</ion-col>
+						</ion-row>
+					
+						<!-- Max Attendance -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="people-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span
+									[innerHTML]="'Max Attendance: '+ (event.meeting_id ? event.meeting_id : 'N/A')| highlight:searchTextPAST"
+								></span>
+							</ion-col>
+						</ion-row>
+					
+						<!-- RSVP Code -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="checkmark-circle-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span>
+									<span [innerHTML]="'RSVP code: '+ event.RSVP_code | highlight:searchTextPAST"></span>
+									<!-- <strong>&nbsp;items</strong> -->
+								</span>
+							</ion-col>
+						</ion-row>
+					
+						<app-button-row
+							[buttonArray]="buttonArray"
+							[index]="i"
+							[currentStatues]="event?.flag?.id"
+							(iconClick)="buttonRowClick($event,{
+								receivingDetails:event,
+								loadPage: true
+						})"
+						></app-button-row>
+					</ion-grid>
+				</ion-item>
+				
+			</div>
+            </super-tab>
+
+            <super-tab>
+				<ion-searchbar [(ngModel)]="searchTextPLANNED"></ion-searchbar>
+
+				<div
+				*ngFor="let event of exampleSearch | simpleFilter:searchTextPLANNED:'event_name,date,meeting_id,RSVP_code,status';let i = index"
+			>
+				
+
+				<ion-item *ngIf="event.flag?.status !== 'Completed'">
+					<!-- status ribbon -->
+					<div *ngIf="event?.flag?.status" class="corner-ribbon">
+						<p
+							[innerHTML]="event?.flag?.status | highlight:searchTextPLANNED"
+							[ngStyle]="{ background: event.flag.html_colour }"
+						></p>
+					</div>
+
+					<ion-grid class="listGridWithIcons">
+						<!-- Event Name -->
+						<ion-row>
+							<ion-col style="padding: 0px" size="8">
+								<h3 [innerHTML]="event?.event_name | highlight:searchTextPLANNED"></h3>
+							</ion-col>
+						</ion-row>
+					
+						<!-- Event Date -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="calendar-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span
+									[innerHTML]="event?.date | highlight:searchTextPLANNED"
+								></span>
+							</ion-col>
+						</ion-row>
+					
+						<!-- Meeting ID -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="alert-circle-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span
+									[innerHTML]="'Meeting ID: '+event.meeting_id | highlight:searchTextPLANNED"
+								></span>
+							</ion-col>
+						</ion-row>
+					
+						<!-- Max Attendance -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="people-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span
+									[innerHTML]="'Max Attendance: '+ (event.meeting_id ? event.meeting_id : 'N/A')| highlight:searchTextPLANNED"
+								></span>
+							</ion-col>
+						</ion-row>
+					
+						<!-- RSVP Code -->
+						<ion-row class="rowWithIcon">
+							<ion-col size="1">
+								<ion-icon name="checkmark-circle-outline"></ion-icon>
+							</ion-col>
+							<ion-col size="11">
+								<span>
+									<span [innerHTML]="'RSVP code: '+ event.RSVP_code | highlight:searchTextPLANNED"></span>
+									<!-- <strong>&nbsp;items</strong> -->
+								</span>
+							</ion-col>
+						</ion-row>
+					
+						<app-button-row
+							[buttonArray]="buttonArray"
+							[index]="i"
+							[currentStatues]="event?.flag?.id"
+							(iconClick)="buttonRowClick($event,{
+								receivingDetails:event,
+								loadPage: true
+						})"
+						></app-button-row>
+					</ion-grid>
+				</ion-item>
+				
+			</div>
+            </super-tab>
+        </super-tabs-container>
+    </super-tabs>
 </ion-content>
