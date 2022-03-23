@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-
+import { PopoverController } from '@ionic/angular';
 @Component({
   selector: 'app-help',
   templateUrl: './help.component.html',
@@ -9,9 +9,12 @@ export class HelpComponent implements OnInit {
 
   @Input() helpText: string;
 
-  constructor() { }
-
+	constructor(private popoverController: PopoverController) {}
   ngOnInit() {
   }
+
+  async closeModalDoNothing() {
+		this.popoverController.dismiss(null);
+	}
 
 }

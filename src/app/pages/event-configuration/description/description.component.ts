@@ -1,0 +1,89 @@
+import { ModalController } from '@ionic/angular';
+import { PopupHelper } from '@utils/popup-helper';
+import { ImageLibraryComponent } from './../image-library/image-library.component';
+import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { EditorComponent } from '@tinymce/tinymce-angular';
+
+@Component({
+	selector: 'app-description',
+	templateUrl: './description.component.html',
+	styleUrls: ['./description.component.scss'],
+})
+export class DescriptionComponent implements OnInit {
+	@Input() reloadPageData: boolean;
+	@ViewChild('editor') editor: EditorComponent;
+	pageLoaded: boolean = false;
+
+	tinyMCESettings = {};
+
+	constructor(private popupHelper: PopupHelper, private modalController: ModalController) {}
+
+	ngOnInit() {}
+
+	// use to check if the page has been loaded, if true the it will refresh the data in the page
+	ngOnChanges(changes: SimpleChanges) {
+		if (changes.reloadPageData?.currentValue) {
+			// on page load
+			this.onPageLoad();
+		}
+	}
+
+	onPageLoad() {
+		// this is the setting for the Tiny MCE. it also adjust the height according to the parent div
+		this.tinyMCESettings = {
+			// height: this.editorDiv.nativeElement.clientHeight + '',
+			height: '100%',
+			menubar: true,
+
+			toolbar_mode: 'scrolling',
+			// for custom mobile settings use the format below (https://www.tiny.cloud/docs/mobile/)
+			mobile: {
+				menubar: true,
+				// toolbar_mode: 'wrap',
+			},
+
+			plugins:
+				'advlist lists charmap preview searchreplace visualblocks code fullscreen insertdatetime table paste wordcount imagetools',
+
+			toolbar:
+				'fullscreen | undo redo | bold italic underline | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | image',
+			// plugins:
+			// 	'print preview paste importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount imagetools textpattern noneditable help charmap quickbars emoticons',
+
+			// toolbar:
+			// 	'fullscreen | undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media template link anchor codesample | ltr rtl',
+		};
+
+		this.pageLoaded = true;
+	}
+
+	async imagesModals() {
+		const modalController = await this.modalController.create({
+			component: ImageLibraryComponent,
+			// cssClass: customClass,
+			backdropDismiss: false,
+			componentProps: {
+				passedBlogId: 0,
+			},
+		});
+
+		await modalController.present().then((data) => {});
+
+		await modalController.onDidDismiss().then((data) => {
+			if (data.data) {
+				let tempURL =
+					'https://sambra-app.co.za/assets-blog/b-' +
+					// this.blogEditorForm.value.blogId +
+					'/' +
+					data.data.imageName;
+
+				// add image to the tinyMCE content at the cursor
+				this.editor.editor.execCommand(
+					'mceInsertRawHTML',
+					true,
+					`<img src="${tempURL}" alt="" height="250" />`
+				);
+			}
+		});
+	}
+}

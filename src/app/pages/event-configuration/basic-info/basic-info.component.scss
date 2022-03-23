@@ -1,0 +1,27 @@
+// to use img as an icon
+.iconImg {
+	height: 20px;
+	width: 20px;
+	background-color: white;
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+// to use img as an icon
+.iconDelete {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.smallButton {
+	padding: 0px;
+
+	ion-button {
+		--padding-end: 0px;
+		--padding-start: 0px;
+	}
+}

@@ -45,21 +45,14 @@ export class ImageDisplayComponent implements OnInit, OnChanges {
 	// oldImageArrayLength: number = 0;
 	currentIndex = -1;
 	showFlag = false;
+
 	uniqId = (Date.now() + Math.random()).toString();
+
 	fullScreenImageArray = [];
 
 	constructor(private logger: NGXLogger) {}
 
 	ngOnInit() {}
-
-	// this is run every time there is a change in the page
-	// ngDoCheck() {
-	// 	if (this.imageArray.length !== this.oldImageArrayLength) {
-	// 		this.oldImageArrayLength = this.imageArray.length;
-	// 		this.noOfRows = Math.ceil(this.imageArray.length / 3);
-	// 		// this.logger.log(this.imageArray);
-	// 	}
-	// }
 
 	imageClickFunction(index) {
 		if (this.externalClickFunction) {

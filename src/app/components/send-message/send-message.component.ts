@@ -84,4 +84,8 @@ export class SendMessageComponent implements OnInit {
 
 		// TODO - Find a more elegant solution for this
 	}
+
+	closePopover() {
+		this.popoverController.dismiss(false);
+	}
 }

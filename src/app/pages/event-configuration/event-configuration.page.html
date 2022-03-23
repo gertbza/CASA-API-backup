@@ -1,0 +1,29 @@
+<ion-header>
+	<app-toolbar></app-toolbar>
+</ion-header>
+
+<super-tabs id="Super_Tabs">
+	<super-tabs-toolbar color="light">
+		<super-tab-button>
+			<ion-label color="dark"> Basic info </ion-label>
+		</super-tab-button>
+		<super-tab-button>
+			<ion-label color="dark"> Description </ion-label>
+		</super-tab-button>
+		<super-tab-button>
+			<ion-label color="dark"> Uploads </ion-label>
+		</super-tab-button>
+	</super-tabs-toolbar>
+
+	<super-tabs-container>
+		<super-tab>
+			<app-basic-info [reloadPageData]="reloadPageData"></app-basic-info>
+		</super-tab>
+		<super-tab>
+			<app-description [reloadPageData]="reloadPageData"></app-description>
+		</super-tab>
+		<super-tab>
+			<app-uploads [reloadPageData]="reloadPageData"></app-uploads>
+		</super-tab>
+	</super-tabs-container>
+</super-tabs>

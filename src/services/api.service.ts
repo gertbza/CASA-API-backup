@@ -101,8 +101,13 @@ export class ApiService {
 
 	async getBio(userId: number) {
 		let url = this.globals.baseUrl + `/dyn/public/bio/${userId}`;
-
-		return await this.http.get(url).toPromise();
+		const options = {
+			headers: {
+				"Content-Type": "application/json",
+				'x-access-token': this.globals.configData.tokenKey,
+			},
+		};
+		return await this.http.get(url, options).toPromise();
 	}
 
 	async postBio(userId: number, payload: any) {

@@ -14,6 +14,9 @@ export class UserBio {
         }
     ];
     tagline?: string;
+    mobile_no?:string;
+    office_no?:string;
+    address?:string;
 
     constructor() {}
   };

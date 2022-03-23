@@ -23,6 +23,13 @@ const routes: Routes = [
 				loadChildren: () => import('../events/events.module').then((m) => m.EventsPageModule),
 			},
 			{
+				path: 'event-configuration',
+				loadChildren: () =>
+					import('../event-configuration/event-configuration.module').then(
+						(m) => m.EventConfigurationPageModule
+					),
+			},
+			{
 				path: 'store',
 				loadChildren: () => import('../store/store.module').then((m) => m.StorePageModule),
 			},

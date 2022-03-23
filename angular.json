@@ -20,6 +20,7 @@
 						"polyfills": "src/polyfills.ts",
 						"tsConfig": "tsconfig.app.json",
 						"assets": [
+							{ "glob": "**/*", "input": "node_modules/tinymce", "output": "/tinymce/" },
 							{
 								"glob": "**/*",
 								"input": "src/assets",

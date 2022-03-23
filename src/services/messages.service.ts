@@ -137,7 +137,7 @@ export class MessagesService {
 	async getMessagePage(pageNumber: number, noOfRows: number) {
 		try {
 			return this.httpClient
-				.get<any>(this.url + `/dyn/messages?page=${pageNumber}&rows=${noOfRows}`) //, this.options
+				.get<any>(this.url + `/dyn/messages?page=${pageNumber}&rows=${noOfRows}`, this.options) //, this.options
 				.toPromise();
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get messages', 'danger');
@@ -185,7 +185,7 @@ export class MessagesService {
 		for (let obj in apiData) {
 			this.Messages[obj] = {
 				id: apiData[obj]['id'],
-				timeStamp: this.formatdate(apiData[obj]['dateTimePosted'], true),
+				timeStamp: apiData[obj]['dateTimePosted'],
 				text: apiData[obj]['text'],
 				messageType_id: apiData[obj]['messagetype']['id'],
 				messageType_type: apiData[obj]['messagetype']['type'],

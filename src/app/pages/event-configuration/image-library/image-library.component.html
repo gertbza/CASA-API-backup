@@ -1,0 +1,34 @@
+<ion-header>
+	<ion-toolbar>
+		<!-- <ion-title>Select image</ion-title> -->
+		<ion-buttons slot="start" (click)="fileOrImageSelector()">
+			<ion-icon size="large" name="image-outline"></ion-icon>&nbsp; Upload
+		</ion-buttons>
+		<!-- <ion-button (click)="makeSketch()"> Make Sketch</ion-button> -->
+		<ion-buttons slot="end" (click)="closeModal(null)">
+			Close&nbsp;
+			<ion-icon size="large" name="close-circle-outline"></ion-icon>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<!-- information point -->
+	<app-info-blurb
+		text="Select an image to insert in post.<br />Click the dustbin to remove unused images."
+	></app-info-blurb>
+
+	<!-- <ion-label>Images</ion-label> -->
+	<app-image-display
+		[noOfImagesAcross]="2"
+		[imageArray]="this.picImages"
+		(deleteImage)="deleteImage($event)"
+		[externalClickFunction]="true"
+		(imageClick)="closeModal($event)"
+	></app-image-display>
+	<!-- <ion-label>Sketches</ion-label>
+	<app-image-display [imageArray]="this.sketchImages" (deleteImage)="deleteImage($event)"></app-image-display> -->
+
+	<!-- hidden input function for selecting files -->
+	<input type="file" #imageInput multiple accept="image/png,image/jpeg" (change)="saveFile($event)" [hidden]="true" />
+</ion-content>
