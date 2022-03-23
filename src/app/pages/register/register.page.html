@@ -14,7 +14,7 @@
 				<ion-grid>
 					<ion-row>
 						<ion-col>
-							<h6 style="color: orangered">
+							<h6 style="color: rgb(43, 255, 0)">
 								Please note that we do not currently take new registrations. You can complete the form
 								to register your email and we will notify you when we launch!
 							</h6>
@@ -57,7 +57,31 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-label position="floating" class="form-label">ID or Passport number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="idPassport"
+								type="text"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.idPassport.valid  && (registerForm.controls.idPassport.touched || submitted)"
+							>
+								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<h6 style="color: rgb(43, 255, 0)">
+								Mobile number or email address is required to receive your OTP(One Time Pin) to complete your registration
+							</h6> 
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">E-mail address</ion-label>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -67,6 +91,23 @@
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.email.valid  && (registerForm.controls.email.touched || submitted)"
+							>
+								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Mobile number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="mobileNum"
+								type="text"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
 							>
 								<p class="invalid">Please enter a valid email address, max 50 characters</p>
 							</ng-container>
@@ -92,23 +133,51 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
+
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Re-enter Password</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="password2"
+								type="password2"
+								(keyup.enter)="onRegister()"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.password2.valid  && (registerForm.controls.password2.touched || submitted)"
+							>
+								<p class="invalid">
+									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									character
+								</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
 					<p style="color: grey">
 						Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
 						special character
 					</p>
+ 
+					<p><strong>Disclaimer:</strong></p> 
 
 					<!-- Save button -->
-					<ion-row>
+					<ion-row class="btns">
 						<ion-col style="text-align: center">
-							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Submit</ion-button>
-						</ion-col>
+							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Register</ion-button>
+						</ion-col> 
+					</ion-row >
+					<ion-row class="btns">
+						<ion-col style="text-align: center"> 
+							<ion-button color="primary" routerLink="/login">Return to login</ion-button>
+						</ion-col> 
 					</ion-row>
 				</ion-grid>
 			</ion-card>
 		</form>
 
-		<ion-card style="margin: 20px auto; padding: 20px 10px">
+		<!-- <ion-card style="margin: 20px auto; padding: 20px 10px">
 			<ion-button color="primary" routerLink="/login">Return to login</ion-button>
-		</ion-card>
+		</ion-card> -->
 	</div>
 </ion-content>
