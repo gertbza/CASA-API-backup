@@ -14,7 +14,9 @@
 				<ion-grid>
 					<ion-row>
 						<ion-col>
+							
 							<h6 style="color: rgb(43, 255, 0)">
+								<ion-icon style="color: black" name="information-circle"></ion-icon>
 								Please note that we do not currently take new registrations. You can complete the form
 								to register your email and we will notify you when we launch!
 							</h6>
@@ -30,6 +32,7 @@
 								formControlName="fname"
 								type="text"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter first name"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.fname.valid  && (registerForm.controls.fname.touched || submitted)"
@@ -47,6 +50,7 @@
 								formControlName="lname"
 								type="text"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter last name"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.lname.valid  && (registerForm.controls.lname.touched || submitted)"
@@ -64,6 +68,7 @@
 								formControlName="idPassport"
 								type="text"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter ID/Passport number"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.idPassport.valid  && (registerForm.controls.idPassport.touched || submitted)"
@@ -75,6 +80,7 @@
 					<ion-row>
 						<ion-col>
 							<h6 style="color: rgb(43, 255, 0)">
+								<ion-icon style="color: black" name="information-circle"></ion-icon>
 								Mobile number or email address is required to receive your OTP(One Time Pin) to complete your registration
 							</h6> 
 						</ion-col>
@@ -88,6 +94,7 @@
 								formControlName="email"
 								type="email"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter email address"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.email.valid  && (registerForm.controls.email.touched || submitted)"
@@ -105,6 +112,7 @@
 								formControlName="mobileNum"
 								type="text"
 								(keyup.enter)="onRegister()"
+								placeholder="Format +2783 456 7890"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
@@ -122,6 +130,7 @@
 								formControlName="password"
 								type="password"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter password"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.password.valid  && (registerForm.controls.password.touched || submitted)"
@@ -143,6 +152,7 @@
 								formControlName="password2"
 								type="password2"
 								(keyup.enter)="onRegister()"
+								placeholder="Re enter password"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.password2.valid  && (registerForm.controls.password2.touched || submitted)"
