@@ -5,7 +5,7 @@
 		[userId]="user?.id"
 		[firstName]="user?.fname"
 		[lastName]="user?.lname"
-		size="75"
+		[size]="75"
 		[round]="true"
 	></app-avatar>
 
@@ -77,7 +77,7 @@
 	<ion-item>
 		<ion-label position="stacked">Mobile Number</ion-label>
 		<ion-input readonly>{{ user?.address || '123 ABC Road, Ridgeland, 0123' | decodeHtmlString }}</ion-input>
-		
+
 		<ion-button
 			[disabled]="!user.address"
 			slot="end"
@@ -86,7 +86,7 @@
 			><ion-icon class="agm-info-window-icons" name="navigate-outline"></ion-icon
 		></ion-button>
 	</ion-item>
-<!-- 
+	<!-- 
 	<ion-item>
 		<ion-label position="stacked">Tagline</ion-label>
 		<ion-textarea readonly>{{ user?.tagline || '' | decodeHtmlString }}</ion-textarea>

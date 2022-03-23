@@ -185,7 +185,7 @@ export class MessagesService {
 		for (let obj in apiData) {
 			this.Messages[obj] = {
 				id: apiData[obj]['id'],
-				timeStamp: this.formatdate(apiData[obj]['dateTimePosted'], true),
+				timeStamp: apiData[obj]['dateTimePosted'],
 				text: apiData[obj]['text'],
 				messageType_id: apiData[obj]['messagetype']['id'],
 				messageType_type: apiData[obj]['messagetype']['type'],

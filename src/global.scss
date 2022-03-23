@@ -290,6 +290,12 @@ ion-icon {
 	color: red;
 }
 
+// fix the super tabs width issue with overflowing when side bar is present
+super-tabs-container,
+super-tab {
+	--super-tab-width: 100%;
+}
+
 //custom class for signature popover
 .signature-popover-class .popover-content {
 	top: 50% !important;
@@ -405,6 +411,24 @@ ion-icon {
 		ion-button {
 			margin-left: auto;
 			margin-right: 10px;
+		}
+	}
+}
+
+// this stops text being hidden in an ion-select in the special blog editor page
+.alert-checkbox-label.sc-ion-alert-md,
+.sc-ion-select-popover.sc-ion-label-md-h {
+	white-space: normal !important;
+}
+
+// adjust buttons in the ion-items to look the same
+.ion-item-with-button {
+	// --inner-padding-end: 0px;
+	pointer-events: auto; // this was add so buttons in items are clickable when form is disabled
+	ion-button {
+		height: auto;
+		ion-icon {
+			font-size: 32px !important;
 		}
 	}
 }

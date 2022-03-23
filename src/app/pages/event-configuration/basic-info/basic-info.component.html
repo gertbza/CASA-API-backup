@@ -1,0 +1,250 @@
+<ion-content>
+	<app-info-blurb
+		text="If this event is part of a CONGRESS event, please select the Congress below. The Congress must be defined first"
+	></app-info-blurb>
+
+	<form [formGroup]="basicInfoForm" (ngSubmit)="saveFormData()">
+		<!-- select congress -->
+		<ion-item>
+			<ion-label position="stacked">Select Congress (if required)</ion-label>
+			<ion-select interface="popover" formControlName="congressId" placeholder="Select Congress">
+				<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
+					{{ congress.name }}
+				</ion-select-option>
+			</ion-select>
+		</ion-item>
+
+		<app-info-blurb text="Now proceed with defining the event"></app-info-blurb>
+
+		<!-- event name -->
+		<ion-item>
+			<ion-label position="stacked">Event name</ion-label>
+			<ion-input
+				formControlName="eventName"
+				type="text"
+				autocomplete="off"
+				placeholder="Enter event name"
+			></ion-input>
+		</ion-item>
+		<ion-item
+			*ngIf="this.basicInfoForm.controls.eventName.invalid && this.basicInfoForm.controls.eventName.touched"
+			lines="none"
+		>
+			<ion-text color="danger" class="form-error"> Please enter a valid name. </ion-text>
+		</ion-item>
+
+		<!-- start date time -->
+		<ion-item>
+			<ion-label position="stacked">Start date/time</ion-label>
+			<ion-datetime
+				formControlName="eventStartDateTime"
+				display-format="DD MMMM YYYY, HH:mm"
+				placeholder="Select event start date and time"
+				[min]="minDate"
+				[max]="maxDate"
+			></ion-datetime>
+		</ion-item>
+
+		<!-- end date time -->
+		<ion-item>
+			<ion-label position="stacked">End date/time</ion-label>
+			<ion-datetime
+				formControlName="eventEndDateTime"
+				display-format="DD MMMM YYYY, HH:mm"
+				placeholder="Select event end date and time"
+				[min]="minDate"
+				[max]="maxDate"
+			></ion-datetime>
+		</ion-item>
+
+		<!-- number of attendees -->
+		<ion-item>
+			<ion-label position="stacked">Maximum attendees</ion-label>
+			<ion-input
+				formControlName="maxAttendees"
+				type="number"
+				autocomplete="off"
+				placeholder="Enter maximum No. of attendees"
+			></ion-input>
+		</ion-item>
+		<ion-item
+			*ngIf="this.basicInfoForm.controls.maxAttendees.invalid && this.basicInfoForm.controls.maxAttendees.touched"
+			lines="none"
+		>
+			<ion-text color="danger" class="form-error"> Please enter a valid number. </ion-text>
+		</ion-item>
+
+		<!-- contact name -->
+		<ion-item>
+			<ion-label position="stacked">Select contact</ion-label>
+			<ion-select
+				(ionChange)="contactChange($any($event).detail.value)"
+				interface="popover"
+				placeholder="Select contact"
+			>
+				<ion-select-option *ngFor="let contact of this.contactList" [value]="contact">
+					{{ contact.name }}
+				</ion-select-option>
+			</ion-select>
+		</ion-item>
+
+		<!-- contact number -->
+		<ion-item>
+			<ion-label position="stacked">Contact number</ion-label>
+			<ion-input
+				readonly
+				formControlName="contactNumber"
+				type="text"
+				autocomplete="off"
+				placeholder="Select contact above"
+			></ion-input>
+		</ion-item>
+		<ion-item
+			*ngIf="
+				this.basicInfoForm.controls.contactNumber.invalid && this.basicInfoForm.controls.contactNumber.touched
+			"
+			lines="none"
+		>
+			<ion-text color="danger" class="form-error"> Please enter a valid contact number. </ion-text>
+		</ion-item>
+
+		<!-- meeting link -->
+		<ion-item>
+			<ion-label position="stacked">Meeting link</ion-label>
+			<ion-input
+				formControlName="meetingLink"
+				type="text"
+				autocomplete="off"
+				placeholder="Enter meeting link/URL"
+			></ion-input>
+		</ion-item>
+		<ion-item
+			*ngIf="this.basicInfoForm.controls.meetingLink.invalid && this.basicInfoForm.controls.meetingLink.touched"
+			lines="none"
+		>
+			<ion-text color="danger" class="form-error"> Please enter a valid link. </ion-text>
+		</ion-item>
+
+		<!-- venue address -->
+		<ion-item class="ion-item-with-button">
+			<ion-label position="stacked">Registered address</ion-label>
+
+			<GooglePlacesSearchComponent
+				class="input-padding"
+				style="width: 100%"
+				[forceGoogleSelection]="true"
+				(setAddress)="this.basicInfoForm.controls.venueAddress.setValue($event?.formatted_address)"
+				[valueInParentComponent]="this.basicInfoForm.value.venueAddress"
+			>
+			</GooglePlacesSearchComponent>
+		</ion-item>
+
+		<!-- heading RSVP -->
+		<h1 class="ion-text-center">RSVP Configuration</h1>
+
+		<!-- closing date time -->
+		<ion-item>
+			<ion-label position="stacked">Closing date and time</ion-label>
+			<ion-datetime
+				formControlName="RSVPClosingDateTime"
+				display-format="DD MMMM YYYY, HH:mm"
+				placeholder="Select RSVP closing date and time"
+				[min]="minDate"
+				[max]="maxDate"
+			></ion-datetime>
+		</ion-item>
+
+		<!-- number of RSVP attendees -->
+		<ion-item>
+			<ion-label position="stacked">Maximum attendees</ion-label>
+			<ion-input
+				formControlName="RSVPMaxAttendees"
+				type="number"
+				autocomplete="off"
+				placeholder="Enter maximum No. of attendees"
+			></ion-input>
+		</ion-item>
+		<ion-item
+			*ngIf="
+				this.basicInfoForm.controls.RSVPMaxAttendees.invalid &&
+				this.basicInfoForm.controls.RSVPMaxAttendees.touched
+			"
+			lines="none"
+		>
+			<ion-text color="danger" class="form-error"> Please enter a valid number. </ion-text>
+		</ion-item>
+
+		<!-- <ng-container *ngIf="!this.variables.userIsClient || this.variables.isQuoteSubmitted"> -->
+		<div class="ion-text-center" *ngIf="!this.filesLoaded">
+			<ion-spinner class="iconSpinner" name="bubbles"></ion-spinner>
+			<ion-text>
+				<p>Checking for file</p>
+			</ion-text>
+		</div>
+
+		<!-- show files available-->
+		<div *ngIf="this.fileList.length > 0">
+			<p style="padding-left: 16px">Please refer to attached file for detailed quotation</p>
+
+			<ion-item style="--inner-padding-end: 4px" *ngFor="let item of this.fileList">
+				<ion-label>
+					<ion-row>
+						<ion-col style="max-width: 20px" size="1">
+							<img class="iconImg" size="large" [src]="item.icon" />
+						</ion-col>
+						<ion-col style="white-space: initial; display: flex; align-items: center; overflow: hidden">{{
+							item.name
+						}}</ion-col>
+						<!-- download button -->
+						<ion-col *ngIf="!item.disableButton" class="smallButton" style="max-width: 20px" size="1">
+							<ion-button (click)="downloadFile(item)" fill="none">
+								<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
+							</ion-button>
+						</ion-col>
+						<!-- delete button -->
+						<ion-col *ngIf="!item.disableButton" class="smallButton" style="max-width: 20px" size="1">
+							<ion-button
+								[disabled]="this.basicInfoForm.disabled"
+								(click)="deleteFile(item.name)"
+								fill="none"
+							>
+								<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+							</ion-button>
+						</ion-col>
+					</ion-row>
+					<ion-progress-bar
+						*ngIf="item.uploadProgress >= 0 && !item.uploaded"
+						[value]="item.uploadProgress"
+					></ion-progress-bar>
+				</ion-label>
+			</ion-item>
+		</div>
+
+		<!-- hidden input function for selecting files -->
+		<input
+			type="file"
+			#imageInput
+			multiple
+			accept="image/png,image/jpeg,application/pdf"
+			(change)="saveFile($event)"
+			[hidden]="true"
+		/>
+
+		<ion-row>
+			<ion-col>
+				<ion-button type="button" expand="block" (click)="this.fileInput.nativeElement.click()">
+					<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
+				</ion-button>
+			</ion-col>
+			<ion-col>
+				<ion-button
+					[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+					expand="block"
+					type="submit"
+				>
+					<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
+				</ion-button>
+			</ion-col>
+		</ion-row>
+	</form>
+</ion-content>

@@ -1,0 +1,75 @@
+<ion-content>
+	<!-- <ng-container *ngIf="!this.variables.userIsClient || this.variables.isQuoteSubmitted"> -->
+	<div class="ion-text-center" *ngIf="!this.filesLoaded">
+		<ion-spinner class="iconSpinner" name="bubbles"></ion-spinner>
+		<ion-text>
+			<p>Checking for file</p>
+		</ion-text>
+	</div>
+
+	<!-- show files available-->
+	<div *ngIf="this.fileList.length > 0">
+		<p style="padding-left: 16px">Please refer to attached file for detailed quotation</p>
+
+		<ion-item style="--inner-padding-end: 4px" *ngFor="let item of this.fileList">
+			<ion-label>
+				<ion-row>
+					<ion-col style="max-width: 20px" size="1">
+						<img class="iconImg" size="large" [src]="item.icon" />
+					</ion-col>
+					<ion-col style="white-space: initial; display: flex; align-items: center; overflow: hidden">{{
+						item.name
+					}}</ion-col>
+					<!-- download button -->
+					<ion-col *ngIf="!item.disableButton" class="smallButton" style="max-width: 20px" size="1">
+						<ion-button (click)="downloadFile(item)" fill="none">
+							<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
+						</ion-button>
+					</ion-col>
+					<!-- delete button -->
+					<ion-col *ngIf="!item.disableButton" class="smallButton" style="max-width: 20px" size="1">
+						<ion-button (click)="deleteFile(item.name)" fill="none">
+							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+						</ion-button>
+					</ion-col>
+				</ion-row>
+				<ion-progress-bar
+					*ngIf="item.uploadProgress >= 0 && !item.uploaded"
+					[value]="item.uploadProgress"
+				></ion-progress-bar>
+			</ion-label>
+		</ion-item>
+	</div>
+	<ion-item style="--inner-padding-end: 4px">
+		<ion-label>
+			<ion-row>
+				<ion-col style="max-width: 20px" size="1"> </ion-col>
+				<ion-col style="white-space: initial; display: flex; align-items: center; overflow: hidden"
+					>Attach another document</ion-col
+				>
+				<!-- download button -->
+				<ion-col class="smallButton" style="max-width: 20px" size="1"> </ion-col>
+				<!-- delete button -->
+				<ion-col class="smallButton" style="max-width: 20px" size="1">
+					<ion-button (click)="this.fileInput.nativeElement.click()" fill="none">
+						<ion-icon slot="icon-only" name="attach-outline"></ion-icon>
+					</ion-button>
+				</ion-col>
+			</ion-row>
+		</ion-label>
+	</ion-item>
+
+	<!-- hidden input function for selecting files -->
+	<input
+		type="file"
+		#imageInput
+		multiple
+		accept="image/png,image/jpeg,application/pdf"
+		(change)="saveFile($event)"
+		[hidden]="true"
+	/>
+
+	<ion-button type="button" expand="block" (click)="this.fileInput.nativeElement.click()">
+		<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save
+	</ion-button>
+</ion-content>

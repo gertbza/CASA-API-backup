@@ -60,7 +60,7 @@
 							multiple="true"
 							placeholder="Select role"
 							[(ngModel)]="item.roleArray"
-							(ionChange)="roleChange($event.detail.value)"
+							(ionChange)="roleChange($any($event).detail.value)"
 						>
 							<ion-select-option *ngFor="let role of profileService.allUserRoles" [value]="role.id">{{
 								role.description

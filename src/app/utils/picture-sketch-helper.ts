@@ -1,12 +1,14 @@
-import { stringify } from 'querystring';
+import { GlobalsService } from '@services/globals.service';
+
 import { PopupHelper } from '@utils/popup-helper';
-import { NgxLoggerLevel, NGXLogger } from 'ngx-logger';
+import { NGXLogger } from 'ngx-logger';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
-import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
+import { Camera, CameraDirection, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
 import { imageObj } from '@components/image-display/image-display.component';
-import { NgxImageCompressService } from 'ngx-image-compress';
+
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
+import imageCompression from 'browser-image-compression';
 
 @Injectable({
 	providedIn: 'root',
@@ -15,7 +17,7 @@ export class PictureSketchHelper {
 	constructor(
 		public modalController: ModalController,
 		private popoverController: PopoverController,
-		private imageCompress: NgxImageCompressService,
+		private globalsService: GlobalsService,
 		private logger: NGXLogger,
 		private popupHelper: PopupHelper
 	) {}
@@ -23,8 +25,7 @@ export class PictureSketchHelper {
 	// brings up the camera to take a picture
 	// qualityOfImage must be a number between 1-100 and maxSize is the max size of the image in kB
 	async takePicture(qualityOfImage: number = 65, maxSize: number = 500000) {
-		const cameraPermissions = await Camera.checkPermissions();
-		if (cameraPermissions.camera === 'denied') {
+		if (navigator.permissions && (await Camera?.checkPermissions()).camera === 'denied') {
 			this.popupHelper.showToast(
 				'Camera permission denied. Please reset permission in your browser settings',
 				'danger'
@@ -34,6 +35,7 @@ export class PictureSketchHelper {
 			const image = await Camera.getPhoto({
 				quality: qualityOfImage,
 				allowEditing: true,
+				direction: CameraDirection.Rear,
 				width: 2048,
 				height: 2048,
 				resultType: CameraResultType.DataUrl,
@@ -41,7 +43,7 @@ export class PictureSketchHelper {
 			});
 
 			// check if image need to be compressed then return
-			return new imageObj(await this.checkIfFileNeedsCompress(image.dataUrl, maxSize));
+			return new imageObj(await this.checkIfImageNeedsCompressBase64(image.dataUrl, maxSize));
 		}
 	}
 
@@ -127,7 +129,7 @@ export class PictureSketchHelper {
 			// save the edited sketch
 
 			editedSketch = new imageObj(
-				await this.checkIfFileNeedsCompress(tempData.data.shift(), maxSize),
+				await this.checkIfImageNeedsCompressBase64(tempData.data.shift(), maxSize),
 				null,
 				false,
 				true
@@ -136,82 +138,60 @@ export class PictureSketchHelper {
 
 		// add the remain sketches to the end of the array
 		for (const item of tempData.data) {
-			newSketchArray.push(new imageObj(await this.checkIfFileNeedsCompress(item, maxSize), null, false, true));
+			newSketchArray.push(
+				new imageObj(await this.checkIfImageNeedsCompressBase64(item, maxSize), null, false, true)
+			);
 		}
 
 		return { editedSketch: editedSketch, newSketchArray: newSketchArray };
 	}
 
-	// this will compress the image
-	async checkIfFileNeedsCompress(imageBase64: string, maxSize: number) {
-		let compressedImage = '';
-		let tempImage = '';
-		let currentRatio = 75;
-		let currentQuality = (100 * maxSize) / this.imageCompress.byteCount(imageBase64);
+	//  this will compress the image
+	async checkIfImageNeedsCompressFile(
+		image: File,
+		maxSize: number = this.globalsService.maxFileSizeInBytes,
+		maxWidthOrHeight: number = 2048
+	): Promise<File> {
+		const options = {
+			maxSizeMB: maxSize / 1024 / 1024,
+			maxWidthOrHeight: maxWidthOrHeight,
+			useWebWorker: true,
+		};
 
 		try {
-			// check if file needs compression
-			if (this.imageCompress.byteCount(imageBase64) > maxSize) {
-				this.logger.log('Image needs compression. Image size: ', this.imageCompress.byteCount(imageBase64));
-				for (let i = 0; i < 17; i++) {
-					// used to keep quality between 1 and 100. i found about 80 might not compress much
-					if (currentQuality < 10) {
-						currentQuality = 10;
-					} else if (currentQuality > 80) {
-						currentQuality = 80;
-					}
-
-					this.logger.log(
-						`Size in bytes was in loop No.${i} (Beginning): `,
-						this.imageCompress.byteCount(imageBase64)
-					);
-					this.logger.log(
-						`Quality in loop No.${i} : `,
-						currentQuality,
-						` Ratio in loop No.${i} : `,
-						currentRatio
-					);
-
-					await this.imageCompress
-						.compressFile(imageBase64, 1, currentRatio, currentQuality)
-						.then((result) => {
-							tempImage = result;
-						});
-					this.logger.log(
-						`Size in bytes was in loop No.${i} (End): `,
-						this.imageCompress.byteCount(tempImage)
-					);
-
-					// check if image has been compressed enough
-					if (this.imageCompress.byteCount(tempImage) < maxSize) {
-						compressedImage = tempImage;
-						this.logger.log('Done compression:', this.imageCompress.byteCount(compressedImage));
-						return compressedImage;
-					}
-					// check if current Quality is equal to 1 and if the image is still bigger than the min size
-					else if (this.imageCompress.byteCount(tempImage) > maxSize && currentQuality === 1) {
-						break;
-					}
-					// reduce image quality
-					else {
-						currentQuality = currentQuality - 5;
-					}
-					if (i > 3) {
-						currentRatio = currentRatio - 5;
-					}
-				}
+			if (image.size >= maxSize) {
+				const compressedFile = await imageCompression(image, options);
+				image = new File([compressedFile], image.name, { type: image.type });
 			} else {
-				this.logger.log(
-					"Image doesn't need compression. Image size: ",
-					this.imageCompress.byteCount(imageBase64)
-				);
-				return imageBase64;
+				return image;
 			}
-
-			throw new Error('Failed to compress image');
 		} catch (error) {
 			this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
-			throw error;
+			this.logger.log('File compression error', error);
+		}
+	}
+
+	// this will compress the image
+	async checkIfImageNeedsCompressBase64(
+		image: string,
+		maxSize: number = this.globalsService.maxFileSizeInBytes,
+		maxWidthOrHeight: number = 2048
+	): Promise<string> {
+		const options = {
+			maxSizeMB: maxSize / 1024 / 1024,
+			maxWidthOrHeight: maxWidthOrHeight,
+			useWebWorker: true,
+		};
+
+		try {
+			if (image.length * (3 / 4) - 1 >= maxSize) {
+				let imageFile: File = await imageCompression.getFilefromDataUrl(image, 'tempImage');
+				const compressedFile = await imageCompression(imageFile, options);
+				return await imageCompression.getDataUrlFromFile(compressedFile);
+			} else return image;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
+			this.logger.log('File compression error', error);
 		}
 	}
 }
