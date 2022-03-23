@@ -19,18 +19,17 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-label position="floating" class="form-label">ID or Passport number</ion-label>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="email"
-								type="email"
+								formControlName="idPassport"
+								type="text"
 								(keyup.enter)="onLogin()"
+								placeholder="Enter ID/Passport number"
 							></ion-input>
-							<ng-container
-								*ngIf="!loginForm.controls.email.valid  && (loginForm.controls.email.touched || loginSubmitted)"
-							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+							<ng-container *ngIf="!loginForm.controls.idPassport.valid  && (loginForm.controls.idPassport.touched || loginSubmitted)">
+								<p class="invalid">Please enter a valid email address, min 6 characters and  max 13 characters</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
@@ -43,6 +42,7 @@
 								formControlName="password"
 								type="password"
 								(keyup.enter)="onLogin()"
+								placeholder="Enter password"
 							></ion-input>
 							<ng-container
 								*ngIf="!loginForm.controls.password.valid  && (loginForm.controls.password.touched || loginSubmitted)"
@@ -54,17 +54,22 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
-
+					<p><strong>Disclaimer:</strong></p> 
 					<!-- Save button -->
+					<div class="btns">
 					<ion-row>
 						<ion-col style="text-align: center">
 							<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>
 						</ion-col>
 					</ion-row>
-				</ion-grid>
-				<ion-button color="secondary" routerLink="/register">Register</ion-button>
+					<ion-button color="secondary" routerLink="/register">Register</ion-button>
 				<br />
 				<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
+
+				</div>
+				</ion-grid>
+				
+				
 				<br />
 			</ion-card>
 		</form>

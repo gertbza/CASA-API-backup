@@ -14,7 +14,7 @@ import { Location } from '@angular/common';
 })
 export class LoginPage implements OnInit {
 	credentials = {
-		email: '',
+		idPassport: '',
 		password: '',
 	};
 
@@ -39,12 +39,11 @@ export class LoginPage implements OnInit {
 		this.globals = this.globalService;
 
 		this.loginForm = this.formBuilder.group({
-			email: [
-				this.credentials.email,
+			idPassport: [
+				this.credentials.idPassport,
 				Validators.compose([
-					Validators.maxLength(50),
-					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
-					Validators.email,
+					Validators.maxLength(13), 
+					Validators.minLength(6), 
 					Validators.required,
 				]),
 			],
