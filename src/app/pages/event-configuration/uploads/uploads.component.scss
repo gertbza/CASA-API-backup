@@ -1,27 +1,35 @@
-// to use img as an icon
-.iconImg {
-	height: 20px;
-	width: 20px;
-	background-color: white;
-	position: absolute;
-	left: 50%;
-	top: 50%;
-	transform: translate(-50%, -50%);
-}
+.fileListWithButtons {
+	--inner-padding-end: 4px;
 
-// to use img as an icon
-.iconDelete {
-	position: absolute;
-	left: 50%;
-	top: 50%;
-	transform: translate(-50%, -50%);
-}
+	// first column
+	.firstColumn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		max-width: 20px;
+		img {
+			height: 20px;
+			width: 20px;
+			background-color: white;
+		}
+	}
 
-.smallButton {
-	padding: 0px;
+	.textColumn {
+		white-space: initial;
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+	}
 
-	ion-button {
-		--padding-end: 0px;
-		--padding-start: 0px;
+	.smallButtonColumn {
+		max-width: 20px;
+		padding: 0px;
+		ion-button {
+			--padding-end: 0px;
+			--padding-start: 0px;
+		}
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 }

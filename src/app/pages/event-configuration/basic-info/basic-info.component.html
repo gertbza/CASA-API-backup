@@ -184,28 +184,26 @@
 
 		<!-- show files available-->
 		<div *ngIf="this.fileList.length > 0">
-			<ion-item style="--inner-padding-end: 4px" *ngFor="let item of this.fileList">
+			<ion-item class="fileListWithButtons" *ngFor="let item of this.fileList">
 				<ion-label>
 					<ion-row>
-						<ion-col style="max-width: 20px" size="1">
+						<!-- first icon column -->
+						<ion-col class="firstColumn" size="1">
 							<img class="iconImg" size="large" [src]="item.icon" />
 						</ion-col>
-						<ion-col style="white-space: initial; display: flex; align-items: center; overflow: hidden">{{
-							item.name
-						}}</ion-col>
+						<!-- text column -->
+						<ion-col class="textColumn">
+							{{ item.name }}
+						</ion-col>
 						<!-- download button -->
-						<ion-col *ngIf="!item.disableButton" class="smallButton" style="max-width: 20px" size="1">
+						<ion-col *ngIf="!item.disableButton" class="smallButtonColumn" size="1">
 							<ion-button (click)="downloadFile(item)" fill="none">
 								<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 							</ion-button>
 						</ion-col>
 						<!-- delete button -->
-						<ion-col *ngIf="!item.disableButton" class="smallButton" style="max-width: 20px" size="1">
-							<ion-button
-								[disabled]="this.basicInfoForm.disabled"
-								(click)="deleteFile(item.name)"
-								fill="none"
-							>
+						<ion-col *ngIf="!item.disableButton" class="smallButtonColumn" size="1">
+							<ion-button (click)="deleteFile(item.name)" fill="none">
 								<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 							</ion-button>
 						</ion-col>

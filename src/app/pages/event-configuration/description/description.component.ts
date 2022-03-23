@@ -36,9 +36,11 @@ export class DescriptionComponent implements OnInit {
 			menubar: true,
 
 			toolbar_mode: 'scrolling',
+			// toolbar_mode: 'wrap',
 			// for custom mobile settings use the format below (https://www.tiny.cloud/docs/mobile/)
 			mobile: {
 				menubar: true,
+				toolbar: false,
 				// toolbar_mode: 'wrap',
 			},
 
