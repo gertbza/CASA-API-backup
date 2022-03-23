@@ -54,31 +54,31 @@ export class MessagesService {
 	// }
 
 	// old function To-Do remove this
-	async getDataFromApi(): Promise<any> {
-		// Display loading indicator while waiting for http request to complete
-		// await this.popup.showLoading('Loading ...');
+	// async getDataFromApi(): Promise<any> {
+	// 	// Display loading indicator while waiting for http request to complete
+	// 	// await this.popup.showLoading('Loading ...');
 
-		// Load the data
-		this.logger.log('TOKEN KEY FROM CONFIG DATA');
-		this.logger.log(this.globalsService.configData.tokenKey);
-		await this._api
-			.getMessages()
-			.then((response) => {
-				this.messagesFromAPI = response.messages;
-				this.logger.log(this.messagesFromAPI);
-				// this.logger.log('Cool');
-				this.convertMessagesObject(this.messagesFromAPI);
-				if (this.contactSelected) {
-					this.Messages = this.pipeFilter.transform(this.Messages, this.contactName, 'from_name,to_name');
-				}
-			})
-			.catch((err) => {
-				this.logger.log('COULD NOT GET MESSAGES');
-				this.logger.log(err);
-			});
+	// 	// Load the data
+	// 	this.logger.log('TOKEN KEY FROM CONFIG DATA');
+	// 	this.logger.log(this.globalsService.configData.tokenKey);
+	// 	await this._api
+	// 		.getMessages()
+	// 		.then((response) => {
+	// 			this.messagesFromAPI = response.messages;
+	// 			this.logger.log(this.messagesFromAPI);
+	// 			// this.logger.log('Cool');
+	// 			this.convertMessagesObject(this.messagesFromAPI);
+	// 			if (this.contactSelected) {
+	// 				this.Messages = this.pipeFilter.transform(this.Messages, this.contactName, 'from_name,to_name');
+	// 			}
+	// 		})
+	// 		.catch((err) => {
+	// 			this.logger.log('COULD NOT GET MESSAGES');
+	// 			this.logger.log(err);
+	// 		});
 
-		//this.api.getData('/dyn/messages')
-	}
+	// 	//this.api.getData('/dyn/messages')
+	// }
 
 	// true,any = new message load
 	// false,true = load next page

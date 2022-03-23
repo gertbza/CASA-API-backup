@@ -42,7 +42,11 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 			this.logger.debug('Http interceptor request received', request);
 
 			// Modify REQUEST if required
-			if (request.url.includes('casa-app.co.za') || request.url.includes('localhost')) {
+			if (
+				request.url.includes('casa-app.co.za') ||
+				request.url.includes('localhost') ||
+				request.url.includes('san-wa-dev-casa-api')
+			) {
 				this.headers = this.setHttpHeaders(request, next);
 				this.logger.debug('Http interceptor setHttpHeaders', this.headers);
 			} else {
