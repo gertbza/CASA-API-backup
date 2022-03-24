@@ -14,13 +14,9 @@
 				<ion-grid>
 					<ion-row>
 						<ion-col>
-							
-							<h6 style="color: rgb(43, 255, 0)">
-								<ion-icon style="color: black" name="information-circle"></ion-icon>
-								Please note that we do not currently take new registrations. You can complete the form
-								to register your email and we will notify you when we launch!
-							</h6>
-							<h4>Please enter the following information to create your account.</h4>
+							<app-info-blurb
+								text="Please enter the following information to create your account. Your ID/Passport is required for future login."
+							></app-info-blurb>
 						</ion-col>
 					</ion-row>
 					<ion-row>
@@ -79,10 +75,9 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<h6 style="color: rgb(43, 255, 0)">
-								<ion-icon style="color: black" name="information-circle"></ion-icon>
-								Mobile number or email address is required to receive your OTP(One Time Pin) to complete your registration
-							</h6> 
+							<app-info-blurb
+								text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
+							></app-info-blurb>
 						</ion-col>
 					</ion-row>
 					<ion-row>
@@ -112,7 +107,7 @@
 								formControlName="mobileNum"
 								type="text"
 								(keyup.enter)="onRegister()"
-								placeholder="Format +2783 456 7890"
+								placeholder="Format +27 83 456 7890"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
@@ -121,6 +116,12 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
+
+					<app-info-blurb
+						text="Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
+					special character"
+					></app-info-blurb>
+
 					<ion-row>
 						<ion-col>
 							<ion-label position="floating" class="form-label">Password</ion-label>
@@ -164,23 +165,23 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
-					<p style="color: grey">
-						Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
-						special character
+
+					<p>
+						<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
+						Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
+						please refer to our Privacy Page.
 					</p>
- 
-					<p><strong>Disclaimer:</strong></p> 
 
 					<!-- Save button -->
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
 							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Register</ion-button>
-						</ion-col> 
-					</ion-row >
+						</ion-col>
+					</ion-row>
 					<ion-row class="btns">
-						<ion-col style="text-align: center"> 
+						<ion-col style="text-align: center">
 							<ion-button color="primary" routerLink="/login">Return to login</ion-button>
-						</ion-col> 
+						</ion-col>
 					</ion-row>
 				</ion-grid>
 			</ion-card>

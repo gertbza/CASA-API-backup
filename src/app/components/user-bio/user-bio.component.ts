@@ -4,6 +4,7 @@ import { PopoverController } from '@ionic/angular';
 import { UserBio } from '@models/user-bio.model';
 import { GlobalsService } from '@services/globals.service';
 import { NGXLogger } from 'ngx-logger';
+import { NavigateService } from '@services/navigate.service';
 
 @Component({
   selector: 'app-user-bio',
@@ -21,6 +22,7 @@ export class UserBioComponent implements OnInit {
   constructor(
     private router: Router,
     private popoverController: PopoverController,
+    public navigateService: NavigateService,
     private logger: NGXLogger,
     private globalsService: GlobalsService
   ) {}
@@ -42,4 +44,8 @@ export class UserBioComponent implements OnInit {
   }
 
   async navigate() {}
+
+  closeModalDoNothing() {
+    this.popoverController.dismiss(null);
+  }
 }

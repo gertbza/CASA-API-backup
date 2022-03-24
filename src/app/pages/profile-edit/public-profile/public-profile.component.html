@@ -1,46 +1,46 @@
 <p class="ion-padding" style="color: var(--ion-color-danger); text-align: center; font-size: small">
-  This data is for your public profile and can be seen by anyone signed in to the app
+	This data is for your public profile and can be seen by anyone signed in to the app
 </p>
 <div id="profile-info">
-  <app-avatar
-    [userId]="userBio?.user?.id"
-    [firstName]="userBio?.user?.fname"
-    [lastName]="userBio?.user?.lname"
-    size="75"
-    [round]="true"
-  ></app-avatar>
-  <h3 id="profile-name">{{ userBio?.user?.fname }} {{ userBio?.user?.lname }}</h3>
+	<app-avatar
+		[userId]="userBio?.user?.id"
+		[firstName]="userBio?.user?.fname"
+		[lastName]="userBio?.user?.lname"
+		[size]="75"
+		[round]="true"
+	></app-avatar>
+	<h3 id="profile-name">{{ userBio?.user?.fname }} {{ userBio?.user?.lname }}</h3>
 </div>
 
 <ion-grid *ngIf="showCrop">
-  <div #cropContainer style="display: block; width: 200px; margin: 0 auto">
-    <image-cropper
-      [imageBase64]="cropImageInput"
-      [maintainAspectRatio]="true"
-      [aspectRatio]="1 / 1"
-      [resizeToWidth]="150"
-      [imageQuality]="45"
-      format="jpg"
-      (imageCropped)="imageCropped($event)"
-    >
-    </image-cropper>
-  </div>
-  <ion-row>
-    <ion-col>
-      <ion-button (click)="CancelCrop()" color="danger">
-        <ion-icon name="close-outline" slot="start"></ion-icon> CANCEL
-      </ion-button>
-    </ion-col>
-    <ion-col class="ion-text-right">
-      <ion-button (click)="SaveCrop()" color="success">
-        <ion-icon name="save-outline" slot="start"></ion-icon> SAVE
-      </ion-button>
-    </ion-col>
-  </ion-row>
+	<div #cropContainer style="display: block; width: 200px; margin: 0 auto">
+		<image-cropper
+			[imageBase64]="cropImageInput"
+			[maintainAspectRatio]="true"
+			[aspectRatio]="1 / 1"
+			[resizeToWidth]="150"
+			[imageQuality]="45"
+			format="jpeg"
+			(imageCropped)="imageCropped($event)"
+		>
+		</image-cropper>
+	</div>
+	<ion-row>
+		<ion-col>
+			<ion-button (click)="CancelCrop()" color="danger">
+				<ion-icon name="close-outline" slot="start"></ion-icon> CANCEL
+			</ion-button>
+		</ion-col>
+		<ion-col class="ion-text-right">
+			<ion-button (click)="SaveCrop()" color="success">
+				<ion-icon name="save-outline" slot="start"></ion-icon> SAVE
+			</ion-button>
+		</ion-col>
+	</ion-row>
 </ion-grid>
 
 <ion-button extend="block" color="primary" (click)="presentActionSheet()">
-  <ion-icon name="camera"></ion-icon>&nbsp;&nbsp;<ion-label> Upload Photo</ion-label>
+	<ion-icon name="camera"></ion-icon>&nbsp;&nbsp;<ion-label> Upload Photo</ion-label>
 </ion-button>
 
 <!-- <ion-button extend="block" color="primary" (click)="viewBio()">
@@ -48,38 +48,41 @@
 </ion-button> -->
 
 <ion-card class="ion-padding">
-  <ion-card-content>
-    <form [formGroup]="publicInfoForm">
-      <ion-item>
-        <ion-label position="floating">Tagline</ion-label>
-        <ion-textarea type="text" rows="4" formControlName="tagline"></ion-textarea>
-        <p *ngIf="!publicInfoForm?.controls?.tagline.valid && publicInfoForm?.controls?.tagline.dirty" class="invalid">
-          <ion-icon class="invalid-icon" name="alert-circle"></ion-icon>Alphanumeric, max 75 characters
-        </p>
-      </ion-item>
+	<ion-card-content>
+		<form [formGroup]="publicInfoForm">
+			<ion-item>
+				<ion-label position="floating">Tagline</ion-label>
+				<ion-textarea type="text" rows="4" formControlName="tagline"></ion-textarea>
+				<p
+					*ngIf="!publicInfoForm?.controls?.tagline.valid && publicInfoForm?.controls?.tagline.dirty"
+					class="invalid"
+				>
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>Alphanumeric, max 75 characters
+				</p>
+			</ion-item>
 
-      <ion-item>
-        <ion-label position="floating">Bio</ion-label>
-        <ion-textarea type="text" rows="10" formControlName="bio"></ion-textarea>
-        <p *ngIf="!publicInfoForm?.controls?.bio.valid && publicInfoForm?.controls?.bio.dirty" class="invalid">
-          <ion-icon class="invalid-icon" name="alert-circle"></ion-icon>Alphanumeric, max 300 characters
-        </p>
-      </ion-item>
+			<ion-item>
+				<ion-label position="floating">Bio</ion-label>
+				<ion-textarea type="text" rows="10" formControlName="bio"></ion-textarea>
+				<p *ngIf="!publicInfoForm?.controls?.bio.valid && publicInfoForm?.controls?.bio.dirty" class="invalid">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>Alphanumeric, max 300 characters
+				</p>
+			</ion-item>
 
-      <!-- Save button -->
-      <ion-button
-        [disabled]="!publicInfoForm?.valid"
-        type="submit"
-        extend="block"
-        color="primary"
-        style="margin: 20px 5px"
-        (click)="saveBio()"
-      >
-        <ion-icon name="save"></ion-icon>&nbsp;&nbsp;<ion-label>Save</ion-label>
-      </ion-button>
-      <!-- <ion-button [disabled]="!publicInfoForm?.valid" color="primary" style="margin: 20px 0px;" (click)="saveBio()">Save</ion-button> -->
-    </form>
-  </ion-card-content>
+			<!-- Save button -->
+			<ion-button
+				[disabled]="!publicInfoForm?.valid"
+				type="submit"
+				extend="block"
+				color="primary"
+				style="margin: 20px 5px"
+				(click)="saveBio()"
+			>
+				<ion-icon name="save"></ion-icon>&nbsp;&nbsp;<ion-label>Save</ion-label>
+			</ion-button>
+			<!-- <ion-button [disabled]="!publicInfoForm?.valid" color="primary" style="margin: 20px 0px;" (click)="saveBio()">Save</ion-button> -->
+		</form>
+	</ion-card-content>
 
-  <input type="file" #imageChooser (change)="onChooseFile($event)" [hidden]="true" />
+	<input type="file" #imageChooser (change)="onChooseFile($event)" [hidden]="true" />
 </ion-card>

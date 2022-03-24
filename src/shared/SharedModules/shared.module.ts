@@ -26,7 +26,6 @@ import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popo
 
 import { SimpleFilterPipe } from 'app/pipes/simple-filter.pipe';
 import { HighlightPipe } from 'app/pipes/highlight.pipe';
-import { EditorModule } from '@tinymce/tinymce-angular';
 import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { ButtonRowComponent } from '@components/button-row/button-row.component';
 
@@ -37,6 +36,7 @@ import { CodeScannerComponent } from '@components/code-scanner/code-scanner.comp
 import { BarcodeScannerLivestreamModule } from 'ngx-barcode-scanner';
 import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
+import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 
 @NgModule({
 	declarations: [
@@ -78,6 +78,7 @@ import { CartPopoverComponent } from '@components/cart-popover/cart-popover.comp
 		AgmCoreModule,
 		EditorModule,
 		BarcodeScannerLivestreamModule,
+		EditorModule,
 	],
 	exports: [
 		ToolbarComponent,
@@ -104,7 +105,7 @@ import { CartPopoverComponent } from '@components/cart-popover/cart-popover.comp
 		PopoverComponent,
 	],
 	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent],
-	providers: [],
+	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }],
 	// providers: [StorageService],
 })
 export class SharedModule {}

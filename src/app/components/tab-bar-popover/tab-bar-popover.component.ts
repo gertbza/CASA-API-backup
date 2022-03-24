@@ -17,11 +17,12 @@ export class TabBarPopoverComponent implements OnInit {
 		this.globals = this.globService;
 	}
 
-	ngOnInit() {
-		// this.popOverList = this.globals.tabMenu.slice(5, this.globals.tabMenu.length);
-	}
+	ngOnInit() {}
 
 	goTo(path) {
+		//Check to see if path is full path or just the end
+		if (path.includes("app/tabs")) path = path.slice(9, path.length)
+
 		this.router.navigate(['app/tabs/' + path]);
 		this.popCtrl.dismiss();
 	}

@@ -15,7 +15,7 @@
 				<div
 					*ngFor="
 						let d of messageService.Messages
-							| simpleFilter: searchText:'timeStamp,text,from_name,to_name, messageType_type'
+							| simpleFilter: searchText:'timeStamp,text,from_name,to_name,messageType_type'
 					"
 				>
 					<ng-container *ngIf="d?.messageType_type === 'mes'">
@@ -32,9 +32,17 @@
 							></app-avatar>
 
 							<ion-label style="text-align: right" text-wrap>
-								<p class="from-to" [innerHTML]="d?.from_name + ' -> ' + d?.to_name"></p>
-								<p class="date" [innerHTML]="d?.timeStamp"></p>
-								<p [innerHTML]="d?.text"></p>
+								<p
+									class="from-to"
+									[innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"
+								></p>
+								<p
+									class="date"
+									[innerHTML]="
+										d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
+									"
+								></p>
+								<p [innerHTML]="d?.text | highlight: searchText"></p>
 							</ion-label>
 
 							<ion-icon
@@ -58,9 +66,17 @@
 							></app-avatar>
 
 							<ion-label text-wrap>
-								<p class="from-to" [innerHTML]="d?.from_name + ' -> ' + d?.to_name"></p>
-								<p class="date" [innerHTML]="d?.timeStamp"></p>
-								<p [innerHTML]="d?.text"></p>
+								<p
+									class="from-to"
+									[innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"
+								></p>
+								<p
+									class="date"
+									[innerHTML]="
+										d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
+									"
+								></p>
+								<p [innerHTML]="d?.text | highlight: searchText"></p>
 							</ion-label>
 							<ion-icon
 								*ngIf="!d?.from_systemUser"
@@ -73,14 +89,19 @@
 
 					<!-- ADVERTS -->
 					<ion-card class="advert" *ngIf="d?.messageType_type === 'ads'">
-						<p [innerHTML]="d?.text"></p>
+						<p [innerHTML]="d?.text | highlight: searchText"></p>
 					</ion-card>
 
 					<!-- SYSTEM MESSAGES  -->
 					<ion-card class="system" *ngIf="d?.messageType_type === 'sys'">
-						<p class="date" [innerHTML]="d?.timeStamp"></p>
+						<p
+							class="date"
+							[innerHTML]="
+								d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
+							"
+						></p>
 						<!--| date: 'dd MMM yyyy HH:mm:ss'-->
-						<p [innerHTML]="d?.text"></p>
+						<p [innerHTML]="d?.text | highlight: searchText"></p>
 					</ion-card>
 				</div>
 
