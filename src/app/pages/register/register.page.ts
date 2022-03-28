@@ -101,6 +101,13 @@ export class RegisterPage implements OnInit {
 					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
 				]),
+			], 
+			councilRegNum: [
+				this.newUser.councilRegNum,
+				Validators.compose([
+					Validators.maxLength(50),  
+					Validators.required,
+				]),
 			],
 		});
 	}

@@ -73,6 +73,23 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
+
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Council registration number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="councilRegNum"
+								type="text"
+								(keyup.enter)="onRegister()"
+								placeholder="Enter registration number"
+							></ion-input>
+							<ng-container *ngIf="!registerForm.controls.councilRegNum.valid  && (registerForm.controls.councilRegNum.touched || submitted)">
+								<p class="invalid">Council registration number is required</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
 					<ion-row>
 						<ion-col>
 							<app-info-blurb
