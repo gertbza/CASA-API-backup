@@ -127,9 +127,9 @@
 								placeholder="Format +27 83 456 7890"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
+								*ngIf="!isTelValid  && (registerForm.controls.mobileNum.touched || submitted)"
 							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+								<p class="invalid">Please enter a valid mobile number</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>

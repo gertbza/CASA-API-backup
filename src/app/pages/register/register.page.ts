@@ -8,6 +8,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NGXLogger } from 'ngx-logger';
 import { AuthService } from '@services/auth.service';
+import parsePhoneNumber from 'libphonenumber-js'
 
 @Component({
 	selector: 'app-register',
@@ -22,6 +23,7 @@ export class RegisterPage implements OnInit {
 	newUser = new NewUserObj();
 
 	showPinEntry: Boolean = false;
+	isTelValid:boolean = true;
 
 	// TODO - Split messages and users services
 
@@ -39,7 +41,7 @@ export class RegisterPage implements OnInit {
 		this.users = this.restService;
 	}
 
-	ngOnInit() {
+	ngOnInit() { 
 		this.showPinEntry = false;
 
 		this.registerForm = this.formBuilder.group({
@@ -88,9 +90,8 @@ export class RegisterPage implements OnInit {
 			mobileNum: [
 				this.newUser.mobileNum,
 				Validators.compose([
-					Validators.maxLength(13),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
-					Validators.required,
+					Validators.maxLength(13), 
+					Validators.required
 				]),
 			], 
 			password2: [
@@ -110,6 +111,9 @@ export class RegisterPage implements OnInit {
 				]),
 			],
 		});
+ 
+		this.checkValue()
+
 	}
 
 	onRegister() {
@@ -119,5 +123,21 @@ export class RegisterPage implements OnInit {
 		this.newUser.roles = ['agent']; // TODO - get roles from database and return id, not name
 
 		this.authService.signup(this.newUser);
+	}
+
+	validatePhone():boolean{
+		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA'); 
+		if(!phoneNumber.isValid())
+		return false;
+
+		return true;
+	}
+
+	checkValue(){
+		this.registerForm.valueChanges.subscribe(regData=>{ 
+			if(regData.mobileNum.length >9){
+				this.isTelValid = this.validatePhone(); 
+			}
+		})
 	}
 }
