@@ -21,9 +21,13 @@
 			>
 			
 
-				<ion-item *ngIf="event.flag?.status === 'Completed'">
+				<ion-item *ngIf="event.flag?.status === 'Completed'"
+					
+					>
 					<!-- status ribbon -->
-					<div *ngIf="event?.flag?.status" class="corner-ribbon">
+					<div *ngIf="event?.flag?.status" class="corner-ribbon"
+						routerLink="/app/tabs/events/event-detail"
+						[state]="{ eventId: event.id }">
 						<p
 							[innerHTML]="event?.flag?.status | highlight:searchTextPAST"
 							[ngStyle]="{ background: event.flag.html_colour }"
@@ -31,15 +35,20 @@
 					</div>
 
 					<ion-grid class="listGridWithIcons">
-						<!-- Event Name -->
-						<ion-row>
+						<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+						<ion-row 
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
+
 							<ion-col style="padding: 0px" size="8">
 								<h3 [innerHTML]="event?.event_name | highlight:searchTextPAST"></h3>
 							</ion-col>
 						</ion-row>
 					
 						<!-- Event Date -->
-						<ion-row class="rowWithIcon">
+						<ion-row class="rowWithIcon"
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
 							<ion-col size="1">
 								<ion-icon name="calendar-outline"></ion-icon>
 							</ion-col>
@@ -51,7 +60,9 @@
 						</ion-row>
 					
 						<!-- Meeting ID -->
-						<ion-row class="rowWithIcon">
+						<ion-row class="rowWithIcon"
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
 							<ion-col size="1">
 								<ion-icon name="alert-circle-outline"></ion-icon>
 							</ion-col>
@@ -63,7 +74,9 @@
 						</ion-row>
 					
 						<!-- Max Attendance -->
-						<ion-row class="rowWithIcon">
+						<ion-row class="rowWithIcon"
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
 							<ion-col size="1">
 								<ion-icon name="people-outline"></ion-icon>
 							</ion-col>
@@ -77,13 +90,13 @@
 						<!-- RSVP Code -->
 						<ion-row class="rowWithIcon">
 							<ion-col size="1">
-								<ion-icon name="checkmark-circle-outline"></ion-icon>
+								<ion-icon name="headset-outline"></ion-icon>
 							</ion-col>
 							<ion-col size="11">
-								<span>
+								<!-- <span>
 									<span [innerHTML]="'RSVP code: '+ event.RSVP_code | highlight:searchTextPAST"></span>
-									<!-- <strong>&nbsp;items</strong> -->
-								</span>
+								</span> -->
+								<a [href]="event.meeting_link" class="underline">Meeting link</a>
 							</ion-col>
 						</ion-row>
 					
@@ -110,9 +123,12 @@
 			>
 				
 
-				<ion-item *ngIf="event.flag?.status !== 'Completed'">
+				<ion-item *ngIf="event.flag?.status !== 'Completed'" 
+					>
 					<!-- status ribbon -->
-					<div *ngIf="event?.flag?.status" class="corner-ribbon">
+					<div *ngIf="event?.flag?.status" class="corner-ribbon"
+						routerLink="/app/tabs/events/event-detail"
+						[state]="{ eventId: event.id }">
 						<p
 							[innerHTML]="event?.flag?.status | highlight:searchTextPLANNED"
 							[ngStyle]="{ background: event.flag.html_colour }"
@@ -120,15 +136,22 @@
 					</div>
 
 					<ion-grid class="listGridWithIcons">
-						<!-- Event Name -->
-						<ion-row>
+						<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+						<ion-row
+							
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
+
 							<ion-col style="padding: 0px" size="8">
 								<h3 [innerHTML]="event?.event_name | highlight:searchTextPLANNED"></h3>
 							</ion-col>
 						</ion-row>
 					
 						<!-- Event Date -->
-						<ion-row class="rowWithIcon">
+						<ion-row class="rowWithIcon"
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
+
 							<ion-col size="1">
 								<ion-icon name="calendar-outline"></ion-icon>
 							</ion-col>
@@ -140,7 +163,10 @@
 						</ion-row>
 					
 						<!-- Meeting ID -->
-						<ion-row class="rowWithIcon">
+						<ion-row class="rowWithIcon"
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
+
 							<ion-col size="1">
 								<ion-icon name="alert-circle-outline"></ion-icon>
 							</ion-col>
@@ -152,7 +178,10 @@
 						</ion-row>
 					
 						<!-- Max Attendance -->
-						<ion-row class="rowWithIcon">
+						<ion-row class="rowWithIcon"
+							routerLink="/app/tabs/events/event-detail"
+							[state]="{ eventId: event.id }">
+
 							<ion-col size="1">
 								<ion-icon name="people-outline"></ion-icon>
 							</ion-col>
@@ -169,10 +198,11 @@
 								<ion-icon name="checkmark-circle-outline"></ion-icon>
 							</ion-col>
 							<ion-col size="11">
-								<span>
+								<!-- <span>
 									<span [innerHTML]="'RSVP code: '+ event.RSVP_code | highlight:searchTextPLANNED"></span>
-									<!-- <strong>&nbsp;items</strong> -->
-								</span>
+									
+								</span> -->
+								<a [href]="event.meeting_link" class="underline">Meeting link</a>
 							</ion-col>
 						</ion-row>
 					

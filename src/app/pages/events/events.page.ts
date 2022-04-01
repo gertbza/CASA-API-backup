@@ -18,10 +18,11 @@ export class EventsPage implements OnInit {
 
   public exampleSearch = [
     {
+	  id: 0,
       event_name: "Lekker 123",
       date: "8 Sept 2022",
       meeting_id: 0,
-      RSVP_code: 112,
+      meeting_link: 'TODO: HYPER LINK',
       flag: {
         id: 0,
         status: "Completed",
@@ -30,10 +31,11 @@ export class EventsPage implements OnInit {
     },    
     
     {
+	  id: 1,
       event_name: "Lekker 456",
       date: "8 Sept 2022",
       meeting_id: 0,
-      RSVP_code: 112,
+      meeting_link: 'https://ionicframework.com/docs/api/router-link',
       flag: {
         id: 0,
         status: "Planning",
@@ -46,15 +48,15 @@ export class EventsPage implements OnInit {
 		{
 			id: 'RSVP',
 			icon: 'reader-outline',
-			name: 'Register <br />RSVP',
+			name: 'Register <br />/RSVP',
 			authIndex: '',
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},		
     {
-			id: 'Authenticator',
+			id: 'Attendance',
 			icon: 'barcode-outline',
-			name: 'Authenticator',
+			name: 'Attendance',
 			authIndex: '',
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
@@ -62,7 +64,7 @@ export class EventsPage implements OnInit {
 		{
 			id: 'AttendanceDownload',
 			icon: 'download-outline',
-			name: 'Attendance <br />Download',
+			name: 'Material <br />Download',
 			authIndex: '',
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
@@ -75,40 +77,48 @@ export class EventsPage implements OnInit {
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
-		{
-			id: 'Certificate 1',
-			icon: 'folder-outline',
-			name: 'CPD <br />Certificate',
-			authIndex: '',
-			routerLink: 'app/tabs/messages',
-			excludedStatues: [],
-		},
-		{
-			id: 'Certificate 2',
-			icon: 'folder-outline',
-			name: 'CPD <br />Certificate',
-			authIndex: '',
-			routerLink: 'app/tabs/messages',
-			excludedStatues: [],
-		},
+		// {
+		// 	id: 'Certificate 1',
+		// 	icon: 'folder-outline',
+		// 	name: 'CPD <br />Certificate',
+		// 	authIndex: '',
+		// 	routerLink: 'app/tabs/messages',
+		// 	excludedStatues: [],
+		// },
+		// {
+		// 	id: 'Certificate 2',
+		// 	icon: 'folder-outline',
+		// 	name: 'CPD <br />Certificate',
+		// 	authIndex: '',
+		// 	routerLink: 'app/tabs/messages',
+		// 	excludedStatues: [],
+		// },
 	];
 
-  constructor(
+  	constructor(
 		private datePipe: DatePipe,
 		private router: Router,
 		public logger: NGXLogger,
 		private popupHelper: PopupHelper
 	) {}
 
-  ngOnInit() {
-  }
+ 	ngOnInit() {
+ 	}
 
-  buttonRowClick(ev, stateData) {
+	buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});
 		}
+ 	}
+
+	eventClick(ev) {
+		this.logger.log('MARK EVENT', ev);
+		this.logger.log('MARK EVENT', ev.target);
+		this.logger.log('MARK EVENT', ev);
 	}
+
+
 
 }

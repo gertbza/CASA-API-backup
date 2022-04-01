@@ -23,10 +23,13 @@ import { PublicProfileComponent } from '@pages/profile-edit/public-profile/publi
 import { DecodeHtmlStringPipe } from 'app/pipes/decode-html-string.pipe';
 import { AvatarComponent } from '@components/avatar/avatar.component';
 import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
+import { EventDetailComponent } from '@pages/events/event-detail/event-detail.component';
+
 
 import { SimpleFilterPipe } from 'app/pipes/simple-filter.pipe';
 import { HighlightPipe } from 'app/pipes/highlight.pipe';
 import { EditorModule } from '@tinymce/tinymce-angular';
+
 import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { ButtonRowComponent } from '@components/button-row/button-row.component';
 
@@ -64,6 +67,7 @@ import { CartPopoverComponent } from '@components/cart-popover/cart-popover.comp
 		InfoBlurbComponent,
 		CartPopoverComponent,
 		PopoverComponent,
+		EventDetailComponent
 	],
 	imports: [
 		CommonModule,
@@ -103,7 +107,7 @@ import { CartPopoverComponent } from '@components/cart-popover/cart-popover.comp
 		CartPopoverComponent,
 		PopoverComponent,
 	],
-	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent],
+	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent, EventDetailComponent],
 	providers: [],
 	// providers: [StorageService],
 })

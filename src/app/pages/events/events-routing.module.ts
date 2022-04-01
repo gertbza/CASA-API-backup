@@ -1,13 +1,18 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-
+import { EventDetailComponent } from '@pages/events/event-detail/event-detail.component';
 import { EventsPage } from './events.page';
 
 const routes: Routes = [
   {
     path: '',
     component: EventsPage
+  },
+  {
+    path: 'event-detail',
+    component: EventDetailComponent,
   }
+
 ];
 
 @NgModule({

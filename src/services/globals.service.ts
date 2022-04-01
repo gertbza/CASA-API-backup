@@ -66,6 +66,14 @@ export class GlobalsService {
 			visible: true,
 			index: 3,
 			allowed: true,
+		},		
+		{
+			title: 'Event Detail',
+			url: 'app/tabs/events/event-detail',
+			icon: 'calendar-outline',
+			visible: false,
+			index: 31,
+			allowed: true,
 		},
 		{
 			title: 'Store',
