@@ -12,6 +12,9 @@
 		</super-tab-button>
 		<super-tab-button>
 			<ion-label color="dark"> Uploads </ion-label>
+		</super-tab-button>		
+		<super-tab-button>
+			<ion-label color="dark"> CPD </ion-label>
 		</super-tab-button>
 	</super-tabs-toolbar>
 
@@ -24,6 +27,9 @@
 		</super-tab>
 		<super-tab>
 			<app-uploads [reloadPageData]="reloadPageData"></app-uploads>
+		</super-tab>
+		<super-tab>
+			<app-cpd [reloadPageData]="reloadPageData"></app-cpd>
 		</super-tab>
 	</super-tabs-container>
 </super-tabs>
