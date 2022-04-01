@@ -24,12 +24,11 @@ export class buttonRowObj {
 })
 export class ButtonRowComponent implements OnInit {
 	@Input() buttonArray: Array<buttonRowObj>;
-	@Input() index: object = null;
+	@Input() index: number = null;
 	@Input() currentStatues: string = '';
 	@Input() disableButtonById: Array<any> = [];
 
 	@Output() iconClick: EventEmitter<any> = new EventEmitter();
-
 
 	public popover: any;
 
@@ -83,7 +82,6 @@ export class ButtonRowComponent implements OnInit {
 			cssClass: 'tab-popover-class',
 			// keyboardClose: false,
 			// animated: true,
-			
 		});
 		//const popover = await this.popoverController.create(PopoverPage)
 		return this.popover.present();

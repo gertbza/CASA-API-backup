@@ -26,9 +26,9 @@ export class GlobalsService {
 	// Set base URL for API access
 	baseUrl: string = environment.baseUrl;
 	stockApiUrl: string = environment.stockApiUrl;
-	//   //Station Settings Variables
-	//   public numPumps: number = 4; //Number of pumps at stations
-	//   public numDips: number = 4; //Number of tanks at stations
+
+	// max file size for uploading images
+	maxFileSizeInBytes = 500000;
 
 	//Variables used for routing - previousUrl is set in app.component.ts using a subscription to router.events
 	public previousUrl = new BehaviorSubject(this.defaultUrl);
@@ -73,6 +73,15 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: false,
 			index: 31,
+			allowed: true,
+		},
+
+		{
+			title: 'Event configuration',
+			url: 'app/tabs/event-configuration',
+			icon: 'calendar-outline',
+			visible: false,
+			index: 20,
 			allowed: true,
 		},
 		{
@@ -203,6 +212,7 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			index: 3,
 		},
+
 		{
 			title: 'Store',
 			url: 'store',
@@ -254,8 +264,8 @@ export class GlobalsService {
 		tokenKey: '',
 
 		// Version information
-		appVersion: '0.0.1a',
-		versionDate: '2022-03-06',
+		appVersion: '0.0.2',
+		versionDate: '2022-03-23',
 
 		// Copyright information
 		companyName: 'SmartMob',

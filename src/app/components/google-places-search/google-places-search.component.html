@@ -1,10 +1,12 @@
 <input
-	class="input input-padding"
-	type="text"
-	placeholder="Please enter address"
-	[readonly]="readOnly"
 	#addresstext
+	class="input"
+	type="text"
+	[placeholder]="'Please enter addr' + '\u0435' + 'ss'"
+	[readonly]="readOnly"
 	(ngModelChange)="this.onValueInParentComponentChanged.emit($event)"
 	[ngModel]="valueInParentComponent"
+	(blur)="loseFocus()"
+	autocomplete="off"
+	name="”notASearchField”"
 />
-<!-- class="native-input sc-ion-input-md" -->

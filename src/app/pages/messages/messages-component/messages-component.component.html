@@ -32,11 +32,16 @@
 							></app-avatar>
 
 							<ion-label style="text-align: right" text-wrap>
-								<p class="from-to" [innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"></p>
 								<p
-								class="date"
-								[innerHTML]="d?.timeStamp | date: 'yyyy-MM-dd HH:mm' | highlight: searchText"
-							></p>
+									class="from-to"
+									[innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"
+								></p>
+								<p
+									class="date"
+									[innerHTML]="
+										d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
+									"
+								></p>
 								<p [innerHTML]="d?.text | highlight: searchText"></p>
 							</ion-label>
 
@@ -61,10 +66,15 @@
 							></app-avatar>
 
 							<ion-label text-wrap>
-								<p class="from-to" [innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"></p>
+								<p
+									class="from-to"
+									[innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"
+								></p>
 								<p
 									class="date"
-									[innerHTML]="d?.timeStamp | date: 'yyyy-MM-dd HH:mm' | highlight: searchText"
+									[innerHTML]="
+										d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
+									"
 								></p>
 								<p [innerHTML]="d?.text | highlight: searchText"></p>
 							</ion-label>
@@ -86,7 +96,9 @@
 					<ion-card class="system" *ngIf="d?.messageType_type === 'sys'">
 						<p
 							class="date"
-							[innerHTML]="d?.timeStamp | date: 'yyyy-MM-dd HH:mm' | highlight: searchText"
+							[innerHTML]="
+								d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
+							"
 						></p>
 						<!--| date: 'dd MMM yyyy HH:mm:ss'-->
 						<p [innerHTML]="d?.text | highlight: searchText"></p>

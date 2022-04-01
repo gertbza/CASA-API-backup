@@ -27,6 +27,13 @@ const routes: Routes = [
 			//     loadChildren: () => import('../events/event-detail/event-detail.module').then( m => m.EventDetailPageModule)
 			// },
 			{
+				path: 'event-configuration',
+				loadChildren: () =>
+					import('../event-configuration/event-configuration.module').then(
+						(m) => m.EventConfigurationPageModule
+					),
+			},
+			{
 				path: 'store',
 				loadChildren: () => import('../store/store.module').then((m) => m.StorePageModule),
 			},

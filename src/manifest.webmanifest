@@ -1,8 +1,8 @@
 {
   "name": "CASA",
   "short_name": "CASA",
-  "theme_color": "#01344C",
-  "background_color": "#657F59",
+  "theme_color": "#004781",
+  "background_color": "#ffffff",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

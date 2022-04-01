@@ -14,11 +14,9 @@
 				<ion-grid>
 					<ion-row>
 						<ion-col>
-							<h6 style="color: orangered">
-								Please note that we do not currently take new registrations. You can complete the form
-								to register your email and we will notify you when we launch!
-							</h6>
-							<h4>Please enter the following information to create your account.</h4>
+							<app-info-blurb
+								text="Please enter the following information to create your account. Your ID/Passport is required for future login."
+							></app-info-blurb>
 						</ion-col>
 					</ion-row>
 					<ion-row>
@@ -30,6 +28,7 @@
 								formControlName="fname"
 								type="text"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter first name"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.fname.valid  && (registerForm.controls.fname.touched || submitted)"
@@ -47,6 +46,7 @@
 								formControlName="lname"
 								type="text"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter last name"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.lname.valid  && (registerForm.controls.lname.touched || submitted)"
@@ -57,13 +57,39 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-label position="floating" class="form-label">ID or Passport number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="idPassport"
+								type="text"
+								(keyup.enter)="onRegister()"
+								placeholder="Enter ID/Passport number"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.idPassport.valid  && (registerForm.controls.idPassport.touched || submitted)"
+							>
+								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<app-info-blurb
+								text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
+							></app-info-blurb>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">E-mail address</ion-label>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="email"
 								type="email"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter email address"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.email.valid  && (registerForm.controls.email.touched || submitted)"
@@ -74,6 +100,30 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
+							<ion-label position="floating" class="form-label">Mobile number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="mobileNum"
+								type="text"
+								(keyup.enter)="onRegister()"
+								placeholder="Format +27 83 456 7890"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
+							>
+								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+
+					<app-info-blurb
+						text="Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
+					special character"
+					></app-info-blurb>
+
+					<ion-row>
+						<ion-col>
 							<ion-label position="floating" class="form-label">Password</ion-label>
 							<ion-input
 								class="form-input"
@@ -81,6 +131,7 @@
 								formControlName="password"
 								type="password"
 								(keyup.enter)="onRegister()"
+								placeholder="Enter password"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.password.valid  && (registerForm.controls.password.touched || submitted)"
@@ -92,23 +143,52 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
-					<p style="color: grey">
-						Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
-						special character
+
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Re-enter Password</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="password2"
+								type="password2"
+								(keyup.enter)="onRegister()"
+								placeholder="Re enter password"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.password2.valid  && (registerForm.controls.password2.touched || submitted)"
+							>
+								<p class="invalid">
+									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									character
+								</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+
+					<p>
+						<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
+						Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
+						please refer to our Privacy Page.
 					</p>
 
 					<!-- Save button -->
-					<ion-row>
+					<ion-row class="btns">
 						<ion-col style="text-align: center">
-							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Submit</ion-button>
+							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Register</ion-button>
+						</ion-col>
+					</ion-row>
+					<ion-row class="btns">
+						<ion-col style="text-align: center">
+							<ion-button color="primary" routerLink="/login">Return to login</ion-button>
 						</ion-col>
 					</ion-row>
 				</ion-grid>
 			</ion-card>
 		</form>
 
-		<ion-card style="margin: 20px auto; padding: 20px 10px">
+		<!-- <ion-card style="margin: 20px auto; padding: 20px 10px">
 			<ion-button color="primary" routerLink="/login">Return to login</ion-button>
-		</ion-card>
+		</ion-card> -->
 	</div>
 </ion-content>

@@ -113,6 +113,16 @@
 				</ion-item>
 				
 			</div>
+			<!-- FAB button to add a new event -->
+			<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+				<ion-fab-button
+					color="primary"
+					routerLink="/app/tabs/event-configuration"
+					[state]=" { anewEvent: true,loadPage:true } "
+				>
+					<ion-icon name="add"></ion-icon>
+				</ion-fab-button>
+			</ion-fab>
             </super-tab>
 
             <super-tab>
@@ -134,6 +144,16 @@
 							[ngStyle]="{ background: event.flag.html_colour }"
 						></p>
 					</div>
+					<!-- FAB button to add a new event
+					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+						<ion-fab-button
+							color="primary"
+							routerLink="/app/tabs/event-configuration"
+							[state]=" { anewEvent: true,loadPage:true } "
+						>
+							<ion-icon name="add"></ion-icon>
+						</ion-fab-button>
+					</ion-fab> -->
 
 					<ion-grid class="listGridWithIcons">
 						<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
@@ -214,12 +234,22 @@
 								receivingDetails:event,
 								loadPage: true
 						})"
-						></app-button-row>
-					</ion-grid>
-				</ion-item>
+								></app-button-row>
+							</ion-grid>
+						</ion-item>
+					</div>
+					<!-- FAB button to add a new event -->
+					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+						<ion-fab-button
+							color="primary"
+							routerLink="/app/tabs/event-configuration"
+							[state]=" { anewEvent: true,loadPage:true } "
+						>
+							<ion-icon name="add"></ion-icon>
+						</ion-fab-button>
+					</ion-fab>
 				
-			</div>
-            </super-tab>
-        </super-tabs-container>
-    </super-tabs>
+			</super-tab>
+		</super-tabs-container>
+	</super-tabs>
 </ion-content>

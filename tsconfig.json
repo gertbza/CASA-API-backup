@@ -1,38 +1,34 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "skipLibCheck": true,
-    "baseUrl": "src",
-    "paths": {
-      "@components/*": ["app/components/*"],
-      "@guards/*": ["app/guards/*"],
-      "@modals/*": ["app/modals/*"],
-      "@models/*": ["app/models/*"],
-      "@pages/*": ["app/pages/*"],
-      "@utils/*": ["app/utils/*"],
-      "@assets/*": ["assets/*"],
-      "@services/*": ["services/*"],
-      "@shared/*": ["shared/*"],
-    },
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "module": "esnext",
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "importHelpers": true,
-    "target": "es2015",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2018",
-      "dom"
-    ]
-  },
-  "angularCompilerOptions": {
-    "fullTemplateTypeCheck": true,
-    "strictInjectionParameters": true
-  }
+	"compileOnSave": false,
+	"compilerOptions": {
+		"skipLibCheck": true,
+		"baseUrl": "src",
+		"paths": {
+			"@components/*": ["app/components/*"],
+			"@guards/*": ["app/guards/*"],
+			"@modals/*": ["app/modals/*"],
+			"@models/*": ["app/models/*"],
+			"@pages/*": ["app/pages/*"],
+			"@utils/*": ["app/utils/*"],
+			"@assets/*": ["assets/*"],
+			"@services/*": ["services/*"],
+			"@shared/*": ["shared/*"]
+		},
+		"outDir": "./dist/out-tsc",
+		"sourceMap": true,
+		"declaration": false,
+		"module": "esnext",
+		"moduleResolution": "node",
+		"emitDecoratorMetadata": true,
+		"experimentalDecorators": true,
+		"importHelpers": true,
+		"target": "es2015",
+		"typeRoots": ["node_modules/@types"],
+		"lib": ["es2018", "dom"]
+	},
+	"angularCompilerOptions": {
+		// "fullTemplateTypeCheck": true,
+		"strictTemplates": true,
+		"strictInjectionParameters": true
+	}
 }

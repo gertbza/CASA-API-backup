@@ -77,6 +77,31 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				]),
 			],
+			idPassport: [
+				this.newUser.idPassport,
+				Validators.compose([
+					Validators.maxLength(13),
+					Validators.pattern('[a-zA-Z0-9 -]*'),
+					Validators.required,
+				]),
+			], 
+			mobileNum: [
+				this.newUser.mobileNum,
+				Validators.compose([
+					Validators.maxLength(13),
+					Validators.pattern('[a-zA-Z0-9 -]*'),
+					Validators.required,
+				]),
+			], 
+			password2: [
+				this.newUser.password2,
+				Validators.compose([
+					Validators.maxLength(20),
+					Validators.minLength(8),
+					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
+					Validators.required,
+				]),
+			],
 		});
 	}
 
