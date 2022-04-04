@@ -3,6 +3,7 @@ import { congressList, contactList, EventService } from '@services/event.service
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
+import { GlobalsService } from '@services/globals.service';
 
 interface fileType {
 	file?: File;
@@ -64,6 +65,7 @@ export class BasicInfoComponent implements OnInit {
 	constructor(
 		private formBuilder: FormBuilder,
 		private eventService: EventService,
+		private globals: GlobalsService,
 		private validatorsService: ValidatorsService
 	) {
 		this.basicInfoForm = this.formBuilder.group({
@@ -89,6 +91,11 @@ export class BasicInfoComponent implements OnInit {
 				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(10)],
 			],
 		}) as basicInfoFormGroup;
+
+		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
+			this.globals.eventConfigurationName = value;
+		})
+
 	}
 
 	ngOnInit() {}

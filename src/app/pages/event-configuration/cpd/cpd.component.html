@@ -1,3 +1,45 @@
-<p>
-  cpd works!
-</p>
+<ion-content>
+  <form [formGroup]="CPDform">
+    <!--Green Information Content-->
+    <app-info-blurb
+    text="Please provide the following information to configure the CPD certificate"
+    ></app-info-blurb>
+
+    <!--Upload Logo-->
+    <ion-img id="logo" class="menu-logo" [src]="eventLogo"></ion-img>
+    <div style="text-align: center">
+    <ion-button fill="outline" (click)="uploadLogo()" [style.color]="'var(--ion-color-primary)'">
+      <ion-icon name="camera-outline"></ion-icon>
+      &nbsp;&nbsp;
+      Import Logo
+    </ion-button>
+    <input type="file" #imageInput accept="image/png,image/jpeg" (change)="saveFile($event)" [hidden]="true" />
+    </div>
+
+    <!--Event Name-->
+    <ion-item>
+    <ion-label position="stacked">Event name</ion-label>
+    <ion-input placeholder="Enter Event name" [value]="globals.eventConfigurationName" formControlName="event_name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+    <ion-label position="stacked">Event AHPCSA number</ion-label>
+    <ion-input placeholder="Enter Event AHPCSA number" formControlName="event_number"></ion-input>
+    </ion-item>
+
+    <ion-grid>
+    <ion-row>
+      <ion-col>
+        <ion-button expand="block" (click)="downloadPreview()">PREVIEW</ion-button>
+      </ion-col>
+
+      <ion-col>
+        <ion-button expand="block" (click)="saveInfo()">SAVE</ion-button>
+      </ion-col>
+    </ion-row>
+    </ion-grid>
+      </form>
+  
+
+</ion-content>
+

@@ -18,37 +18,37 @@
 
     <ion-item>
         <ion-label position="stacked">Parent Congress</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.parentCongress"></ion-input>
+        <ion-input readonly placeholder="Parent Congress" [value]="eventDetails?.parentCongress"></ion-input>
     </ion-item>
 
     <ion-item>
         <ion-label position="stacked">Event name</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.eventName"></ion-input>
+        <ion-input readonly placeholder="Event name" [value]="eventDetails?.eventName"></ion-input>
     </ion-item>
     
     <ion-item>
         <ion-label position="stacked">Start date/time</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.startDate | date: 'd MMMM y, HH:mm'"></ion-input>
+        <ion-input readonly placeholder="Start date/time" [value]="eventDetails?.startDate | date: 'd MMMM y, HH:mm'"></ion-input>
     </ion-item>
     
     <ion-item>
         <ion-label position="stacked">End date/time</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.endDate | date: 'd MMMM y, HH:mm'"></ion-input>
+        <ion-input readonly placeholder="End date/time" [value]="eventDetails?.endDate | date: 'd MMMM y, HH:mm'"></ion-input>
     </ion-item>    
 
     <ion-item>
         <ion-label position="stacked">Maximum attendees</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.maxAttendees"></ion-input>
+        <ion-input readonly placeholder="Maximum attendees" [value]="eventDetails?.maxAttendees"></ion-input>
     </ion-item>    
 
     <ion-item>
         <ion-label position="stacked">Contact name</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.contactName"></ion-input>
+        <ion-input readonly placeholder="Contact name" [value]="eventDetails?.contactName"></ion-input>
     </ion-item>    
 
     <ion-item>
         <ion-label position="stacked">Contact number</ion-label>
-        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.contactNumber"></ion-input>
+        <ion-input readonly placeholder="Contact number" [value]="eventDetails?.contactNumber"></ion-input>
 
         <ion-button
             *ngIf="eventDetails?.contactNumber"
