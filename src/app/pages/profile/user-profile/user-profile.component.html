@@ -103,12 +103,16 @@
 		<!-- Mobile number -->
 		<ion-item>
 			<ion-label position="stacked">Mobile number</ion-label>
-			<ion-input type="number" formControlName="mobileNumber"
+			<ion-input type="text" formControlName="mobileNumber"
 				placeholder="Please enter mobile number, e.g. 082 345 6789" (keyup)="enterMobile($event)"></ion-input>
 			<div *ngIf="!userProfileForm.get('mobileNumber').valid" class="invalid">
 				<div *ngIf="userProfileForm.get('mobileNumber').hasError('maxlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 30 characters.
+					This field is required and should not be longer than 15 characters.
+				</div>
+				<div *ngIf="userProfileForm.get('mobileNumber').hasError('pattern')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					Pleas enter a valid mobile number.
 				</div>
 			</div>
 		</ion-item>

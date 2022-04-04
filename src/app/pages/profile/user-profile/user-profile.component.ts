@@ -83,10 +83,19 @@ export class UserProfileComponent implements OnInit {
 
 	async onAvatarUpload() {}
 
-	isTelValid;
-	enterMobile(evt) {
-		//this.isTelValid = this.validatorsService.validateZaPhone(this.userProfileForm.controls['mobileNumber'].value);
+	private preventAlpha(event:any){
+		const pattern = /[0-9.,]/;
+		let inputChar = String.fromCharCode(event.charCode); 
+		
+		if (!pattern.test(inputChar)) { 
+			console.log(inputChar)
+		   event.preventDefault();
+		}
+	}
+	
+	enterMobile(evt) { 
 		console.log(evt.target.value)
+		this.preventAlpha(evt)
 		if (evt.target.value == '') {
 			this.userProfileForm.get('mobileNumber').clearValidators();
 			this.userProfileForm.get('mobileNumber').updateValueAndValidity();

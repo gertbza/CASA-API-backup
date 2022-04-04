@@ -13,7 +13,7 @@ export class ValidatorsService {
 	// REGEX_EMAIL = '[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+';
 	REGEX_EMAIL = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
 	REGEX_PASSWORD = '^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$';
-	REGEX_MOBILE = '^[0-9]*';
+	REGEX_MOBILE = /^0(6|7|8){1}[0-9]{1}[0-9]{7}$/;
 	REGEX_POSITIVE_INTEGER = '^[0-9+]*';
 	REGEX_ADDRESS = '^[a-zA-Z0-9 .,-]*';
 	REGEX_ID_NUMBER = '^[0-9 ]*';
