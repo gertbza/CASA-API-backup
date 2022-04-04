@@ -44,30 +44,19 @@ export class UserProfileComponent implements OnInit {
 				],
 			],
 			mobileNumber: [
-				null,
-				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15)],
-			], 
-			idPassport: [ 
-				'',[
-					Validators.maxLength(13), 
-					Validators.minLength(6), 
-					Validators.required,
-				]
+				'',
+				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15),Validators.minLength(10)],
 			],
-			councilRegNum:[
-				'',[
-					Validators.maxLength(50),  
-					Validators.required,
-				]
-			],
-			email: [ 
-				'',[
+			councilRegNum: ['', [Validators.maxLength(20), Validators.required]],
+			email: [
+				'',
+				[
 					Validators.maxLength(50),
-					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
+					Validators.pattern(this.validatorsService.REGEX_EMAIL),
 					Validators.email,
 					Validators.required,
-				]
-			]
+				],
+			],
 		});
 	}
 
@@ -92,16 +81,52 @@ export class UserProfileComponent implements OnInit {
 		await this.profileService.postUserDetails(this.userProfileForm.value);
 	}
 
-	async onAvatar(userIndex: number) {
-		// let userBio: any = await this.apiService.getBio(userIndex);
+	async onAvatarUpload() {}
 
-		// const popover = await this.popoverController.create({
-		// 	component: UserBioComponent,
-		// 	componentProps: { user: userBio.user, buttons: { message: true, call: false, book: false } },
-		// 	cssClass: 'popover-width-large',
-		// 	translucent: true,
-		// });
+	isTelValid;
+	enterMobile(evt) {
+		//this.isTelValid = this.validatorsService.validateZaPhone(this.userProfileForm.controls['mobileNumber'].value);
+		console.log(evt.target.value)
+		if (evt.target.value == '') {
+			this.userProfileForm.get('mobileNumber').clearValidators();
+			this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+			this.validateEmail();
+			return;
+		}
+		this.userProfileForm
+			.get('mobileNumber')
+			.setValidators([
+				Validators.required,
+				Validators.pattern(this.validatorsService.REGEX_MOBILE),
+				Validators.maxLength(15),
+				Validators.minLength(10),
+			]);
+		 this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+		this.userProfileForm.get('email').clearValidators();
+		this.userProfileForm.get('email').updateValueAndValidity();
+	}
 
-		// await popover.present();
+	enterEmail(evt) { 
+		if (evt.target.value == '') {
+			this.userProfileForm.get('email').clearValidators();
+			this.userProfileForm.get('email').updateValueAndValidity();
+			return;
+		}
+		this.validateEmail();
+		this.userProfileForm.get('mobileNumber').clearValidators();
+		this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+	}
+
+	validateEmail() {
+		this.userProfileForm
+			.get('email')
+			.setValidators([
+				Validators.maxLength(50),
+				Validators.minLength(6),
+				Validators.pattern(this.validatorsService.REGEX_EMAIL),
+				Validators.email,
+				Validators.required,
+			]);
+		this.userProfileForm.get('email').updateValueAndValidity();
 	}
 }

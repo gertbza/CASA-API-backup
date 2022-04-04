@@ -5,7 +5,7 @@
 					<img src="https://gravatar.com/avatar/dba6bae8c566f9d4041fb9cd9ada7741?d=identicon&f=y"
 					style="border-radius: 50%;" width="25%" height="75%" alt="profile Image"> 
 				<br>
-				<ion-button [disabled]="!this.userProfileForm.valid" (click)="submit()" >
+				<ion-button (click)="onAvatarUpload()" >
 					<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'upload photo' | uppercase}}
 				</ion-button>
 			 
@@ -53,23 +53,7 @@
 					This field is required and should not be shorter than 3 characters.
 				</div>
 			</div>
-		</ion-item>
-
-		<!-- ID number -->
-		<ion-item>
-			<ion-label position="stacked">ID or Passport number</ion-label>
-			<ion-input type="text" formControlName="idPassport" placeholder="Enter ID or Passport number"></ion-input>
-			<div *ngIf="!userProfileForm.get('idPassport').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('idPassport').hasError('maxlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 13 characters.
-				</div>
-				<div *ngIf="userProfileForm.get('idPassport').hasError('minlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be shorter than 6 characters.
-				</div>
-			</div>
-		</ion-item>
+		</ion-item> 
 
 		<!-- Council registration number -->
 		<ion-item>
@@ -88,10 +72,21 @@
 			</div>
 		</ion-item>
 
+		<!-- Info -->
+		<ion-item>
+			<ion-row>
+				<ion-col>
+					<app-info-blurb
+					text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
+					></app-info-blurb>
+				</ion-col>
+			</ion-row>
+		</ion-item>
+
 		<!-- email -->
 		<ion-item>
 			<ion-label position="stacked">Email address</ion-label>
-			<ion-input type="text" formControlName="email" placeholder="Enter email address"></ion-input>
+			<ion-input type="text" formControlName="email" placeholder="Enter email address" (keyup)="enterEmail($event)"></ion-input>
 			<div *ngIf="!userProfileForm.get('email').valid" class="invalid">
 				<div *ngIf="userProfileForm.get('email').hasError('maxlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
@@ -109,7 +104,7 @@
 		<ion-item>
 			<ion-label position="stacked">Mobile number</ion-label>
 			<ion-input type="number" formControlName="mobileNumber"
-				placeholder="Please enter mobile number, e.g. 082 345 6789"></ion-input>
+				placeholder="Please enter mobile number, e.g. 082 345 6789" (keyup)="enterMobile($event)"></ion-input>
 			<div *ngIf="!userProfileForm.get('mobileNumber').valid" class="invalid">
 				<div *ngIf="userProfileForm.get('mobileNumber').hasError('maxlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
