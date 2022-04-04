@@ -36,6 +36,7 @@ import { DecimalPipe } from '@angular/common';
 
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { getMessaging, provideMessaging } from '@angular/fire/messaging';
+import { OnlineStatusService } from 'ngx-online-status'; 
 
 @NgModule({
 	declarations: [AppComponent],
@@ -50,7 +51,7 @@ import { getMessaging, provideMessaging } from '@angular/fire/messaging';
 		SuperTabsModule.forRoot(),
 		// SuperTabsModule.forRoot(),
 		IonicStorageModule.forRoot(),
-		HttpClientModule,
+		HttpClientModule, 
 
 		FilterModalPageModule,
 		LoggerModule.forRoot({
@@ -82,6 +83,7 @@ import { getMessaging, provideMessaging } from '@angular/fire/messaging';
 		{ provide: HTTP_INTERCEPTORS, useClass: HttpErrorInterceptor, multi: true },
 		File,
 		FileTransfer,
+		OnlineStatusService
 	],
 	bootstrap: [AppComponent],
 })
