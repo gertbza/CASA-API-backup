@@ -18,8 +18,8 @@ export const environment = {
 		measurementId: 'G-RVK11FMW70',
 	},
 	// Endpoint configuration
-	// baseUrl: 'http://localhost:3000/dev',
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	baseUrl: 'http://localhost:3000/dev',
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	stockApiUrl: 'https://casa-app.co.za/stockapi',
 
 	// NGX-logger configuration
@@ -28,7 +28,7 @@ export const environment = {
 	serverLogLevel: NgxLoggerLevel.OFF,
 
 	// update check interval
-	updateCheckInterval: 30000,
+	updateCheckInterval: 30000, // 0.5 minute = 0.5*60*1000
 };
 
 /*

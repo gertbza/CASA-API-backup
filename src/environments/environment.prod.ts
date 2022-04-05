@@ -25,5 +25,6 @@ export const environment = {
 	serverLogLevel: NgxLoggerLevel.OFF,
 
 	// update check interval
-	updateCheckInterval: 86400000, // 1 day
+	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production
+	// updateCheckInterval: 86400000, // 1 day = 24*60*60*1000
 };
