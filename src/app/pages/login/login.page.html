@@ -1,7 +1,7 @@
 <ion-header>
 	<ion-toolbar color="var(-ion-color-light">
 		<img slot="start" class="logo" src="/assets/icons/icon-50x50.png" />
-		<ion-title>Welcome to CASA</ion-title>
+		<ion-title>Welcome to CASA Events</ion-title>
 	</ion-toolbar>
 </ion-header>
 
@@ -14,23 +14,22 @@
 				<ion-grid>
 					<ion-row>
 						<ion-col>
-							<h4>Please enter your detail to login</h4>
+							<h4>Please enter your details to login</h4>
 						</ion-col>
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-label position="floating" class="form-label">ID or Passport number</ion-label>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="email"
-								type="email"
+								formControlName="idPassport"
+								type="text"
 								(keyup.enter)="onLogin()"
+								placeholder="Enter ID/Passport number"
 							></ion-input>
-							<ng-container
-								*ngIf="!loginForm.controls.email.valid  && (loginForm.controls.email.touched || loginSubmitted)"
-							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+							<ng-container *ngIf="!loginForm.controls.idPassport.valid  && (loginForm.controls.idPassport.touched || loginSubmitted)">
+								<p class="invalid">Please enter a valid ID or Passport number, min 6 characters and  max 13 characters</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
@@ -43,6 +42,7 @@
 								formControlName="password"
 								type="password"
 								(keyup.enter)="onLogin()"
+								placeholder="Enter password"
 							></ion-input>
 							<ng-container
 								*ngIf="!loginForm.controls.password.valid  && (loginForm.controls.password.touched || loginSubmitted)"
@@ -54,17 +54,27 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
-
+					
+					<p>
+						<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
+						Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
+						please refer to our Privacy Policy.
+					</p>
 					<!-- Save button -->
+					<div class="btns">
 					<ion-row>
 						<ion-col style="text-align: center">
 							<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>
 						</ion-col>
 					</ion-row>
-				</ion-grid>
-				<ion-button color="secondary" routerLink="/register">Register</ion-button>
+					<ion-button color="secondary" routerLink="/register">Register</ion-button>
 				<br />
 				<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
+
+				</div>
+				</ion-grid>
+				
+				
 				<br />
 			</ion-card>
 		</form>

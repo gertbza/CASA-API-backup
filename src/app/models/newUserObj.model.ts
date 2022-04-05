@@ -10,4 +10,5 @@ export class NewUserObj {
   idPassport:string;
   mobileNum:string;
   password2:string;
+  councilRegNum:string;
 }

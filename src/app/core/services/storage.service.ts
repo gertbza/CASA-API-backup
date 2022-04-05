@@ -38,7 +38,7 @@ export class StorageService {
 		await this._storage?.keys();
 	}
 
-	public async length() {
-		await this._storage?.length();
+	public length(): Promise<any> {
+		return this._storage?.length();
 	}
 }

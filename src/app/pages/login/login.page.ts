@@ -6,7 +6,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
 import { NGXLogger } from 'ngx-logger';
 import { Location } from '@angular/common';
-
+import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
 @Component({
 	selector: 'app-login',
 	templateUrl: './login.page.html',
@@ -14,8 +14,8 @@ import { Location } from '@angular/common';
 })
 export class LoginPage implements OnInit {
 	credentials = {
-		email: '',
-		password: '',
+		idPassport: '9111195855081',
+		password: 'Bhuodj7!',
 	};
 
 	loginForm: FormGroup;
@@ -24,7 +24,8 @@ export class LoginPage implements OnInit {
 	user = null;
 
 	globals: GlobalsService;
-
+	public onlineOffline: boolean = navigator.onLine;
+	
 	constructor(
 		private auth: AuthService,
 		private menu: MenuController,
@@ -32,19 +33,19 @@ export class LoginPage implements OnInit {
 		private logger: NGXLogger,
 		public globalService: GlobalsService,
 		public popupHelper: PopupHelper,
-		private location: Location
+		private location: Location,
+		
 	) {}
 
 	ngOnInit() {
 		this.globals = this.globalService;
-
+		
 		this.loginForm = this.formBuilder.group({
-			email: [
-				this.credentials.email,
+			idPassport: [
+				this.credentials.idPassport,
 				Validators.compose([
-					Validators.maxLength(50),
-					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
-					Validators.email,
+					Validators.maxLength(13), 
+					Validators.minLength(6), 
 					Validators.required,
 				]),
 			],

@@ -73,6 +73,23 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
+
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Council registration number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="councilRegNum"
+								type="text"
+								(keyup.enter)="onRegister()"
+								placeholder="Enter registration number"
+							></ion-input>
+							<ng-container *ngIf="!registerForm.controls.councilRegNum.valid  && (registerForm.controls.councilRegNum.touched || submitted)">
+								<p class="invalid">Council registration number is required</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
 					<ion-row>
 						<ion-col>
 							<app-info-blurb
@@ -110,9 +127,9 @@
 								placeholder="Format +27 83 456 7890"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
+								*ngIf="!isTelValid  && (registerForm.controls.mobileNum.touched || submitted)"
 							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+								<p class="invalid">Please enter a valid mobile number</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
@@ -169,7 +186,7 @@
 					<p>
 						<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
 						Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
-						please refer to our Privacy Page.
+						please refer to our Privacy Policy.
 					</p>
 
 					<!-- Save button -->

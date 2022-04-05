@@ -3,6 +3,9 @@ import { ValidatorsService } from 'app/core/services/validators.service';
 import { NGXLogger } from 'ngx-logger';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { UserBio } from '@models/user-bio.model';
+import { ImageLibraryComponent } from '@pages/event-configuration/image-library/image-library.component';
+import { ModalController } from '@ionic/angular';
 
 @Component({
 	selector: 'app-user-profile',
@@ -11,6 +14,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 })
 export class UserProfileComponent implements OnInit {
 	@Input() reloadPageData: boolean;
+	user: UserBio = {};
 
 	userProfileForm: FormGroup;
 
@@ -18,12 +22,22 @@ export class UserProfileComponent implements OnInit {
 		public formBuilder: FormBuilder,
 		private logger: NGXLogger,
 		private validatorsService: ValidatorsService,
-		public profileService: ProfileService
+		public profileService: ProfileService,
+		private modalController: ModalController
 	) {
 		this.userProfileForm = this.formBuilder.group({
 			id: [null],
 			title: ['', [Validators.required]],
-			fullNames: [
+			firstName: [
+				'',
+				[
+					Validators.required,
+					Validators.pattern(validatorsService.REGEX_NAME),
+					Validators.maxLength(30),
+					Validators.minLength(3),
+				],
+			],
+			lastName: [
 				'',
 				[
 					Validators.required,
@@ -33,20 +47,17 @@ export class UserProfileComponent implements OnInit {
 				],
 			],
 			mobileNumber: [
-				null,
-				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15)],
+				'',
+				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15),Validators.minLength(10)],
 			],
-			telNumber: [
-				null,
-				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15)],
-			],
-			resAddr: [
+			councilRegNum: ['', [Validators.maxLength(20), Validators.required]],
+			email: [
 				'',
 				[
+					Validators.maxLength(50),
+					Validators.pattern(this.validatorsService.REGEX_EMAIL),
+					Validators.email,
 					Validators.required,
-					Validators.pattern(validatorsService.REGEX_ADDRESS),
-					Validators.maxLength(150),
-					Validators.minLength(5),
 				],
 			],
 		});
@@ -71,5 +82,65 @@ export class UserProfileComponent implements OnInit {
 		// this.logger.log(this.userProfileForm.value);
 		// post the user information to the server
 		await this.profileService.postUserDetails(this.userProfileForm.value);
+	}
+
+	async onAvatarUpload() { 
+		const modalController = await this.modalController.create({
+			component: ImageLibraryComponent,
+			// cssClass: customClass,
+			backdropDismiss: false,
+			componentProps: {
+				passedBlogId: 0,
+			},
+		});
+
+		await modalController.present().then((data) => {console.log()});
+
+		await modalController.onDidDismiss().then((data) => { });
+	}
+	
+	
+	enterMobile(evt) {  
+		if (evt.target.value == '') {
+			this.userProfileForm.get('mobileNumber').clearValidators();
+			this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+			this.validateEmail();
+			return;
+		}
+		this.userProfileForm
+			.get('mobileNumber')
+			.setValidators([
+				Validators.required,
+				Validators.pattern(this.validatorsService.REGEX_MOBILE),
+				Validators.maxLength(15),
+				Validators.minLength(10),
+			]);
+		 this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+		this.userProfileForm.get('email').clearValidators();
+		this.userProfileForm.get('email').updateValueAndValidity();
+	}
+
+	enterEmail(evt) { 
+		if (evt.target.value == '') {
+			this.userProfileForm.get('email').clearValidators();
+			this.userProfileForm.get('email').updateValueAndValidity();
+			return;
+		}
+		this.validateEmail();
+		this.userProfileForm.get('mobileNumber').clearValidators();
+		this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+	}
+
+	validateEmail() {
+		this.userProfileForm
+			.get('email')
+			.setValidators([
+				Validators.maxLength(50),
+				Validators.minLength(6),
+				Validators.pattern(this.validatorsService.REGEX_EMAIL),
+				Validators.email,
+				Validators.required,
+			]);
+		this.userProfileForm.get('email').updateValueAndValidity();
 	}
 }

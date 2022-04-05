@@ -38,6 +38,7 @@ import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component'
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 
+
 @NgModule({
 	declarations: [
 		ToolbarComponent,
@@ -79,6 +80,7 @@ import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 		EditorModule,
 		BarcodeScannerLivestreamModule,
 		EditorModule,
+		
 	],
 	exports: [
 		ToolbarComponent,
@@ -102,7 +104,7 @@ import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 		CodeScannerComponent,
 		InfoBlurbComponent,
 		CartPopoverComponent,
-		PopoverComponent,
+		PopoverComponent, 
 	],
 	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent],
 	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }],

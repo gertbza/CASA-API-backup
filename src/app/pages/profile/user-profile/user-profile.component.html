@@ -1,5 +1,16 @@
 <ion-content class="cms-header cms-segment-bar">
 	<form [formGroup]="userProfileForm" (ngSubmit)="submit()">
+		<!--avatar-->
+		<div style="text-align: center;"> 
+					<img src="https://gravatar.com/avatar/dba6bae8c566f9d4041fb9cd9ada7741?d=identicon&f=y"
+					style="border-radius: 50%;" width="25%" height="75%" alt="profile Image"> 
+				<br>
+				<ion-button (click)="onAvatarUpload()" >
+					<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'upload photo' | uppercase}}
+				</ion-button>
+			 
+		</div>
+ 
 		<!-- title -->
 		<ion-item>
 			<ion-label position="stacked">Title</ion-label>
@@ -12,82 +23,112 @@
 			</ion-select>
 		</ion-item>
 
-		<!-- full name -->
+		<!-- first name -->
 		<ion-item>
-			<ion-label position="stacked">Full names</ion-label>
-			<ion-input type="text" formControlName="fullNames" placeholder="Please enter your full names"></ion-input>
-			<div *ngIf="!userProfileForm.get('fullNames').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('fullNames').hasError('maxlength')">
+			<ion-label position="stacked">First name</ion-label>
+			<ion-input type="text" formControlName="firstName" placeholder="Enter your first name"></ion-input>
+			<div *ngIf="!userProfileForm.get('firstName').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('firstName').hasError('maxlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
 					This field is required and should not be longer than 30 characters.
 				</div>
-				<div *ngIf="userProfileForm.get('fullNames').hasError('minlength')">
+				<div *ngIf="userProfileForm.get('firstName').hasError('minlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
 					This field is required and should not be shorter than 3 characters.
 				</div>
 			</div>
 		</ion-item>
 
+		<!-- last name -->
+		<ion-item>
+			<ion-label position="stacked">Last name</ion-label>
+			<ion-input type="text" formControlName="lastName" placeholder="Enter your last name"></ion-input>
+			<div *ngIf="!userProfileForm.get('lastName').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('lastName').hasError('maxlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be longer than 30 characters.
+				</div>
+				<div *ngIf="userProfileForm.get('lastName').hasError('minlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be shorter than 3 characters.
+				</div>
+			</div>
+		</ion-item> 
+
+		<!-- Council registration number -->
+		<ion-item>
+			<ion-label position="stacked">Council registration number</ion-label>
+			<ion-input type="text" formControlName="councilRegNum" placeholder="Enter council registration number">
+			</ion-input>
+			<div *ngIf="!userProfileForm.get('councilRegNum').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('councilRegNum').hasError('maxlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be longer than 13 characters.
+				</div>
+				<div *ngIf="userProfileForm.get('councilRegNum').hasError('minlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be shorter than 6 characters.
+				</div>
+			</div>
+		</ion-item>
+
+		<!-- Info -->
+		<ion-item>
+			<ion-row>
+				<ion-col>
+					<app-info-blurb
+					text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
+					></app-info-blurb>
+				</ion-col>
+			</ion-row>
+		</ion-item>
+
+		<!-- email -->
+		<ion-item>
+			<ion-label position="stacked">Email address</ion-label>
+			<ion-input type="text" formControlName="email" placeholder="Enter email address" (keyup)="enterEmail($event)"></ion-input>
+			<div *ngIf="!userProfileForm.get('email').valid" class="invalid">
+				<div *ngIf="userProfileForm.get('email').hasError('maxlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be longer than 13 characters.
+				</div>
+				<div *ngIf="userProfileForm.get('email').hasError('minlength')">
+					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
+					This field is required and should not be shorter than 6 characters.
+				</div>
+			</div>
+		</ion-item>
+
+
 		<!-- Mobile number -->
 		<ion-item>
 			<ion-label position="stacked">Mobile number</ion-label>
-			<ion-input
-				type="number"
-				formControlName="mobileNumber"
-				placeholder="Please enter mobile number, e.g. 082 345 6789"
-			></ion-input>
+			<ion-input type="text" formControlName="mobileNumber"
+				placeholder="Please enter mobile number, e.g. 082 345 6789" (keyup)="enterMobile($event)"></ion-input>
 			<div *ngIf="!userProfileForm.get('mobileNumber').valid" class="invalid">
 				<div *ngIf="userProfileForm.get('mobileNumber').hasError('maxlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 30 characters.
+					This field is required and should not be longer than 15 characters.
 				</div>
-			</div>
-		</ion-item>
-
-		<!-- Tel number -->
-		<ion-item>
-			<ion-label position="stacked">Tel number</ion-label>
-			<ion-input
-				type="number"
-				formControlName="telNumber"
-				placeholder="Please enter mobile number, e.g. 082 345 6789"
-			></ion-input>
-			<div *ngIf="!userProfileForm.get('telNumber').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('telNumber').hasError('maxlength')">
+				<div *ngIf="userProfileForm.get('mobileNumber').hasError('pattern')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 30 characters.
+					Pleas enter a valid mobile number.
 				</div>
 			</div>
 		</ion-item>
 
-		<!-- registered address input -->
-		<ion-list style="border-bottom: 1px solid rgba(0, 0, 0, 0.13) !important; padding-top: 0px">
-			<ion-list-header style="max-height: 20px">
-				<ion-label style="font-size: 12px">Registered address </ion-label>
-				<!-- <ion-button
-						(click)="this.navigateService.navigate(this.userProfileForm.value.resAddr)"
-						fill="clear"
-						><ion-icon name="navigate-outline"></ion-icon
-					></ion-button> -->
-			</ion-list-header>
-
-			<GooglePlacesSearchComponent
-				class="input-padding"
-				style="width: 100%"
-				adressType="geocode"
-				(setAddress)="this.userProfileForm.controls['resAddr'].setValue($event['formatted_address'])"
-				[valueInParentComponent]="this.userProfileForm.value.resAddr"
-			>
-			</GooglePlacesSearchComponent>
-		</ion-list>
 	</form>
 
-	<p style="margin-left: 16px">POPIA Disclaimer</p>
+	<p>
+		<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
+		Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
+		please refer to our Privacy Policy.
+	</p>
 
 	<!-- button -->
 	<div class="ion-text-center">
 		<ion-button [disabled]="!this.userProfileForm.valid" (click)="submit()" style="width: 96%">
-			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Submit
+			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Save
 		</ion-button>
 	</div>
 </ion-content>
