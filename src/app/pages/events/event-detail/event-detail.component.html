@@ -1,0 +1,102 @@
+<app-toolbar showBackButton="true"></app-toolbar>
+ <ion-content>
+    <!-- <div *ngIf="!eventDetails?.getBlogPostsResultsOrdered || eventDetails?.getBlogPostsResultsOrdered.length < 1">
+		<p class="ion-padding">
+			Blog posts could not be retrieved. <br />Please check your internet connection and pull down on this page to
+			try again!
+		</p>
+	</div> -->
+
+    <!--TODO: need to make it scrollable-->
+
+	<div *ngIf="eventDetails?.eventHTML">
+
+        <div style="overflow:scroll; max-height:400px; margin-bottom: 20px;" class="ion-padding">
+            <span [innerHTML]="eventDetails?.eventHTML"></span>
+        </div>
+	</div>
+
+    <ion-item>
+        <ion-label position="stacked">Parent Congress</ion-label>
+        <ion-input readonly placeholder="Parent Congress" [value]="eventDetails?.parentCongress"></ion-input>
+    </ion-item>
+
+    <ion-item>
+        <ion-label position="stacked">Event name</ion-label>
+        <ion-input readonly placeholder="Event name" [value]="eventDetails?.eventName"></ion-input>
+    </ion-item>
+    
+    <ion-item>
+        <ion-label position="stacked">Start date/time</ion-label>
+        <ion-input readonly placeholder="Start date/time" [value]="eventDetails?.startDate | date: 'd MMMM y, HH:mm'"></ion-input>
+    </ion-item>
+    
+    <ion-item>
+        <ion-label position="stacked">End date/time</ion-label>
+        <ion-input readonly placeholder="End date/time" [value]="eventDetails?.endDate | date: 'd MMMM y, HH:mm'"></ion-input>
+    </ion-item>    
+
+    <ion-item>
+        <ion-label position="stacked">Maximum attendees</ion-label>
+        <ion-input readonly placeholder="Maximum attendees" [value]="eventDetails?.maxAttendees"></ion-input>
+    </ion-item>    
+
+    <ion-item>
+        <ion-label position="stacked">Contact name</ion-label>
+        <ion-input readonly placeholder="Contact name" [value]="eventDetails?.contactName"></ion-input>
+    </ion-item>    
+
+    <ion-item>
+        <ion-label position="stacked">Contact number</ion-label>
+        <ion-input readonly placeholder="Contact number" [value]="eventDetails?.contactNumber"></ion-input>
+
+        <ion-button
+            *ngIf="eventDetails?.contactNumber"
+            tabindex="-1"
+            fill="clear"
+            [disabled]="!(eventDetails?.contactNumber)"
+            slot="end"
+            href="tel:{{eventDetails?.contactNumber}}"
+        >
+            <ion-icon name="call-outline"></ion-icon>
+        </ion-button>
+    </ion-item>
+
+    <ion-item>
+        <ion-label position="stacked">Venue address</ion-label>
+        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.venueAddress"></ion-input>
+
+        <ion-button
+            *ngIf="eventDetails?.venueAddress"
+            tabindex="-1"
+            type="button"
+            slot="end"
+            fill="clear"
+            (click)="this.navigateService.navigate(this.eventDetails.venueAddress)"
+        >
+            <ion-icon name="navigate-outline"></ion-icon>
+        </ion-button>
+    </ion-item>
+
+    <h2 style="text-align:center">
+        RSVP requirements
+    </h2> 
+
+    <ion-item>
+        <ion-label position="stacked">Closing date and time</ion-label>
+        <ion-input readonly placeholder="Lekker" [value]="eventDetails?.RSVPclosingDate | date: 'd MMMM y, HH:mm'"></ion-input>
+    </ion-item>
+
+    <div *ngIf="eventDetails" style="padding: 20px; text-align:center;">
+        <ion-button *ngIf="!eventDetails.RSVPstatus" expand="block">
+            RSVP
+        </ion-button>
+
+        <h4 *ngIf="eventDetails.RSVPstatus"
+        style="text-align:center; color: green;">
+            <strong>ATTENDING</strong>
+        </h4>
+    </div>
+
+
+ </ion-content>

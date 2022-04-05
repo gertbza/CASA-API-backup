@@ -23,9 +23,13 @@ import { PublicProfileComponent } from '@pages/profile-edit/public-profile/publi
 import { DecodeHtmlStringPipe } from 'app/pipes/decode-html-string.pipe';
 import { AvatarComponent } from '@components/avatar/avatar.component';
 import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
+import { EventDetailComponent } from '@pages/events/event-detail/event-detail.component';
+
 
 import { SimpleFilterPipe } from 'app/pipes/simple-filter.pipe';
 import { HighlightPipe } from 'app/pipes/highlight.pipe';
+import { EditorModule } from '@tinymce/tinymce-angular';
+
 import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { ButtonRowComponent } from '@components/button-row/button-row.component';
 
@@ -36,7 +40,7 @@ import { CodeScannerComponent } from '@components/code-scanner/code-scanner.comp
 import { BarcodeScannerLivestreamModule } from 'ngx-barcode-scanner';
 import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
-import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
+// import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component';
 
 
@@ -66,7 +70,8 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		InfoBlurbComponent,
 		CartPopoverComponent,
 		PopoverComponent,
-		DisclaimerComponent
+		DisclaimerComponent,
+		EventDetailComponent
 	],
 	imports: [
 		CommonModule,
@@ -109,8 +114,8 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		PopoverComponent, 
 		DisclaimerComponent
 	],
-	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent],
-	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }],
+	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent, EventDetailComponent],
+	providers: [],
 	// providers: [StorageService],
 })
 export class SharedModule {}

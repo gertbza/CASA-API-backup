@@ -25,6 +25,7 @@ export class GlobalsService {
 	defaultUrl: string = 'app/tabs/home';
 	// Set base URL for API access
 	baseUrl: string = environment.baseUrl;
+	baseFileURL: string = environment.baseFileURL;
 	stockApiUrl: string = environment.stockApiUrl;
 
 	// max file size for uploading images
@@ -33,6 +34,8 @@ export class GlobalsService {
 	//Variables used for routing - previousUrl is set in app.component.ts using a subscription to router.events
 	public previousUrl = new BehaviorSubject(this.defaultUrl);
 	public currentUrl = new BehaviorSubject(this.defaultUrl);
+
+	public eventConfigurationName: string;
 
 	public autoRefreshMessages: boolean = false;
 	public mapsAPIKey: string = 'AIzaSyAljeRYn74ohN2X7IVgLeT7WC4ZIe07VS4';
@@ -65,6 +68,14 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: true,
 			index: 3,
+			allowed: true,
+		},		
+		{
+			title: 'Event Detail',
+			url: 'app/tabs/events/event-detail',
+			icon: 'calendar-outline',
+			visible: false,
+			index: 31,
 			allowed: true,
 		},
 
