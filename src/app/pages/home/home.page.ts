@@ -1,3 +1,4 @@
+import { ScannerHelper } from './../../utils/scanner-helper';
 import { NGXLogger } from 'ngx-logger';
 import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
@@ -10,7 +11,7 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 	styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnInit {
-	constructor(private logger: NGXLogger) {}
+	constructor(private logger: NGXLogger, private scannerHelper: ScannerHelper) {}
 
 	ngOnInit() {}
 }

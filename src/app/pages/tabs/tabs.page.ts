@@ -58,12 +58,6 @@ export class TabsPage implements OnInit {
 			component: TabBarPopoverComponent,
 			componentProps: { popOverList: this.lastMenu },
 			event: ev,
-			// mode: 'ios',
-			// translucent: true,
-			cssClass: 'tab-popover-class',
-			// keyboardClose: false,
-			// animated: true,
-			
 		});
 		//const popover = await this.popoverController.create(PopoverPage)
 		return this.popover.present();

@@ -77,11 +77,6 @@ export class ButtonRowComponent implements OnInit {
 			component: TabBarPopoverComponent,
 			componentProps: { popOverList: this.buttonArray.slice(4, this.buttonArray.length).reverse() },
 			event: ev,
-			// mode: 'ios',
-			// translucent: true,
-			cssClass: 'tab-popover-class',
-			// keyboardClose: false,
-			// animated: true,
 		});
 		//const popover = await this.popoverController.create(PopoverPage)
 		return this.popover.present();

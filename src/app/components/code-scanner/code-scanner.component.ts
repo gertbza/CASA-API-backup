@@ -1,16 +1,9 @@
-import { catchError } from 'rxjs/operators';
+import { GlobalsService } from '@services/globals.service';
 import { NGXLogger } from 'ngx-logger';
 import { PopoverController, Platform } from '@ionic/angular';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { Html5QrcodeSupportedFormats, Html5Qrcode } from 'html5-qrcode';
 import { BarcodeScannerLivestreamComponent } from 'ngx-barcode-scanner';
-
-// export interface scannerObj {
-// 	code: string;
-// 	type?: string;
-// 	imageBase64?: string;
-// 	matched?: boolean;
-// }
 
 export class scannerObj {
 	code: string;
@@ -34,115 +27,72 @@ export class scannerObj {
 export class CodeScannerComponent implements OnInit {
 	@ViewChild('qr-canvas') hiddenCanvas: ElementRef;
 	@ViewChild(BarcodeScannerLivestreamComponent) barcodeScanner: BarcodeScannerLivestreamComponent;
-	constructor(private popoverController: PopoverController, private logger: NGXLogger, private platform: Platform) {}
+	constructor(
+		private popoverController: PopoverController,
+		private logger: NGXLogger,
+		private platform: Platform,
+		public globalsService: GlobalsService
+	) {}
 
+	attendanceId: number;
+	firstScan: boolean;
 	scannedBarCodes: scannerObj[] = [new scannerObj()];
+	scannedQRCode: string = '';
 
 	// scanner
 	html5QrCode: Html5Qrcode;
 
-	selector = 'all'; // 'barCodeOnly' or 'all'
-	mode = 'confirm'; // 'confirm' or 'return'
-	numberOfScans = 'single'; // 'single' or 'multi'
+	verified: boolean = false;
+	loadingScanner: boolean = true;
+	error: boolean = false;
 
-	// for the Quagga library
-	allowedFormatsSting = [
-		'code_128',
-		'code_39',
-		'ean',
-		'ean_8',
-		'upc',
-		'upc_e',
-		'code_93',
-		'codabar',
-		'i2of5',
-		'2of5',
-		// 'ean_extended',
-		// 'code_39_vin',
-	];
-
-	loadingScanner = true;
-	error = false;
-	maxVideoHeight = 100;
 	ngOnInit() {}
 
 	ionViewDidEnter() {
-		if (this.selector === 'all') {
-			this.html5QrCode = new Html5Qrcode(/* element id */ 'reader', {
-				formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-				verbose: false,
-			});
+		this.html5QrCode = new Html5Qrcode(/* element id */ 'reader', {
+			formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+			verbose: false,
+		});
 
-			let divReaderElement = <HTMLElement>document.getElementById('reader');
-			// start the scanner
-			this.html5QrCode
-				.start(
-					{ facingMode: 'environment' },
-					{
-						fps: 30, // Optional, frame per seconds for qr code scanning
-						aspectRatio: 1,
-
-						qrbox: {
-							width: divReaderElement.clientWidth * 0.75,
-							height: divReaderElement.clientWidth * 0.75,
-						}, // Optional, if you want bounded box UI
-					},
-					this.onScanSuccess.bind(this),
-					(onFail) => {}
-				)
-				.then((results) => {
-					// ends the loading screen
-					this.loadingScanner = false;
-				})
-				.catch((err) => {
-					// Start failed, handle it.
-					this.logger.log('Error occurred loading the scanner', err);
-					// to show error message
-					this.error = true;
-				});
-		}
-
-		if (this.selector === 'barCodeOnly') {
-			this.maxVideoHeight = this.platform.height() / 5;
-			this.barcodeScanner.start().catch((err) => {
+		let divReaderElement = <HTMLElement>document.getElementById('reader');
+		// start the scanner
+		this.html5QrCode
+			.start(
+				{ facingMode: 'environment' },
+				{
+					fps: 30, // Optional, frame per seconds for qr code scanning
+					aspectRatio: 1,
+					// // Optional, if you want bounded box UI
+					// 					qrbox: {
+					// 						width: divReaderElement.clientWidth * 0.75,
+					// 						height: divReaderElement.clientWidth * 0.75,
+					// 					},
+				},
+				this.onScanSuccess.bind(this),
+				(onFail) => {}
+			)
+			.then((results) => {
+				// ends the loading screen
+				this.loadingScanner = false;
+			})
+			.catch((err) => {
 				// Start failed, handle it.
 				this.logger.log('Error occurred loading the scanner', err);
 				// to show error message
 				this.error = true;
 			});
-		}
 	}
 
 	// scan results
 	onScanSuccess(decodedText: string, decodedResult: any) {
-		// successfully found a 2d or 1d code
-		let canvas = <HTMLCanvasElement>document.getElementById('qr-canvas');
-		let image = canvas.toDataURL();
+		this.scannedQRCode = decodedText;
 
-		this.processScannedBarcode(decodedText, decodedResult.result.format.formatName, image);
-	}
+		// Add API code here to upload verification/barcode results
+		this.verified = true;
 
-	processScannedBarcode(barCode: string, barCodeType: string, barCodeImage: string = '') {
-		if (this.numberOfScans === 'multi') {
-			let index = this.scannedBarCodes.findIndex((Obj) => Obj.code === barCode);
-
-			if (index === -1) {
-				this.logger.log('New barcode added');
-				if (this.mode === 'return')
-					this.scannedBarCodes.push(new scannerObj(barCode, barCodeType, false, barCodeImage));
-			} else {
-				if (this.mode === 'confirm') {
-					this.scannedBarCodes[index].matched = true;
-				} else if (this.mode === 'return') {
-					this.logger.log('Barcode already added');
-				}
-			}
-		} else if (this.numberOfScans === 'single') {
-			this.scannedBarCodes = [];
-			this.scannedBarCodes[0] = new scannerObj(barCode, barCodeType, false, barCodeImage);
-
-			this.closePopover();
-		}
+		// copy the scanned barcode from the canvas
+		// let canvas = <HTMLCanvasElement>document.getElementById('qr-canvas');
+		// let image = canvas.toDataURL();
 	}
 
 	closePopover() {
@@ -150,10 +100,6 @@ export class CodeScannerComponent implements OnInit {
 	}
 
 	ionViewWillLeave() {
-		if (this.barcodeScanner) {
-			this.barcodeScanner.stop();
-		}
-
 		if (this.html5QrCode) {
 			let scannerState = this.html5QrCode.getState();
 			if (scannerState === 1 || scannerState === 2) {

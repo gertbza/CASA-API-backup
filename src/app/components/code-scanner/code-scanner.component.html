@@ -1,30 +1,12 @@
-<ion-content scrollY="false" style="max-height: 90vh">
-	<app-popover-modal-toolbar headerTitle="Scanner" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+<ion-content scrollY="false">
+	<app-popover-modal-toolbar
+		headerTitle="Attendance scanner"
+		(closeButton)="closePopover()"
+	></app-popover-modal-toolbar>
 
-	<ng-container *ngIf="selector === 'all'">
+	<ng-container>
 		<div class="readerClass" id="reader" style="width: 100%"></div>
 	</ng-container>
-
-	<ng-container *ngIf="selector === 'barCodeOnly'">
-		<!-- <div style="width: 100%; margin: auto" id="qaggaDiv"></div> -->
-		<barcode-scanner-livestream
-			[type]="allowedFormatsSting"
-			(valueChanges)="this.processScannedBarcode($event.codeResult.code, $event.codeResult.format)"
-			(started)="this.loadingScanner = false"
-			maxHeight="50vh"
-		></barcode-scanner-livestream>
-	</ng-container>
-
-	<div style="max-height: 20vh; overflow: auto">
-		<ion-text *ngIf="!loadingScanner && !error && scannedBarCodes[0].code">
-			<h4>Scanned items:</h4>
-			<p>
-				<span [ngStyle]="item.matched ? { color: 'green' } : {}" *ngFor="let item of scannedBarCodes">
-					Code: {{ item.code }} <br />
-				</span>
-			</p>
-		</ion-text>
-	</div>
 
 	<div class="ion-text-center" *ngIf="loadingScanner && !error" style="margin-top: 12px">
 		<ion-spinner name="bubbles"></ion-spinner>
@@ -32,12 +14,36 @@
 			<p style="margin-top: 2px">Loading scanner</p>
 		</ion-text>
 	</div>
+
 	<div class="ion-text-center" style="margin-top: 12px">
 		<ion-text *ngIf="error">
 			<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
 			<p>Failed to load scanner</p>
 		</ion-text>
-		<!-- <ion-icon style="font-size: 46px" name="barcode-outline"></ion-icon> -->
 	</div>
-	<ion-button (click)="closePopover()" expand="block"> Done </ion-button>
+
+	<div *ngIf="!loadingScanner && !error && this.scannedQRCode && !this.verified" class="ion-text-center">
+		<h5>Found QR Code! Verifying ...</h5>
+	</div>
+
+	<div *ngIf="!loadingScanner && !error && this.verified" class="ion-text-center">
+		<ion-text *ngIf="firstScan">
+			<h3 style="color: green">Welcome, {{ globalsService.configData.userName }}</h3>
+
+			<p>You have signed in for</p>
+
+			<p>
+				<strong>{{ scannedQRCode }}</strong>
+			</p>
+		</ion-text>
+
+		<ion-text *ngIf="!firstScan">
+			<h3 style="color: green">Thank you, {{ globalsService.configData.userName }}</h3>
+			<p>for attending</p>
+
+			<p>
+				<strong>{{ scannedQRCode }}</strong>
+			</p>
+		</ion-text>
+	</div>
 </ion-content>

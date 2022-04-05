@@ -1,11 +1,12 @@
-<ion-item
-	button
-	*ngFor="let t of popOverList"
-	(click)="goTo(t.url ? t.url : t.routerLink)"
-
-	class="fields rounded-edges"
-	lines="none"
->
-	<ion-icon [name]="t.icon" slot="start"></ion-icon>
-	<ion-label >{{ t.title ? t.title : t.name | decodeHtmlString}}</ion-label>
-</ion-item>
+<ion-content>
+	<ion-item
+		button
+		*ngFor="let t of popOverList"
+		(click)="goTo(t.url ? t.url : t.routerLink)"
+		class="fields rounded-edges"
+		lines="none"
+	>
+		<ion-icon [name]="t.icon" slot="start"></ion-icon>
+		<ion-label>{{ t.title ? t.title : (t.name | decodeHtmlString) }}</ion-label>
+	</ion-item>
+</ion-content>

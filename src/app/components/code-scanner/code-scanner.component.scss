@@ -1,18 +1,7 @@
-:host zxing-scanner::ng-deep {
-	max-height: 50vh;
-	// width: 50vw;
-	object-fit: contain;
-	video {
-		max-height: 50vh;
-	}
-}
 
 :host .readerClass::ng-deep {
-	// max-height: 50vh;
 	video {
-		// width: 100% !important;
 		max-height: 50vh !important;
 	}
-	// width: 50vw;
-	// object-fit: contain;
+
 }

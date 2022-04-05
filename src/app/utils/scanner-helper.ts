@@ -3,10 +3,6 @@ import { Injectable } from '@angular/core';
 import { CodeScannerComponent, scannerObj } from '@components/code-scanner/code-scanner.component';
 import { PopoverController } from '@ionic/angular';
 
-type scannerSelectorType = 'all' | 'barCodeOnly';
-type modeType = 'confirm' | 'return';
-type numberOfScansType = 'single' | 'multi';
-
 @Injectable({
 	providedIn: 'root',
 })
@@ -14,13 +10,9 @@ export class ScannerHelper {
 	constructor(private popoverController: PopoverController) {}
 
 	// selector is for the library the scanner uses, mode is for scanning barcode and returning or to scan a barcode and check it on a list, numberOfScans is for scanning a single barcode or multiple
-	async scanBarcodeUsingCamera(
-		scannerSelector: scannerSelectorType = 'all',
-		mode: modeType,
-		numberOfScans: numberOfScansType,
-		barCodes: scannerObj[] = [new scannerObj()]
-	): Promise<scannerObj[]> {
-		let scannedCode: scannerObj[] = [];
+	// e.g. this.scannerHelper.scanBarcodeUsingCameraForAttendance(1, false);
+	async scanBarcodeUsingCameraForAttendance(attendanceId: number, firstScan: boolean): Promise<boolean> {
+		let scanSuccess: boolean = false;
 
 		const popover = await this.popoverController.create({
 			component: CodeScannerComponent,
@@ -30,18 +22,16 @@ export class ScannerHelper {
 			translucent: true,
 			animated: false,
 			componentProps: {
-				selector: scannerSelector,
-				mode: mode,
-				numberOfScans: numberOfScans,
-				scannedBarCodes: barCodes,
+				attendanceId: attendanceId,
+				firstScan: firstScan,
 			},
 		});
 		await popover.present();
 
 		await popover.onDidDismiss().then((data) => {
-			scannedCode = data.data;
+			scanSuccess = data.data;
 		});
 
-		return scannedCode;
+		return scanSuccess;
 	}
 }
