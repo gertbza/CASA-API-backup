@@ -58,10 +58,7 @@ const routes: Routes = [
 				path: 'terms',
 				loadChildren: () => import('../terms/terms.module').then((m) => m.TermsPageModule),
 			},
-			{
-				path: 'privacy',
-				loadChildren: () => import('../privacy/privacy.module').then((m) => m.PrivacyPageModule),
-			},
+
 			{
 				path: 'help',
 				loadChildren: () => import('../help/help.module').then((m) => m.HelpPageModule),

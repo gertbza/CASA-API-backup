@@ -37,6 +37,7 @@ import { BarcodeScannerLivestreamModule } from 'ngx-barcode-scanner';
 import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
+import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component';
 
 
 @NgModule({
@@ -65,6 +66,7 @@ import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 		InfoBlurbComponent,
 		CartPopoverComponent,
 		PopoverComponent,
+		DisclaimerComponent
 	],
 	imports: [
 		CommonModule,
@@ -105,6 +107,7 @@ import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 		InfoBlurbComponent,
 		CartPopoverComponent,
 		PopoverComponent, 
+		DisclaimerComponent
 	],
 	entryComponents: [GetPinComponent, UserBioComponent, SendMessageComponent, HelpComponent, TabBarPopoverComponent],
 	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }],

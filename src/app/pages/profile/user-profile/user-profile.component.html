@@ -3,10 +3,10 @@
 		<!--avatar-->
 		<div style="text-align: center;"> 
 					<img src="https://gravatar.com/avatar/dba6bae8c566f9d4041fb9cd9ada7741?d=identicon&f=y"
-					style="border-radius: 50%;" width="25%" height="75%" alt="profile Image"> 
+					style="padding: 15px 15px; border-radius: 50%;" width="150px" height="150px" alt="profile Image"> 
 				<br>
 				<ion-button (click)="onAvatarUpload()" >
-					<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'upload photo' | uppercase}}
+					<ion-icon name="image-outline"></ion-icon>&nbsp; {{'upload photo' | uppercase}}
 				</ion-button>
 			 
 		</div>
@@ -119,11 +119,7 @@
 
 	</form>
 
-	<p>
-		<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
-		Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
-		please refer to our Privacy Policy.
-	</p>
+	<app-disclaimer></app-disclaimer>
 
 	<!-- button -->
 	<div class="ion-text-center">

@@ -256,8 +256,8 @@ export class GlobalsService {
 		tokenKey: '',
 
 		// Version information
-		appVersion: '0.0.2',
-		versionDate: '2022-03-23',
+		appVersion: '0.0.3',
+		versionDate: '2022-04-06',
 
 		// Copyright information
 		companyName: 'SmartMob',
