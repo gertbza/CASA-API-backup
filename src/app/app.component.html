@@ -1,7 +1,7 @@
 <ion-app>
 	<ng-container *ngIf="this.globals.configData.appInitialized">
-		<ion-split-pane contentId="menu-content">
-			<ion-menu contentId="menu-content" class="app-sidemenu">
+		<ion-split-pane [disabled]="!this.showMenu" contentId="menu-content">
+			<ion-menu [disabled]="!this.showMenu" contentId="menu-content" class="app-sidemenu">
 				<ion-header>
 					<ion-grid
 						style="

@@ -40,8 +40,10 @@ export class DescriptionComponent implements OnInit {
 			// for custom mobile settings use the format below (https://www.tiny.cloud/docs/mobile/)
 			mobile: {
 				menubar: true,
-				toolbar: false,
-				// toolbar_mode: 'wrap',
+				// toolbar: true,
+				toolbar_mode: 'wrap',
+				toolbar:
+					'fullscreen | undo redo | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
 			},
 
 			plugins:

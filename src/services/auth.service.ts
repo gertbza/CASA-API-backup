@@ -59,7 +59,6 @@ export class AuthService {
 					);
 					this.globals.configData.authenticated = true;
 					await this.getUserFromStorageService();
-					this.menu.enable(true);
 
 					this.globals.updateGlobals(this.globals);
 					this.logger.debug('auth.service loginStillValid globals.configData', this.globals.configData);
@@ -212,7 +211,6 @@ export class AuthService {
 				this.getUserFromStorageService();
 
 				// await this.popup.dismissLoading();
-				this.menu.enable(true);
 				this.globals.configData.authenticated = true;
 
 				// PWA Push - request permission from user
@@ -346,7 +344,6 @@ export class AuthService {
 			this.globals.configData.authenticated = false;
 			this.globals.updateGlobals(this.globals);
 
-			this.menu.enable(false);
 			this.userData.next(null);
 
 			this.router.navigate(['/login'], { replaceUrl: true, state: { signOut: true } });

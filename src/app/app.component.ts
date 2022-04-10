@@ -48,7 +48,6 @@ export class AppComponent {
 		private popupHelper: PopupHelper
 	) {
 		this.globals = this.globService;
-		this.menu.enable(false);
 		this.showMenu = false;
 
 		this.globService.globalsChanged.subscribe((globals) => {
