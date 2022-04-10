@@ -5,7 +5,6 @@ import { buttonRowObj } from '@components/button-row/button-row.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
-import { ScannerHelper } from '@utils/scanner-helper';
 
 @Component({
 	selector: 'app-events',
@@ -94,7 +93,7 @@ export class EventsPage implements OnInit {
 		// },
 	];
 
-  	constructor(
+	constructor(
 		private datePipe: DatePipe,
 		private router: Router,
 		public logger: NGXLogger,
@@ -102,8 +101,7 @@ export class EventsPage implements OnInit {
 		private scannerHelper: ScannerHelper
 	) {}
 
- 	ngOnInit() {
- 	}
+	ngOnInit() {}
 
 	buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData.id === 'Authenticator') {
@@ -114,7 +112,7 @@ export class EventsPage implements OnInit {
 				state: stateData,
 			});
 		}
- 	}
+	}
 
 	eventClick(ev) {
 		this.logger.log('MARK EVENT', ev);
@@ -125,7 +123,4 @@ export class EventsPage implements OnInit {
 	// openQRScanner() {
 	// 	this.scannerHelper.scanBarcodeUsingCamera(1, true);
 	// }
-
-
-
 }

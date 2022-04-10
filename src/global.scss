@@ -319,13 +319,15 @@ super-tab {
 	--width: 90%;
 	--max-width: 80vh;
 	--max-height: 95vh;
-	// ion-content {
-	// 	ion-grid {
-	// 		ion-row:last-child {
-	// 			min-height: 200px;
-	// 		}
-	// 	}
-	// }
+}
+
+//custom class for scanner popover
+.QRCode-popover-class .popover-content {
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+
+	--width: 90%;
 }
 
 // this is for the status ribbon show on item lists

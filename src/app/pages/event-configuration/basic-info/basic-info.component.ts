@@ -1,3 +1,5 @@
+import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.component';
+import { PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
 import { congressList, contactList, EventService } from '@services/event.service';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -66,7 +68,8 @@ export class BasicInfoComponent implements OnInit {
 		private formBuilder: FormBuilder,
 		private eventService: EventService,
 		private globals: GlobalsService,
-		private validatorsService: ValidatorsService
+		private validatorsService: ValidatorsService,
+		private popoverController: PopoverController
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			congressId: [null, [Validators.maxLength(50)]],
@@ -94,8 +97,7 @@ export class BasicInfoComponent implements OnInit {
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.globals.eventConfigurationName = value;
-		})
-
+		});
 	}
 
 	ngOnInit() {}
@@ -126,6 +128,21 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	saveFormData() {}
+
+	async downloadQRCode(eventId: number) {
+		const popover = await this.popoverController.create({
+			component: QrDownloaderComponent,
+			cssClass: 'QRCode-popover-class',
+			// event: event,
+			backdropDismiss: false,
+			translucent: true,
+			animated: false,
+			componentProps: { eventId: eventId },
+		});
+		await popover.present();
+
+		await popover.onDidDismiss().then((data) => {});
+	}
 
 	// ====================== file functions =========================
 

@@ -1,3 +1,4 @@
+import { QrDownloaderComponent } from './qr-downloader/qr-downloader.component';
 import { ImageLibraryComponent } from './image-library/image-library.component';
 import { UploadsComponent } from './uploads/uploads.component';
 import { DescriptionComponent } from './description/description.component';
@@ -29,7 +30,8 @@ import { SharedModule } from '@shared/SharedModules/shared.module';
 		DescriptionComponent,
 		UploadsComponent,
 		ImageLibraryComponent,
-		CpdComponent
+		CpdComponent,
+		QrDownloaderComponent,
 	],
 })
 export class EventConfigurationPageModule {}
