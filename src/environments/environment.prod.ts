@@ -17,6 +17,7 @@ export const environment = {
 	// Endpoint configuration
 	// baseUrl: 'http://localhost:3000/dev',
 	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	baseFileURL: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	stockApiUrl: 'https://casa-app.co.za/stockapi',
 
 	// NGX-logger ocnfiguration
@@ -25,5 +26,6 @@ export const environment = {
 	serverLogLevel: NgxLoggerLevel.OFF,
 
 	// update check interval
-	updateCheckInterval: 86400000, // 1 day
+	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production
+	// updateCheckInterval: 86400000, // 1 day = 24*60*60*1000
 };

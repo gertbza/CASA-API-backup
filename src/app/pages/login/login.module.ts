@@ -8,6 +8,7 @@ import { IonicModule } from '@ionic/angular';
 import { LoginPageRoutingModule } from './login-routing.module';
 
 import { LoginPage } from './login.page';
+import { SharedModule } from '@shared/SharedModules/shared.module';
 
 @NgModule({
   imports: [
@@ -15,7 +16,8 @@ import { LoginPage } from './login.page';
     ReactiveFormsModule,
     FormsModule,
     IonicModule,
-    LoginPageRoutingModule
+    LoginPageRoutingModule,
+    SharedModule
   ],
   declarations: [LoginPage]
 })

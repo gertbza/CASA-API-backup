@@ -10,7 +10,6 @@
 		<!-- <ion-img src='/assets/icons/logo-192x192.png' style="width:100px; height: auto; margin: auto auto;"></ion-img> -->
 
 		<form [formGroup]="registerForm">
-			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
 				<ion-grid>
 					<ion-row>
 						<ion-col>
@@ -73,6 +72,23 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
+
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">Council registration number</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="councilRegNum"
+								type="text"
+								(keyup.enter)="onRegister()"
+								placeholder="Enter registration number"
+							></ion-input>
+							<ng-container *ngIf="!registerForm.controls.councilRegNum.valid  && (registerForm.controls.councilRegNum.touched || submitted)">
+								<p class="invalid">Council registration number is required</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
 					<ion-row>
 						<ion-col>
 							<app-info-blurb
@@ -110,9 +126,9 @@
 								placeholder="Format +27 83 456 7890"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.mobileNum.valid  && (registerForm.controls.mobileNum.touched || submitted)"
+								*ngIf="!isTelValid  && (registerForm.controls.mobileNum.touched || submitted)"
 							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
+								<p class="invalid">Please enter a valid mobile number</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
@@ -151,7 +167,7 @@
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="password2"
-								type="password2"
+								type="password"
 								(keyup.enter)="onRegister()"
 								placeholder="Re enter password"
 							></ion-input>
@@ -166,11 +182,7 @@
 						</ion-col>
 					</ion-row>
 
-					<p>
-						<strong>Disclaimer:</strong>Your privacy is important to us and therefore we treat your Personal
-						Identifiable Information (PIE) in accordance with the South African POPI Act. For more details,
-						please refer to our Privacy Page.
-					</p>
+					<app-disclaimer></app-disclaimer>
 
 					<!-- Save button -->
 					<ion-row class="btns">
@@ -180,11 +192,10 @@
 					</ion-row>
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
-							<ion-button color="primary" routerLink="/login">Return to login</ion-button>
+							<ion-button color="secondary" routerLink="/login">Return to login</ion-button>
 						</ion-col>
 					</ion-row>
 				</ion-grid>
-			</ion-card>
 		</form>
 
 		<!-- <ion-card style="margin: 20px auto; padding: 20px 10px">

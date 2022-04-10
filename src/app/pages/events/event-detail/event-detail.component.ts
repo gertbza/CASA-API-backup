@@ -1,0 +1,46 @@
+import { Component, OnInit } from '@angular/core';
+import { PopupHelper } from '@utils/popup-helper';
+import { NGXLogger } from 'ngx-logger';
+import { Location } from '@angular/common';
+import { GlobalsService } from '@services/globals.service';
+import { NavigateService } from '@services/navigate.service';
+import { ApiService } from '@services/api.service';
+
+
+@Component({
+  selector: 'app-event-detail',
+  templateUrl: './event-detail.component.html',
+  styleUrls: ['./event-detail.component.scss'],
+})
+export class EventDetailComponent implements OnInit {
+
+  public eventDetails: any;
+  constructor(
+    private logger: NGXLogger,
+    private location: Location,
+    private popupHelper: PopupHelper,
+    private globals: GlobalsService,
+    private api_: ApiService,
+    public navigateService: NavigateService,
+  ) { }
+
+  ngOnInit() {}
+
+  async ionViewWillEnter() {
+		let passedData: any = this.location.getState();
+    this.logger.log('Mark 01', passedData);
+    this.logger.log('Mark 02', this.globals.configData.tokenKey);
+
+    this.eventDetails = await this.api_.getEventDetails(passedData);
+    this.logger.log('Mark Event Details: ', this.eventDetails);
+		// checks if the page needs to load a previous post or start a new one
+		if (passedData.loadPage === true) {
+			this.logger.log('Mark 02', passedData);
+			// await this.reloadPage();
+		} else {
+		}
+	}
+
+
+
+}

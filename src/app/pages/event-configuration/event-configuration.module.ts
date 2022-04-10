@@ -1,6 +1,7 @@
 import { ImageLibraryComponent } from './image-library/image-library.component';
 import { UploadsComponent } from './uploads/uploads.component';
 import { DescriptionComponent } from './description/description.component';
+import { CpdComponent } from './cpd/cpd.component';
 import { BasicInfoComponent } from './basic-info/basic-info.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -28,6 +29,7 @@ import { SharedModule } from '@shared/SharedModules/shared.module';
 		DescriptionComponent,
 		UploadsComponent,
 		ImageLibraryComponent,
+		CpdComponent
 	],
 })
 export class EventConfigurationPageModule {}

@@ -178,7 +178,7 @@ export class AuthService {
 		}
 	}
 
-	async login(credentials: { email: string; password: string }) {
+	async login(credentials: { idPassport: string; password: string }) {
 		// await this.popup.showLoading('Loading...');
 
 		if (this.globals.deviceInfo) {
