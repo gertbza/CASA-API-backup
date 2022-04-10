@@ -4,6 +4,7 @@ import { buttonRowObj } from '@components/button-row/button-row.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
+import { ScannerHelper } from '@utils/scanner-helper';
 
 @Component({
 	selector: 'app-events',
@@ -96,7 +97,8 @@ export class EventsPage implements OnInit {
 		private datePipe: DatePipe,
 		private router: Router,
 		public logger: NGXLogger,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private scannerHelper: ScannerHelper
 	) {}
 
  	ngOnInit() {
@@ -115,6 +117,10 @@ export class EventsPage implements OnInit {
 		this.logger.log('MARK EVENT', ev.target);
 		this.logger.log('MARK EVENT', ev);
 	}
+
+	// openQRScanner() {
+	// 	this.scannerHelper.scanBarcodeUsingCamera(1, true);
+	// }
 
 
 

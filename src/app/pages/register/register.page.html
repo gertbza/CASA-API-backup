@@ -10,7 +10,6 @@
 		<!-- <ion-img src='/assets/icons/logo-192x192.png' style="width:100px; height: auto; margin: auto auto;"></ion-img> -->
 
 		<form [formGroup]="registerForm">
-			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
 				<ion-grid>
 					<ion-row>
 						<ion-col>
@@ -168,7 +167,7 @@
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="password2"
-								type="password2"
+								type="password"
 								(keyup.enter)="onRegister()"
 								placeholder="Re enter password"
 							></ion-input>
@@ -193,11 +192,10 @@
 					</ion-row>
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
-							<ion-button color="primary" routerLink="/login">Return to login</ion-button>
+							<ion-button color="secondary" routerLink="/login">Return to login</ion-button>
 						</ion-col>
 					</ion-row>
 				</ion-grid>
-			</ion-card>
 		</form>
 
 		<!-- <ion-card style="margin: 20px auto; padding: 20px 10px">

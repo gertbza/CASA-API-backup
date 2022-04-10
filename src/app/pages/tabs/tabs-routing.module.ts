@@ -22,10 +22,6 @@ const routes: Routes = [
 				path: 'events',
 				loadChildren: () => import('../events/events.module').then((m) => m.EventsPageModule),
 			},
-			// {
-			//     path: 'events/event-detail',
-			//     loadChildren: () => import('../events/event-detail/event-detail.module').then( m => m.EventDetailPageModule)
-			// },
 			{
 				path: 'event-configuration',
 				loadChildren: () =>
@@ -62,7 +58,10 @@ const routes: Routes = [
 				path: 'terms',
 				loadChildren: () => import('../terms/terms.module').then((m) => m.TermsPageModule),
 			},
-
+			{
+				path: 'privacy',
+				loadChildren: () => import('../privacy/privacy.module').then((m) => m.PrivacyPageModule),
+			},
 			{
 				path: 'help',
 				loadChildren: () => import('../help/help.module').then((m) => m.HelpPageModule),
