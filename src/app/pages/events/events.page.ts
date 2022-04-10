@@ -6,43 +6,42 @@ import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
 
 @Component({
-  selector: 'app-events',
-  templateUrl: './events.page.html',
-  styleUrls: ['./events.page.scss'],
+	selector: 'app-events',
+	templateUrl: './events.page.html',
+	styleUrls: ['./events.page.scss'],
 })
 export class EventsPage implements OnInit {
-
-  public searchTextPAST: any = '';
-  public searchTextPLANNED: any = '';
+	public searchTextPAST: any = '';
+	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
 
-  public exampleSearch = [
-    {
-      event_name: "Lekker 123",
-      date: "8 Sept 2022",
-      meeting_id: 0,
-      RSVP_code: 112,
-      flag: {
-        id: 0,
-        status: "Completed",
-        html_colour: "var(--ion-color-success)"
-      }
-    },    
-    
-    {
-      event_name: "Lekker 456",
-      date: "8 Sept 2022",
-      meeting_id: 0,
-      RSVP_code: 112,
-      flag: {
-        id: 0,
-        status: "Planning",
-        html_colour: "var(--ion-color-warning)"
-      }
-    },
-]
+	public exampleSearch = [
+		{
+			event_name: 'Clinical Management of Cervical Radiculopathy',
+			date: '8 Sept 2022',
+			meeting_id: 0,
+			RSVP_code: 112,
+			flag: {
+				id: 0,
+				status: 'Completed',
+				html_colour: 'var(--ion-color-success)',
+			},
+		},
 
-  buttonArray: Array<buttonRowObj> = [
+		{
+			event_name: 'The laws that bind us',
+			date: '8 Sept 2022',
+			meeting_id: 0,
+			RSVP_code: 112,
+			flag: {
+				id: 0,
+				status: 'Planning',
+				html_colour: 'var(--ion-color-warning)',
+			},
+		},
+	];
+
+	buttonArray: Array<buttonRowObj> = [
 		{
 			id: 'RSVP',
 			icon: 'reader-outline',
@@ -50,8 +49,8 @@ export class EventsPage implements OnInit {
 			authIndex: '',
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
-		},		
-    {
+		},
+		{
 			id: 'Authenticator',
 			icon: 'barcode-outline',
 			name: 'Authenticator',
@@ -93,22 +92,20 @@ export class EventsPage implements OnInit {
 		},
 	];
 
-  constructor(
+	constructor(
 		private datePipe: DatePipe,
 		private router: Router,
 		public logger: NGXLogger,
 		private popupHelper: PopupHelper
 	) {}
 
-  ngOnInit() {
-  }
+	ngOnInit() {}
 
-  buttonRowClick(ev, stateData) {
+	buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});
 		}
 	}
-
 }
