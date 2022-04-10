@@ -1,3 +1,4 @@
+import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
@@ -55,7 +56,7 @@ export class EventsPage implements OnInit {
 			icon: 'barcode-outline',
 			name: 'Authenticator',
 			authIndex: '',
-			routerLink: 'app/tabs/messages',
+			routerLink: '',
 			excludedStatues: [],
 		},
 		{
@@ -96,13 +97,17 @@ export class EventsPage implements OnInit {
 		private datePipe: DatePipe,
 		private router: Router,
 		public logger: NGXLogger,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private scannerHelper: ScannerHelper
 	) {}
 
 	ngOnInit() {}
 
 	buttonRowClick(ev, stateData) {
-		if (ev.clickedButtonData.routerLink) {
+		if (ev.clickedButtonData.id === 'Authenticator') {
+			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
+			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
+		} else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});

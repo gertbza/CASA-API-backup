@@ -22,6 +22,11 @@
 		</ion-text>
 	</div>
 
+	<div *ngIf="!loadingScanner && !error && !this.scannedQRCode" class="ion-text-center">
+		<h5>Looking for QR Code! Please Place the QR code in the camera view.</h5>
+		<ion-spinner name="dots"></ion-spinner>
+	</div>
+
 	<div *ngIf="!loadingScanner && !error && this.scannedQRCode && !this.verified" class="ion-text-center">
 		<h5>Found QR Code! Verifying ...</h5>
 	</div>
