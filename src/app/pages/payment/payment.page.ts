@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'app-payment',
@@ -6,7 +7,7 @@ import { Component, OnInit } from '@angular/core';
 	styleUrls: ['./payment.page.scss'],
 })
 export class PaymentPage implements OnInit {
-	constructor() {}
+	constructor(private router: Router) {}
 	info: string;
 	totalAmount: number = 250.25;
 	ngOnInit() {
@@ -15,4 +16,7 @@ export class PaymentPage implements OnInit {
 	}
 
 	acceptConfirmation() {}
+  close(){
+    this.router.navigate(['app/tabs/home'])
+  }
 }
