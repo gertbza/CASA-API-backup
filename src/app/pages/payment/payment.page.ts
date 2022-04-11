@@ -15,7 +15,9 @@ export class PaymentPage implements OnInit {
     \n Once the payment is completed, you can return to CASA Events app, where your payment will be reflected.`;
 	}
 
-	acceptConfirmation() {}
+	acceptConfirmation() {
+    this.router.navigate(['payment/process-payment'])
+  }
   close(){
     this.router.navigate(['app/tabs/home'])
   }

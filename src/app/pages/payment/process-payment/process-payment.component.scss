@@ -1,0 +1,16 @@
+.align-right{
+    text-align: right;
+}
+.align-left{
+    text-align: left;
+}
+ion-grid{
+    border-bottom: 1px solid grey;
+}
+
+.payment-buttons{
+    border-bottom: 1px solid grey;
+    ion-button{
+        width: 50%;
+    }
+}

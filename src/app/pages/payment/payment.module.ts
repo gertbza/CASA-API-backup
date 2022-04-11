@@ -9,6 +9,7 @@ import { PaymentPageRoutingModule } from './payment-routing.module';
 import { PaymentPage } from './payment.page';
 import { PaymentStatusComponent } from './payment-status/payment-status.component';
 import { SharedModule } from '@shared/SharedModules/shared.module';
+import { ProcessPaymentComponent } from './process-payment/process-payment.component';
 
 @NgModule({
   imports: [
@@ -18,6 +19,6 @@ import { SharedModule } from '@shared/SharedModules/shared.module';
     SharedModule,
     PaymentPageRoutingModule
   ],
-  declarations: [PaymentPage,PaymentStatusComponent]
+  declarations: [PaymentPage,PaymentStatusComponent,ProcessPaymentComponent]
 })
 export class PaymentPageModule {}
