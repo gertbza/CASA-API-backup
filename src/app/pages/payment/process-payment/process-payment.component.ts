@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-process-payment',
@@ -14,7 +15,7 @@ export class ProcessPaymentComponent implements OnInit {
     transactionDate:new Date().toISOString(),
     amount:25.36
   }
-  constructor() { }
+  constructor(private router:Router) { }
 
   ngOnInit() {
     this.path = "payment"
@@ -22,5 +23,8 @@ export class ProcessPaymentComponent implements OnInit {
 
   goBack(){
 
+  }
+  pay(){
+    this.router.navigate(['payment/payment-status'])
   }
 }

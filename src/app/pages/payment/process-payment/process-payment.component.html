@@ -15,7 +15,7 @@
     </h3>
 
 
-    <ion-grid>
+    <ion-grid class="payment-details"> 
       <ion-row>
         <ion-col class="align-right">
           <span><strong>Merchant</strong></span>
@@ -59,13 +59,13 @@
     <div class="payment-buttons">
       <ion-row>
         <ion-col>
-          <ion-button  color="light">Credit Card</ion-button>
+          <ion-button  color="light" (click)="pay()">Credit Card</ion-button>
         </ion-col>
       </ion-row>
 
       <ion-row>
         <ion-col>
-          <ion-button  color="light">Instant EFT</ion-button>
+          <ion-button  color="light" (click)="pay()">Instant EFT</ion-button>
         </ion-col>
       </ion-row>
     </div>
