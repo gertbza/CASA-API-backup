@@ -1,11 +1,16 @@
 <ion-header>
 	<ion-toolbar class="toolbar-header">
 		<ion-buttons slot="start">
-			<ion-menu-button autoHide="true" *ngIf="showBackButton == 'false'"></ion-menu-button>
-			<ion-back-button *ngIf="showBackButton == 'true'" defaultHref="{{ navPath }}"></ion-back-button>
+			<ion-menu-button autoHide="true" *ngIf="!showBackButton"></ion-menu-button>
+			<ion-button
+				style="margin: auto; font-size: larger"
+				*ngIf="showBackButton"
+				slot="icon-only"
+				(click)="this.location.back()"
+				><ion-icon name="arrow-back-outline"></ion-icon
+			></ion-button>
 		</ion-buttons>
-
-		<ion-title>{{ pageTitle }}</ion-title>
+		<ion-title [innerHTML]="pageTitle"></ion-title>
 
 		<!-- <img slot="primary" class="profile-image" [src]="userProfile?.myphoto" (click)="myProfile()"> -->
 		<ion-icon

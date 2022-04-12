@@ -194,31 +194,23 @@ ion-icon {
 	}
 }
 
-
-
 .cart-popover-class {
 	--min-width: 80%;
 	--min-height: 80%;
 	padding: 20px 20px;
-	// top: -425px !important;
-	// left: -72px !important;
-	// transform-origin: left top;
-	// margin: 50px;
-	// height: 550px;
-	// width: 75%;
 }
 
-// ion-popover {
-//     div.popover-wrapper {
-//         div.popover-content {
-//             top: 0px !important;
-//             left: 0px !important;
-//             transform-origin: left top;
-//             margin: 50px;
-// 			height: 550px;
-// 			width: 75%;
-//       }
-//     }
+.category-popover-class {
+	--min-width: 80%;
+	--min-height: 80%;
+	padding: 20px 20px;
+}
+
+.view-item-popover-class {
+	--min-width: 80%;
+	--min-height: 80%;
+	padding: 20px 20px;
+}
 
 // }
 //custom class for popover in helpdesk (updateStatus)

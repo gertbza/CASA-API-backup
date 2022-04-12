@@ -34,6 +34,7 @@ export class ImageDisplayComponent implements OnInit, OnChanges {
 	@Input() multipleImages: boolean = true;
 	@Input() externalClickFunction: boolean = false;
 	@Input() disableDeleteButton: boolean = false;
+	@Input() disableProgressBar: boolean = false;
 	@Input() disableEditButton: boolean = false;
 	@Input() noOfImagesAcross: number = 3; // accepted numbers 1,2,3,4,6,12
 

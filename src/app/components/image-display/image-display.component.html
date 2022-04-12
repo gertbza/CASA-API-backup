@@ -42,7 +42,12 @@
 					name="create-outline"
 				></ion-icon>
 				<ion-progress-bar
-					*ngIf="imageObj.uploadProgress >= 0 && imageObj.uploaded !== true && imageObj.uploadError !== true"
+					*ngIf="
+						imageObj.uploadProgress >= 0 &&
+						imageObj.uploaded !== true &&
+						imageObj.uploadError !== true &&
+						!disableProgressBar
+					"
 					[value]="imageObj.uploadProgress"
 				></ion-progress-bar>
 			</div>

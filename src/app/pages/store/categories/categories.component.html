@@ -1,0 +1,21 @@
+<app-popover-modal-toolbar headerTitle="Categories" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+
+<ion-content>
+	<ion-list>
+		<ion-item *ngFor="let category of categories; let i = index">
+			<ion-label>{{ category }}</ion-label>
+			<ion-button fill="none" (click)="categories.splice(i, 1)">
+				<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+			</ion-button>
+		</ion-item>
+	</ion-list>
+
+	<ion-item>
+		<ion-input type="text" [(ngModel)]="addingCategory" placeholder="Add category"></ion-input>
+		<ion-button fill="none" (click)="addCategory()">
+			<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+		</ion-button>
+	</ion-item>
+
+	<ion-button (click)="save()" expand="block" shape="round"> Save </ion-button>
+</ion-content>

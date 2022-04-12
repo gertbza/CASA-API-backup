@@ -69,7 +69,7 @@ export class GlobalsService {
 			visible: true,
 			index: 3,
 			allowed: true,
-		},		
+		},
 		{
 			title: 'Event Detail',
 			url: 'app/tabs/events/event-detail',
@@ -93,6 +93,14 @@ export class GlobalsService {
 			icon: 'cart-outline',
 			visible: true,
 			index: 4,
+			allowed: true,
+		},
+		{
+			title: 'Store',
+			url: 'app/tabs/store/detailed',
+			icon: 'cart-outline',
+			visible: false,
+			index: 21,
 			allowed: true,
 		},
 		{
