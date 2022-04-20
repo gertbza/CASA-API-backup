@@ -1,0 +1,85 @@
+<ion-header>
+  <!-- <ion-toolbar color="var(-ion-color-light">   
+     <ion-icon style="font-size: 28px" slot="start" name="arrow-back-outline" (click)="goBack()"></ion-icon>
+    <ion-title>Process Payment</ion-title>
+  </ion-toolbar> -->
+  <app-toolbar [showBackButton]="activateBack" [navPath]="path">
+  </app-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <div style="text-align: center;">
+    <h3>
+      Please select your payment method
+    </h3>
+
+
+    <ion-grid class="payment-details"> 
+      <ion-row>
+        <ion-col class="align-right">
+          <span><strong>Merchant</strong></span>
+        </ion-col>
+        <ion-col class="align-left">
+          <span>{{paymentDetails.merchant}}</span>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col class="align-right">
+          <span><strong>Reference</strong></span>
+        </ion-col>
+        <ion-col class="align-left">
+          <span>{{paymentDetails.reference}}</span>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col class="align-right">
+          <span><strong>Transaction Date</strong></span>
+        </ion-col>
+        <ion-col class="align-left">
+          <span>{{paymentDetails.transactionDate}}</span>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col class="align-right">
+          <span><strong>Amount</strong></span>
+        </ion-col>
+        <ion-col class="align-left">
+          <span>{{paymentDetails.amount}}</span>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    <br>
+    <strong>Please select a payment type</strong>
+    <br>
+
+    <div class="payment-buttons">
+      <ion-row>
+        <ion-col>
+          <ion-button  color="light" (click)="pay()">Credit Card</ion-button>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col>
+          <ion-button  color="light" (click)="pay()">Instant EFT</ion-button>
+        </ion-col>
+      </ion-row>
+    </div>
+
+  <img src="../../../../assets/paygate.png" height="31px" alt="">
+    <ion-row>
+      <ion-col> 
+        <ion-button style="width: 80%;" routerLink="/">Cancel</ion-button>
+      </ion-col>
+    </ion-row>
+
+
+  </div>
+  
+
+
+</ion-content>

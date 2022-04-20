@@ -1,0 +1,17 @@
+<ion-header>
+  <!-- <ion-toolbar color="var(-ion-color-light">   
+     <ion-icon style="font-size: 28px" slot="start" name="arrow-back-outline" (click)="goBack()"></ion-icon>
+    <ion-title>Process Payment</ion-title>
+  </ion-toolbar> -->
+  <app-toolbar [showBackButton]="activateBack" [navPath]="path">
+  </app-toolbar>
+</ion-header>
+
+<ion-content>
+  <div style="text-align: center;">
+    <p>Your payment status as returned by PayGate</p>
+    <br>
+    <h6 [style.color]="returnedStatus.colorCode"> <strong>{{returnedStatus.desc}}</strong> </h6>
+ 
+  </div>
+</ion-content>

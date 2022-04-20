@@ -4,6 +4,7 @@ import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
 import { CodeScannerComponent } from '@components/code-scanner/code-scanner.component';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'app-home',
@@ -11,7 +12,11 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 	styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnInit {
-	constructor(private logger: NGXLogger, private scannerHelper: ScannerHelper) {}
+	constructor(private logger: NGXLogger, private scannerHelper: ScannerHelper,
+	private router: Router) {}
 
 	ngOnInit() {}
+	payment(){
+		this.router.navigate(['payment'])
+	}
 }

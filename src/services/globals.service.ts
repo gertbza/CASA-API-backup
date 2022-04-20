@@ -135,6 +135,22 @@ export class GlobalsService {
 			index: 15,
 			allowed: true,
 		},
+		{
+			title: 'Process Payment',
+			url: 'payment/process-payment',
+			icon: 'book-outline',
+			visible: false,
+			index: 32,
+			allowed: true,
+		},
+		{
+			title: 'Payment Status',
+			url: 'payment/payment-status',
+			icon: 'book-outline',
+			visible: false,
+			index: 33,
+			allowed: true,
+		},
 	];
 
 	public generalMenu = [

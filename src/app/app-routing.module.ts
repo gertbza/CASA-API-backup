@@ -25,6 +25,11 @@ const routes: Routes = [
 		canActivate: [AuthGuard],
 		loadChildren: () => import('./pages/tabs/tabs.module').then((m) => m.TabsPageModule),
 	},
+
+	{
+		path: 'payment',
+		loadChildren: () => import('./pages/payment/payment.module').then((m) => m.PaymentPageModule),
+	},
 	{
 		path: '**',
 		redirectTo: 'login',
