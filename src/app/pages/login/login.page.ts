@@ -15,7 +15,7 @@ import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
 export class LoginPage implements OnInit {
 	credentials = {
 		idPassport: '',
-		password: 'Bhuodj7!',
+		password: '',
 	};
 
 	loginForm: FormGroup;
