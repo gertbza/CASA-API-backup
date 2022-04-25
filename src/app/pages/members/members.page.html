@@ -2,13 +2,13 @@
 
 <ion-content class="ion-padding">
 
-	<ion-searchbar debounce="500" placeholder="Search member"></ion-searchbar>
-	<div *ngFor="let member of memberList">
+	<ion-searchbar [formControl]="searchField" debounce="500" placeholder="Search member"></ion-searchbar>
+	<div *ngFor="let member of filterMemberList">
 		<h6> <strong>{{member.name}} &nbsp; {{member.surname}}</strong> </h6>
 		<ion-list>
-			<ion-item *ngFor="let entry of form">
+			<ion-item *ngFor="let entry of member.status">
 				<ion-checkbox slot="start" [(ngModel)]="entry.isChecked"></ion-checkbox>
-				<ion-label>{{entry.val}}</ion-label>
+				<ion-label>{{entry.status}}</ion-label>
 			</ion-item>
 		</ion-list>
 
@@ -27,6 +27,8 @@
 
 		<hr>
 	</div>
+
+	<span *ngIf="noSearchRes">No results returned</span>
 
 	<!-- Buttons -->
 	<ion-grid>
