@@ -27,8 +27,7 @@ interface basicInfoFormGroup extends FormGroup {
 	contactNumber: string;
 	meetingLink: string;
 	venueAddress: string;
-	RSVPClosingDateTime: string;
-	RSVPMaxAttendees: number;
+	RSVPClosingDateTime: string; 
 
 	controls: {
 		congressId: AbstractControl;
@@ -40,8 +39,7 @@ interface basicInfoFormGroup extends FormGroup {
 		contactNumber: AbstractControl;
 		meetingLink: AbstractControl;
 		venueAddress: AbstractControl;
-		RSVPClosingDateTime: AbstractControl;
-		RSVPMaxAttendees: AbstractControl;
+		RSVPClosingDateTime: AbstractControl; 
 	};
 }
 
@@ -89,10 +87,10 @@ export class BasicInfoComponent implements OnInit {
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.maxLength(150)]],
 			RSVPClosingDateTime: ['', [Validators.maxLength(50)]],
-			RSVPMaxAttendees: [
-				null,
-				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(10)],
-			],
+			// RSVPMaxAttendees: [
+			// 	null,
+			// 	[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(10)],
+			// ],
 		}) as basicInfoFormGroup;
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
