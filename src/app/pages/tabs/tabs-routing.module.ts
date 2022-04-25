@@ -11,7 +11,7 @@ const routes: Routes = [
 		children: [
 			{
 				path: 'home',
-				canActivate: [AuthGuard], // TODO - remove for launch
+				//canActivate: [AuthGuard], // TODO - remove for launch
 				loadChildren: () => import('../home/home.module').then((m) => m.HomePageModule),
 			},
 			{
