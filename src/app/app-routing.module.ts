@@ -22,7 +22,7 @@ const routes: Routes = [
 	},
 	{
 		path: 'app/tabs',
-		canActivate: [AuthGuard],
+		// canActivate: [AuthGuard],
 		loadChildren: () => import('./pages/tabs/tabs.module').then((m) => m.TabsPageModule),
 	},
 	{

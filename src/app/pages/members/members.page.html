@@ -1,5 +1,50 @@
 <app-toolbar></app-toolbar>
 
 <ion-content class="ion-padding">
-	<p>Member management page</p>
+
+	<ion-searchbar debounce="500" placeholder="Search member"></ion-searchbar>
+	<div *ngFor="let member of memberList">
+		<h6> <strong>{{member.name}} &nbsp; {{member.surname}}</strong> </h6>
+		<ion-list>
+			<ion-item *ngFor="let entry of form">
+				<ion-checkbox slot="start" [(ngModel)]="entry.isChecked"></ion-checkbox>
+				<ion-label>{{entry.val}}</ion-label>
+			</ion-item>
+		</ion-list>
+
+		<ion-grid (click)="assignRoles()">
+			<ion-row>
+				<ion-col style="text-align:center">
+					<ion-icon name="create"></ion-icon>
+				</ion-col>
+			</ion-row>
+			<ion-row>
+				<ion-col style="text-align:center">
+					<span>Assign Roles</span>
+				</ion-col>
+			</ion-row>
+		</ion-grid>
+
+		<hr>
+	</div>
+
+	<!-- Buttons -->
+	<ion-grid>
+		<ion-row>
+			<ion-col>
+			</ion-col>
+			<ion-col>
+			</ion-col>
+			<ion-col>
+			</ion-col>
+			<ion-col>
+				<ion-button (click)="addMember()" style="width: 96%">
+					<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'add member'|uppercase}}
+				</ion-button>
+				<ion-button (click)="bulkUpload()" style="width: 96%">
+					<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'bulk upload'|uppercase}}
+				</ion-button>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
 </ion-content>
