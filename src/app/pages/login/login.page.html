@@ -28,8 +28,12 @@
 								(keyup.enter)="onLogin()"
 								placeholder="Enter ID/Passport number"
 							></ion-input>
-							<ng-container *ngIf="!loginForm.controls.idPassport.valid  && (loginForm.controls.idPassport.touched || loginSubmitted)">
-								<p class="invalid">Please enter a valid ID or Passport number, min 6 characters and  max 13 characters</p>
+							<ng-container
+								*ngIf="!loginForm.controls.idPassport.valid  && (loginForm.controls.idPassport.touched || loginSubmitted)"
+							>
+								<p class="invalid">
+									Please enter a valid ID or Passport number, min 6 characters and max 13 characters
+								</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
@@ -54,24 +58,22 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
-					
+
 					<app-disclaimer></app-disclaimer>
-					
+
 					<!-- Save button -->
 					<div class="btns">
-					<ion-row>
-						<ion-col style="text-align: center">
-							<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>
-						</ion-col>
-					</ion-row>
-					<ion-button color="secondary" routerLink="/register">Register</ion-button>
-				<br />
-				<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
-
-				</div>
+						<ion-row>
+							<ion-col style="text-align: center">
+								<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>
+							</ion-col>
+						</ion-row>
+						<ion-button color="secondary" routerLink="/register">Register</ion-button>
+						<br />
+						<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
+					</div>
 				</ion-grid>
-				
-				
+
 				<br />
 			</ion-card>
 		</form>
@@ -81,13 +83,15 @@
 				For official information and updates regarding COVID-19, visit the South African Department of Health's
 				website at
 			</p>
-			<a style="color: #657f59" href="https://sacoronavirus.co.za/" target="_blank">SACorononavirus.co.za</a>
+			<a style="color: #657f59" href="https://sacoronavirus.co.za/" target="_blank" rel="noopener"
+				>SACorononavirus.co.za</a
+			>
 			<br />
 		</ion-card>
 
 		<p style="color: gray">
 			&copy; {{ globals.configData.copyrightYear }} -
-			<a href="https://www.smartmob.co.za" target="_blank">SmartMob</a>
+			<a href="https://www.smartmob.co.za" target="_blank" rel="noopener">SmartMob</a>
 		</p>
 		<p style="color: gray">App version: {{ globals.configData.appVersion }}</p>
 		<p style="color: gray">Version date: {{ globals.configData.versionDate }}</p>

@@ -9,11 +9,9 @@
 	</ion-refresher>
 
 	<ion-item
-		style="--inner-padding-end: 40px; --inner-padding-top: 20px"
+		style="--inner-padding-end: 0px; --inner-padding-top: 10px"
 		*ngFor="let product of this.storeService.shopList  
       let i = index"
-		routerLink="/app/tabs/store/detailed"
-		[state]=" { productDetails: product, loadPage:true } "
 	>
 		<!-- price ribbon -->
 		<div *ngIf="product?.price" class="price-ribbon" style="background-color: var(--ion-color-primary, #3880ff)">
@@ -25,7 +23,12 @@
 
 		<ion-grid>
 			<ion-row>
-				<ion-col style="padding: 0px" size="7">
+				<ion-col
+					routerLink="/app/tabs/store/detailed"
+					[state]=" { productDetails: product, loadPage:true } "
+					style="padding: 0px"
+					size="7"
+				>
 					<ion-grid style="padding: 0px">
 						<ion-row>
 							<ion-label
@@ -42,17 +45,12 @@
 							</div>
 						</ion-row>
 					</ion-grid>
-					<app-button-row
-						[buttonArray]="buttonArray"
-						[index]="i"
-						(iconClick)="addToCart(product    )"
-					></app-button-row>
 				</ion-col>
 
 				<ion-col style="padding: 0px; display: flex; align-items: center; justify-content: center" size="5">
 					<!-- <ion-item lines="none"> -->
 					<!-- <ion-label> -->
-					<div style="height: 75%; display: flex; align-items: center; justify-content: center">
+					<div style="display: flex; align-items: center; justify-content: center">
 						<img
 							[id]="('image-' + product.id)"
 							(click)="enlargeImage(product.id,product.itemImageLink)"
@@ -66,12 +64,13 @@
 					<!-- </ion-item> -->
 				</ion-col>
 			</ion-row>
+			<app-button-row
+				[buttonArray]="buttonArray"
+				[index]="i"
+				(iconClick)="addToCart(product    )"
+			></app-button-row>
 		</ion-grid>
 	</ion-item>
-
-	<!-- <div>
-        <ion-button><ion-icon color="dark" name="add-circle-outline"></ion-icon>&nbsp;Add Item</ion-button>
-    </div> -->
 
 	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
 	<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
