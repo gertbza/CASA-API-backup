@@ -1,12 +1,10 @@
 import { GlobalsService } from '@services/globals.service';
-
 import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
 import { imageObj } from '@components/image-display/image-display.component';
-
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import imageCompression from 'browser-image-compression';
 
@@ -17,14 +15,14 @@ export class PictureSketchHelper {
 	constructor(
 		public modalController: ModalController,
 		private popoverController: PopoverController,
-		private globalsService: GlobalsService,
 		private logger: NGXLogger,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private globalsService: GlobalsService
 	) {}
 
 	// brings up the camera to take a picture
 	// qualityOfImage must be a number between 1-100 and maxSize is the max size of the image in kB
-	async takePicture(qualityOfImage: number = 65, maxSize: number = 500000) {
+	async takePicture(qualityOfImage: number = 65, maxSize: number = this.globalsService.maxFileSizeInBytes) {
 		if (navigator.permissions && (await Camera?.checkPermissions()).camera === 'denied') {
 			this.popupHelper.showToast(
 				'Camera permission denied. Please reset permission in your browser settings',
@@ -76,26 +74,29 @@ export class PictureSketchHelper {
 				canvasSavePass: tempSketch,
 			},
 		});
-		await popover.present();
+		await popover.present().then((data) => {});
 
 		await popover.onDidDismiss().then((data) => {
-			signatureSave = data.data[0];
+			if (data.data) {
+				signatureSave = data.data[0];
+			}
 		});
+
 		if (signatureSave) return new imageObj(signatureSave, null, false, editFlag);
-		else return new imageObj('noImage');
+		else return null;
 	}
 
 	// this is responsible of presenting the canvas drawing page. data for editing a drawing is pass with componentsProps and then data is sent back with the onDidDismiss
 	async sketchModal(
 		editFlag: boolean = false,
 		passedSketch?: any,
-		maxSize: number = 500000,
+		maxSize: number = this.globalsService.maxFileSizeInBytes,
 		customClass: string = 'sketch-modal-class'
 	) {
 		let tempSketch = '';
 		let editedSketch = {};
 		let newSketchArray = [];
-		let tempData: any = [];
+		let tempData: string[] = [];
 
 		//run this if there is a edit flag
 		if (editFlag === true) {
@@ -119,17 +120,20 @@ export class PictureSketchHelper {
 			},
 		});
 
-		await modalController.present();
+		await modalController.present().then((data) => {});
 
 		await modalController.onDidDismiss().then((data) => {
-			tempData = data;
+			tempData = data.data;
 		});
+
+		// if no data return null
+		if (!tempData) return null;
 
 		if (editFlag === true) {
 			// save the edited sketch
 
 			editedSketch = new imageObj(
-				await this.checkIfImageNeedsCompressBase64(tempData.data.shift(), maxSize),
+				await this.checkIfImageNeedsCompressBase64(tempData.shift(), maxSize),
 				null,
 				false,
 				true
@@ -137,7 +141,7 @@ export class PictureSketchHelper {
 		}
 
 		// add the remain sketches to the end of the array
-		for (const item of tempData.data) {
+		for (const item of tempData) {
 			newSketchArray.push(
 				new imageObj(await this.checkIfImageNeedsCompressBase64(item, maxSize), null, false, true)
 			);
@@ -158,17 +162,17 @@ export class PictureSketchHelper {
 			useWebWorker: true,
 		};
 
-		try {
-			if (image.size >= maxSize) {
+		if (image.size >= maxSize) {
+			try {
 				const compressedFile = await imageCompression(image, options);
 				image = new File([compressedFile], image.name, { type: image.type });
-			} else {
-				return image;
+			} catch (error) {
+				this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
+				this.logger.log('File compression error', error);
 			}
-		} catch (error) {
-			this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
-			this.logger.log('File compression error', error);
 		}
+
+		return image;
 	}
 
 	// this will compress the image

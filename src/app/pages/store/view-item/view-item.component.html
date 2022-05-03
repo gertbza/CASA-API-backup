@@ -1,10 +1,12 @@
 <app-toolbar [showBackButton]="true"></app-toolbar>
 
+<!-- main image -->
 <ion-content *ngIf="this.dataReady" class="ion-padding">
 	<div class="ion-text-center" style="width: 100%">
-		<img style="height: 40vh" [src]="this.passedProductData.itemImageLink" alt="" />
+		<img style="height: 40vh" [src]="this.passedProductData?.itemImageLink" alt="" />
 	</div>
 
+	<!-- name -->
 	<ion-item>
 		<ion-label position="stacked">Item name</ion-label>
 		<ion-text>
@@ -12,19 +14,35 @@
 		</ion-text>
 	</ion-item>
 
+	<!-- price -->
 	<ion-item>
 		<ion-label position="stacked">Item price</ion-label>
 		<ion-text> R{{ this.passedProductData?.price }} </ion-text>
 	</ion-item>
+
+	<!-- description -->
 	<ion-item>
 		<ion-label position="stacked">Item description</ion-label>
 		<ion-text>
 			{{ this.passedProductData?.itemDescription }}
 		</ion-text>
 	</ion-item>
+
+	<!-- image viewer -->
 	<app-image-display
 		[disableProgressBar]="true"
 		[disableDeleteButton]="true"
-		[imageArray]="this.passedProductData.itemAlternativeImagesObj"
+		[imageArray]="this.passedProductData?.itemAlternativeImagesObj"
 	></app-image-display>
+
+	<!-- add to cart button -->
+	<div class="ion-text-center">
+		<ion-button
+			routerLink="/app/tabs/store"
+			[state]="{ productDetails: this.passedProductData, addToCart: true }"
+			expand="block"
+		>
+			Add to cart
+		</ion-button>
+	</div>
 </ion-content>

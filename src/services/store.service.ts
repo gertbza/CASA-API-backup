@@ -21,6 +21,11 @@ export interface cartItemsType extends shopListType {
 	quantity: number;
 }
 
+export interface categoriesType {
+	id: number;
+	name: string;
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -53,8 +58,7 @@ export class StoreService {
 					id: 0,
 					itemName: 'Shirt XL',
 					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink:
-						'https://file-examples.com/storage/fe3f5fc9646254aafa134d8/2017/10/file_example_PNG_1MB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -176,6 +180,49 @@ export class StoreService {
 
 				this.shopList.push(item);
 			}
+
+			this.logger.log('store service - shopList', this.shopList);
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get stock list', 'danger');
+			throw error;
+		}
+	}
+
+	async getCategories() {
+		try {
+			// let results = await lastValueFrom(
+			// 	this.httpClient.get<{results:shopListType[]}>(
+			// 		this.globalsService.stockApiUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
+			// 	)
+			// );
+
+			let results: categoriesType[] = [
+				{
+					id: 0,
+					name: 'None',
+				},
+				{
+					id: 1,
+					name: 'clothing',
+				},
+				{
+					id: 2,
+					name: 'Banners',
+				},
+				{
+					id: 3,
+					name: 'Adverts',
+				},
+				{
+					id: 4,
+					name: 'Accessories',
+				},
+				{
+					id: 5,
+					name: 'Bags',
+				},
+			];
+			return results;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get stock list', 'danger');
 			throw error;

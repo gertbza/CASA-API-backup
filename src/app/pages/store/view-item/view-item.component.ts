@@ -15,8 +15,7 @@ export class ViewItemComponent implements OnInit {
 	ngOnInit() {}
 
 	ionViewWillEnter() {
-		this.passedProductData = (<any>this.location.getState()).productDetails;
-		console.log(this.location.getState());
+		this.passedProductData = <any>this.location.getState();
 		this.dataReady = true;
 	}
 }

@@ -1,0 +1,81 @@
+<app-toolbar [showBackButton]="true"></app-toolbar>
+
+<ion-content *ngIf="this.dataReady" class="ion-padding">
+	<!-- item image -->
+	<div class="ion-text-center" style="width: 100%; padding-top: 18px">
+		<img style="height: 40vh" [src]="this.mainImage" alt="" />
+	</div>
+
+	<div class="ion-text-center" style="margin: 15px 15px">
+		<ion-button type="button" (click)="fileOrImageSelector('main')">
+			<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload cover photo
+		</ion-button>
+	</div>
+	<input
+		type="file"
+		#imageChooserMain
+		accept="image/png,image/jpeg"
+		(change)="saveImage($event, 'main')"
+		[hidden]="true"
+	/>
+
+	<form [formGroup]="itemForm" (ngSubmit)="save()">
+		<ion-item>
+			<ion-label position="stacked">Select category</ion-label>
+			<ion-select
+				interface="popover"
+				formControlName="itemCategory"
+				placeholder="Please select Category for this item"
+			>
+				<ion-select-option *ngFor="let category of this.categories" [value]="category.id">{{
+					category.name
+				}}</ion-select-option>
+			</ion-select>
+		</ion-item>
+
+		<ion-item>
+			<ion-label position="stacked">Item name</ion-label>
+			<ion-input formControlName="itemName" type="text" placeholder="Please enter item name"></ion-input>
+		</ion-item>
+		<ion-item>
+			<ion-label position="stacked">Item price</ion-label>
+			<ion-input formControlName="price" type="number" placeholder="Please enter item price"></ion-input>
+		</ion-item>
+		<ion-item>
+			<ion-label position="stacked">Item description</ion-label>
+			<ion-textarea
+				formControlName="itemDescription"
+				rows="6"
+				placeholder="Please enter item description"
+			></ion-textarea>
+		</ion-item>
+
+		<h6>Additional photos</h6>
+
+		<!-- image display -->
+		<app-image-display
+			[disableProgressBar]="true"
+			[imageArray]="this.otherImages"
+			(deleteImage)="deleteImage($event)"
+		></app-image-display>
+
+		<div class="ion-text-center" style="margin: 15px 15px">
+			<ion-button type="button" (click)="fileOrImageSelector('other')">
+				<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload additional photo
+			</ion-button>
+		</div>
+
+		<input
+			type="file"
+			#imageChooserOther
+			accept="image/png,image/jpeg"
+			(change)="saveImage($event, 'other')"
+			[hidden]="true"
+		/>
+
+		<!-- save buttom -->
+		<div class="ion-text-center">
+			<ion-button expand="block" type="submit" [disabled]="!itemForm.valid"> Save </ion-button>
+		</div>
+	</form>
+</ion-content>

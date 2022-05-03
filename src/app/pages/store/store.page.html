@@ -1,12 +1,18 @@
 <app-toolbar></app-toolbar>
 
 <ion-content class="ion-padding">
-	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
-
 	<!-- used for pull down refresh  -->
 	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
+
+	<ion-slides [options]="{ slidesPerView: 4, zoom: false, grabCursor: true }">
+		<ion-slide *ngFor="let item of this.categories">
+			<h6>{{item.name}}</h6>
+		</ion-slide>
+	</ion-slides>
+
+	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 
 	<ng-container
 		*ngFor="let product of this.storeService.shopList  
@@ -27,12 +33,7 @@
 
 			<ion-grid>
 				<ion-row>
-					<ion-col
-						routerLink="/app/tabs/store/detailed"
-						[state]=" { productDetails: product, loadPage:true } "
-						style="padding: 0px"
-						size="7"
-					>
+					<ion-col routerLink="/app/tabs/store/detailed" [state]="  product " style="padding: 0px" size="7">
 						<!-- item information -->
 						<ion-grid style="padding: 0px">
 							<ion-row>
@@ -76,6 +77,8 @@
 		</ion-item>
 	</ng-container>
 
+	<div style="width: 100%; padding-bottom: 120px"></div>
+
 	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
 	<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
 		<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more items...">
@@ -83,12 +86,27 @@
 	</ion-infinite-scroll>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-		<ion-button (click)="showCategories()" class="FABButton" style="max-height: 30px" expand="block" shape="round">
+		<ion-button
+			*ngIf="this.editingRights"
+			(click)="showCategories()"
+			class="FABButton"
+			style="max-height: 30px"
+			expand="block"
+			shape="round"
+		>
 			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
 				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Category
 			</span>
 		</ion-button>
-		<ion-button class="FABButton" style="max-height: 30px" expand="block" shape="round">
+		<ion-button
+			*ngIf="this.editingRights"
+			routerLink="/app/tabs/store/edit-item"
+			[state]=" { productDetails: null, loadPage:true } "
+			class="FABButton"
+			style="max-height: 30px"
+			expand="block"
+			shape="round"
+		>
 			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
 				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Item
 			</span>

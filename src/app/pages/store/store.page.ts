@@ -8,8 +8,9 @@ import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
-import { cartItemsType, shopListType, StoreService } from '@services/store.service';
+import { cartItemsType, categoriesType, shopListType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
+import { Location } from '@angular/common';
 
 @Component({
 	selector: 'app-store',
@@ -23,8 +24,19 @@ export class StorePage implements OnInit {
 	// cart
 	public cart: cartItemsType[] = [];
 	public popover: any;
+	categories: categoriesType[] = [];
 
-	buttonArray: Array<buttonRowObj> = [];
+	buttonArray: Array<buttonRowObj> = [
+		{
+			id: 'addShoppingCart',
+			icon: 'cart-outline',
+			name: 'Add to Shopping Cart',
+			authIndex: ['9a3', '9a6'],
+			excludedStatues: [1],
+		},
+	];
+
+	editingRights: boolean = true;
 
 	constructor(
 		private router: Router,
@@ -32,16 +44,16 @@ export class StorePage implements OnInit {
 		private popupHelper: PopupHelper,
 		private popoverController: PopoverController,
 		public storeService: StoreService,
-		private httpErrorInterceptor: HttpErrorInterceptor
+		private httpErrorInterceptor: HttpErrorInterceptor,
+		private location: Location
 	) {}
 
 	ngOnInit() {}
 
-	ionViewWillEnter() {
-		this.resetVariables();
-
+	async ionViewWillEnter() {
+		// Get user rights
 		// check if the user has edit rights
-		if (false) {
+		if (this.editingRights) {
 			this.buttonArray = [
 				{
 					id: 'Delete',
@@ -56,6 +68,7 @@ export class StorePage implements OnInit {
 					name: 'Edit',
 					authIndex: '',
 					excludedStatues: [],
+					routerLink: '/app/tabs/store/edit-item',
 				},
 				{
 					id: 'Copy',
@@ -65,20 +78,14 @@ export class StorePage implements OnInit {
 					excludedStatues: [],
 				},
 			];
-		} else {
-			this.buttonArray = [
-				{
-					id: 'addShoppingCart',
-					icon: 'cart-outline',
-					name: 'Add to Shopping Cart',
-					authIndex: ['9a3', '9a6'],
-					excludedStatues: [1],
-				},
-			];
 		}
 
-		// get stock list
-		this.getStockList();
+		let passedProductData = <any>this.location.getState();
+		if (passedProductData?.addToCart) {
+			this.addToCart(passedProductData?.productDetails);
+		}
+
+		this.doRefresh(null);
 	}
 
 	resetVariables() {
@@ -101,9 +108,12 @@ export class StorePage implements OnInit {
 
 	async doRefresh(ev) {
 		this.resetVariables();
-		// get stock
+
+		this.categories = await this.storeService.getCategories();
+
+		// get stock list
 		this.getStockList();
-		if (ev.target) {
+		if (ev?.target) {
 			ev.target.complete();
 		}
 	}
@@ -115,6 +125,7 @@ export class StorePage implements OnInit {
 		ev.target.complete();
 	}
 
+	// this function is called when the user clicks on the button row
 	buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData?.routerLink) {
 			this.router.navigate([ev.clickedButtonData?.routerLink], {
@@ -122,9 +133,30 @@ export class StorePage implements OnInit {
 			});
 		} else if (ev.clickedButtonData.id === 'addShoppingCart') {
 			this.addToCart(stateData);
+		} else if (ev.clickedButtonData.id === 'Delete') {
+			this.removeItem(stateData);
+		} else if (ev.clickedButtonData.id === 'Copy') {
+			this.copyItem(ev, stateData);
 		}
 	}
 
+	// remove item from from list
+	removeItem(product: shopListType) {
+		let index = this.storeService.shopList.findIndex((obj) => obj.id === product.id);
+		if (index > -1) {
+			this.storeService.shopList.splice(index, 1);
+		}
+	}
+
+	copyItem(ev, product: shopListType) {
+		let productCopy = { ...product };
+		productCopy.id = null;
+		this.router.navigate(['/app/tabs/store/edit-item'], {
+			state: productCopy,
+		});
+	}
+
+	// add item to cart
 	async addToCart(product: shopListType) {
 		if (!this.cart.some((obj) => obj.id === product.id)) {
 			this.cart.push({ ...product, quantity: 1 });
@@ -134,10 +166,13 @@ export class StorePage implements OnInit {
 		}
 	}
 
+	// open categories popover
 	async showCategories() {
 		this.popover = await this.popoverController.create({
 			component: CategoriesComponent,
-			componentProps: {},
+			componentProps: {
+				categories: this.categories,
+			},
 			showBackdrop: false,
 			cssClass: 'category-popover-class',
 			backdropDismiss: false,
@@ -145,7 +180,11 @@ export class StorePage implements OnInit {
 		});
 
 		this.popover.present();
-		await this.popover.onDidDismiss().then((data) => {});
+		await this.popover.onDidDismiss().then((data) => {
+			if (data.data?.updatedCategories) {
+				this.categories = data.data.updatedCategories;
+			}
+		});
 	}
 
 	async showItemDetail() {
