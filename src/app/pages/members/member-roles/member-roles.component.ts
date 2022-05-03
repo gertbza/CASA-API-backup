@@ -6,7 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./member-roles.component.scss'],
 })
 export class MemberRolesComponent implements OnInit {
-
+  activateBack:string = 'true' 
+  path:string = 'true' 
   constructor() { }
 
   ngOnInit() {}
