@@ -8,9 +8,10 @@ import { MembersPageRoutingModule } from './members-routing.module';
 
 import { MembersPage } from './members.page';
 import { SharedModule } from '@shared/SharedModules/shared.module';
+import { MemberRolesComponent } from './member-roles/member-roles.component';
 
 @NgModule({
 	imports: [CommonModule, FormsModule, IonicModule, SharedModule, MembersPageRoutingModule,ReactiveFormsModule],
-	declarations: [MembersPage],
+	declarations: [MembersPage,MemberRolesComponent],
 })
 export class MembersPageModule {}
