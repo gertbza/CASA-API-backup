@@ -1,77 +1,98 @@
 <app-toolbar></app-toolbar>
 
 <ion-content class="ion-padding">
-	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
-
 	<!-- used for pull down refresh  -->
 	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
 
-	<ion-item
-		style="--inner-padding-end: 40px; --inner-padding-top: 20px"
-		*ngFor="let product of this.storeService.shopList  
-      let i = index"
-		routerLink="/app/tabs/store/detailed"
-		[state]=" { productDetails: product, loadPage:true } "
-	>
-		<!-- price ribbon -->
-		<div *ngIf="product?.price" class="price-ribbon" style="background-color: var(--ion-color-primary, #3880ff)">
-			<div
-				style="display: flex; align-items: center; justify-content: center"
-				[innerHTML]="'R'+product?.price.toFixed(2)| highlight: searchText"
-			></div>
-		</div>
-
-		<ion-grid>
-			<ion-row>
-				<ion-col style="padding: 0px" size="7">
-					<ion-grid style="padding: 0px">
-						<ion-row>
-							<ion-label
-								><strong [innerHTML]="product?.itemName | highlight:searchText"></strong
-							></ion-label>
-						</ion-row>
-
-						<ion-row>
-							<div style="font-size: 75%; opacity: 0.8">
-								<div
-									*ngIf="product?.itemDescriptionLimitedLength"
-									[innerHTML]="product?.itemDescriptionLimitedLength | highlight:searchText"
-								></div>
-							</div>
-						</ion-row>
-					</ion-grid>
-					<app-button-row
-						[buttonArray]="buttonArray"
-						[index]="i"
-						(iconClick)="addToCart(product    )"
-					></app-button-row>
-				</ion-col>
-
-				<ion-col style="padding: 0px; display: flex; align-items: center; justify-content: center" size="5">
-					<!-- <ion-item lines="none"> -->
-					<!-- <ion-label> -->
-					<div style="height: 75%; display: flex; align-items: center; justify-content: center">
-						<img
-							[id]="('image-' + product.id)"
-							(click)="enlargeImage(product.id,product.itemImageLink)"
-							*ngIf="product?.itemImageLink"
-							[attr.data-fullImage]="product.itemImageLink"
-							[src]="product.itemImageLink"
-						/>
+	<ion-row class="filters">
+		<ion-col class="col-with-arrow" no-padding col-1>
+			<div (click)="slidePrev()">
+				<ion-icon *ngIf="showLeftButton" name="arrow-back"></ion-icon>
+			</div>
+		</ion-col>
+		<ion-col size="10">
+			<ion-slides #Slides (ionSlideDidChange)="slideChanged($event)" [options]="{ slidesPerView: 3}">
+				<ion-slide (click)="filterData(category)" *ngFor="let category of categories">
+					<div [ngSwitch]="selectedCategoryId">
+						<p style="vertical-align: middle" *ngSwitchCase="category.id"><u>{{ category.name }}</u></p>
+						<p *ngSwitchDefault>{{ category.name }}</p>
 					</div>
+				</ion-slide>
+			</ion-slides>
+		</ion-col>
+		<ion-col class="col-with-arrow" (click)="slideNext()" no-padding col-1>
+			<ion-icon *ngIf="showRightButton" name="arrow-forward"></ion-icon>
+		</ion-col>
+	</ion-row>
 
-					<!-- </ion-label> -->
-					<!-- </ion-item> -->
-				</ion-col>
-			</ion-row>
-		</ion-grid>
-	</ion-item>
+	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 
-	<!-- <div>
-        <ion-button><ion-icon color="dark" name="add-circle-outline"></ion-icon>&nbsp;Add Item</ion-button>
-    </div> -->
+	<ng-container
+		*ngFor="let product of this.storeService.shopList|simpleFilter:searchText:'itemName,itemDescriptionLimitedLength,price'
+      let i = index"
+	>
+		<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">
+			<!-- price ribbon -->
+			<div
+				*ngIf="product?.price"
+				class="price-ribbon"
+				style="background-color: var(--ion-color-primary, #3880ff)"
+			>
+				<div
+					style="display: flex; align-items: center; justify-content: center"
+					[innerHTML]="'R'+product?.price.toFixed(2)| highlight: searchText"
+				></div>
+			</div>
+
+			<ion-grid>
+				<ion-row>
+					<ion-col routerLink="/app/tabs/store/detailed" [state]="  product " style="padding: 0px" size="7">
+						<!-- item information -->
+						<ion-grid style="padding: 0px">
+							<ion-row>
+								<ion-label
+									><strong [innerHTML]="product?.itemName | highlight:searchText"></strong
+								></ion-label>
+							</ion-row>
+
+							<ion-row>
+								<div style="font-size: 75%; opacity: 0.8">
+									<div
+										*ngIf="product?.itemDescriptionLimitedLength"
+										[innerHTML]="product?.itemDescriptionLimitedLength | highlight:searchText"
+									></div>
+								</div>
+							</ion-row>
+						</ion-grid>
+					</ion-col>
+
+					<!-- item image -->
+					<ion-col style="padding: 0px; display: flex; align-items: center; justify-content: center" size="5">
+						<div style="display: flex; align-items: center; justify-content: center">
+							<img
+								style="max-height: 120px"
+								[id]="('image-' + product.id)"
+								(click)="enlargeImage(product.id,product.itemImageLink)"
+								*ngIf="product?.itemImageLink"
+								[attr.data-fullImage]="product.itemImageLink"
+								[src]="product.itemImageLink"
+							/>
+						</div>
+					</ion-col>
+				</ion-row>
+				<!-- button row -->
+				<app-button-row
+					[buttonArray]="buttonArray"
+					[index]="i"
+					(iconClick)="buttonRowClick($event,product)"
+				></app-button-row>
+			</ion-grid>
+		</ion-item>
+	</ng-container>
+
+	<div style="width: 100%; padding-bottom: 120px"></div>
 
 	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
 	<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
@@ -80,14 +101,34 @@
 	</ion-infinite-scroll>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-		<ion-button (click)="showCategories()" class="FABButton" style="max-height: 30px" expand="block" shape="round">
+		<ion-button
+			*ngIf="this.editingRights"
+			(click)="showCategories()"
+			class="FABButton"
+			style="max-height: 30px"
+			expand="block"
+			shape="round"
+		>
 			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
 				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Category
 			</span>
 		</ion-button>
-		<ion-button class="FABButton" style="max-height: 30px" expand="block" shape="round">
+		<ion-button
+			*ngIf="this.editingRights"
+			routerLink="/app/tabs/store/edit-item"
+			[state]=" { productDetails: null, loadPage:true } "
+			class="FABButton"
+			style="max-height: 30px"
+			expand="block"
+			shape="round"
+		>
 			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
 				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Item
+			</span>
+		</ion-button>
+		<ion-button (click)="showCart()" class="FABButton" style="max-height: 30px" expand="block" shape="round">
+			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
+				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Cart
 			</span>
 		</ion-button>
 	</ion-fab>

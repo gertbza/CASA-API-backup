@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 import { StorePage } from './store.page';
+import { EditItemComponent } from './edit-item/edit-item.component';
 
 const routes: Routes = [
 	{
@@ -12,6 +13,10 @@ const routes: Routes = [
 	{
 		path: 'detailed',
 		component: ViewItemComponent,
+	},
+	{
+		path: 'edit-item',
+		component: EditItemComponent,
 	},
 ];
 

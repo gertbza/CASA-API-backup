@@ -1,5 +1,6 @@
 import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
+import { categoriesType } from '@services/store.service';
 
 @Component({
 	selector: 'app-categories',
@@ -9,18 +10,27 @@ import { Component, OnInit } from '@angular/core';
 export class CategoriesComponent implements OnInit {
 	constructor(private popoverController: PopoverController) {}
 
-	categories = [];
+	categories: categoriesType[] = [];
 	addingCategory = '';
 
 	ngOnInit() {}
 
-	ionViewWillEnter() {
-		this.categories = ['clothing', 'Banners', 'Adverts', 'Accessories', 'Bags'];
+	ionViewWillEnter() {}
+
+	// limits the number of categories to 10
+	categoryLimitReached() {
+		return this.categories.length >= 10;
 	}
 
+	// checks that all categories have a name
+	allCategoriesHaveNames() {
+		return this.categories.every((category) => category.name);
+	}
+
+	// adds a new category to the list
 	addCategory() {
 		if (this.addingCategory.length > 0) {
-			this.categories.push(this.addingCategory);
+			this.categories.push({ id: null, name: this.addingCategory });
 			this.addingCategory = '';
 		}
 	}
@@ -30,6 +40,6 @@ export class CategoriesComponent implements OnInit {
 	}
 
 	save() {
-		this.popoverController.dismiss();
+		this.popoverController.dismiss({ updatedCategories: this.categories });
 	}
 }

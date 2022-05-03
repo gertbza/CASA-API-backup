@@ -2,20 +2,31 @@
 
 <ion-content>
 	<ion-list>
+		<!-- existing categories-->
 		<ion-item *ngFor="let category of categories; let i = index">
-			<ion-label>{{ category }}</ion-label>
+			<ion-input type="text" [(ngModel)]="category.name" placeholder="Add category"></ion-input>
+			<!-- <ion-label>{{ category.name }}</ion-label> -->
 			<ion-button fill="none" (click)="categories.splice(i, 1)">
 				<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 			</ion-button>
 		</ion-item>
 	</ion-list>
 
-	<ion-item>
+	<!-- add category -->
+	<ion-item *ngIf="!categoryLimitReached()">
 		<ion-input type="text" [(ngModel)]="addingCategory" placeholder="Add category"></ion-input>
 		<ion-button fill="none" (click)="addCategory()">
 			<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
 		</ion-button>
 	</ion-item>
 
-	<ion-button (click)="save()" expand="block" shape="round"> Save </ion-button>
+	<!-- save button -->
+	<ion-button
+		[disabled]="categoryLimitReached() || !allCategoriesHaveNames()"
+		(click)="save()"
+		expand="block"
+		shape="round"
+	>
+		Save
+	</ion-button>
 </ion-content>

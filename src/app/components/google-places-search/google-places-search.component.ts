@@ -16,9 +16,8 @@ export class GooglePlacesSearchComponent implements OnInit {
 
 	@Output() setAddress: EventEmitter<any> = new EventEmitter();
 	@Output() onValueInParentComponentChanged = new EventEmitter<any>();
-	// @Output() loseFocus = new EventEmitter<any>();
 
-	@ViewChild('addresstext') addresstext: ElementRef;
+	@ViewChild('addressText') addressText: ElementRef;
 
 	lastSelectedAddress: any = {};
 	placeSelected = false;
@@ -33,7 +32,8 @@ export class GooglePlacesSearchComponent implements OnInit {
 	}
 
 	private getPlaceAutocomplete() {
-		const autocomplete = new google.maps.places.Autocomplete(this.addresstext.nativeElement, {
+		console.log('MARK ONE TWO');
+		const autocomplete = new google.maps.places.Autocomplete(this.addressText.nativeElement, {
 			componentRestrictions: { country: 'ZA' },
 			types: [this.adressType], // 'establishment' / 'address' / 'geocode'
 		});
@@ -51,14 +51,22 @@ export class GooglePlacesSearchComponent implements OnInit {
 			// store the input value if it's the first load
 			if (this.firstLoad) {
 				this.firstLoad = false;
-				this.lastSelectedAddress.formatted_address = this.addresstext.nativeElement.value;
+				//Checked if parent pre-populated without extra click; either fill in from parent or GooglePlacesClick
+				if (this.valueInParentComponent && !this.placeSelected) {
+					this.lastSelectedAddress.formatted_address = this.valueInParentComponent;
+				} else this.lastSelectedAddress.formatted_address = this.addressText.nativeElement.value;
 			}
+
 			// only emit address if a new place has been selected
 			if (this.placeSelected) {
 				this.setAddress.emit(this.lastSelectedAddress);
 				this.placeSelected = false;
 			} else {
-				this.addresstext.nativeElement.value = this.lastSelectedAddress.formatted_address;
+				if (this.addressText.nativeElement.value) {
+					this.addressText.nativeElement.value = this.lastSelectedAddress.formatted_address;
+				} else {
+					this.setAddress.emit({ formatted_address: '' });
+				}
 			}
 		}
 	}

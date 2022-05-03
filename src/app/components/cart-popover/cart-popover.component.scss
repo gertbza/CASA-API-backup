@@ -16,6 +16,34 @@
 	// transform: translate(-50%, -50%) !important;
 }
 
-ion-col {
-	padding: 0px;
+.box {
+	display: flex;
+	flex-flow: column;
+	height: 80vh;
 }
+
+.box .content {
+	flex: 1 1 auto;
+	overflow-y: auto;
+}
+
+// .scrollDiv[scrollx='true'],
+// .scrollDiv[scrolly='true'] {
+// 	position: relative;
+// 	overflow: hidden;
+
+// 	::-webkit-scrollbar {
+// 		display: none;
+// 	}
+// }
+
+// .scrollDiv[scrollx='true'] {
+// 	overflow-x: auto;
+// }
+
+// .scrollDiv[scrolly='true'] {
+// 	overflow-y: auto;
+// }
+// div.scrollable {
+// 	overflow: scroll;
+// }

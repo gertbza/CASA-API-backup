@@ -1,87 +1,66 @@
-<ion-content class="cart" *ngIf="!this.cartCreated">
-	<app-popover-modal-toolbar
-		headerTitle="Define Cart"
-		(closeButton)="closePopoverCreateCart(false)"
-	></app-popover-modal-toolbar>
-	<ion-item-divider></ion-item-divider>
-
-	<!-- purpose of cart -->
-	<ion-item>
-		<ion-label position="stacked">Select purpose</ion-label>
-		<ion-select [(ngModel)]="purpose" interface="popover" placeholder="Please select purpose from dropdown">
-			<ion-select-option value="receipt">Create Awaiting Receipt</ion-select-option>
-			<ion-select-option value="dispatch">Create Pending Dispatch Note</ion-select-option>
-		</ion-select>
-	</ion-item>
-
-	<!-- vendors for recept option -->
-	<ion-item *ngIf="purpose === 'receipt'">
-		<ion-label position="stacked">Select vendor</ion-label>
-		<ion-select [(ngModel)]="vendor" interface="popover" placeholder="Please select vendor from dropdown">
-			<ion-select-option value="1">Vendor 1</ion-select-option>
-			<ion-select-option value="2">vendor 2</ion-select-option>
-		</ion-select>
-	</ion-item>
-
-	<!-- clients for dispatch option -->
-	<ion-item *ngIf="purpose === 'dispatch'">
-		<ion-label position="stacked">Select client</ion-label>
-		<ion-select [(ngModel)]="client" interface="popover" placeholder="Please select client from dropdown">
-			<ion-select-option value="1">Client 1</ion-select-option>
-			<ion-select-option value="2">Client 2</ion-select-option>
-		</ion-select>
-	</ion-item>
-
-	<!-- notes -->
-	<ion-item>
-		<ion-label position="stacked">Notes</ion-label>
-		<ion-textarea rows="4" [(ngModel)]="notes"></ion-textarea>
-	</ion-item>
-
-	<div class="submitButton">
-		<ion-button (click)="closePopoverCreateCart(true)">
-			<ion-icon name="cart-outline"></ion-icon>
-			&nbsp;&nbsp; Create Cart
-		</ion-button>
-	</div>
-</ion-content>
-
-<ion-content class="cart" *ngIf="this.cartCreated">
+<ion-content class="cart">
 	<app-popover-modal-toolbar
 		headerTitle="Maintain Cart"
 		(closeButton)="closePopover(this.cart)"
 	></app-popover-modal-toolbar>
-	<ion-item-divider></ion-item-divider>
 
-	<ion-item *ngFor="let item of this.cart; let i = index">
-		<ion-grid>
-			<ion-row>
-				<!-- product details -->
-				<ion-col size="10">
-					{{ item.product.productcode }}<br />
-					{{ item.product.productname }}<br />
-					<strong>Qty: </strong>&nbsp;{{ item.qty }}<br /><!--<ion-input [value]='item.qty'></ion-input>-->
-					<strong>Total: </strong>&nbsp;{{ item.product.price * item.qty | currency: 'R' }}
-				</ion-col>
-				<!-- button trash can -->
-				<ion-col style="display: flex; align-items: center" class="ion-text-center" size="2">
-					<ion-button fill="none" (click)="removeItem(i)">
-						<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-					</ion-button>
-				</ion-col>
-			</ion-row>
-		</ion-grid>
-	</ion-item>
+	<div class="box">
+		<div class="content" [ngSwitch]="this.cart.length" style="padding-top: 10px">
+			<div *ngSwitchCase="0"><h6 class="ion-text-center">Cart is empty</h6></div>
+			<div *ngSwitchDefault>
+				<ion-item *ngFor="let item of this.cart; let i = index">
+					<ion-grid>
+						<ion-row>
+							<!-- product details -->
+							<ion-col size="9">
+								<ion-text>
+									{{ item.itemName }}
+								</ion-text>
+								<!-- quantity -->
+								<ion-item style="--padding-start: 0px; --min-height: 20px">
+									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
+									<ion-input
+										[(ngModel)]="item.quantity"
+										style="max-width: 50px"
+										type="number"
+										placeholder="Enter item quantity"
+									></ion-input>
+								</ion-item>
+							</ion-col>
+							<!-- button trash can -->
+							<ion-col
+								style="display: flex; align-items: center; justify-content: flex-end"
+								class="ion-text-center"
+								size="3"
+							>
+								<ion-button fill="none" (click)="removeItem(i)">
+									<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+								</ion-button>
+							</ion-col>
+						</ion-row>
+						<ion-row
+							><div class="ion-text-center" style="width: 100%">
+								Total: &nbsp;{{ item.price * item.quantity | currency: 'R' }}
+							</div>
+						</ion-row>
+					</ion-grid>
+					<!-- total -->
+				</ion-item>
+			</div>
+		</div>
 
-	<ion-card style="text-align: center" class="ion-padding">
-		<div><strong>Client: </strong>Checkers</div>
-		<div><strong>Delivery Date: </strong>3 Jan 2022</div>
-		<div><strong>Total Value: </strong>{{ totalCartValue | currency: 'R' }}</div>
-	</ion-card>
-	<div class="submitButton">
-		<ion-button (click)="closePopover(this.cart)">
-			<ion-icon name="cart-outline"></ion-icon>
-			&nbsp;&nbsp; Checkout
-		</ion-button>
+		<!-- total -->
+		<div>
+			<div class="ion-text-center" style="width: 100%; padding-top: 10px">
+				Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'R' }}
+			</div>
+
+			<div class="submitButton">
+				<ion-button (click)="checkOut(this.cart)">
+					<ion-icon name="cart-outline"></ion-icon>
+					&nbsp;&nbsp; Checkout
+				</ion-button>
+			</div>
+		</div>
 	</div>
 </ion-content>

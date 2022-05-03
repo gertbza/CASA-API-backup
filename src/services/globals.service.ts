@@ -96,11 +96,19 @@ export class GlobalsService {
 			allowed: true,
 		},
 		{
-			title: 'Store',
+			title: 'Item details',
 			url: 'app/tabs/store/detailed',
 			icon: 'cart-outline',
 			visible: false,
 			index: 21,
+			allowed: true,
+		},
+		{
+			title: 'Edit item',
+			url: 'app/tabs/store/edit-item',
+			icon: 'cart-outline',
+			visible: false,
+			index: 22,
 			allowed: true,
 		},
 		{
