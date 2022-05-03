@@ -7,7 +7,11 @@ const routes: Routes = [
   {
     path: '',
     component: MembersPage
+  },  {
+    path: 'member-roles',
+    loadChildren: () => import('./member-roles/member-roles.module').then( m => m.MemberRolesPageModule)
   }
+
 ];
 
 @NgModule({

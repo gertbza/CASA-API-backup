@@ -93,5 +93,8 @@ export class MembersPage implements OnInit {
 
 	addMember() {}
 	bulkUpload() {}
-	assignRoles() {}
+	assignRoles() {
+
+		///
+	}
 }
