@@ -106,7 +106,8 @@ export class MembersPage implements OnInit {
 		const popover = await this.popoverController.create({
 			component: MemberRolesComponent,
 			translucent: true,
-			componentProps: { member:member }
+			componentProps: { member:member },
+			backdropDismiss:false
 		});
 
 		await popover.present();
