@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
+import { AddMemberComponent } from './add-member/add-member.component';
 import { MemberRolesComponent } from './member-roles/member-roles.component';
 
 @Component({
@@ -17,8 +18,7 @@ export class MembersPage implements OnInit {
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
 
-	constructor(private router:Router,
-		private popoverController: PopoverController) {
+	constructor(private router: Router, private popoverController: PopoverController) {
 		this.searchField = new FormControl('');
 	}
 
@@ -95,19 +95,25 @@ export class MembersPage implements OnInit {
 		return status;
 	}
 
-	addMember() {}
+	async addMember() {
+		const popover = await this.popoverController.create({
+			component: AddMemberComponent,
+			translucent: true,
+			backdropDismiss: false,
+		});
+
+		await popover.present();
+
+		const data: any = await popover.onDidDismiss();
+	}
+
 	bulkUpload() {}
 	async assignRoles(member) {
-
-		///
-		// this.router.navigate(['app/tabs/members/member-roles']) 
-
-		
 		const popover = await this.popoverController.create({
 			component: MemberRolesComponent,
 			translucent: true,
-			componentProps: { member:member },
-			backdropDismiss:false
+			componentProps: { member: member },
+			backdropDismiss: false,
 		});
 
 		await popover.present();
