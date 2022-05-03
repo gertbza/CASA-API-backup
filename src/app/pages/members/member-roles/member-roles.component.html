@@ -1,10 +1,21 @@
-<!-- <ion-header> -->
-  <!-- <ion-toolbar color="var(-ion-color-light">   
-     <ion-icon style="font-size: 28px" slot="start" name="arrow-back-outline" (click)="goBack()"></ion-icon>
-    <ion-title>Process Payment</ion-title>
-  </ion-toolbar> -->
-  <!-- <app-toolbar [showBackButton]="activateBack" [navPath]="path">
-  </app-toolbar> -->
-<!-- </ion-header> -->
+<div style="margin: 10px;">
+  <ion-content class="cart">
+    <app-popover-modal-toolbar headerTitle="Assign Roles" (closeButton)="closePopover()">
+    </app-popover-modal-toolbar>
+    <ion-item-divider></ion-item-divider>
+  </ion-content>
 
- 
+
+  <h6> <strong>{{memberData.name}} &nbsp; {{memberData.surname}}</strong> </h6>
+  <ion-list>
+    <ion-item *ngFor="let entry of memberData.status">
+      <ion-checkbox slot="start" [(ngModel)]="entry.isChecked"></ion-checkbox>
+      <ion-label>{{entry.status}}</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-button (click)="save(true)" style="width: 96%">
+    <ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'save'|uppercase}}
+  </ion-button>
+
+</div>

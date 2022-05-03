@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
-import { SharedModule } from '@shared/SharedModules/shared.module';
+import { Routes, RouterModule } from '@angular/router'; 
 import { MemberRolesComponent } from './member-roles/member-roles.component';
 
 import { MembersPage } from './members.page';
@@ -18,7 +17,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes),SharedModule],
-  exports: [RouterModule],
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
 })
 export class MembersPageRoutingModule {}

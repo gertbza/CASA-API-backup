@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { NavParams, PopoverController } from '@ionic/angular';
 
 @Component({
   selector: 'app-member-roles',
@@ -6,10 +7,25 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./member-roles.component.scss'],
 })
 export class MemberRolesComponent implements OnInit {
-  activateBack:string = 'true' 
+  activateBack = false
   path:string = 'true' 
-  constructor() { }
+  memberData:any;
+  constructor(private popCtrl: PopoverController,public navParams: NavParams) {
+    const key1= this.navParams.get('member');
+    this.memberData = key1
+   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    console.log(this.memberData)
+  }
+  closePopover() {
+		this.popCtrl.dismiss({ updatedStatus: false });
+	}
+
+  save(sendSave){
+    	this.popCtrl.dismiss({ updatedCart: sendSave });
+  }
 
 }
+
+
