@@ -2,7 +2,7 @@
 
 <ion-content *ngIf="this.dataReady" class="ion-padding">
 	<div class="ion-text-center" style="width: 100%">
-		<img style="min-height: 25vh; max-height: 40vh" [src]="this.passedProductData.itemImageLink" alt="" />
+		<img style="height: 40vh" [src]="this.passedProductData.itemImageLink" alt="" />
 	</div>
 
 	<ion-item>
@@ -23,6 +23,7 @@
 		</ion-text>
 	</ion-item>
 	<app-image-display
+		[disableProgressBar]="true"
 		[disableDeleteButton]="true"
 		[imageArray]="this.passedProductData.itemAlternativeImagesObj"
 	></app-image-display>

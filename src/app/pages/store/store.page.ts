@@ -8,7 +8,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
-import { StoreService } from '@services/store.service';
+import { cartItemsType, shopListType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 
 @Component({
@@ -21,10 +21,7 @@ export class StorePage implements OnInit {
 	private currentPage = 0;
 
 	// cart
-	cartPurpose: any = null;
-	cartId: number = null;
-	cartInformation = null;
-	public cart: any[] = [];
+	public cart: cartItemsType[] = [];
 	public popover: any;
 
 	buttonArray: Array<buttonRowObj> = [];
@@ -45,16 +42,6 @@ export class StorePage implements OnInit {
 
 		// check if the user has edit rights
 		if (false) {
-			this.buttonArray = [
-				{
-					id: 'addShoppingCart',
-					icon: 'cart-outline',
-					name: 'Add to Shopping Cart',
-					authIndex: ['9a3', '9a6'],
-					excludedStatues: [1],
-				},
-			];
-		} else {
 			this.buttonArray = [
 				{
 					id: 'Delete',
@@ -78,6 +65,16 @@ export class StorePage implements OnInit {
 					excludedStatues: [],
 				},
 			];
+		} else {
+			this.buttonArray = [
+				{
+					id: 'addShoppingCart',
+					icon: 'cart-outline',
+					name: 'Add to Shopping Cart',
+					authIndex: ['9a3', '9a6'],
+					excludedStatues: [1],
+				},
+			];
 		}
 
 		// get stock list
@@ -97,8 +94,8 @@ export class StorePage implements OnInit {
 	searchStock() {
 		this.currentPage = 0;
 		this.httpErrorInterceptor.disableLoader = true;
-		// get stock
-		this.getStockList();
+		// call search stock API
+		// this.getStockList();
 		this.httpErrorInterceptor.disableLoader = false;
 	}
 
@@ -118,17 +115,22 @@ export class StorePage implements OnInit {
 		ev.target.complete();
 	}
 
-	async addToCart(product: any) {
-		if (!this.cartId) {
-			this.cart.push({ ...product, orderedQuantity: 1 });
-			this.showCart();
+	buttonRowClick(ev, stateData) {
+		if (ev.clickedButtonData?.routerLink) {
+			this.router.navigate([ev.clickedButtonData?.routerLink], {
+				state: stateData,
+			});
+		} else if (ev.clickedButtonData.id === 'addShoppingCart') {
+			this.addToCart(stateData);
+		}
+	}
+
+	async addToCart(product: shopListType) {
+		if (!this.cart.some((obj) => obj.id === product.id)) {
+			this.cart.push({ ...product, quantity: 1 });
+			this.popupHelper.showToast('Added item to cart.', 'success');
 		} else {
-			if (!this.cart.some((obj) => obj.id === product.id)) {
-				this.cart.push({ ...product, orderedQuantity: 1 });
-				this.popupHelper.showToast('Added item to cart.', 'success');
-			} else {
-				this.popupHelper.showToast('Item is already in the cart', 'warning');
-			}
+			this.popupHelper.showToast('Item is already in the cart', 'warning');
 		}
 	}
 
@@ -165,9 +167,6 @@ export class StorePage implements OnInit {
 		this.popover = await this.popoverController.create({
 			component: CartPopoverComponent,
 			componentProps: {
-				passedCartId: this.cartId,
-				passedCartPurpose: this.cartPurpose,
-				passedCartInformation: this.cartInformation,
 				cart: this.cart,
 			},
 			showBackdrop: false,
@@ -178,22 +177,12 @@ export class StorePage implements OnInit {
 
 		this.popover.present();
 		await this.popover.onDidDismiss().then((data) => {
-			// run if cart has just been created
-			if (data.data?.cartId) {
-				this.cartPurpose = data.data?.cartPurpose;
-				this.cartId = data.data?.cartId;
-				this.cartInformation = data.data?.additionalCartInformation;
-				this.showCart();
-			}
 			// run if item has been added to cart
 			if (data.data?.updatedCart) {
 				this.cart = data.data.updatedCart;
 			}
 			// clear the cart after successful checkout
 			if (data.data?.clearCart) {
-				this.cartPurpose = null;
-				this.cartId = null;
-				this.cartInformation = null;
 				this.cart = [];
 			}
 		});

@@ -17,6 +17,10 @@ export interface shopListType {
 	itemAlternativeImagesObj?: imageObj[];
 }
 
+export interface cartItemsType extends shopListType {
+	quantity: number;
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -70,15 +74,16 @@ export class StoreService {
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					],
 					itemDescriptionLimitedLength: '',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+					itemImageLink:
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
 				},
 				{
-					id: 0,
+					id: 2,
 					itemName: 'Shirt XL',
 					itemDescription: 'This is a t-shirt with a print on it.',
 					itemImageLink:
-						'https://file-examples.com/storage/fe38f6811a62549ce9c5382/2017/10/file_example_PNG_1MB.png',
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -88,7 +93,7 @@ export class StoreService {
 					price: 120,
 				},
 				{
-					id: 1,
+					id: 3,
 					itemName: 'Shorts XL',
 					itemDescription:
 						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
@@ -99,15 +104,15 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					itemImageLink:
-						'https://file-examples.com/storage/fe38f6811a62549ce9c5382/2017/10/file_example_PNG_1MB.png',
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
 				},
 				{
-					id: 0,
+					id: 4,
 					itemName: 'Shirt XL',
 					itemDescription: 'This is a t-shirt with a print on it.',
 					itemImageLink:
-						'https://file-examples.com/storage/fe38f6811a62549ce9c5382/2017/10/file_example_PNG_1MB.png',
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -117,7 +122,7 @@ export class StoreService {
 					price: 120,
 				},
 				{
-					id: 1,
+					id: 5,
 					itemName: 'Shorts XL',
 					itemDescription:
 						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
@@ -128,15 +133,15 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					itemImageLink:
-						'https://file-examples.com/storage/fe38f6811a62549ce9c5382/2017/10/file_example_PNG_1MB.png',
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
 				},
 				{
-					id: 0,
+					id: 6,
 					itemName: 'Shirt XL',
 					itemDescription: 'This is a t-shirt with a print on it.',
 					itemImageLink:
-						'https://file-examples.com/storage/fe38f6811a62549ce9c5382/2017/10/file_example_PNG_1MB.png',
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -146,7 +151,7 @@ export class StoreService {
 					price: 120,
 				},
 				{
-					id: 1,
+					id: 7,
 					itemName: 'Shorts XL',
 					itemDescription:
 						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
@@ -157,7 +162,7 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					itemImageLink:
-						'https://file-examples.com/storage/fe38f6811a62549ce9c5382/2017/10/file_example_PNG_1MB.png',
+						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
 				},
 			];

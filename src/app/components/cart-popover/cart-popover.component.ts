@@ -1,5 +1,7 @@
+import { PopupHelper } from './../../utils/popup-helper';
 import { Component, OnInit, Input } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
+import { cartItemsType } from '@services/store.service';
 
 @Component({
 	selector: 'app-cart-popover',
@@ -7,55 +9,33 @@ import { PopoverController } from '@ionic/angular';
 	styleUrls: ['./cart-popover.component.scss'],
 })
 export class CartPopoverComponent implements OnInit {
-	cartCreated: boolean = true;
-	product: any = {};
-	cart: any = [{ product: {}, qty: 0 }];
-
-	purpose = null;
-	vendor = null;
-	client = null;
-	notes = null;
-
-	//*notes  price should be in product object retreived from API
-	//TODO: Dynamify the maintain cart thingy; add option to increase qty in cart self
+	cart: cartItemsType[] = [];
 	public totalCartValue: number = 0;
-	constructor(private popCtrl: PopoverController) {}
+
+	constructor(private popCtrl: PopoverController, private popupHelper: PopupHelper) {}
 
 	ngOnInit() {}
 
-	ionViewWillEnter() {
-		if (this.product && this.cartCreated) {
-			let itemAlreadyExist: boolean = false;
-
-			this.cart.forEach((item) => {
-				if (item.product.id === this.product.id) {
-					itemAlreadyExist = true;
-					item.qty += 1;
-					return;
-				}
-			});
-			if (!itemAlreadyExist) this.cart.push({ product: this.product, qty: 1 });
-		}
-		this.calculateTotalCartPrice();
-	}
+	ionViewWillEnter() {}
 
 	closePopover(sendData) {
 		this.popCtrl.dismiss({ updatedCart: sendData });
 	}
 
-	closePopoverCreateCart(cartCreat: boolean) {
-		this.popCtrl.dismiss({ cartCreated: cartCreat });
-	}
-
 	removeItem(itemIndex) {
 		this.cart.splice(itemIndex, 1);
-		this.calculateTotalCartPrice();
 	}
 
 	calculateTotalCartPrice() {
-		this.totalCartValue = 0;
-		this.cart.forEach((item) => {
-			this.totalCartValue += item.product.price * item.qty;
-		});
+		let totalCost = 0;
+		for (const item of this.cart) {
+			totalCost += item.price * item.quantity;
+		}
+		return totalCost;
+	}
+
+	checkOut(cart) {
+		this.popupHelper.showToast('Successful checkout', 'success');
+		this.popCtrl.dismiss({ updatedCart: [] });
 	}
 }
