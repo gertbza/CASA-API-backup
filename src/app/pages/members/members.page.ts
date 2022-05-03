@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'app-members',
@@ -14,7 +15,7 @@ export class MembersPage implements OnInit {
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
 
-	constructor() {
+	constructor(private router:Router) {
 		this.searchField = new FormControl('');
 	}
 
@@ -96,5 +97,6 @@ export class MembersPage implements OnInit {
 	assignRoles() {
 
 		///
+		this.router.navigate(['member-roles'])
 	}
 }
