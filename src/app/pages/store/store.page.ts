@@ -2,12 +2,12 @@ import { ViewItemComponent } from './view-item/view-item.component';
 import { CategoriesComponent } from './categories/categories.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { HttpErrorInterceptor } from './../../../services/http-error.interceptor';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
-import { PopoverController } from '@ionic/angular';
+import { IonSlides, PopoverController } from '@ionic/angular';
 import { cartItemsType, categoriesType, shopListType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { Location } from '@angular/common';
@@ -24,7 +24,13 @@ export class StorePage implements OnInit {
 	// cart
 	public cart: cartItemsType[] = [];
 	public popover: any;
+
+	// categories
+	@ViewChild('Slides') slides: IonSlides;
 	categories: categoriesType[] = [];
+	selectedCategoryId: number = 0;
+	public showLeftButton: boolean;
+	public showRightButton: boolean = true;
 
 	buttonArray: Array<buttonRowObj> = [
 		{
@@ -236,5 +242,36 @@ export class StorePage implements OnInit {
 			},
 		});
 		viewer.show();
+	}
+
+	// ====================slider=====================
+	public filterData(categoryId: categoriesType): void {
+		// Handle what to do when a category is selected
+		this.selectedCategoryId = categoryId.id;
+		console.log('test point', categoryId);
+	}
+
+	// Method executed when the slides are changed
+	async slideChanged(ev) {
+		if (await this.slides.isBeginning()) {
+			this.showLeftButton = false;
+		} else {
+			this.showLeftButton = true;
+		}
+		if (await this.slides.isEnd()) {
+			this.showRightButton = false;
+		} else {
+			this.showRightButton = true;
+		}
+	}
+
+	// Method that shows the next slide
+	public slideNext(): void {
+		this.slides.slideNext();
+	}
+
+	// Method that shows the previous slide
+	public slidePrev(): void {
+		this.slides.slidePrev();
 	}
 }

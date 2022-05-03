@@ -22,16 +22,7 @@ export class EditItemComponent implements OnInit {
 	mainImage: string = '';
 	otherImages: imageObj[] = [];
 
-	passedProductData: shopListType = {
-		id: 0,
-		itemName: '',
-		itemDescription: '',
-		itemDescriptionLimitedLength: '',
-		itemAlternativeImages: [],
-		itemImageLink: '',
-		price: null,
-		itemAlternativeImagesObj: [],
-	};
+	passedProductData: shopListType = null;
 	dataReady: boolean = false;
 
 	categories: categoriesType[] = [];

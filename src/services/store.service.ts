@@ -15,6 +15,7 @@ export interface shopListType {
 	itemImageLink: string;
 	price: number;
 	itemAlternativeImagesObj?: imageObj[];
+	categoryId: number;
 }
 
 export interface cartItemsType extends shopListType {
@@ -66,6 +67,7 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					price: 120,
+					categoryId: 1,
 				},
 				{
 					id: 1,
@@ -81,6 +83,7 @@ export class StoreService {
 					itemImageLink:
 						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
+					categoryId: 1,
 				},
 				{
 					id: 2,
@@ -95,6 +98,7 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					price: 120,
+					categoryId: 2,
 				},
 				{
 					id: 3,
@@ -110,6 +114,7 @@ export class StoreService {
 					itemImageLink:
 						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
+					categoryId: 2,
 				},
 				{
 					id: 4,
@@ -124,6 +129,7 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					price: 120,
+					categoryId: 3,
 				},
 				{
 					id: 5,
@@ -139,6 +145,7 @@ export class StoreService {
 					itemImageLink:
 						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
+					categoryId: 3,
 				},
 				{
 					id: 6,
@@ -153,6 +160,7 @@ export class StoreService {
 					],
 					itemDescriptionLimitedLength: '',
 					price: 120,
+					categoryId: 4,
 				},
 				{
 					id: 7,
@@ -168,6 +176,7 @@ export class StoreService {
 					itemImageLink:
 						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
 					price: 120.01,
+					categoryId: 4,
 				},
 			];
 			for (let item of data) {
