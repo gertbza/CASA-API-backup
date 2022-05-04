@@ -16,7 +16,7 @@ export class ScannerHelper {
 
 		const popover = await this.popoverController.create({
 			component: CodeScannerComponent,
-			cssClass: 'scanner-popover-class',
+			cssClass: 'popover-width-large-with-transform',
 			// event: event,
 			backdropDismiss: false,
 			translucent: true,

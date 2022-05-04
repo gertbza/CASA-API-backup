@@ -130,7 +130,7 @@ export class BasicInfoComponent implements OnInit {
 	async downloadQRCode(eventId: number) {
 		const popover = await this.popoverController.create({
 			component: QrDownloaderComponent,
-			cssClass: 'QRCode-popover-class',
+			cssClass: 'popover-width-large',
 			// event: event,
 			backdropDismiss: false,
 			translucent: true,
