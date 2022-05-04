@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
+import { AddMemberComponent } from './add-member/add-member.component';
 import { MemberRolesComponent } from './member-roles/member-roles.component';
 
 @Component({
@@ -17,8 +18,7 @@ export class MembersPage implements OnInit {
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
 
-	constructor(private router:Router,
-		private popoverController: PopoverController) {
+	constructor(private router: Router, private popoverController: PopoverController) {
 		this.searchField = new FormControl('');
 	}
 
@@ -57,21 +57,13 @@ export class MembersPage implements OnInit {
 				name: 'Brielle',
 				surname: 'Rodrigues',
 				status: this.memberStatus,
-			},
-			{
-				name: 'Ellias',
-				surname: 'Podk',
-				status: this.memberStatus,
-			},
-			{
-				name: 'Robert',
-				surname: 'Kings',
-				status: this.memberStatus,
-			},
-			{
-				name: 'Beatrice',
-				surname: 'Obbie',
-				status: this.memberStatus,
+				memberID: 1,
+				roles: [
+					{
+						roleId: 0,
+						role: 'Engineer',
+					},
+				],
 			},
 		];
 		return members;
@@ -95,23 +87,45 @@ export class MembersPage implements OnInit {
 		return status;
 	}
 
-	addMember() {}
-	bulkUpload() {}
-	async assignRoles(member) {
-
-		///
-		// this.router.navigate(['app/tabs/members/member-roles']) 
-
-		
+	async addMember() {
 		const popover = await this.popoverController.create({
-			component: MemberRolesComponent,
+			component: AddMemberComponent,
 			translucent: true,
-			componentProps: { member:member },
-			backdropDismiss:false
+			backdropDismiss: false,
+			cssClass: 'popover-width-large',
 		});
 
 		await popover.present();
 
 		const data: any = await popover.onDidDismiss();
+		this.memberList.push({
+			councilRegNum: data.data.member.councilRegNum,
+			email: data.data.member.email,
+			name: data.data.member.fname,
+			mobileNum: data.data.member.mobileNum,
+			surname: data.data.member.surname,
+			tittle: data.data.member.tittle,
+			status: this.memberStatus,
+		});
+	}
+
+	bulkUpload() {}
+	async assignRoles(member, idx) {
+		const popover = await this.popoverController.create({
+			component: MemberRolesComponent,
+			translucent: true,
+			componentProps: { member: member },
+			backdropDismiss: false,
+			cssClass: 'popover-width-medium',
+		});
+
+		await popover.present();
+
+		const data: any = await popover.onDidDismiss();
+		console.log(data);
+		if (data.data.updatedStatus) {
+			this.memberList[idx] = data.data.member;
+			console.log(this.memberList);
+		}
 	}
 }
