@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { EventConfigurationPage } from '@pages/event-configuration/event-configuration.page';
 import { EventDetailComponent } from '@pages/events/event-detail/event-detail.component';
 import { EventsPage } from './events.page';
 
@@ -10,7 +11,7 @@ const routes: Routes = [
   },
   {
     path: 'event-detail',
-    component: EventDetailComponent,
+    component: EventConfigurationPage,
   }
 
 ];
