@@ -28,6 +28,7 @@ interface basicInfoFormGroup extends FormGroup {
 	meetingLink: string;
 	venueAddress: string;
 	RSVPClosingDateTime: string; 
+	cost: number
 
 	controls: {
 		congressId: AbstractControl;
@@ -40,6 +41,7 @@ interface basicInfoFormGroup extends FormGroup {
 		meetingLink: AbstractControl;
 		venueAddress: AbstractControl;
 		RSVPClosingDateTime: AbstractControl; 
+		cost: AbstractControl
 	};
 }
 
@@ -87,6 +89,7 @@ export class BasicInfoComponent implements OnInit {
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.maxLength(150)]],
 			RSVPClosingDateTime: ['', [Validators.maxLength(50)]],
+			cost: [ , [Validators.maxLength(50)]],
 			// RSVPMaxAttendees: [
 			// 	null,
 			// 	[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(10)],
