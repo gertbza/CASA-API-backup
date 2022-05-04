@@ -1,4 +1,4 @@
-<div style="margin: 10px;">
+<div>
   <ion-content class="cart">
     <app-popover-modal-toolbar headerTitle="Add Member" (closeButton)="closePopover()">
     </app-popover-modal-toolbar>
@@ -18,12 +18,13 @@
       <ion-row>
         <ion-col>
           <ion-label position="floating" class="form-label">Tittle</ion-label>
-          <ion-select multiple="false" class="form-input" style="border: 1px solid lightgray; border-radius: 5px" formControlName="tittle"  placeholder="Enter your tittle"> 
-            <ion-select-option *ngFor="let tittle of memberTittles" class="ion-text-wrap" value="{{tittle.value}}">{{tittle.value}}
-            </ion-select-option> 
-          </ion-select >
-          <ng-container
-            *ngIf="!addMemberForm.controls.tittle.valid  && (addMemberForm.controls.tittle.touched)">
+          <ion-select multiple="false" class="form-input" style="border: 1px solid lightgray; border-radius: 5px"
+            formControlName="tittle" placeholder="Enter your tittle">
+            <ion-select-option *ngFor="let tittle of memberTittles" class="ion-text-wrap" value="{{tittle.value}}">
+              {{tittle.value}}
+            </ion-select-option>
+          </ion-select>
+          <ng-container *ngIf="!addMemberForm.controls.tittle.valid  && (addMemberForm.controls.tittle.touched)">
             <p class="invalid">Please select you tittle</p>
           </ng-container>
         </ion-col>
@@ -32,76 +33,49 @@
       <ion-row>
         <ion-col>
           <ion-label position="floating" class="form-label">First name</ion-label>
-          <ion-input
-            class="form-input"
-            style="border: 1px solid lightgray; border-radius: 5px"
-            formControlName="fname"
-            type="text"
-            (keyup.enter)="onAdd()"
-            placeholder="Enter first name"
-          ></ion-input>
+          <ion-input class="form-input" style="border: 1px solid lightgray; border-radius: 5px" formControlName="fname"
+            type="text" (keyup.enter)="onAdd()" placeholder="Enter first name"></ion-input>
           <ng-container
-            *ngIf="!addMemberForm.controls.fname.valid  && (addMemberForm.controls.fname.touched || submitted)"
-          >
+            *ngIf="!addMemberForm.controls.fname.valid  && (addMemberForm.controls.fname.touched || submitted)">
             <p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
           </ng-container>
         </ion-col>
-      </ion-row> 
+      </ion-row>
 
       <ion-row>
         <ion-col>
           <ion-label position="floating" class="form-label">Surname</ion-label>
-          <ion-input
-            class="form-input"
-            style="border: 1px solid lightgray; border-radius: 5px"
-            formControlName="surname"
-            type="text"
-            (keyup.enter)="onAdd()"
-            placeholder="Enter first name"
-          ></ion-input>
+          <ion-input class="form-input" style="border: 1px solid lightgray; border-radius: 5px"
+            formControlName="surname" type="text" (keyup.enter)="onAdd()" placeholder="Enter first name"></ion-input>
           <ng-container
-            *ngIf="!addMemberForm.controls.surname.valid  && (addMemberForm.controls.surname.touched || submitted)"
-          >
+            *ngIf="!addMemberForm.controls.surname.valid  && (addMemberForm.controls.surname.touched || submitted)">
             <p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
           </ng-container>
         </ion-col>
-      </ion-row> 
+      </ion-row>
 
 
 
       <ion-row>
         <ion-col>
           <ion-label position="floating" class="form-label">Council registration number</ion-label>
-          <ion-input
-            class="form-input"
-            style="border: 1px solid lightgray; border-radius: 5px"
-            formControlName="councilRegNum"
-            type="text"
-            (keyup.enter)="onAdd()"
-            placeholder="Enter first name"
-          ></ion-input>
+          <ion-input class="form-input" style="border: 1px solid lightgray; border-radius: 5px"
+            formControlName="councilRegNum" type="text" (keyup.enter)="onAdd()" placeholder="Enter first name">
+          </ion-input>
           <ng-container
-            *ngIf="!addMemberForm.controls.councilRegNum.valid  && (addMemberForm.controls.councilRegNum.touched || submitted)"
-          >
+            *ngIf="!addMemberForm.controls.councilRegNum.valid  && (addMemberForm.controls.councilRegNum.touched || submitted)">
             <p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
           </ng-container>
         </ion-col>
-      </ion-row> 
+      </ion-row>
 
       <ion-row>
         <ion-col>
           <ion-label position="floating" class="form-label">E-mail address</ion-label>
-          <ion-input
-            class="form-input"
-            style="border: 1px solid lightgray; border-radius: 5px"
-            formControlName="email"
-            type="email"
-            (keyup.enter)="onAdd()"
-            placeholder="Enter email address"
-          ></ion-input>
+          <ion-input class="form-input" style="border: 1px solid lightgray; border-radius: 5px" formControlName="email"
+            type="email" (keyup.enter)="onAdd()" placeholder="Enter email address"></ion-input>
           <ng-container
-            *ngIf="!addMemberForm.controls.email.valid  && (addMemberForm.controls.email.touched || submitted)"
-          >
+            *ngIf="!addMemberForm.controls.email.valid  && (addMemberForm.controls.email.touched || submitted)">
             <p class="invalid">Please enter a valid email address, max 50 characters</p>
           </ng-container>
         </ion-col>
@@ -110,17 +84,10 @@
       <ion-row>
         <ion-col>
           <ion-label position="floating" class="form-label">Mobile number</ion-label>
-          <ion-input
-            class="form-input"
-            style="border: 1px solid lightgray; border-radius: 5px"
-            formControlName="mobileNum"
-            type="text"
-            (keyup.enter)="onAdd()"
-            placeholder="Format +27 83 456 7890"
-          ></ion-input>
-          <ng-container
-            *ngIf="!isTelValid  && (addMemberForm.controls.mobileNum.touched || submitted)"
-          >
+          <ion-input class="form-input" style="border: 1px solid lightgray; border-radius: 5px"
+            formControlName="mobileNum" type="text" (keyup.enter)="onAdd()" placeholder="Format +27 83 456 7890">
+          </ion-input>
+          <ng-container *ngIf="!isTelValid  && (addMemberForm.controls.mobileNum.touched || submitted)">
             <p class="invalid">Please enter a valid mobile number</p>
           </ng-container>
         </ion-col>
@@ -129,9 +96,12 @@
 
 
     </ion-grid>
-    <ion-button [disabled]="!addMemberForm.valid" (click)="onAdd()" style="width: 100%">
-      {{'save'|uppercase}}
-    </ion-button>
+    <div style="text-align: center;">
+      <ion-button [disabled]="!addMemberForm.valid" (click)="onAdd()" style="width: 50%">
+        {{'save'|uppercase}}
+      </ion-button>
+    </div>
+
   </form>
 
 

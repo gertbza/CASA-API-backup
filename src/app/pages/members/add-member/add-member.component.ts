@@ -26,9 +26,6 @@ export class AddMemberComponent implements OnInit {
 		this.popCtrl.dismiss({ updatedStatus: false });
 	}
 
-	save(sendSave) {
-		this.popCtrl.dismiss({ updatedCart: sendSave });
-	}
 
 	initForm(): void {
 		this.addMemberForm = this.formBuilder.group({
@@ -93,8 +90,14 @@ export class AddMemberComponent implements OnInit {
 			if (regData.mobileNum.length > 9) {
 				this.isTelValid = this.validatePhone();
 			}
+			else{
+				this.isTelValid = false
+			}
 		});
 	}
-
-	onAdd() {}
+ 
+  
+  onAdd() { 
+		this.popCtrl.dismiss({ member: this.addMemberForm.value });
+	}
 }

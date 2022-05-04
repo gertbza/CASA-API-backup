@@ -58,21 +58,6 @@ export class MembersPage implements OnInit {
 				surname: 'Rodrigues',
 				status: this.memberStatus,
 			},
-			{
-				name: 'Ellias',
-				surname: 'Podk',
-				status: this.memberStatus,
-			},
-			{
-				name: 'Robert',
-				surname: 'Kings',
-				status: this.memberStatus,
-			},
-			{
-				name: 'Beatrice',
-				surname: 'Obbie',
-				status: this.memberStatus,
-			},
 		];
 		return members;
 	}
@@ -100,11 +85,22 @@ export class MembersPage implements OnInit {
 			component: AddMemberComponent,
 			translucent: true,
 			backdropDismiss: false,
+			cssClass: 'popover-width-large',
 		});
 
 		await popover.present();
 
 		const data: any = await popover.onDidDismiss();
+		console.log(data);
+		this.memberList.push({
+			councilRegNum: data.data.member.councilRegNum,
+			email: data.data.member.email,
+			name: data.data.member.fname,
+			mobileNum: data.data.member.mobileNum,
+			surname: data.data.member.surname,
+			tittle: data.data.member.tittle,
+			status: this.memberStatus,
+		});
 	}
 
 	bulkUpload() {}
@@ -114,6 +110,7 @@ export class MembersPage implements OnInit {
 			translucent: true,
 			componentProps: { member: member },
 			backdropDismiss: false,
+			cssClass: 'popover-width-medium',
 		});
 
 		await popover.present();
