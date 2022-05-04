@@ -57,6 +57,13 @@ export class MembersPage implements OnInit {
 				name: 'Brielle',
 				surname: 'Rodrigues',
 				status: this.memberStatus,
+				memberID: 1,
+				roles: [
+					{
+						roleId: 0,
+						role: 'Engineer',
+					},
+				],
 			},
 		];
 		return members;
@@ -91,7 +98,6 @@ export class MembersPage implements OnInit {
 		await popover.present();
 
 		const data: any = await popover.onDidDismiss();
-		console.log(data);
 		this.memberList.push({
 			councilRegNum: data.data.member.councilRegNum,
 			email: data.data.member.email,
@@ -104,7 +110,7 @@ export class MembersPage implements OnInit {
 	}
 
 	bulkUpload() {}
-	async assignRoles(member) {
+	async assignRoles(member, idx) {
 		const popover = await this.popoverController.create({
 			component: MemberRolesComponent,
 			translucent: true,
@@ -116,5 +122,10 @@ export class MembersPage implements OnInit {
 		await popover.present();
 
 		const data: any = await popover.onDidDismiss();
+		console.log(data);
+		if (data.data.updatedStatus) {
+			this.memberList[idx] = data.data.member;
+			console.log(this.memberList);
+		}
 	}
 }
