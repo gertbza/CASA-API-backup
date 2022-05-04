@@ -1,14 +1,14 @@
 <app-toolbar></app-toolbar>
 
-<ion-content class="ion-padding">
+<ion-content>
 	<!-- used for pull down refresh  -->
 	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
 
 	<ion-row class="filters">
-		<ion-col class="col-with-arrow" no-padding col-1>
-			<div (click)="slidePrev()">
+		<ion-col class="col-with-arrow" size="1">
+			<div style="padding-left: 5px" (click)="slidePrev()">
 				<ion-icon *ngIf="showLeftButton" name="arrow-back"></ion-icon>
 			</div>
 		</ion-col>
@@ -16,21 +16,23 @@
 			<ion-slides #Slides (ionSlideDidChange)="slideChanged($event)" [options]="{ slidesPerView: 3}">
 				<ion-slide (click)="filterData(category)" *ngFor="let category of categories">
 					<div [ngSwitch]="selectedCategoryId">
-						<p style="vertical-align: middle" *ngSwitchCase="category.id"><u>{{ category.name }}</u></p>
+						<p class="selected" *ngSwitchCase="category.id"><u>{{ category.name }}</u></p>
 						<p *ngSwitchDefault>{{ category.name }}</p>
 					</div>
 				</ion-slide>
 			</ion-slides>
 		</ion-col>
-		<ion-col class="col-with-arrow" (click)="slideNext()" no-padding col-1>
-			<ion-icon *ngIf="showRightButton" name="arrow-forward"></ion-icon>
+		<ion-col class="col-with-arrow" size="1">
+			<div style="padding-right: 5px" (click)="slideNext()">
+				<ion-icon *ngIf="showRightButton" name="arrow-forward"></ion-icon>
+			</div>
 		</ion-col>
 	</ion-row>
 
 	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 
 	<ng-container
-		*ngFor="let product of this.storeService.shopList|simpleFilter:searchText:'itemName,itemDescriptionLimitedLength,price'
+		*ngFor="let product of this.storeService.shopList|simpleFilter:this.selectedCategoryId.toString():'categoryId':this.selectedCategoryId===0|simpleFilter:searchText:'itemName,itemDescriptionLimitedLength,price'
       let i = index"
 	>
 		<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">

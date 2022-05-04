@@ -1,6 +1,8 @@
 <ion-header>
 	<ion-toolbar>
-		<ion-title>{{ this.headerTitle }}</ion-title>
+		<ion-title>
+			<div class="wrapText">{{ this.headerTitle }}</div>
+		</ion-title>
 		<ion-buttons (click)="this.closeButton.emit()" slot="end">
 			<ion-button>
 				<ion-icon slot="icon-only" style="font-size: xx-large" name="close-circle-outline"></ion-icon>

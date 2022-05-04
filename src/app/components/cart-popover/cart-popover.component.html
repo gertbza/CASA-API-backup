@@ -56,7 +56,7 @@
 			</div>
 
 			<div class="submitButton">
-				<ion-button (click)="checkOut(this.cart)">
+				<ion-button [disabled]="this.cart?.length < 1" (click)="checkOut(this.cart)">
 					<ion-icon name="cart-outline"></ion-icon>
 					&nbsp;&nbsp; Checkout
 				</ion-button>

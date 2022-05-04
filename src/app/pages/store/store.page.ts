@@ -106,6 +106,10 @@ export class StorePage implements OnInit {
 
 	searchStock() {
 		this.currentPage = 0;
+		// when searching reset category
+		this.selectedCategoryId = 0;
+		this.slides.slideTo(0);
+
 		this.httpErrorInterceptor.disableLoader = true;
 		// call search stock API
 		// this.getStockList();
@@ -180,7 +184,7 @@ export class StorePage implements OnInit {
 				categories: this.categories,
 			},
 			showBackdrop: false,
-			cssClass: 'category-popover-class',
+			cssClass: 'popover-width-large',
 			backdropDismiss: false,
 			translucent: true,
 		});
@@ -193,20 +197,6 @@ export class StorePage implements OnInit {
 		});
 	}
 
-	async showItemDetail() {
-		this.popover = await this.popoverController.create({
-			component: ViewItemComponent,
-			componentProps: {},
-			showBackdrop: false,
-			cssClass: 'view-item-popover-class',
-			backdropDismiss: false,
-			translucent: true,
-		});
-
-		this.popover.present();
-		await this.popover.onDidDismiss().then((data) => {});
-	}
-
 	//Popover Functions:
 	async showCart() {
 		this.popover = await this.popoverController.create({
@@ -215,7 +205,7 @@ export class StorePage implements OnInit {
 				cart: this.cart,
 			},
 			showBackdrop: false,
-			cssClass: 'cart-popover-class',
+			cssClass: 'popover-width-large',
 			backdropDismiss: false,
 			translucent: true,
 		});
@@ -242,6 +232,15 @@ export class StorePage implements OnInit {
 			},
 		});
 		viewer.show();
+	}
+
+	filterList(): shopListType[] {
+		if (this.selectedCategoryId !== 0) {
+			return this.storeService.shopList;
+			return this.storeService.shopList.filter((item) => item.categoryId === this.selectedCategoryId);
+		} else {
+			return this.storeService.shopList;
+		}
 	}
 
 	// ====================slider=====================

@@ -158,17 +158,30 @@
 	padding: 20px 20px;
 }
 
-//custom class for popover in quality inspection
-.my-custom-popover-class .popover-content {
+// this is uesed when the content inside the popover changes size
+.popover-width-large-with-transform {
+	.popover-content {
+		top: 50% !important;
+		left: 50% !important;
+		transform: translate(-50%, -50%) !important;
+	}
+
+	--min-width: 80%;
+	padding: 20px 20px;
+}
+
+//custom class for signature popover
+.signature-popover-class .popover-content {
 	top: 50% !important;
 	left: 50% !important;
 	transform: translate(-50%, -50%) !important;
 
-	--width: 90%;
+	--width: 95%;
+	--max-width: 450px;
 	ion-content {
 		ion-grid {
-			ion-row:last-child {
-				min-height: 200px;
+			.canvas-flex {
+				min-height: 394px;
 			}
 		}
 	}
@@ -176,85 +189,6 @@
 
 ion-icon {
 	color: var(--ion-color-dark);
-}
-
-//custom class for popover in helpdesk (assignTicket)
-.assignTicket-popover-class .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
-	ion-content {
-		ion-grid {
-			ion-row:last-child {
-				min-height: 200px;
-			}
-		}
-	}
-}
-
-.cart-popover-class {
-	--min-width: 80%;
-	--min-height: 80%;
-	padding: 20px 20px;
-}
-
-.category-popover-class {
-	--min-width: 80%;
-	--min-height: 80%;
-	padding: 20px 20px;
-}
-
-.view-item-popover-class {
-	--min-width: 80%;
-	--min-height: 80%;
-	padding: 20px 20px;
-}
-
-// }
-//custom class for popover in helpdesk (updateStatus)
-.updateStatus-popover-class .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
-	ion-content {
-		ion-grid {
-			ion-row:last-child {
-				min-height: 200px;
-			}
-		}
-	}
-}
-
-//custom class for popover for quote rejection
-.popover-reject-quote .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
-}
-
-//custom class for e-mail report quote popover
-.popover-email-accident-report .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
-}
-
-//custom class for e-mail report quote popover
-.popover-add-user-vehicle .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
-	--height: 90%;
 }
 
 // set the hight of the agm-info-window so there is no scroll
@@ -283,43 +217,6 @@ ion-icon {
 super-tabs-container,
 super-tab {
 	--super-tab-width: 100%;
-}
-
-//custom class for signature popover
-.signature-popover-class .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 95%;
-	--max-width: 450px;
-	ion-content {
-		ion-grid {
-			.canvas-flex {
-				min-height: 394px;
-			}
-		}
-	}
-}
-
-//custom class for scanner popover
-.scanner-popover-class .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
-	--max-width: 80vh;
-	--max-height: 95vh;
-}
-
-//custom class for scanner popover
-.QRCode-popover-class .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
-
-	--width: 90%;
 }
 
 // this is for the status ribbon show on item lists
@@ -412,14 +309,7 @@ super-tab {
 	white-space: normal !important;
 }
 
-// adjust buttons in the ion-items to look the same
-.ion-item-with-button {
-	// --inner-padding-end: 0px;
-	pointer-events: auto; // this was add so buttons in items are clickable when form is disabled
-	ion-button {
-		height: auto;
-		ion-icon {
-			font-size: 32px !important;
-		}
-	}
+// allow the text to go onto a new line
+.wrapText {
+	white-space: normal !important;
 }

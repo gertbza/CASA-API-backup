@@ -80,17 +80,15 @@ export class StoreService {
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					],
 					itemDescriptionLimitedLength: '',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					price: 120.01,
 					categoryId: 1,
 				},
 				{
 					id: 2,
-					itemName: 'Shirt XL',
+					itemName: 'Head band',
 					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -102,7 +100,7 @@ export class StoreService {
 				},
 				{
 					id: 3,
-					itemName: 'Shorts XL',
+					itemName: 'Cap',
 					itemDescription:
 						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
 					itemAlternativeImages: [
@@ -111,17 +109,15 @@ export class StoreService {
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					],
 					itemDescriptionLimitedLength: '',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					price: 120.01,
 					categoryId: 2,
 				},
 				{
 					id: 4,
-					itemName: 'Shirt XL',
+					itemName: 'Socks',
 					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -133,7 +129,7 @@ export class StoreService {
 				},
 				{
 					id: 5,
-					itemName: 'Shorts XL',
+					itemName: 'Banner',
 					itemDescription:
 						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
 					itemAlternativeImages: [
@@ -142,17 +138,15 @@ export class StoreService {
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					],
 					itemDescriptionLimitedLength: '',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					price: 120.01,
 					categoryId: 3,
 				},
 				{
 					id: 6,
-					itemName: 'Shirt XL',
+					itemName: 'Blanket',
 					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					itemAlternativeImages: [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -164,7 +158,7 @@ export class StoreService {
 				},
 				{
 					id: 7,
-					itemName: 'Shorts XL',
+					itemName: 'Glasses',
 					itemDescription:
 						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
 					itemAlternativeImages: [
@@ -173,12 +167,15 @@ export class StoreService {
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					],
 					itemDescriptionLimitedLength: '',
-					itemImageLink:
-						'https://file-examples.com/storage/fef8fbdce362705a7927afd/2017/10/file_example_PNG_500kB.png',
+					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 					price: 120.01,
 					categoryId: 4,
 				},
 			];
+
+			// sorts Array alphabetically by itemName
+			data.sort((a, b) => a.itemName.localeCompare(b.itemName));
+
 			for (let item of data) {
 				item.itemDescriptionLimitedLength =
 					item.itemDescription.length > 75 ? item.itemDescription.slice(0, 75) + '...' : item.itemDescription;
