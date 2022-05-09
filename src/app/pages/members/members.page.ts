@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
+import { AddBulkMemberComponent } from './add-bulk-member/add-bulk-member.component';
 import { AddMemberComponent } from './add-member/add-member.component';
 import { MemberRolesComponent } from './member-roles/member-roles.component';
 
@@ -109,7 +110,17 @@ export class MembersPage implements OnInit {
 		});
 	}
 
-	bulkUpload() {}
+	async bulkUpload() {
+		const popover = await this.popoverController.create({
+			component: AddBulkMemberComponent,
+			translucent: true,
+			backdropDismiss: false,
+			cssClass: 'popover-width-large',
+		});
+
+		await popover.present();
+	}
+
 	async assignRoles(member, idx) {
 		const popover = await this.popoverController.create({
 			component: MemberRolesComponent,
