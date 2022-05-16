@@ -106,32 +106,24 @@
 		<ion-button
 			*ngIf="this.editingRights"
 			(click)="showCategories()"
-			class="FABButton"
 			style="max-height: 30px"
 			expand="block"
 			shape="round"
 		>
-			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
-				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Category
-			</span>
+			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Category
 		</ion-button>
 		<ion-button
 			*ngIf="this.editingRights"
 			routerLink="/app/tabs/store/edit-item"
 			[state]=" { productDetails: null, loadPage:true } "
-			class="FABButton"
 			style="max-height: 30px"
 			expand="block"
 			shape="round"
 		>
-			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
-				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Item
-			</span>
+			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Item
 		</ion-button>
-		<ion-button (click)="showCart()" class="FABButton" style="max-height: 30px" expand="block" shape="round">
-			<span style="width: 100%; display: flex; justify-content: flex-start; align-items: center">
-				<ion-icon name="add-circle-outline" style="font-size: 1.4em"></ion-icon>&nbsp; Cart
-			</span>
+		<ion-button (click)="showCart()" style="max-height: 30px" expand="block" shape="round">
+			<ion-icon name="cart-outline"></ion-icon>&nbsp; Cart
 		</ion-button>
 	</ion-fab>
 </ion-content>

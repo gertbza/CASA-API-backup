@@ -43,6 +43,7 @@ export class EditItemComponent implements OnInit {
 			itemName: ['', [Validators.required]],
 			price: ['', [Validators.required]],
 			itemDescription: ['', [Validators.required]],
+			itemDeliveryOption: ['collect', [Validators.required]],
 		});
 	}
 

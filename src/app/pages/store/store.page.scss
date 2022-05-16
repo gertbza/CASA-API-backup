@@ -19,10 +19,6 @@
 		font-size: 1.6rem;
 		line-height: 1.6rem;
 
-		ion-icon {
-			color: #ccc;
-		}
-
 		&.col-with-arrow {
 			display: flex;
 			justify-content: center;
@@ -31,7 +27,6 @@
 	}
 
 	p {
-		color: #fff;
 		margin: 0;
 		// font-size: 1.6rem;
 		// line-height: 1.6rem;

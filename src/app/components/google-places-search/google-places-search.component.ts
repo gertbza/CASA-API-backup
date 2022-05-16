@@ -61,10 +61,15 @@ export class GooglePlacesSearchComponent implements OnInit {
 			if (this.placeSelected) {
 				this.setAddress.emit(this.lastSelectedAddress);
 				this.placeSelected = false;
-			} else {
+			}
+			// emitted if there is no place selected
+			else {
 				if (this.addressText.nativeElement.value) {
 					this.addressText.nativeElement.value = this.lastSelectedAddress.formatted_address;
-				} else {
+				}
+				// emit an empty string if the input is empty
+				else {
+					this.lastSelectedAddress.formatted_address = null;
 					this.setAddress.emit({ formatted_address: '' });
 				}
 			}
