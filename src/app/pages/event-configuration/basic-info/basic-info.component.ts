@@ -27,8 +27,11 @@ interface basicInfoFormGroup extends FormGroup {
 	contactNumber: string;
 	meetingLink: string;
 	venueAddress: string;
-	RSVPClosingDateTime: string; 
-	cost: number
+	RSVPClosingDateTime: string;
+	costForMember: number;
+	costForNonMember: number;
+	costForStudent: number;
+	costForWebinar: number;
 
 	controls: {
 		congressId: AbstractControl;
@@ -40,8 +43,11 @@ interface basicInfoFormGroup extends FormGroup {
 		contactNumber: AbstractControl;
 		meetingLink: AbstractControl;
 		venueAddress: AbstractControl;
-		RSVPClosingDateTime: AbstractControl; 
-		cost: AbstractControl
+		RSVPClosingDateTime: AbstractControl;
+		costForMember: AbstractControl;
+		costForNonMember: AbstractControl;
+		costForStudent: AbstractControl;
+		costForWebinar: AbstractControl;
 	};
 }
 
@@ -89,7 +95,11 @@ export class BasicInfoComponent implements OnInit {
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.maxLength(150)]],
 			RSVPClosingDateTime: ['', [Validators.maxLength(50)]],
-			cost: [ , [Validators.maxLength(50)]],
+			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
+			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
+			costForStudent: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
+			costForWebinar: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
+
 			// RSVPMaxAttendees: [
 			// 	null,
 			// 	[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(10)],

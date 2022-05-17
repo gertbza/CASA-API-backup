@@ -139,19 +139,62 @@
 			</GooglePlacesSearchComponent>
 		</ion-item>
 
-		<app-info-blurb text="Charge is applicable if at briefing and not a CASA member or not on the invite list"></app-info-blurb>
+		<app-info-blurb
+			text="Charge is applicable if at briefing and not a CASA member or not on the invite list"
+		></app-info-blurb>
 
-				<!-- event cost-->
-				<ion-item>
-					<ion-label position="stacked">Cost</ion-label>
-					<ion-input
-						formControlName="cost"
-						type="number"
-						autocomplete="off"
-						placeholder="Cost"
-					></ion-input>
-				</ion-item>
-
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for member</ion-label>
+			<ion-input
+				min="0"
+				step="0.01"
+				formControlName="costForMember"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for non member</ion-label>
+			<ion-input
+				min="0"
+				step="0.01"
+				formControlName="costForNonMember"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for student</ion-label>
+			<ion-input
+				min="0"
+				step="0.01"
+				formControlName="costForStudent"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for webinar</ion-label>
+			<ion-input
+				min="0"
+				step="0.01"
+				formControlName="costForWebinar"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
 
 		<!-- heading RSVP -->
 		<h1 class="ion-text-center">RSVP Configuration</h1>

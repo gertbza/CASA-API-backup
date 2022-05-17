@@ -67,9 +67,9 @@ export class AuthService {
 					// this.setMenuRights();
 
 					// // if the page is reloaded on the login in page for example and the login token is still valid then it will route to the home page
-					// if (!this.router.url.includes('/app/tabs/')) {
-					// 	this.router.navigateByUrl(this.globals.returnHomeURL());
-					// }
+					if (!this.router.url.includes('/app/tabs/')) {
+						this.router.navigateByUrl(this.globals.returnHomeURL());
+					}
 				} else {
 					// await this.storageService.clear();
 					this.storageService.remove('jwt-token');

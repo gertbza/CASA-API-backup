@@ -70,7 +70,7 @@
 			<p *ngIf="!in" class="fade-out">Sample answer</p>
 		</div>
 
-		<p (click)="answer(2)" class="question">Camera permissions.</p>
+		<p (click)="answer(2)" class="question">App doesn't have camera permissions?</p>
 		<div *ngIf="res == 2">
 			<hr class="solid" />
 			<div [ngClass]="in ? 'fade-in' : 'fade-out'">

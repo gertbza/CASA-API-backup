@@ -5,19 +5,18 @@ import { EventDetailComponent } from '@pages/events/event-detail/event-detail.co
 import { EventsPage } from './events.page';
 
 const routes: Routes = [
-  {
-    path: '',
-    component: EventsPage
-  },
-  {
-    path: 'event-detail',
-    component: EventConfigurationPage,
-  }
-
+	{
+		path: '',
+		component: EventsPage,
+	},
+	{
+		path: 'event-detail',
+		component: EventConfigurationPage,
+	},
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+	imports: [RouterModule.forChild(routes)],
+	exports: [RouterModule],
 })
 export class EventsPageRoutingModule {}

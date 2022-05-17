@@ -1,3 +1,4 @@
+import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { GlobalsService } from '@services/globals.service';
 import { NGXLogger } from 'ngx-logger';
 import { PopoverController, Platform } from '@ionic/angular';
@@ -31,7 +32,8 @@ export class CodeScannerComponent implements OnInit {
 		private popoverController: PopoverController,
 		private logger: NGXLogger,
 		private platform: Platform,
-		public globalsService: GlobalsService
+		public globalsService: GlobalsService,
+		private pictureSketchHelper: PictureSketchHelper
 	) {}
 
 	attendanceId: number;
@@ -78,8 +80,12 @@ export class CodeScannerComponent implements OnInit {
 			.catch((err) => {
 				// Start failed, handle it.
 				this.logger.log('Error occurred loading the scanner', err);
+
 				// to show error message
 				this.error = true;
+
+				// check if camera permissions is an issue
+				this.pictureSketchHelper.checkForCameraPermissions();
 			});
 	}
 
