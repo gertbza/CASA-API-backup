@@ -70,6 +70,59 @@
 			<p *ngIf="!in" class="fade-out">Sample answer</p>
 		</div>
 
+		<p (click)="answer(2)" class="question">Camera permissions.</p>
+		<div *ngIf="res == 2">
+			<hr class="solid" />
+			<div [ngClass]="in ? 'fade-in' : 'fade-out'">
+				Please select an appropriate link for your device links to get instruction on how to update camera
+				permission:
+
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.google.com/chrome/answer/2693767?hl=en&co=GENIE.Platform%3DDesktop"
+						target="_blank"
+						rel="noopener"
+					>
+						Chrome (PC and Mobile)</a
+					>
+				</p>
+
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.apple.com/en-za/guide/safari/ibrwe2159f50/mac"
+						target="_blank"
+						rel="noopener"
+					>
+						Safari (Mac)</a
+					>
+				</p>
+
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.mozilla.org/en-US/kb/how-manage-your-camera-and-microphone-permissions"
+						target="_blank"
+						rel="noopener"
+					>
+						Firefox (PC)</a
+					>
+				</p>
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.mozilla.org/en-US/kb/how-manage-your-camera-and-microphone-permissions#w_use-your-android-devices-settings-menu-to-change-camera-and-microphone-permissions"
+						target="_blank"
+						rel="noopener"
+					>
+						Firefox (Mobile)</a
+					>
+				</p>
+
+				<p style="margin-top: 0px">
+					Safari (iPhone): Safari on iPhone should ask for camera permission every time you need to use the
+					camera as there is no way to give permanent permission.
+				</p>
+			</div>
+		</div>
+
 		<!-- <p (click)="answer(2)" class="question">What do I need to use the App?</p>
 		<div *ngIf="res == 2">
 			<hr class="solid" />

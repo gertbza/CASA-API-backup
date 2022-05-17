@@ -102,7 +102,7 @@ export class CodeScannerComponent implements OnInit {
 	ionViewWillLeave() {
 		if (this.html5QrCode) {
 			let scannerState = this.html5QrCode.getState();
-			if (scannerState === 1 || scannerState === 2) {
+			if (scannerState === 2 || scannerState === 3) {
 				this.html5QrCode
 					.stop()
 					.then((ignore) => {

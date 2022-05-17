@@ -48,11 +48,11 @@ export class PopupHelper {
 		});
 	}
 
-	showError(subTitle: string): Promise<boolean> {
+	showError(message: string): Promise<boolean> {
 		return new Promise<boolean>(async (resolve) => {
 			const alert = await this.alertCtrl.create({
 				header: 'Error',
-				subHeader: subTitle,
+				message: message,
 				buttons: ['OK'],
 				translucent: false,
 			});

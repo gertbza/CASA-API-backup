@@ -23,25 +23,41 @@ export class PictureSketchHelper {
 	// brings up the camera to take a picture
 	// qualityOfImage must be a number between 1-100 and maxSize is the max size of the image in kB
 	async takePicture(qualityOfImage: number = 65, maxSize: number = this.globalsService.maxFileSizeInBytes) {
-		if (navigator.permissions && (await Camera?.checkPermissions()).camera === 'denied') {
-			this.popupHelper.showToast(
-				'Camera permission denied. Please reset permission in your browser settings',
-				'danger'
-			);
-			throw new Error('Permissions for camera not granted');
-		} else {
-			const image = await Camera.getPhoto({
-				quality: qualityOfImage,
-				allowEditing: true,
-				direction: CameraDirection.Rear,
-				width: 2048,
-				height: 2048,
-				resultType: CameraResultType.DataUrl,
-				source: CameraSource.Camera,
-			});
+		await this.checkForCameraPermissions();
 
-			// check if image need to be compressed then return
-			return new imageObj(await this.checkIfImageNeedsCompressBase64(image.dataUrl, maxSize));
+		const image = await Camera.getPhoto({
+			quality: qualityOfImage,
+			allowEditing: true,
+			direction: CameraDirection.Rear,
+			width: 2048,
+			height: 2048,
+			resultType: CameraResultType.DataUrl,
+			source: CameraSource.Camera,
+		});
+
+		// check if image need to be compressed then return
+		return new imageObj(await this.checkIfImageNeedsCompressBase64(image.dataUrl, maxSize));
+		// }
+	}
+
+	async checkForCameraPermissions() {
+		try {
+			let userMedia = await navigator.mediaDevices.getUserMedia({
+				video: true,
+				audio: false,
+			});
+			this.logger.info('picture sketch helper - User media:', userMedia);
+		} catch (error) {
+			this.logger.error('Camera Helper component - Camera error:', error);
+
+			if (error.message.search('denied')) {
+				this.popupHelper.showError(
+					`Camera permission denied. Please allow camera permission in your browser settings for this webpage. <br> For more information please go to <a href="${
+						location.origin + '/app/tabs/help'
+					}" target="_blank" rel="noopener">FAQ section</a>.`
+				);
+			}
+			throw new Error(error);
 		}
 	}
 
