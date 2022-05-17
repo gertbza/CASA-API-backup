@@ -1,0 +1,51 @@
+<div>
+  <ion-content class="cart">
+    <app-popover-modal-toolbar headerTitle="Bulk Upload" (closeButton)="closePopover()">
+    </app-popover-modal-toolbar>
+    <ion-item-divider></ion-item-divider>
+  </ion-content>
+
+
+  <ion-grid>
+    <ion-row>
+      <ion-col>
+        <app-info-blurb
+          text="In order to bulk upload new members, first download a blank template, then complete the user information on the spreadsheet and lastly upload the update spreadsheet">
+        </app-info-blurb>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <div class="bulk-content" >
+    <div>
+      <p>Step 1: Download template</p>
+      <ion-button extend="full" color="primary" (click)="downloadTemplateFile()">
+        <ion-icon name="download"></ion-icon>&nbsp;&nbsp;<ion-label> Download File</ion-label>
+      </ion-button>
+    </div>
+    <ion-item-divider></ion-item-divider>
+    <div>
+      <p>Step 2: Edit the file in MS Excel to add new members</p>
+    </div>
+
+    <div>
+      <p>Step 3: Upload File</p>
+      <ion-button extend="block" color="primary" (click)="this.fileInput.nativeElement.click()" >
+        <ion-icon name="cloud-upload"></ion-icon>&nbsp;&nbsp;<ion-label> Upload File</ion-label>
+      </ion-button>
+    </div>
+
+  </div>
+
+
+
+</div>
+
+<input
+type="file"
+#imageInput
+multiple
+accept="image/png,image/jpeg,application/pdf"
+(change)="saveFile($event)"
+[hidden]="true"
+/>
