@@ -23,7 +23,7 @@ export class HelpService {
 
     const popover = await this.popoverController.create({
       component: HelpComponent,
-      cssClass: 'my-custom-class',
+      cssClass: 'popover-width-large',
       event: event,
       componentProps: { helpText: help.helpText.text },
       translucent: true,

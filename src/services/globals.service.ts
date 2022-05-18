@@ -46,7 +46,7 @@ export class GlobalsService {
 			url: 'app/tabs/home',
 			icon: 'home-outline',
 			visible: true,
-			index: 1,
+			index: 2,
 			allowed: true,
 			homePage: true, // this is for setting which directory is the home page (only one can be set at a time)
 		},
@@ -54,7 +54,7 @@ export class GlobalsService {
 			title: 'Messages',
 			url: 'app/tabs/messages',
 			icon: 'mail-outline',
-			index: 2,
+			index: 3,
 			visible: true,
 			// allowed: false,
 			// safePage: true,
@@ -67,7 +67,7 @@ export class GlobalsService {
 			url: 'app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
-			index: 3,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -75,7 +75,7 @@ export class GlobalsService {
 			url: 'app/tabs/events/event-detail',
 			icon: 'calendar-outline',
 			visible: false,
-			index: 31,
+			index: 200,
 			allowed: true,
 		},
 
@@ -84,7 +84,7 @@ export class GlobalsService {
 			url: 'app/tabs/event-configuration',
 			icon: 'calendar-outline',
 			visible: false,
-			index: 20,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -92,7 +92,7 @@ export class GlobalsService {
 			url: 'app/tabs/store',
 			icon: 'cart-outline',
 			visible: true,
-			index: 4,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -100,7 +100,7 @@ export class GlobalsService {
 			url: 'app/tabs/store/detailed',
 			icon: 'cart-outline',
 			visible: false,
-			index: 21,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -108,7 +108,7 @@ export class GlobalsService {
 			url: 'app/tabs/store/edit-item',
 			icon: 'cart-outline',
 			visible: false,
-			index: 22,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -116,7 +116,7 @@ export class GlobalsService {
 			url: 'app/tabs/members',
 			icon: 'people-outline',
 			visible: true,
-			index: 5,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -124,7 +124,7 @@ export class GlobalsService {
 			url: 'login',
 			icon: 'book-outline',
 			visible: false,
-			index: 13,
+			index: 1,
 			allowed: true,
 		},
 		{
@@ -132,7 +132,7 @@ export class GlobalsService {
 			url: 'register',
 			icon: 'book-outline',
 			visible: false,
-			index: 14,
+			index: 24,
 			allowed: true,
 		},
 		{
@@ -140,7 +140,7 @@ export class GlobalsService {
 			url: 'reset-password',
 			icon: 'book-outline',
 			visible: false,
-			index: 15,
+			index: 25,
 			allowed: true,
 		},
 		{
@@ -148,7 +148,7 @@ export class GlobalsService {
 			url: 'payment/process-payment',
 			icon: 'book-outline',
 			visible: false,
-			index: 32,
+			index: 200,
 			allowed: true,
 		},
 		{
@@ -156,7 +156,7 @@ export class GlobalsService {
 			url: 'payment/payment-status',
 			icon: 'book-outline',
 			visible: false,
-			index: 33,
+			index: 200,
 			allowed: true,
 		},
 	];
@@ -167,28 +167,28 @@ export class GlobalsService {
 			url: 'app/tabs/about',
 			icon: 'information-circle-outline',
 			visible: true,
-			index: 9,
+			index: 15,
 			allowed: true,
 		},
 		{
 			title: 'Terms & Conditions',
 			url: 'app/tabs/terms',
 			icon: 'folder-outline',
-			index: 10,
+			index: 16,
 			allowed: true,
 		},
 		{
 			title: 'Privacy policy',
 			url: 'app/tabs/privacy',
 			icon: 'albums-outline',
-			index: 11,
+			index: 17,
 			allowed: true,
 		},
 		{
 			title: 'Help/FAQ',
 			url: 'app/tabs/help',
 			icon: 'help-circle-outline',
-			index: 12,
+			index: 18,
 			allowed: true,
 		},
 	];
@@ -198,14 +198,14 @@ export class GlobalsService {
 			title: 'Profile',
 			url: 'app/tabs/profile',
 			icon: 'person-outline',
-			index: 16,
+			index: 200,
 			allowed: true,
 		},
 		{
 			title: 'Settings',
 			url: 'app/tabs/settings',
 			icon: 'settings-outline',
-			index: 17,
+			index: 20,
 			allowed: true,
 		},
 		{
@@ -213,14 +213,14 @@ export class GlobalsService {
 			url: 'app/tabs/support',
 			icon: 'medal-outline',
 			visible: true,
-			index: 18,
+			index: 21,
 			allowed: true,
 		},
 		{
 			title: 'Sign Out',
 			url: 'app/tabs/signout',
 			icon: 'log-out-outline',
-			index: 19,
+			index: 22,
 			allowed: true,
 		},
 	];
@@ -299,8 +299,8 @@ export class GlobalsService {
 		tokenKey: '',
 
 		// Version information
-		appVersion: '0.0.4',
-		versionDate: '2022-05-04',
+		appVersion: '0.0.5',
+		versionDate: '2022-05-17',
 
 		// Copyright information
 		companyName: 'SmartMob',

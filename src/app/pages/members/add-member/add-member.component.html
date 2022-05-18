@@ -17,12 +17,12 @@
 
       <ion-item>
           <ion-label position="stacked" class="form-label">Title</ion-label>
-          <ion-select multiple="false" formControlName="tittle" placeholder="Enter your title">
-            <ion-select-option *ngFor="let tittle of memberTittles" class="ion-text-wrap" value="{{tittle.value}}">
-              {{tittle.value}}
+          <ion-select multiple="false" formControlName="title" placeholder="Enter your title">
+            <ion-select-option *ngFor="let title of memberTitles" class="ion-text-wrap" value="{{title.value}}">
+              {{title.value}}
             </ion-select-option>
           </ion-select>
-          <ng-container *ngIf="!addMemberForm.controls.tittle.valid  && (addMemberForm.controls.tittle.touched)">
+          <ng-container *ngIf="!addMemberForm.controls.title.valid  && (addMemberForm.controls.title.touched)">
             <p class="invalid">Please select you title</p>
           </ng-container> 
       </ion-item>

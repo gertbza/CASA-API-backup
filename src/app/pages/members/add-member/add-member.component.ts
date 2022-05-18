@@ -11,7 +11,7 @@ import parsePhoneNumber from 'libphonenumber-js';
 export class AddMemberComponent implements OnInit {
 	addMemberForm: FormGroup;
 	submitted: boolean = false;
-	memberTittles: any;
+	memberTitles: any;
 	isTelValid: boolean = true;
 
 	constructor(private popCtrl: PopoverController, public navParams: NavParams, private formBuilder: FormBuilder) {
@@ -29,7 +29,7 @@ export class AddMemberComponent implements OnInit {
 
 	initForm(): void {
 		this.addMemberForm = this.formBuilder.group({
-			tittle: [
+			title: [
 				'',
 				Validators.compose([
 					Validators.maxLength(30),
@@ -66,7 +66,7 @@ export class AddMemberComponent implements OnInit {
 			],
 		});
 
-		this.memberTittles = [
+		this.memberTitles = [
 			{
 				id: 0,
 				value: 'Mr',

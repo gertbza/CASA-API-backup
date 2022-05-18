@@ -65,10 +65,10 @@ export class CodeScannerComponent implements OnInit {
 					fps: 30, // Optional, frame per seconds for qr code scanning
 					aspectRatio: 1,
 					// // Optional, if you want bounded box UI
-					// 					qrbox: {
-					// 						width: divReaderElement.clientWidth * 0.75,
-					// 						height: divReaderElement.clientWidth * 0.75,
-					// 					},
+					qrbox: {
+						width: divReaderElement.clientWidth * 0.75,
+						height: divReaderElement.clientWidth * 0.75,
+					},
 				},
 				this.onScanSuccess.bind(this),
 				(onFail) => {}

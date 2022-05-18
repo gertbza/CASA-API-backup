@@ -173,7 +173,7 @@ export class MembersPage implements OnInit {
 			name: data.data.member.fname,
 			mobileNum: data.data.member.mobileNum,
 			surname: data.data.member.surname,
-			tittle: data.data.member.tittle,
+			title: data.data.member.title,
 			status: this.memberStatus,
 			memberID: Math.floor(Math.random() * 100)
 		});
