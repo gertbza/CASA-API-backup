@@ -52,7 +52,7 @@ export class PictureSketchHelper {
 
 			if (error.message.search('denied')) {
 				this.popupHelper.showError(
-					`Camera permission denied. Please allow camera permission in your browser settings for this webpage. <br> For more information please go to <a href="${
+					`Camera permissions denied.<br><br>We need access to the camera to scan QR codes. <br><br>Please allow camera permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
 						location.origin + '/app/tabs/help'
 					}" target="_blank" rel="noopener">FAQ section</a>.`
 				);
