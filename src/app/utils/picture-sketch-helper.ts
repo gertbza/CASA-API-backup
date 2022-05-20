@@ -173,7 +173,7 @@ export class PictureSketchHelper {
 			useWebWorker: true,
 		};
 
-		if (image.size >= maxSize) {
+		if (image.size >= maxSize && (image.type === 'image/jpeg' || image.type === 'image/png')) {
 			try {
 				this.popupHelper.showToast('Image too large. Attempting image compressing...', 'warning');
 				const compressedFile = await imageCompression(image, options);

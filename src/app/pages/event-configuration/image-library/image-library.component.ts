@@ -6,7 +6,8 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ModalController, ActionSheetController } from '@ionic/angular';
 import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import * as uuid from 'uuid';
-import { FileService } from '@services/file.service';
+import { FileService, uploadEventType } from '@services/file.service';
+import { map, lastValueFrom } from 'rxjs';
 
 @Component({
 	selector: 'app-image-library',
@@ -89,14 +90,10 @@ export class ImageLibraryComponent implements OnInit {
 				let imageObject = new imageObj(await this.fileService.blobToBase64(compressedImage));
 
 				this.picImages.push(imageObject);
-				if (
-					!(await this.imageUpload(
-						this.picImages[this.picImages.length - 1],
-						uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
-					))
-				) {
-					// if Upload Fails do something
-				}
+				this.imageUpload(
+					this.picImages[this.picImages.length - 1],
+					uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
+				);
 			} else {
 				this.popupHelper.showToast('Please only upload images in .png, .jpg and .jpeg formats', 'warning');
 			}
@@ -110,12 +107,11 @@ export class ImageLibraryComponent implements OnInit {
 		let imageObject = new imageObj(await this.pictureSketchHelper.takePicture());
 
 		this.picImages.push(imageObject);
-		if (
-			!(await this.imageUpload(
-				this.picImages[this.picImages.length - 1],
-				uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
-			))
-		) {
+		this.imageUpload(
+			this.picImages[this.picImages.length - 1],
+			uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
+		);
+		{
 			// if Upload Fails do something
 		}
 	}
@@ -157,28 +153,33 @@ export class ImageLibraryComponent implements OnInit {
 
 	// pass the image object to the function but make sure it is by reference and not copying the object otherwise it won't work
 	async imageUpload(object, fileNameNoExtension: string) {
-		// this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
-		let tempSub = this.fileService.uploadProgress.subscribe((value) => {
-			object.uploadProgress = value;
-		});
 		// upload image
-		let results: any = await this.fileService.postFile(
-			object.image,
-			fileNameNoExtension,
-			this.filetype,
-			this.passedEventId,
-			'',
-			object
-		);
-		// add to the index on each upload
-		this.largestPictureIndex += 1;
-		// unsubscribe from the variable
-		tempSub.unsubscribe();
-		if (results?.message === 'Success') {
-			object.name = results.file;
-			object.uploaded = true;
-			return true;
-		}
+		this.fileService.postFile(object.image, fileNameNoExtension, this.filetype, this.passedEventId, '').subscribe({
+			next: (results) => {
+				if (results.type === uploadEventType.fileUploadProgress) {
+					object.uploadProgress = results.progress;
+				} else if (results.type === uploadEventType.fileUploadComplete) {
+					// unsubscribe from the variable
+					if (results?.message === 'Success') {
+						// add to the index on each upload
+						this.largestPictureIndex += 1;
+						// update object information
+						object.name = results.file;
+						object.uploaded = true;
+						return true;
+					} else {
+						object.uploaded = false;
+						object.uploadError = true;
+						object.uploadProgress = 0;
+					}
+				}
+			},
+			error: (error) => {
+				object.uploaded = false;
+				object.uploadError = true;
+				object.uploadProgress = 0;
+			},
+		});
 	}
 
 	// used to remove images

@@ -7,7 +7,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
 import { NGXLogger } from 'ngx-logger';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
 
 export const enum uploadEventType {
@@ -20,7 +20,6 @@ export const enum uploadEventType {
 	providedIn: 'root',
 })
 export class FileService {
-	uploadProgress = new BehaviorSubject(0);
 	allowedFileTypes = [];
 
 	constructor(
@@ -75,12 +74,14 @@ export class FileService {
 	// this return the a list of allowed file types
 	async getAcceptedFileTypesAndSize() {
 		try {
-			// let results = await this.http
-			let results: any = await lastValueFrom(
-				this.http.get<any>(this.globalsService.baseFileURL + '/stat/filetypes')
-			);
-			this.allowedFileTypes = results.filetypes;
-			return results.filetypes;
+			if (this.allowedFileTypes.length === 0) {
+				// let results = await this.http
+				let results: any = await lastValueFrom(
+					this.http.get<any>(this.globalsService.baseFileURL + '/stat/filetypes')
+				);
+				this.allowedFileTypes = results.filetypes;
+			}
+			return this.allowedFileTypes;
 		} catch (error) {
 			throw error;
 		}
@@ -173,135 +174,166 @@ export class FileService {
 	}
 
 	// this will post a base64 string of an image to the server. it first converts the string to blob/file then it stored in a formdata variable to be sent
-	async postFile(
+	postFile(
 		fileOrImage: File | String,
 		fileName: string,
 		sectionType: string,
 		passedId: number = -1,
-		folderName: string = '',
-		passedObject?: imageObj
-	) {
-		let sendFile = new FormData();
-		let fileType = '';
-		let fileExtension = '';
-		let fileSize = 0;
-		let maxFileSize = this.globalsService.maxFileSizeInBytes;
+		folderName: string = ''
+	): Observable<any> {
+		return new Observable((subscriber) => {
+			try {
+				let sendFile = new FormData();
+				let tempFile: File;
+				let fileType = '';
+				let fileExtension = '';
+				let fileSize = 0;
+				let maxFileSize = this.globalsService.maxFileSizeInBytes;
 
-		// if the passed data is in a string format then run this
-		if (typeof fileOrImage === 'string') {
-			// check if file needs compressing
-			let tempString = fileOrImage.split(';base64,');
-			fileType = tempString[0].split(':')[1];
-			if (fileType === 'image/jpeg' || fileType === 'image/png') {
-				fileOrImage = await this.pictureSketchHelper.checkIfImageNeedsCompressBase64(fileOrImage);
-			}
-			// get image string and get image type
-			tempString = fileOrImage.split(';base64,');
-			fileType = tempString[0].split(':')[1];
-			fileExtension = fileType.split('/')[1];
+				// if the passed data is in a string format then run this
+				if (typeof fileOrImage === 'string') {
+					// get image string and get image type
+					let tempString = fileOrImage.split(';base64,');
+					fileType = tempString[0].split(':')[1];
+					fileExtension = fileType.split('/')[1];
+					if (fileExtension === 'jpeg') fileExtension = 'jpg'; //TODO file extension .jpeg is give an error but should be working so for now changing it to .jpg works
 
-			if (fileExtension === 'jpeg') fileExtension = 'jpg'; //TODO file extension .jpeg is give an error but should be working so for now changing it to .jpg works
-
-			// convert from string to blob
-			const imageBlob = this.dataURItoBlob(tempString[1], fileType);
-			// get file size
-			fileSize = imageBlob.size;
-
-			this.logger.info(
-				'File service - post files - File Information',
-				imageBlob.type,
-				fileType,
-				fileExtension,
-				fileSize
-			);
-
-			// add the file to the FromDate
-			sendFile.set('', imageBlob, fileName + '.' + fileExtension);
-		}
-		// if the passed data os a file then run this
-		else if (fileOrImage instanceof File) {
-			// check if file needs compressing only if the file is an image
-			if (fileOrImage.type === 'image/jpeg' || fileOrImage.type === 'image/png') {
-				fileOrImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(fileOrImage);
-			}
-			fileExtension = fileOrImage.name.split('.').pop();
-			fileType = fileOrImage.type;
-			fileSize = fileOrImage.size;
-
-			this.logger.info(
-				'File service - post files - File Information',
-				fileOrImage,
-				fileType,
-				fileExtension,
-				fileSize
-			);
-			// add the file to the FromDate
-			sendFile.set('', fileOrImage, fileName + '.' + fileExtension);
-		}
-
-		// this checks if the allowed files array is empty and if it is empty then run the function to populate the accepted type
-		if (this.allowedFileTypes.length === 0) {
-			await this.getAcceptedFileTypesAndSize();
-		}
-
-		try {
-			// this checks if the file is an accepted file type before tying to upload the file
-			if (
-				this.allowedFileTypes.some((e) => e.fileExt === fileExtension) &&
-				this.allowedFileTypes.some((e) => e.fileType === fileType) &&
-				fileSize <= maxFileSize
-			) {
-				let tempURLString = this.urlStringCreatorForFileAPI(sectionType, passedId, folderName);
-
-				let results: any = await lastValueFrom(
-					this.http
-						.post<any>(this.globalsService.baseFileURL + `/stat/file-upload${tempURLString}`, sendFile, {
-							reportProgress: true,
-							observe: 'events',
-						})
-						.pipe(
-							map((event) => {
-								if (event.type === HttpEventType.UploadProgress) {
-									this.uploadProgress.next(event.loaded / event.total);
-								}
-
-								return event;
-							})
-						)
-				);
-
-				if (results.body.results[0].error) {
-					this.popupHelper.showToast(results.body.results[0].error, 'danger');
-					throw new Error(results.body.results[0].error);
+					// convert from string to blob
+					tempFile = new File([this.dataURItoBlob(tempString[1], fileType)], fileName + '.' + fileExtension, {
+						type: fileType,
+					});
+				}
+				// if the passed data os a file then run this
+				else if (fileOrImage instanceof File) {
+					tempFile = fileOrImage;
 				}
 
-				// if success then return results
-				return { ...results.body.results[0], fileOrImage };
-			} else if (fileSize > maxFileSize) {
-				this.popupHelper.showToast(
-					'Failed upload file (' + fileName + '.' + fileExtension + ') as file is too large.',
-					'danger'
-				);
-				throw new Error('File is too large. File size = ' + fileSize + '	Max file size= ' + maxFileSize);
-			}
+				this.pictureSketchHelper
+					.checkIfImageNeedsCompressFile(tempFile)
+					.then((res: File) => {
+						// get extra information about file
+						fileExtension = res.name.split('.').pop();
+						fileType = res.type;
+						fileSize = res.size;
 
-			// if the file type isn't accepted then show error
-			else {
-				this.popupHelper.showToast(
-					'Failed upload file (' + fileName + '.' + fileExtension + ") as file type isn't supported.",
-					'danger'
-				);
-				throw new Error('File format not supported. FileExt = ' + fileExtension + '	File Type = ' + fileType);
+						this.logger.info(
+							'File service - post files - File Information',
+							res,
+							fileType,
+							fileExtension,
+							fileSize
+						);
+
+						subscriber.next({
+							type: uploadEventType.fileInfo,
+							res,
+							fileType,
+							fileExtension,
+							fileSize,
+						});
+
+						// add the file to the FromDate
+						sendFile.set('', res, fileName + '.' + fileExtension);
+
+						// this checks if the allowed files array is empty and if it is empty then run the function to populate the accepted type
+						this.getAcceptedFileTypesAndSize()
+							.then((res) => {
+								// this checks if the file is an accepted file type before tying to upload the file
+								if (
+									this.allowedFileTypes.some((e) => e.fileExt === fileExtension) &&
+									this.allowedFileTypes.some((e) => e.fileType === fileType)
+								) {
+									let tempURLString = this.urlStringCreatorForFileAPI(
+										sectionType,
+										passedId,
+										folderName
+									);
+
+									this.http
+										.post<any>(
+											this.globalsService.baseFileURL + `/stat/file-upload${tempURLString}`,
+											sendFile,
+											{
+												reportProgress: true,
+												observe: 'events',
+											}
+										)
+										.subscribe({
+											next: (event: any) => {
+												if (event.type === HttpEventType.UploadProgress) {
+													subscriber.next({
+														type: uploadEventType.fileUploadProgress,
+														progress: event.loaded / event.total,
+													});
+												} else if (event.type === HttpEventType.Response) {
+													if (event.body.results[0].error) {
+														this.popupHelper.showToast(
+															event.body.results[0].error,
+															'danger'
+														);
+														subscriber.error(event.body.results[0].error);
+													}
+
+													// if success then return results
+													subscriber.next({
+														type: uploadEventType.fileUploadComplete,
+														...event.body.results[0],
+														fileOrImage,
+													});
+													subscriber.complete();
+												}
+											},
+											error: (error) => {
+												this.logger.info('File upload failed', error);
+												subscriber.error(error);
+											},
+										});
+								} else if (fileSize > maxFileSize) {
+									this.popupHelper.showToast(
+										'Failed upload file (' +
+											fileName +
+											'.' +
+											fileExtension +
+											') as file is too large.',
+										'danger'
+									);
+									throw new Error(
+										'File is too large. File size = ' + fileSize + '	Max file size= ' + maxFileSize
+									);
+								}
+
+								// if the file type isn't accepted then show error
+								else {
+									this.popupHelper.showToast(
+										'Failed upload file (' +
+											fileName +
+											'.' +
+											fileExtension +
+											") as file type isn't supported.",
+										'danger'
+									);
+									throw new Error(
+										'File format not supported. FileExt = ' +
+											fileExtension +
+											'	File Type = ' +
+											fileType
+									);
+								}
+							})
+							.catch((error) => {
+								this.logger.info('File upload failed', error);
+								subscriber.error(error);
+							});
+					})
+					.catch((error) => {
+						this.logger.info('File upload failed', error);
+						subscriber.error(error);
+					});
+			} catch (error) {
+				this.logger.info('File upload failed', error);
+				subscriber.error(error);
 			}
-		} catch (error) {
-			if (passedObject) {
-				passedObject.uploaded = false;
-				passedObject.uploadError = true;
-				passedObject.uploadProgress = 0;
-			}
-			this.logger.info('File upload failed', error);
-			// throw error;
-		}
+		});
 	}
 
 	// this will delete the image from the server

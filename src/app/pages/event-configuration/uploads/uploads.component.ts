@@ -1,7 +1,8 @@
+import { lastValueFrom } from 'rxjs';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { PopupHelper } from '@utils/popup-helper';
 import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '@angular/core';
-import { FileService } from '@services/file.service';
+import { FileService, uploadEventType } from '@services/file.service';
 import { saveAs as fileDownloader } from 'file-saver';
 
 interface fileType {
@@ -25,7 +26,6 @@ export class UploadsComponent implements OnInit {
 	filesLoaded: boolean = false;
 	filetype = 'eventUpload';
 	eventId = 1;
-	largestPictureIndex: number = 0;
 
 	constructor(
 		public fileService: FileService,
@@ -66,7 +66,7 @@ export class UploadsComponent implements OnInit {
 				let tempObj: fileType = {
 					name: item.name,
 					uploaded: false,
-					uploadProgress: 1,
+					uploadProgress: 0,
 					uploadError: false,
 					icon: this.fileService.getIconImageLocation(item.name),
 				};
@@ -85,42 +85,32 @@ export class UploadsComponent implements OnInit {
 
 	// pass the image object to the function but make sure it is by reference and not copying the object otherwise it won't work
 	async imageUpload(file: File) {
-		// this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
-		let tempSub = this.fileService.uploadProgress.subscribe((value) => {
-			this.fileList[this.fileList.length - 1].uploadProgress = value;
-		});
 		// upload image
-		let results: any = await this.fileService.postFile(
-			file,
-			file.name.replace(/\.[^/.]+$/, ''),
-			this.filetype,
-			this.eventId
-		);
-
-		// add to the index on each upload
-		this.largestPictureIndex += 1;
-		// unsubscribe from the variable
-		tempSub.unsubscribe();
-		if (results?.message === 'Success') {
-			this.fileList[this.fileList.length - 1].name = results.file;
-			this.fileList[this.fileList.length - 1].uploaded = true;
-		} else {
-			this.fileList.pop();
-		}
+		// let results: any = await lastValueFrom(
+		this.fileService.postFile(file, file.name.replace(/\.[^/.]+$/, ''), this.filetype, this.eventId).subscribe({
+			next: (results) => {
+				if (results.type === uploadEventType.fileUploadProgress) {
+					this.fileList[this.fileList.length - 1].uploadProgress = results.progress;
+				} else if (results.type === uploadEventType.fileUploadComplete) {
+					// unsubscribe from the variable
+					if (results?.message === 'Success') {
+						this.fileList[this.fileList.length - 1].name = results.file;
+						this.fileList[this.fileList.length - 1].uploaded = true;
+					} else {
+						this.fileList.pop();
+					}
+				}
+			},
+			error: (error) => {
+				this.fileList.pop();
+			},
+		});
+		// );
 	}
 
 	async reloadFileList() {
 		// load files list and check for matches
 		let tempFileList: string[] = await this.fileService.getFileList(this.filetype, this.eventId);
-		// this is use to check for the number could on files named with 'pic-' so the next image upload doesn't overwrite the image
-		let matchedImageNames = tempFileList.filter((item) => item.includes('pic-') === true);
-		for (const item of matchedImageNames) {
-			let tempIndex = Number(item.split('-')[1].split('.')[0]);
-			if (!isNaN(tempIndex)) {
-				tempIndex = Number(tempIndex);
-				if (tempIndex > this.largestPictureIndex) this.largestPictureIndex = tempIndex;
-			}
-		}
 
 		// reset the file list
 		this.fileList = [];

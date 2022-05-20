@@ -1,3 +1,4 @@
+import { lastValueFrom } from 'rxjs';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { NGXLogger } from 'ngx-logger';
 import { ActionSheetController } from '@ionic/angular';
@@ -186,7 +187,9 @@ export class CpdComponent implements OnInit {
 				}
 
 				// upload image
-				let results: any = await this.fileService.postFile(tempImage, selector, this.filetype, this.eventId);
+				let results: any = await lastValueFrom(
+					this.fileService.postFile(tempImage, selector, this.filetype, this.eventId)
+				);
 
 				if (results?.message === 'Success') {
 					// selector for variables
