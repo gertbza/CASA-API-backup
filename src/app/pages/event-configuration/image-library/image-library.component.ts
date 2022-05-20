@@ -6,6 +6,7 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ModalController, ActionSheetController } from '@ionic/angular';
 import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import * as uuid from 'uuid';
+import { FileService } from '@services/file.service';
 
 @Component({
 	selector: 'app-image-library',
@@ -15,17 +16,17 @@ import * as uuid from 'uuid';
 export class ImageLibraryComponent implements OnInit {
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 
-	passedBlogId: number = null;
+	passedEventId: number = null;
 	picImages: Array<imageObj> = [];
 	sketchImages: Array<imageObj> = [];
 	largestPictureIndex: number = 0;
-	fileList = [];
+	fileList: string[] = [];
 	blogPost = true;
-	filetype = 'blog';
+	filetype = 'eventHtml';
 
 	constructor(
 		private modalController: ModalController,
-		// private fileService: FileService,
+		private fileService: FileService,
 		private pictureSketchHelper: PictureSketchHelper,
 		private popupHelper: PopupHelper,
 		public actionSheetController: ActionSheetController
@@ -50,6 +51,8 @@ export class ImageLibraryComponent implements OnInit {
 		}
 	}
 
+	// ===================== image functions ========================
+
 	// this is to offer the user if they want to take a picture or select files
 	async fileOrImageSelector() {
 		const actionSheet = await this.actionSheetController.create({
@@ -72,12 +75,8 @@ export class ImageLibraryComponent implements OnInit {
 				},
 			],
 		});
-		await actionSheet.present().then((data) => {
-			// this.canDeactivateService.checkIfComponentIsOpenFlag = true;
-		});
-		actionSheet.onDidDismiss().then((data) => {
-			// this.canDeactivateService.checkIfComponentIsOpen(true);
-		});
+		await actionSheet.present().then((data) => {});
+		actionSheet.onDidDismiss().then((data) => {});
 	}
 
 	// this is used from uploading files selected but the user
@@ -87,38 +86,99 @@ export class ImageLibraryComponent implements OnInit {
 		for (const item of files) {
 			if (item.type === 'image/jpeg' || item.type === 'image/png') {
 				let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(item);
-				// let imageObject = new imageObj(await this.fileService.blobToBase64(compressedImage));
+				let imageObject = new imageObj(await this.fileService.blobToBase64(compressedImage));
 
-				// this.picImages.push(imageObject);
-				// if (
-				// 	!(await this.imageUpload(
-				// 		this.picImages[this.picImages.length - 1],
-				// 		uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
-				// 	))
-				// ) {
-				// 	// if Upload Fails do something
-				// }
+				this.picImages.push(imageObject);
+				if (
+					!(await this.imageUpload(
+						this.picImages[this.picImages.length - 1],
+						uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
+					))
+				) {
+					// if Upload Fails do something
+				}
 			} else {
 				this.popupHelper.showToast('Please only upload images in .png, .jpg and .jpeg formats', 'warning');
 			}
 		}
+		// reset the input value otherwise it won't trigger the function again if the same file is selected
+		this.fileInput.nativeElement.value = null;
 	}
-
-	// ===================== image functions ========================
 
 	// brings up the camera to take a picture
 	async takePicture() {
-		let imageObject = await this.pictureSketchHelper.takePicture();
+		let imageObject = new imageObj(await this.pictureSketchHelper.takePicture());
 
-		// this.picImages.push(imageObject);
-		// if (
-		// 	!(await this.imageUpload(
-		// 		this.picImages[this.picImages.length - 1],
-		// 		uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
-		// 	))
-		// ) {
-		// 	// if Upload Fails do something
-		// }
+		this.picImages.push(imageObject);
+		if (
+			!(await this.imageUpload(
+				this.picImages[this.picImages.length - 1],
+				uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1)
+			))
+		) {
+			// if Upload Fails do something
+		}
+	}
+
+	// this will download all images when loading page
+	async downloadAllImages() {
+		// get file list
+		await this.reloadFileList();
+
+		// this will loop through all files to create the empty arrays with no image. this can be used to show a loading icon
+		for (const item of this.fileList) {
+			this.picImages.push(new imageObj('', item, true));
+		}
+
+		// this will loop through all file to download them
+		for (const item of this.fileList) {
+			let tempImage = await this.fileService.getFile(true, item, this.filetype, this.passedEventId);
+			let index = this.picImages.findIndex((obj) => obj.name === item);
+			if (index != -1) this.picImages[index].image = tempImage;
+			else this.popupHelper.showToast('Error downloading image from the server.', 'danger');
+		}
+	}
+
+	// this will update the file list but also set the largest index currently in use
+	async reloadFileList() {
+		// load files list and check for matches
+		let tempFileList = await this.fileService.getFileList(this.filetype, this.passedEventId);
+		// this is use to check for the number could on files named with 'pic-' so the next image upload doesn't overwrite the image
+		this.fileList = tempFileList.filter((item) => item.includes('pic-') === true);
+		for (const item of this.fileList) {
+			let tempName = item.split('-');
+			let tempIndex = Number(tempName[tempName.length - 1].split('.')[0]);
+			if (!isNaN(tempIndex)) {
+				tempIndex = Number(tempIndex);
+				if (tempIndex > this.largestPictureIndex) this.largestPictureIndex = tempIndex;
+			}
+		}
+	}
+
+	// pass the image object to the function but make sure it is by reference and not copying the object otherwise it won't work
+	async imageUpload(object, fileNameNoExtension: string) {
+		// this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
+		let tempSub = this.fileService.uploadProgress.subscribe((value) => {
+			object.uploadProgress = value;
+		});
+		// upload image
+		let results: any = await this.fileService.postFile(
+			object.image,
+			fileNameNoExtension,
+			this.filetype,
+			this.passedEventId,
+			'',
+			object
+		);
+		// add to the index on each upload
+		this.largestPictureIndex += 1;
+		// unsubscribe from the variable
+		tempSub.unsubscribe();
+		if (results?.message === 'Success') {
+			object.name = results.file;
+			object.uploaded = true;
+			return true;
+		}
 	}
 
 	// used to remove images
@@ -137,79 +197,13 @@ export class ImageLibraryComponent implements OnInit {
 		}
 	}
 
-	// this will download all images when loading page
-	async downloadAllImages() {
-		// get file list
-		await this.reloadFileList();
-
-		// this will loop through all files to create the empty arrays with no image. this can be used to show a loading icon
-		for (const item of this.fileList) {
-			this.picImages.push(new imageObj('', item.name, true));
-		}
-
-		// this will loop through all file to download them
-		for (const item of this.fileList) {
-			// let tempImage = await this.fileService.getFile(true, item.name, this.filetype, this.passedBlogId);
-			// let index = this.picImages.findIndex((obj) => obj.name === item.name);
-			// if (index != -1) this.picImages[index].image = tempImage;
-			// else this.popupHelper.showToast('Error downloading image from the server.', 'danger');
-		}
-	}
-
-	// this will update the file list but also set the largest index currently in use
-	async reloadFileList() {
-		// load files list and check for matches
-		// let tempFileList = await this.fileService.getFileList(this.filetype, this.passedBlogId);
-		// // this is use to check for the number could on files named with 'pic-' so the next image upload doesn't overwrite the image
-		// this.fileList = tempFileList.filter((item) => item.name.includes('pic-') === true);
-		// for (const item of this.fileList) {
-		// 	let tempName = item.name.split('-');
-		// 	let tempIndex = tempName[tempName.length - 1].split('.')[0];
-		// 	if (!isNaN(tempIndex)) {
-		// 		tempIndex = Number(tempIndex);
-		// 		if (tempIndex > this.largestPictureIndex) this.largestPictureIndex = tempIndex;
-		// 	}
-		// }
-	}
-
-	// pass the image object to the function but make sure it is by reference and not copying the object otherwise it won't work
-	async imageUpload(object, fileNameNoExtension: string) {
-		// // this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
-		// let tempSub = this.fileService.uploadProgress.subscribe((value) => {
-		// 	object.uploadProgress = value;
-		// });
-		// // upload image
-		// let results: any = await this.fileService.postFile(
-		// 	object.image,
-		// 	fileNameNoExtension,
-		// 	this.filetype,
-		// 	this.passedBlogId,
-		// 	'',
-		// 	-1,
-		// 	object
-		// );
-		// // add to the index on each upload
-		// this.largestPictureIndex += 1;
-		// // unsubscribe from the variable
-		// tempSub.unsubscribe();
-		// if (results.message === 'Success') {
-		// 	object.name = results.file;
-		// 	object.uploaded = true;
-		// 	return true;
-		// } else {
-		// 	object.uploaded = false;
-		// 	object.uploadError = true;
-		// 	return false;
-		// }
-	}
-
 	// this will delete a file on the serve and return true if successful
 	async deleteFile(fileName: string) {
-		// let results = await this.fileService.deleteFile(fileName, this.filetype, this.passedBlogId);
-		// if (results.message === 'Deleted') {
-		// 	return true;
-		// } else {
-		// 	return false;
-		// }
+		let results = await this.fileService.deleteFile(fileName, this.filetype, this.passedEventId);
+		if (results.message === 'Deleted') {
+			return true;
+		} else {
+			return false;
+		}
 	}
 }

@@ -14,20 +14,20 @@
 				<ion-row>
 					<!-- first icon column -->
 					<ion-col class="firstColumn" size="1">
-						<img class="iconImg" size="large" [src]="item.icon" />
+						<img class="iconImg" size="large" [src]="this.fileService.getIconImageLocation(item.name)" />
 					</ion-col>
 					<!-- text column -->
 					<ion-col class="textColumn">
 						{{ item.name }}
 					</ion-col>
 					<!-- download button -->
-					<ion-col *ngIf="!item.disableButton" class="smallButtonColumn" size="1">
+					<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
 						<ion-button (click)="downloadFile(item)" fill="none">
 							<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 						</ion-button>
 					</ion-col>
 					<!-- delete button -->
-					<ion-col *ngIf="!item.disableButton" class="smallButtonColumn" size="1">
+					<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
 						<ion-button (click)="deleteFile(item.name)" fill="none">
 							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 						</ion-button>
@@ -51,7 +51,7 @@
 				<ion-col class="smallButtonColumn" size="1"> </ion-col>
 				<!-- delete button -->
 				<ion-col class="smallButtonColumn" size="1">
-					<ion-button (click)="this.fileInput.nativeElement.click()" fill="none">
+					<ion-button fill="none">
 						<ion-icon slot="icon-only" name="attach-outline"></ion-icon>
 					</ion-button>
 				</ion-col>
@@ -60,16 +60,7 @@
 	</ion-item>
 
 	<!-- hidden input function for selecting files -->
-	<input
-		type="file"
-		#imageInput
-		multiple
-		accept="image/png,image/jpeg,application/pdf"
-		(change)="saveFile($event)"
-		[hidden]="true"
-	/>
+	<input type="file" #imageInput multiple (change)="saveFile($event)" [hidden]="true" />
 
-	<ion-button type="button" expand="block" (click)="this.fileInput.nativeElement.click()">
-		<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save
-	</ion-button>
+	<ion-button type="button" expand="block"> <ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save </ion-button>
 </ion-content>

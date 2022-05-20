@@ -1,15 +1,13 @@
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { NGXLogger } from 'ngx-logger';
-import { BasicInfoComponent } from '@pages/event-configuration/basic-info/basic-info.component';
 import { ActionSheetController } from '@ionic/angular';
-import { imageObj } from '@components/image-display/image-display.component';
-import * as uuid from 'uuid';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
 import { jsPDF } from 'jspdf';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { SignaturePad } from 'angular2-signaturepad';
+import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 
 @Component({
 	selector: 'app-cpd',
@@ -18,18 +16,17 @@ import { SignaturePad } from 'angular2-signaturepad';
 })
 export class CpdComponent implements OnInit {
 	@Input() reloadPageData: boolean;
-	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 
-	public basicInfo: BasicInfoComponent;
-	public eventLogo: any = 'assets/icons/icon-192x192.png';
+	public eventLogo: string = '';
 	public targetImage: any;
-
-	public largestPictureIndex: number = 0;
-	public picImages: Array<imageObj> = [];
-	imageChangedEvent: any = '';
 
 	public CPDform: FormGroup;
 	public userQuestions: Array<any> = [];
+
+	eventId = 1;
+	filetype = 'eventCpd';
+
+	signature: string = '';
 
 	signaturePadOptions: Object = {
 		minWidth: 5,
@@ -44,23 +41,24 @@ export class CpdComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private fileService: FileService,
 		private formBuilder: FormBuilder,
-		public globals: GlobalsService
+		public globals: GlobalsService,
+		public pictureSketchHelper: PictureSketchHelper
 	) {
 		this.CPDform = this.formBuilder.group({
-			event_name: ['',[]],
-			event_number: ['',[]],
-			cpd_points: ['',[]],
-			question1: ['',[]],
-			answer1: ['',[]],
-			question2: ['',[]],
-			answer2: ['',[]],
-			question3: ['',[]],
-			answer3: ['',[]],
-			question4: ['',[]],
-			answer4: ['',[]],
-			question5: ['',[]],
-			answer5: ['',[]],
-		}); 
+			event_name: ['', []],
+			event_number: ['', []],
+			cpd_points: ['', []],
+			question1: ['', []],
+			answer1: ['', []],
+			question2: ['', []],
+			answer2: ['', []],
+			question3: ['', []],
+			answer3: ['', []],
+			question4: ['', []],
+			answer4: ['', []],
+			question5: ['', []],
+			answer5: ['', []],
+		});
 	}
 
 	ngOnInit() {
@@ -149,47 +147,73 @@ export class CpdComponent implements OnInit {
 		);
 	}
 
-	ionViewWillEnter() {
-		this.logger.log('MARK TESt', this.basicInfo.basicInfoForm.value);
+	// use to check if the page has been loaded, if true the it will refresh the data in the page
+	ngOnChanges(changes: SimpleChanges) {
+		if (changes.reloadPageData?.currentValue) {
+			// on page load
+			this.onPageLoad();
+		}
 	}
 
-	async uploadLogo() {
-		// this.targetImage = targetImage;
-		const actionSheet = await this.actionSheetController.create({
-			// mode: 'ios',
-			header: 'Image Source',
-			buttons: [
-				{
-					text: 'Attachments',
-					icon: 'attach-outline',
-					handler: () => {
-						this.fileInput.nativeElement.click();
-					},
-				},
-			],
-		});
-		await actionSheet.present();
+	async onPageLoad() {
+		// get file List
+		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
+		// get logo
+		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
+		if (matchedImageNames.length !== 0) {
+			this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+		}
+		// get signature
+		matchedImageNames = fileList.filter((item) => item.includes('signature') === true);
+		if (matchedImageNames.length !== 0) {
+			this.signature = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+		}
 	}
 
-	async saveFile(ev) {
+	async saveFile(ev, selector) {
 		//false means to show
-		this.imageChangedEvent = ev;
 		const files: Array<File> = ev.target.files;
-		this.logger.log(files);
+
 		for (const item of files) {
 			if (item.type === 'image/jpeg' || item.type === 'image/png') {
-				let imageObject = new imageObj(await this.fileService.blobToBase64(item));
+				let tempImage = await this.fileService.blobToBase64(item);
 
-				this.picImages.push(imageObject);
+				// selector for variables
+				if (selector === 'logo') {
+					this.eventLogo = tempImage;
+				} else if (selector === 'signature') {
+					this.signature = tempImage;
+				}
 
-				if (
-					!(await this.imageUpload(
-						this.picImages[this.picImages.length - 1],
-						uuid.v4() + '_' + 'pic-' + (this.largestPictureIndex + 1),
-						false
-					))
-				) {
-					this.popupHelper.showToast('Successfully imported Logo. Click save below to SAVE.', 'success');
+				// upload image
+				let results: any = await this.fileService.postFile(tempImage, selector, this.filetype, this.eventId);
+
+				if (results?.message === 'Success') {
+					// selector for variables
+					if (selector === 'logo') {
+						this.eventLogo = results.fileOrImage;
+					} else if (selector === 'signature') {
+						this.signature = results.fileOrImage;
+					}
+
+					this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
+
+					// delete any other files that don't have the name logo
+					let deleteFileList = await this.fileService.getFileList(this.filetype, this.eventId);
+					const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
+					for (const item of matchedImageNames) {
+						if (results.file !== item) {
+							this.fileService.deleteFile(item, this.filetype, this.eventId);
+						}
+					}
+				} else {
+					// selector for variables
+					if (selector === 'logo') {
+						this.eventLogo = '';
+					} else if (selector === 'signature') {
+						this.signature = '';
+					}
+					this.popupHelper.showToast(`Failed to import ${selector}.`, 'danger');
 				}
 			} else {
 				this.popupHelper.showToast('Please only upload images in .png, .jpg and .jpeg formats', 'warning');
@@ -197,50 +221,7 @@ export class CpdComponent implements OnInit {
 		}
 	}
 
-	async imageUpload(object, fileNameNoExtension: string, targetImage, uplaodOrShow: boolean = false) {
-		// this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
-		// let tempSub = this.fileService.uploadProgress.subscribe((value) => {
-		// 	object.uploadProgress = value;
-		// });
-		this.eventLogo = object.image;
-
-		// this.logger.log('Mark 06',
-		// 	object.image,
-		// 	fileNameNoExtension,
-		// 	this.filetype,
-		// 	'',
-		// 	this.passedBlogId,
-		// 	object
-		// );
-
-		// if(uplaodOrShow) {
-		// 	var results: any = await this.fileService.postFile(
-		// 		object.image,
-		// 		fileNameNoExtension,
-		// 		this.filetype,
-		// 		'',
-		// 		this.passedBlogId,
-		// 		object
-		// 	);
-		// }
-
-		// add to the index on each upload
-		// this.largestPictureIndex += 1;
-
-		// unsubscribe from the variable
-		// tempSub.unsubscribe();
-		return false;
-
-		// if (results.message === 'Success') {
-		// 	object.name = results.file;
-		// 	object.uploaded = true;
-		// 	return true;
-		// } else {
-		// 	object.uploaded = false;
-		// 	object.uploadError = true;
-		// 	return false;
-		// }
-	}
+	// ============================================PDF Download=====================================================
 
 	downloadPreview() {
 		//Download a pdf preview of the info
@@ -286,8 +267,8 @@ export class CpdComponent implements OnInit {
 	}
 	drawStart() {}
 
-	ngAfterViewInit() {
-		this.signaturePad.set('minWidth', 5);
-		this.signaturePad.clear();
-	}
+	// ngAfterViewInit() {
+	// 	this.signaturePad.set('minWidth', 5);
+	// 	this.signaturePad.clear();
+	// }
 }

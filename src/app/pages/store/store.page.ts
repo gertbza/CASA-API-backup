@@ -247,7 +247,6 @@ export class StorePage implements OnInit {
 	public filterData(categoryId: categoriesType): void {
 		// Handle what to do when a category is selected
 		this.selectedCategoryId = categoryId.id;
-		console.log('test point', categoryId);
 	}
 
 	// Method executed when the slides are changed

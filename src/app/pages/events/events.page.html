@@ -1,262 +1,256 @@
 <app-toolbar></app-toolbar>
+<ion-content>
+	<super-tabs>
+		<super-tabs-toolbar slot="top" color="light">
+			<super-tab-button>
+				<ion-label color="dark">PAST</ion-label>
+			</super-tab-button>
 
-<ion-content> 
-    <super-tabs>
-        <super-tabs-toolbar slot = "top" color = "light">
-            <super-tab-button>
-                <ion-label color = "dark">PAST</ion-label>
-            </super-tab-button>
+			<super-tab-button>
+				<ion-label color="dark">PLANNED</ion-label>
+			</super-tab-button>
+		</super-tabs-toolbar>
 
-            <super-tab-button>
-                <ion-label color = "dark">PLANNED</ion-label>
-            </super-tab-button>
-        </super-tabs-toolbar>
-
-        <super-tabs-container>
-            <super-tab>
+		<super-tabs-container>
+			<super-tab>
 				<ion-content>
-					<ion-searchbar [(ngModel)]="searchTextPAST"></ion-searchbar>
-				
-					<div
-					*ngFor="let event of exampleSearch | simpleFilter:searchTextPAST:'event_name,date,meeting_id,RSVP_code,status';let i = index"
-				>
-				
-	
-					<ion-item *ngIf="event.flag?.status === 'Completed'"
-						
-						>
-						<!-- status ribbon -->
-						<div *ngIf="event?.flag?.status" class="corner-ribbon"
-							routerLink="/app/tabs/events/event-detail"
-							[state]="{ eventId: event.id }">
-							<p
-								[innerHTML]="event?.flag?.status | highlight:searchTextPAST"
-								[ngStyle]="{ background: event.flag.html_colour }"
-							></p>
-						</div>
-	
-						<ion-grid class="listGridWithIcons">
-							<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-							<ion-row 
+					<ion-searchbar [(ngModel)]="searchTextPAST" (ionChange)="search($event,'past')"></ion-searchbar>
+
+					<!-- used for pull down refresh  -->
+					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+						<ion-refresher-content></ion-refresher-content>
+					</ion-refresher>
+
+					<!--  | simpleFilter:searchTextPAST:'event_name,date,meeting_id,RSVP_code,status' -->
+					<div *ngFor="let event of eventListPast ;let i = index">
+						<ion-item>
+							<!-- status ribbon -->
+							<div
+								*ngIf="event?.event_status?.status"
+								class="corner-ribbon"
 								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-	
-								<ion-col style="padding: 0px" size="8">
-									<h3 [innerHTML]="event?.event_name | highlight:searchTextPAST"></h3>
-								</ion-col>
-							</ion-row>
-						
-							<!-- Event Date -->
-							<ion-row class="rowWithIcon"
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-								<ion-col size="1">
-									<ion-icon name="calendar-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<span
-										[innerHTML]="event?.date | highlight:searchTextPAST"
-									></span>
-								</ion-col>
-							</ion-row>
-						
-							<!-- Meeting ID -->
-							<ion-row class="rowWithIcon"
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-								<ion-col size="1">
-									<ion-icon name="alert-circle-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<span
-										[innerHTML]="'Meeting ID: '+event.meeting_id | highlight:searchTextPAST"
-									></span>
-								</ion-col>
-							</ion-row>
-						
-							<!-- Max Attendance -->
-							<ion-row class="rowWithIcon"
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-								<ion-col size="1">
-									<ion-icon name="people-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<span
-										[innerHTML]="'Max Attendance: '+ (event.meeting_id ? event.meeting_id : 'N/A')| highlight:searchTextPAST"
-									></span>
-								</ion-col>
-							</ion-row>
-						
-							<!-- RSVP Code -->
-							<ion-row class="rowWithIcon">
-								<ion-col size="1">
-									<ion-icon name="headset-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<!-- <span>
-										<span [innerHTML]="'RSVP code: '+ event.RSVP_code | highlight:searchTextPAST"></span>
-									</span> -->
-									<a [href]="event.meeting_link" class="underline">Meeting link</a>
-								</ion-col>
-							</ion-row>
-						
-							<app-button-row
-								[buttonArray]="buttonArray"
-								[index]="i"
-								[currentStatues]="event?.flag?.id"
-								(iconClick)="buttonRowClick($event,{
+								[state]="{ eventId: event.id }"
+							>
+								<p
+									[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
+									[ngStyle]="{ background: event.event_status.html_colour }"
+								></p>
+							</div>
+
+							<ion-grid class="listGridWithIcons">
+								<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+								<ion-row routerLink="/app/tabs/events/event-detail" [state]="{ eventId: event.id }">
+									<ion-col style="padding: 0px" size="8">
+										<h3 [innerHTML]="event?.eventName | highlight:searchTextPAST"></h3>
+									</ion-col>
+								</ion-row>
+
+								<!-- Event Date -->
+								<ion-row
+									class="rowWithIcon"
+									routerLink="/app/tabs/events/event-detail"
+									[state]="{ eventId: event.id }"
+								>
+									<ion-col size="1">
+										<ion-icon name="calendar-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<span
+											[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"
+										></span>
+									</ion-col>
+								</ion-row>
+
+								<!-- Meeting ID -->
+								<ion-row
+									class="rowWithIcon"
+									routerLink="/app/tabs/events/event-detail"
+									[state]="{ eventId: event.id }"
+								>
+									<ion-col size="1">
+										<ion-icon name="alert-circle-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<span
+											[innerHTML]="'Meeting ID: ' + (event.meetingId | highlight:searchTextPAST)"
+										></span>
+									</ion-col>
+								</ion-row>
+
+								<!-- Max Attendance -->
+								<ion-row
+									class="rowWithIcon"
+									routerLink="/app/tabs/events/event-detail"
+									[state]="{ eventId: event.id }"
+								>
+									<ion-col size="1">
+										<ion-icon name="people-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<span
+											[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
+										></span>
+									</ion-col>
+								</ion-row>
+
+								<!-- Meeting link -->
+								<ion-row class="rowWithIcon">
+									<ion-col size="1">
+										<ion-icon name="headset-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<a [href]="event.meetingLink" target="_blank" rel="noopener" class="underline"
+											>Meeting link</a
+										>
+									</ion-col>
+								</ion-row>
+
+								<app-button-row
+									[buttonArray]="buttonArray"
+									[index]="i"
+									[currentStatues]="event?.event_status?.id"
+									(iconClick)="buttonRowClick($event,{
 									receivingDetails:event,
 									loadPage: true
 							})"
-							></app-button-row>
-						</ion-grid>
-					</ion-item>
-					
-				</div>
-				<!-- FAB button to add a new event -->
-				<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
-					<ion-fab-button
-						color="primary"
-						routerLink="/app/tabs/event-configuration"
-						[state]=" { anewEvent: true,loadPage:true } "
-					>
-						<ion-icon name="add"></ion-icon>
-					</ion-fab-button>
-				</ion-fab>
-				</ion-content>
-            </super-tab>
+								></app-button-row>
+							</ion-grid>
+						</ion-item>
+					</div>
 
-            <super-tab>
+					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+					<ion-infinite-scroll
+						[disabled]="this.receivedAllEventsPast"
+						threshold="25%"
+						(ionInfinite)="loadDataOnScroll($event,'past')"
+					>
+						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+						</ion-infinite-scroll-content>
+					</ion-infinite-scroll>
+				</ion-content>
+			</super-tab>
+
+			<super-tab>
 				<ion-content>
 					<ion-searchbar [(ngModel)]="searchTextPLANNED"></ion-searchbar>
 
-					<div
-					*ngFor="let event of exampleSearch | simpleFilter:searchTextPLANNED:'event_name,date,meeting_id,RSVP_code,status';let i = index"
-				>
-					
-	
-					<ion-item *ngIf="event.flag?.status !== 'Completed'" 
-						>
-						<!-- status ribbon -->
-						<div *ngIf="event?.flag?.status" class="corner-ribbon"
-							routerLink="/app/tabs/events/event-detail"
-							[state]="{ eventId: event.id }">
-							<p
-								[innerHTML]="event?.flag?.status | highlight:searchTextPLANNED"
-								[ngStyle]="{ background: event.flag.html_colour }"
-							></p>
-						</div>
-						<!-- FAB button to add a new event
-						<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
-							<ion-fab-button
-								color="primary"
-								routerLink="/app/tabs/event-configuration"
-								[state]=" { anewEvent: true,loadPage:true } "
+					<div *ngFor="let event of eventListPresent ;let i = index">
+						<ion-item>
+							<!-- status ribbon -->
+							<div
+								*ngIf="event?.event_status?.status"
+								class="corner-ribbon"
+								routerLink="/app/tabs/events/event-detail"
+								[state]="{ eventId: event.id }"
 							>
-								<ion-icon name="add"></ion-icon>
-							</ion-fab-button>
-						</ion-fab> -->
-	
-						<ion-grid class="listGridWithIcons">
-							<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-							<ion-row
-								
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-	
-								<ion-col style="padding: 0px" size="8">
-									<h3 [innerHTML]="event?.event_name | highlight:searchTextPLANNED"></h3>
-								</ion-col>
-							</ion-row>
-						
-							<!-- Event Date -->
-							<ion-row class="rowWithIcon"
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-	
-								<ion-col size="1">
-									<ion-icon name="calendar-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<span
-										[innerHTML]="event?.date | highlight:searchTextPLANNED"
-									></span>
-								</ion-col>
-							</ion-row>
-						
-							<!-- Meeting ID -->
-							<ion-row class="rowWithIcon"
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-	
-								<ion-col size="1">
-									<ion-icon name="alert-circle-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<span
-										[innerHTML]="'Meeting ID: '+event.meeting_id | highlight:searchTextPLANNED"
-									></span>
-								</ion-col>
-							</ion-row>
-						
-							<!-- Max Attendance -->
-							<ion-row class="rowWithIcon"
-								routerLink="/app/tabs/events/event-detail"
-								[state]="{ eventId: event.id }">
-	
-								<ion-col size="1">
-									<ion-icon name="people-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<span
-										[innerHTML]="'Max Attendance: '+ (event.meeting_id ? event.meeting_id : 'N/A')| highlight:searchTextPLANNED"
-									></span>
-								</ion-col>
-							</ion-row>
-						
-							<!-- RSVP Code -->
-							<ion-row class="rowWithIcon">
-								<ion-col size="1">
-									<ion-icon name="checkmark-circle-outline"></ion-icon>
-								</ion-col>
-								<ion-col size="11">
-									<!-- <span>
-										<span [innerHTML]="'RSVP code: '+ event.RSVP_code | highlight:searchTextPLANNED"></span>
-										
-									</span> -->
-									<a [href]="event.meeting_link" class="underline">Meeting link</a>
-								</ion-col>
-							</ion-row>
-						
-							<app-button-row
-								[buttonArray]="buttonArray"
-								[index]="i"
-								[currentStatues]="event?.flag?.id"
-								(iconClick)="buttonRowClick($event,{
+								<p
+									[innerHTML]="event?.event_status?.status | highlight:searchTextPLANNED"
+									[ngStyle]="{ background: event.event_status.html_colour }"
+								></p>
+							</div>
+
+							<ion-grid class="listGridWithIcons">
+								<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+								<ion-row routerLink="/app/tabs/events/event-detail" [state]="{ eventId: event.id }">
+									<ion-col style="padding: 0px" size="8">
+										<h3 [innerHTML]="event?.eventName | highlight:searchTextPLANNED"></h3>
+									</ion-col>
+								</ion-row>
+
+								<!-- Event Date -->
+								<ion-row
+									class="rowWithIcon"
+									routerLink="/app/tabs/events/event-detail"
+									[state]="{ eventId: event.id }"
+								>
+									<ion-col size="1">
+										<ion-icon name="calendar-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<span
+											[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA'  | highlight:searchTextPLANNED"
+										></span>
+									</ion-col>
+								</ion-row>
+
+								<!-- Meeting ID -->
+								<ion-row
+									class="rowWithIcon"
+									routerLink="/app/tabs/events/event-detail"
+									[state]="{ eventId: event.id }"
+								>
+									<ion-col size="1">
+										<ion-icon name="alert-circle-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<span
+											[innerHTML]="'Meeting ID: ' + (event.meetingId | highlight:searchTextPLANNED)"
+										></span>
+									</ion-col>
+								</ion-row>
+
+								<!-- Max Attendance -->
+								<ion-row
+									class="rowWithIcon"
+									routerLink="/app/tabs/events/event-detail"
+									[state]="{ eventId: event.id }"
+								>
+									<ion-col size="1">
+										<ion-icon name="people-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<span
+											[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
+										></span>
+									</ion-col>
+								</ion-row>
+
+								<!-- Meeting link -->
+								<ion-row class="rowWithIcon">
+									<ion-col size="1">
+										<ion-icon name="headset-outline"></ion-icon>
+									</ion-col>
+									<ion-col size="11">
+										<a [href]="event.meetingLink" target="_blank" rel="noopener" class="underline"
+											>Meeting link</a
+										>
+									</ion-col>
+								</ion-row>
+
+								<app-button-row
+									[buttonArray]="buttonArray"
+									[index]="i"
+									[currentStatues]="event?.event_status?.id"
+									(iconClick)="buttonRowClick($event,{
 									receivingDetails:event,
 									loadPage: true
 							})"
-									></app-button-row>
-								</ion-grid>
-							</ion-item>
-						</div>
-						<!-- FAB button to add a new event -->
-						<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
-							<ion-fab-button
-								color="primary"
-								routerLink="/app/tabs/event-configuration"
-								[state]=" { anewEvent: true,loadPage:true } "
-							>
-								<ion-icon name="add"></ion-icon>
-							</ion-fab-button>
-						</ion-fab>
+								></app-button-row>
+							</ion-grid>
+						</ion-item>
+					</div>
+					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+					<ion-infinite-scroll
+						[disabled]="this.receivedAllEventsPresent"
+						threshold="25%"
+						(ionInfinite)="loadDataOnScroll($event,'present')"
+					>
+						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+						</ion-infinite-scroll-content>
+					</ion-infinite-scroll>
 				</ion-content>
-				
-				
 			</super-tab>
 		</super-tabs-container>
 	</super-tabs>
 
-	<!-- <ion-button (onCLick)="openQRScanner()">Sample QR scanner</ion-button> -->
+	<!-- FAB button to add a new event -->
+	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+		<ion-fab-button
+			color="primary"
+			routerLink="/app/tabs/event-configuration"
+			[state]=" { anewEvent: true,loadPage:true } "
+		>
+			<ion-icon name="add"></ion-icon>
+		</ion-fab-button>
+	</ion-fab>
 </ion-content>

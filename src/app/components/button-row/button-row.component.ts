@@ -25,7 +25,7 @@ export class buttonRowObj {
 export class ButtonRowComponent implements OnInit {
 	@Input() buttonArray: Array<buttonRowObj>;
 	@Input() index: number = null;
-	@Input() currentStatues: string = '';
+	@Input() currentStatues: number = null;
 	@Input() disableButtonById: Array<any> = [];
 
 	@Output() iconClick: EventEmitter<any> = new EventEmitter();

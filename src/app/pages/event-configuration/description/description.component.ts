@@ -67,7 +67,8 @@ export class DescriptionComponent implements OnInit {
 			// cssClass: customClass,
 			backdropDismiss: false,
 			componentProps: {
-				passedBlogId: 0,
+				// TODO change to the event id of the page
+				passedEventId: 1,
 			},
 		});
 

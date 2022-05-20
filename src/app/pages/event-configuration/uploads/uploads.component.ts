@@ -1,4 +1,7 @@
+import { PictureSketchHelper } from '@utils/picture-sketch-helper';
+import { PopupHelper } from '@utils/popup-helper';
 import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '@angular/core';
+import { FileService } from '@services/file.service';
 import { saveAs as fileDownloader } from 'file-saver';
 
 interface fileType {
@@ -8,7 +11,6 @@ interface fileType {
 	uploadProgress: number;
 	uploadError?: boolean;
 	icon: string;
-	disableButton: boolean;
 }
 @Component({
 	selector: 'app-uploads',
@@ -21,8 +23,15 @@ export class UploadsComponent implements OnInit {
 
 	fileList: fileType[] = [];
 	filesLoaded: boolean = false;
+	filetype = 'eventUpload';
+	eventId = 1;
+	largestPictureIndex: number = 0;
 
-	constructor() {}
+	constructor(
+		public fileService: FileService,
+		private popupHelper: PopupHelper,
+		private pictureSketchHelper: PictureSketchHelper
+	) {}
 
 	ngOnInit() {}
 
@@ -35,104 +44,116 @@ export class UploadsComponent implements OnInit {
 	}
 
 	onPageLoad() {
+		this.reloadFileList();
 		this.filesLoaded = true;
 	}
 
 	// ====================== file functions =========================
 
 	async downloadFile(fileObj: fileType) {
-		let tempFile = fileObj.file;
-		// let tempFile = await this.fileService.getFile(
-		// 	false,
-		// 	fileName,
-		// 	'accidentByMbr',
-		// 	this.quoteForm.value.accidentReportId,
-		// 	'quote',
-		// 	this.variables.accidentCreatorUserId
-		// );
+		let tempFile = await this.fileService.getFile(false, fileObj.name, this.filetype, this.eventId);
 
 		// this will start a download of the file
 		fileDownloader(tempFile, fileObj.name);
-
-		// this opens a new window the point to a local url
-		// const url = window.URL.createObjectURL(tempFile);
-		// window.open(url);
 	}
 
 	// this is used from uploading files selected but the user
 	async saveFile(ev) {
 		const files: Array<File> = ev.target.files;
-		for (const item of files) {
-			// show a temporary file with upload progress
-			this.fileList.push({
-				file: item,
-				icon: '/assets/icons/file.jpeg',
-				name: item.name,
-				uploaded: true,
-				uploadProgress: 0,
-				disableButton: false,
-			});
 
-			// // this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
-			// let tempSub = this.fileService.uploadProgress.subscribe((value) => {
-			// 	this.fileList[this.fileList.length - 1].uploadProgress = value;
-			// });
-			// // upload image
-			// let results: any = await this.fileService.postFile(
-			// 	item,
-			// 	item.name.substring(0, item.name.lastIndexOf('.')),
-			// 	'accidentByMbr',
-			// 	this.quoteForm.value.accidentReportId,
-			// 	'quote',
-			// 	this.variables.accidentCreatorUserId
-			// );
-			// // unsubscribe from the variable
-			// tempSub.unsubscribe();
+		for (const item of files) {
+			if (!this.fileList.some((obj) => obj.name === item.name)) {
+				let tempObj: fileType = {
+					name: item.name,
+					uploaded: false,
+					uploadProgress: 1,
+					uploadError: false,
+					icon: this.fileService.getIconImageLocation(item.name),
+				};
+
+				this.fileList.push(tempObj);
+
+				this.imageUpload(item);
+			} else {
+				this.popupHelper.showToast('File already exists with the same name', 'warning');
+			}
 		}
-		// reload file List
-		// this.reloadFileList();
 
 		// reset the input value otherwise it won't trigger the function again if the same file is selected
 		this.fileInput.nativeElement.value = null;
 	}
 
-	async reloadFileList() {
-		// // load files list and check for matches
-		// this.variables.fileList = await this.fileService.getFileList(
-		// 	'accidentByMbr',
-		// 	this.quoteForm.value.accidentReportId,
-		// 	'quote',
-		// 	this.variables.accidentCreatorUserId
-		// );
-		// // this is use to check for the number could on files named with 'pic-' so the next image upload doesn't overwrite the image
-		// let matchedImageNames = this.variables.fileList.filter((item) => item.name.includes('pic-') === true);
-		// for (const item of matchedImageNames) {
-		// 	let tempIndex = item.name.split('-')[1].split('.')[0];
-		// 	if (!isNaN(tempIndex)) {
-		// 		tempIndex = Number(tempIndex);
-		// 		if (tempIndex > this.variables.largestPictureIndex) this.variables.largestPictureIndex = tempIndex;
-		// 	}
-		// }
-		// this.variables.filesLoaded = true;
+	// pass the image object to the function but make sure it is by reference and not copying the object otherwise it won't work
+	async imageUpload(file: File) {
+		// this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
+		let tempSub = this.fileService.uploadProgress.subscribe((value) => {
+			this.fileList[this.fileList.length - 1].uploadProgress = value;
+		});
+		// upload image
+		let results: any = await this.fileService.postFile(
+			file,
+			file.name.replace(/\.[^/.]+$/, ''),
+			this.filetype,
+			this.eventId
+		);
+
+		// add to the index on each upload
+		this.largestPictureIndex += 1;
+		// unsubscribe from the variable
+		tempSub.unsubscribe();
+		if (results?.message === 'Success') {
+			this.fileList[this.fileList.length - 1].name = results.file;
+			this.fileList[this.fileList.length - 1].uploaded = true;
+		} else {
+			this.fileList.pop();
+		}
 	}
+
+	async reloadFileList() {
+		// load files list and check for matches
+		let tempFileList: string[] = await this.fileService.getFileList(this.filetype, this.eventId);
+		// this is use to check for the number could on files named with 'pic-' so the next image upload doesn't overwrite the image
+		let matchedImageNames = tempFileList.filter((item) => item.includes('pic-') === true);
+		for (const item of matchedImageNames) {
+			let tempIndex = Number(item.split('-')[1].split('.')[0]);
+			if (!isNaN(tempIndex)) {
+				tempIndex = Number(tempIndex);
+				if (tempIndex > this.largestPictureIndex) this.largestPictureIndex = tempIndex;
+			}
+		}
+
+		// reset the file list
+		this.fileList = [];
+
+		for (const item of tempFileList) {
+			let tempObj: fileType = {
+				name: item,
+				uploaded: true,
+				uploadProgress: 0,
+				uploadError: false,
+				icon: this.fileService.getIconImageLocation(item),
+			};
+			this.fileList.push(tempObj);
+		}
+	}
+
 	// this will delete a file on the serve and return true if successful
 	async deleteFile(fileName: string) {
-		let index = this.fileList.findIndex((obj) => obj.name === fileName);
-		this.fileList.splice(index, 1);
+		if (
+			await this.popupHelper.showConfirmReturnTrueFalse(
+				'Delete file',
+				'Would you like to delete this file',
+				'Accept',
+				'Decline'
+			)
+		) {
+			let results = await this.fileService.deleteFile(fileName, this.filetype, this.eventId);
 
-		// let results = await this.fileService.deleteFile(
-		// 	fileName,
-		// 	'accidentByMbr',
-		// 	this.quoteForm.value.accidentReportId,
-		// 	'quote',
-		// 	this.variables.accidentCreatorUserId
-		// );
-		// if (results.message === 'Deleted') {
-		// 	// reload file List
-		// 	this.reloadFileList();
-		// 	return true;
-		// } else {
-		// 	return false;
-		// }
+			if (results.message === 'Deleted') {
+				this.popupHelper.showToast('File deleted', 'success');
+			}
+			// reload file List
+			this.reloadFileList();
+		}
 	}
 }

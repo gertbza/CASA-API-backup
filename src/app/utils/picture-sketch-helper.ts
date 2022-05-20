@@ -4,7 +4,6 @@ import { NGXLogger } from 'ngx-logger';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
-import { imageObj } from '@components/image-display/image-display.component';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import imageCompression from 'browser-image-compression';
 
@@ -22,7 +21,10 @@ export class PictureSketchHelper {
 
 	// brings up the camera to take a picture
 	// qualityOfImage must be a number between 1-100 and maxSize is the max size of the image in kB
-	async takePicture(qualityOfImage: number = 65, maxSize: number = this.globalsService.maxFileSizeInBytes) {
+	async takePicture(
+		qualityOfImage: number = 65,
+		maxSize: number = this.globalsService.maxFileSizeInBytes
+	): Promise<string> {
 		await this.checkForCameraPermissions();
 
 		const image = await Camera.getPhoto({
@@ -36,7 +38,7 @@ export class PictureSketchHelper {
 		});
 
 		// check if image need to be compressed then return
-		return new imageObj(await this.checkIfImageNeedsCompressBase64(image.dataUrl, maxSize));
+		return await this.checkIfImageNeedsCompressBase64(image.dataUrl, maxSize);
 		// }
 	}
 
@@ -98,7 +100,7 @@ export class PictureSketchHelper {
 			}
 		});
 
-		if (signatureSave) return new imageObj(signatureSave, null, false, editFlag);
+		if (signatureSave) return this.checkIfImageNeedsCompressBase64(signatureSave);
 		else return null;
 	}
 
@@ -148,19 +150,12 @@ export class PictureSketchHelper {
 		if (editFlag === true) {
 			// save the edited sketch
 
-			editedSketch = new imageObj(
-				await this.checkIfImageNeedsCompressBase64(tempData.shift(), maxSize),
-				null,
-				false,
-				true
-			);
+			editedSketch = await this.checkIfImageNeedsCompressBase64(tempData.shift(), maxSize);
 		}
 
 		// add the remain sketches to the end of the array
 		for (const item of tempData) {
-			newSketchArray.push(
-				new imageObj(await this.checkIfImageNeedsCompressBase64(item, maxSize), null, false, true)
-			);
+			newSketchArray.push(await this.checkIfImageNeedsCompressBase64(item, maxSize));
 		}
 
 		return { editedSketch: editedSketch, newSketchArray: newSketchArray };
@@ -170,7 +165,7 @@ export class PictureSketchHelper {
 	async checkIfImageNeedsCompressFile(
 		image: File,
 		maxSize: number = this.globalsService.maxFileSizeInBytes,
-		maxWidthOrHeight: number = 2048
+		maxWidthOrHeight: number = 1536
 	): Promise<File> {
 		const options = {
 			maxSizeMB: maxSize / 1024 / 1024,
@@ -180,6 +175,7 @@ export class PictureSketchHelper {
 
 		if (image.size >= maxSize) {
 			try {
+				this.popupHelper.showToast('Image too large. Attempting image compressing...', 'warning');
 				const compressedFile = await imageCompression(image, options);
 				image = new File([compressedFile], image.name, { type: image.type });
 			} catch (error) {
@@ -205,6 +201,7 @@ export class PictureSketchHelper {
 
 		try {
 			if (image.length * (3 / 4) - 1 >= maxSize) {
+				this.popupHelper.showToast('Image too large. Attempting image compressing...', 'warning');
 				let imageFile: File = await imageCompression.getFilefromDataUrl(image, 'tempImage');
 				const compressedFile = await imageCompression(imageFile, options);
 				return await imageCompression.getDataUrlFromFile(compressedFile);

@@ -155,7 +155,7 @@ export class EditItemComponent implements OnInit {
 
 	// this is user for uploading pictures take with the camera
 	async takePicture(selector: string) {
-		let tempImage = await this.pictureSketchHelper.takePicture();
+		let tempImage = new imageObj(await this.pictureSketchHelper.takePicture());
 		if (selector === 'main') {
 			this.mainImage = tempImage.image;
 		} else {

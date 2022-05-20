@@ -1,8 +1,8 @@
+import { NGXLogger } from 'ngx-logger';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, AfterViewInit, Renderer2, ElementRef } from '@angular/core';
-import { ModalController, PopoverController } from '@ionic/angular';
+import { ModalController, PopoverController, MenuController } from '@ionic/angular';
 import { Platform } from '@ionic/angular';
-import { NGXLogger } from 'ngx-logger';
 
 @Component({
 	selector: 'app-canvas-popover',
@@ -14,8 +14,6 @@ export class CanvasPopoverComponent implements OnInit, AfterViewInit {
 	@ViewChild('newQuoteCanvas', { static: false }) canvas: any;
 	@ViewChild('canvasRow', { read: ElementRef }) canvasRow: ElementRef;
 	canvasElement: any;
-
-	popstateClosePopoverFn = this.backButtonClose.bind(this);
 
 	//initialize variables for canvas
 	drawing = false;
@@ -39,17 +37,18 @@ export class CanvasPopoverComponent implements OnInit, AfterViewInit {
 		private logger: NGXLogger,
 		private modalController: ModalController,
 		private popoverController: PopoverController,
-		private _location: Location
-	) {
-		// add a navigation state so when the back button is pressed it removes this state
-		history.pushState(null, null, location.href + '/popover');
-		// add listener to popstate (when back button is pressed) and run function to close popover
-		window.addEventListener('popstate', this.popstateClosePopoverFn);
-	}
+		private _location: Location,
+		private menu: MenuController
+	) {}
 
 	ngOnInit() {}
 
 	ionViewDidEnter() {
+		// used to lock scrolling
+		document.body.addEventListener('touchmove', this.preventDefault, { passive: false });
+		// disable side menu swipe to open
+		this.menu.swipeGesture(false);
+
 		//this change the canvas sizing to fit the available space
 		this.canvasElement.height = this.canvasRow.nativeElement.clientHeight + '';
 		this.canvasElement.width = this.canvasRow.nativeElement.clientWidth + '';
@@ -156,7 +155,7 @@ export class CanvasPopoverComponent implements OnInit, AfterViewInit {
 	}
 
 	erase() {
-		this.selectedLineWidth = this.lineWidth;
+		if (this.selectedColour !== '#ffffff') this.selectedLineWidth = this.lineWidth;
 		this.lineWidth = 20;
 		this.selectedColour = '#ffffff';
 	}
@@ -175,21 +174,14 @@ export class CanvasPopoverComponent implements OnInit, AfterViewInit {
 		else this.popoverController.dismiss('');
 	}
 
-	backButtonClose() {
-		if (this.drawing) this.closeModal;
-		else this.closePopover(false);
+	preventDefault(e) {
+		e.preventDefault();
 	}
 
 	ionViewWillLeave() {
-		// if (this.signatureDraw === true) {
-		// 	this.canvasSave[0] = this.canvasElement.toDataURL();
-		// }
-
-		// remove listener
-		window.removeEventListener('popstate', this.popstateClosePopoverFn);
-		// checks if the page is closing without pressing the back button. if try then go back is run so the added url is removed
-		if (location.href.includes('/popover')) {
-			this._location.back();
-		}
+		// used to unlock scrolling
+		document.body.removeEventListener('touchmove', this.preventDefault);
+		// re-enable side menu swipe gesture
+		this.menu.swipeGesture(true);
 	}
 }

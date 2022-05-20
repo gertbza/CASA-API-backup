@@ -1,3 +1,5 @@
+import { eventPeriodOptions, eventType } from '@services/event.service';
+import { EventService } from '@services/event.service';
 import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -16,31 +18,14 @@ export class EventsPage implements OnInit {
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
 
-	public exampleSearch = [
-		{
-			event_name: 'Clinical Management of Cervical Radiculopathy',
-			date: '8 Sept 2022',
-			meeting_id: 0,
-			RSVP_code: 112,
-			flag: {
-				id: 0,
-				status: 'Completed',
-				html_colour: 'var(--ion-color-success)',
-			},
-		},
-
-		{
-			event_name: 'The laws that bind us',
-			date: '8 Sept 2022',
-			meeting_id: 0,
-			RSVP_code: 112,
-			flag: {
-				id: 0,
-				status: 'Planning',
-				html_colour: 'var(--ion-color-warning)',
-			},
-		},
-	];
+	eventListPresent: eventType[] = [];
+	eventListPast: eventType[] = [];
+	pagePast = 0;
+	rowsPast = 25;
+	pagePresent = 0;
+	rowsPresent = 25;
+	receivedAllEventsPast = false;
+	receivedAllEventsPresent = false;
 
 	buttonArray: Array<buttonRowObj> = [
 		{
@@ -75,22 +60,6 @@ export class EventsPage implements OnInit {
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
-		// {
-		// 	id: 'Certificate 1',
-		// 	icon: 'folder-outline',
-		// 	name: 'CPD <br />Certificate',
-		// 	authIndex: '',
-		// 	routerLink: 'app/tabs/messages',
-		// 	excludedStatues: [],
-		// },
-		// {
-		// 	id: 'Certificate 2',
-		// 	icon: 'folder-outline',
-		// 	name: 'CPD <br />Certificate',
-		// 	authIndex: '',
-		// 	routerLink: 'app/tabs/messages',
-		// 	excludedStatues: [],
-		// },
 	];
 
 	constructor(
@@ -98,10 +67,34 @@ export class EventsPage implements OnInit {
 		private router: Router,
 		public logger: NGXLogger,
 		private popupHelper: PopupHelper,
-		private scannerHelper: ScannerHelper
+		private scannerHelper: ScannerHelper,
+		private eventService: EventService
 	) {}
 
 	ngOnInit() {}
+
+	ionViewWillEnter() {
+		this.doRefresh(null);
+	}
+
+	resetValues() {
+		this.searchTextPAST = '';
+		this.searchTextPLANNED = '';
+		this.pagePast = 0;
+		this.pagePresent = 0;
+		this.receivedAllEventsPast = false;
+		this.receivedAllEventsPresent = false;
+	}
+
+	async doRefresh(ev) {
+		this.resetValues();
+		this.logger.info('event page - ionViewWillEnter');
+		this.eventListPast = await this.eventService.getEventList(this.pagePast, this.rowsPast, 'past');
+		this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
+		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
+
+		if (ev) ev.target.complete();
+	}
 
 	buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData.id === 'Authenticator') {
@@ -120,7 +113,59 @@ export class EventsPage implements OnInit {
 		this.logger.log('MARK EVENT', ev);
 	}
 
-	// openQRScanner() {
-	// 	this.scannerHelper.scanBarcodeUsingCamera(1, true);
-	// }
+	// this will search the events based on the search text
+	async search(ev: any, eventTime: eventPeriodOptions) {
+		if (eventTime === 'past') {
+			this.pagePast = 0;
+			this.receivedAllEventsPast = false;
+			this.eventListPast = await this.eventService.getEventList(
+				this.pagePast,
+				this.rowsPast,
+				'past',
+				ev.detail.value
+			);
+		}
+		if (eventTime === 'present') {
+			this.pagePresent = 0;
+			this.receivedAllEventsPresent = false;
+			this.eventListPresent = await this.eventService.getEventList(
+				this.pagePresent,
+				this.rowsPresent,
+				'present',
+				ev.detail.value
+			);
+		}
+	}
+
+	// when the user scrolls more data will load
+	async loadDataOnScroll(ev, eventTime: eventPeriodOptions) {
+		if (eventTime === 'past') {
+			this.pagePast += 1;
+			let tempArray = await this.eventService.getEventList(
+				this.pagePast,
+				this.rowsPast,
+				'past',
+				this.searchTextPAST
+			);
+			if (tempArray.length < this.rowsPast) {
+				this.receivedAllEventsPast = true;
+			}
+			this.eventListPast.push(...tempArray);
+		}
+		if (eventTime === 'present') {
+			this.pagePresent += 1;
+			let tempArray = await this.eventService.getEventList(
+				this.pagePresent,
+				this.rowsPresent,
+				'present',
+				this.searchTextPLANNED
+			);
+			if (tempArray.length < this.rowsPresent) {
+				this.receivedAllEventsPresent = true;
+			}
+			this.eventListPresent.push(...tempArray);
+		}
+
+		ev.target.complete();
+	}
 }
