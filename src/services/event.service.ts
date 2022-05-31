@@ -36,6 +36,8 @@ export interface contactList {
 	providedIn: 'root',
 })
 export class EventService {
+	eventName: string = '';
+
 	constructor(
 		private logger: NGXLogger,
 		private popupHelper: PopupHelper,

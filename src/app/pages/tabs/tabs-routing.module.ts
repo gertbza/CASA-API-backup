@@ -70,6 +70,10 @@ const routes: Routes = [
 				path: 'signout',
 				loadChildren: () => import('../signout/signout.module').then((m) => m.SignoutPageModule),
 			},
+			{
+				path: 'payment',
+				loadChildren: () => import('../payment/payment.module').then((m) => m.PaymentPageModule),
+			},
 		],
 	},
 ];

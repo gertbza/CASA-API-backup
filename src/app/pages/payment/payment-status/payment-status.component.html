@@ -1,17 +1,20 @@
-<ion-header>
-  <!-- <ion-toolbar color="var(-ion-color-light">   
-     <ion-icon style="font-size: 28px" slot="start" name="arrow-back-outline" (click)="goBack()"></ion-icon>
-    <ion-title>Process Payment</ion-title>
-  </ion-toolbar> -->
-  <app-toolbar [showBackButton]=true [navPath]="path">
-  </app-toolbar>
-</ion-header>
+<app-toolbar [showBackButton]="true"></app-toolbar>
 
 <ion-content>
-  <div style="text-align: center;">
-    <p>Your payment status as returned by PayGate</p>
-    <br>
-    <h6 [style.color]="returnedStatus.colorCode"> <strong>{{returnedStatus.desc}}</strong> </h6>
- 
-  </div>
+	<div style="text-align: center">
+		<h4 style="padding-top: 50px">Your payment status as returned by PayGate</h4>
+
+		<ion-spinner style="margin-top: 30px" *ngIf="this.loading" name="circles"></ion-spinner>
+
+		<h3
+			style="padding-top: 30px"
+			*ngIf="returnedStatus?.code && !this.errorOccurred"
+			[style.color]="returnedStatus?.colorCode"
+		>
+			<strong>{{ returnedStatus?.desc }}</strong>
+		</h3>
+		<h3 style="padding-top: 30px; color: var(--ion-color-danger)" *ngIf="this.errorOccurred">
+			<strong>Error retrieving payment status</strong>
+		</h3>
+	</div>
 </ion-content>

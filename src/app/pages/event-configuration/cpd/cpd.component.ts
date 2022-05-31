@@ -1,3 +1,4 @@
+import { EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { NGXLogger } from 'ngx-logger';
@@ -6,9 +7,11 @@ import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
 import { jsPDF } from 'jspdf';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, AbstractControl, FormArray } from '@angular/forms';
 import { SignaturePad } from 'angular2-signaturepad';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
+
+type selectorType = 'signature' | 'logo';
 
 @Component({
 	selector: 'app-cpd',
@@ -43,109 +46,57 @@ export class CpdComponent implements OnInit {
 		private fileService: FileService,
 		private formBuilder: FormBuilder,
 		public globals: GlobalsService,
+		public eventService: EventService,
 		public pictureSketchHelper: PictureSketchHelper
 	) {
 		this.CPDform = this.formBuilder.group({
 			event_name: ['', []],
 			event_number: ['', []],
 			cpd_points: ['', []],
-			question1: ['', []],
-			answer1: ['', []],
-			question2: ['', []],
-			answer2: ['', []],
-			question3: ['', []],
-			answer3: ['', []],
-			question4: ['', []],
-			answer4: ['', []],
-			question5: ['', []],
-			answer5: ['', []],
+			questions: this.formBuilder.array([]),
 		});
 	}
 
-	ngOnInit() {
-		this.CPDform.valueChanges.subscribe((res) => {
-			console.log(res);
-		});
-		this.userQuestions.push(
-			{
-				questionID: 'Question ',
-				questionValue: ' ',
-				questionAnswers: [
-					{
-						answerID: 2,
-						answerValue: '',
-					},
-					{
-						answerID: 2,
-						answerValue: '',
-					},
-					{
-						answerID: 3,
-						answerValue: '',
-					},
-					{
-						answerID: 4,
-						answerValue: '',
-					},
-					{
-						answerID: 5,
-						answerValue: '',
-					},
-				],
-			},
-			{
-				questionID: 'Question ',
-				questionValue: ' ',
-				questionAnswers: [
-					{
-						answerID: 2,
-						answerValue: '',
-					},
-					{
-						answerID: 2,
-						answerValue: '',
-					},
-					{
-						answerID: 3,
-						answerValue: '',
-					},
-					{
-						answerID: 4,
-						answerValue: '',
-					},
-					{
-						answerID: 5,
-						answerValue: '',
-					},
-				],
-			},
-			{
-				questionID: 'Question ',
-				questionValue: ' ',
-				questionAnswers: [
-					{
-						answerID: 2,
-						answerValue: '',
-					},
-					{
-						answerID: 2,
-						answerValue: '',
-					},
-					{
-						answerID: 3,
-						answerValue: '',
-					},
-					{
-						answerID: 4,
-						answerValue: '',
-					},
-					{
-						answerID: 5,
-						answerValue: '',
-					},
-				],
-			}
+	get questions() {
+		return this.CPDform.controls.questions as FormArray;
+	}
+	answers(index) {
+		return this.questions.controls[index].get('answers') as FormArray;
+	}
+
+	addQuestion() {
+		this.questions.push(
+			this.formBuilder.group({
+				question: ['', []],
+				answers: this.formBuilder.array([]),
+			})
 		);
+	}
+
+	addAnswer(index) {
+		this.answers(index).push(
+			this.formBuilder.group({
+				answer: ['', []],
+				correctAnswer: [false, []],
+			})
+		);
+	}
+
+	deleteQuestion(index: number) {
+		this.questions.removeAt(index);
+	}
+	deleteAnswer(questionIndex: number, answerIndex: number) {
+		this.answers(questionIndex).removeAt(answerIndex);
+	}
+
+	ngOnInit() {
+		// create questions array
+		for (let i = 0; i < 5; i++) {
+			this.addQuestion();
+			for (let j = 0; j < 5; j++) {
+				this.addAnswer(i);
+			}
+		}
 	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
@@ -171,57 +122,76 @@ export class CpdComponent implements OnInit {
 		}
 	}
 
-	async saveFile(ev, selector) {
+	async getSignature() {
+		this.signature = await this.pictureSketchHelper.getSignature();
+		this.saveFile(this.signature, 'signature');
+	}
+
+	checkboxChange(questionIndex: number, answerIndex: number) {
+		for (const [index, item] of this.answers(questionIndex).controls.entries()) {
+			console.log('test point', index, answerIndex, item.value);
+
+			if (index !== answerIndex) {
+				item.get('correctAnswer').setValue(false);
+			}
+		}
+	}
+
+	async saveFile(image: string | File, selector: selectorType) {
 		//false means to show
-		const files: Array<File> = ev.target.files;
-
-		for (const item of files) {
-			if (item.type === 'image/jpeg' || item.type === 'image/png') {
-				let tempImage = await this.fileService.blobToBase64(item);
-
-				// selector for variables
-				if (selector === 'logo') {
-					this.eventLogo = tempImage;
-				} else if (selector === 'signature') {
-					this.signature = tempImage;
-				}
-
-				// upload image
-				let results: any = await lastValueFrom(
-					this.fileService.postFile(tempImage, selector, this.filetype, this.eventId)
-				);
-
-				if (results?.message === 'Success') {
-					// selector for variables
-					if (selector === 'logo') {
-						this.eventLogo = results.fileOrImage;
-					} else if (selector === 'signature') {
-						this.signature = results.fileOrImage;
-					}
-
-					this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
-
-					// delete any other files that don't have the name logo
-					let deleteFileList = await this.fileService.getFileList(this.filetype, this.eventId);
-					const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
-					for (const item of matchedImageNames) {
-						if (results.file !== item) {
-							this.fileService.deleteFile(item, this.filetype, this.eventId);
-						}
-					}
-				} else {
-					// selector for variables
-					if (selector === 'logo') {
-						this.eventLogo = '';
-					} else if (selector === 'signature') {
-						this.signature = '';
-					}
-					this.popupHelper.showToast(`Failed to import ${selector}.`, 'danger');
-				}
+		// const files: Array<File> = ev.target.files;
+		let tempImage: string = '';
+		// for (const item of files) {
+		if (image instanceof File) {
+			if (image.type === 'image/jpeg' || image.type === 'image/png') {
+				tempImage = await this.fileService.blobToBase64(image);
 			} else {
 				this.popupHelper.showToast('Please only upload images in .png, .jpg and .jpeg formats', 'warning');
 			}
+		} else {
+			tempImage = image;
 		}
+
+		// selector for variables
+		if (selector === 'logo') {
+			this.eventLogo = tempImage;
+		} else if (selector === 'signature') {
+			this.signature = tempImage;
+		}
+
+		// upload image
+		let results: any = await lastValueFrom(
+			this.fileService.postFile(tempImage, selector, this.filetype, this.eventId)
+		);
+
+		if (results?.message === 'Success') {
+			// selector for variables
+			if (selector === 'logo') {
+				this.eventLogo = results.fileOrImage;
+			} else if (selector === 'signature') {
+				this.signature = results.fileOrImage;
+			}
+
+			this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
+
+			// delete any other files that don't have the name logo
+			let deleteFileList = await this.fileService.getFileList(this.filetype, this.eventId);
+			const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
+			for (const item of matchedImageNames) {
+				if (results.file !== item) {
+					this.fileService.deleteFile(item, this.filetype, this.eventId);
+				}
+			}
+		} else {
+			// selector for variables
+			if (selector === 'logo') {
+				this.eventLogo = '';
+			} else if (selector === 'signature') {
+				this.signature = '';
+			}
+			this.popupHelper.showToast(`Failed to import ${selector}.`, 'danger');
+		}
+		// }
 	}
 
 	// ============================================PDF Download=====================================================

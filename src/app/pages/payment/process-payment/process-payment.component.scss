@@ -1,20 +1,14 @@
-.align-right{
-    text-align: right;
-}
-.align-left{
-    text-align: left;
-}
-ion-grid{
-    border-bottom: 1px solid grey;
-}
+.box {
+	display: flex;
+	flex-flow: column;
 
-.payment-buttons{
-    border-bottom: 1px solid grey;
-    ion-button{
-        width: 50%;
-    }
-}
+	// minus the top header and bottom header
+	// height: calc(100vh - 57px - 57px);
+	// min-height: 520px;
 
-.payment-details{
-    margin: 10% 0;
+	height: 100%;
+	overflow: hidden;
+	.autoFill {
+		flex: 1 1 auto;
+	}
 }
