@@ -10,15 +10,16 @@ export class PaymentPage implements OnInit {
 	constructor(private router: Router) {}
 	info: string;
 	totalAmount: number = 250.25;
-	ngOnInit() {
-		this.info = `You are about to process a payment for the events/items you selected. When you click the ACCEPT button below, you will be redirected to a secure payment gateway where your selected payment method will to processed.
-    \n Once the payment is completed, you can return to CASA Events app, where your payment will be reflected.`;
-	}
+	ngOnInit() {}
 
 	acceptConfirmation() {
-    this.router.navigate(['payment/process-payment'])
-  }
-  close(){
-    this.router.navigate(['app/tabs/home'])
-  }
+		this.router.navigate(['app/tabs/payment/process-payment'], { state: { paymentDetails: this.totalAmount } });
+	}
+	testStatus() {
+		this.router.navigate(['app/tabs/payment/payment-status'], { state: { paymentDetails: this.totalAmount } });
+	}
+
+	close() {
+		this.router.navigate(['app/tabs/home']);
+	}
 }

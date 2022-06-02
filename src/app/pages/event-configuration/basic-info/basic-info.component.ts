@@ -3,7 +3,7 @@ import { PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
 import { congressList, contactList, EventService } from '@services/event.service';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
 import { GlobalsService } from '@services/globals.service';
 
@@ -17,7 +17,8 @@ interface fileType {
 	disableButton: boolean;
 }
 
-interface basicInfoFormGroup extends FormGroup {
+export interface basicInfoFormType {
+	id: number;
 	congressId: number;
 	eventName: string;
 	eventStartDateTime: string;
@@ -32,7 +33,9 @@ interface basicInfoFormGroup extends FormGroup {
 	costForNonMember: number;
 	costForStudent: number;
 	costForWebinar: number;
+}
 
+interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 	controls: {
 		congressId: AbstractControl;
 		eventName: AbstractControl;
@@ -73,16 +76,17 @@ export class BasicInfoComponent implements OnInit {
 	constructor(
 		private formBuilder: FormBuilder,
 		private eventService: EventService,
-		private globals: GlobalsService,
 		private validatorsService: ValidatorsService,
-		private popoverController: PopoverController
+		private popoverController: PopoverController,
+		public _cdr: ChangeDetectorRef
 	) {
 		this.basicInfoForm = this.formBuilder.group({
+			id: [1, [Validators.maxLength(50)]], //TODO change the event id
 			congressId: [null, [Validators.maxLength(50)]],
 
-			eventName: ['', [Validators.maxLength(50)]],
+			eventName: ['', [Validators.required, Validators.maxLength(50)]],
 
-			eventStartDateTime: ['', [Validators.maxLength(50)]],
+			eventStartDateTime: ['', [Validators.required, Validators.maxLength(50)]],
 
 			eventEndDateTime: ['', [Validators.maxLength(50)]],
 
@@ -93,21 +97,16 @@ export class BasicInfoComponent implements OnInit {
 			contactId: [null, [Validators.maxLength(50)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
-			venueAddress: ['', [Validators.maxLength(150)]],
+			venueAddress: ['', [Validators.required, Validators.maxLength(150)]],
 			RSVPClosingDateTime: ['', [Validators.maxLength(50)]],
 			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForStudent: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForWebinar: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
-
-			// RSVPMaxAttendees: [
-			// 	null,
-			// 	[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(10)],
-			// ],
 		}) as basicInfoFormGroup;
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
-			this.globals.eventConfigurationName = value;
+			this.eventService.eventName = value;
 		});
 	}
 
@@ -138,6 +137,11 @@ export class BasicInfoComponent implements OnInit {
 		this.basicInfoForm.controls.contactNumber.setValue(ev.number);
 	}
 
+	updateAddress(ev) {
+		this.basicInfoForm.controls.venueAddress.setValue(ev?.formatted_address);
+		this._cdr.detectChanges();
+	}
+
 	saveFormData() {}
 
 	async downloadQRCode(eventId: number) {
@@ -148,7 +152,7 @@ export class BasicInfoComponent implements OnInit {
 			backdropDismiss: false,
 			translucent: true,
 			animated: false,
-			componentProps: { eventId: eventId },
+			componentProps: { basicInfoForm: this.basicInfoForm.value },
 		});
 		await popover.present();
 

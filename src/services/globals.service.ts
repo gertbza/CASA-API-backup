@@ -35,8 +35,6 @@ export class GlobalsService {
 	public previousUrl = new BehaviorSubject(this.defaultUrl);
 	public currentUrl = new BehaviorSubject(this.defaultUrl);
 
-	public eventConfigurationName: string;
-
 	public autoRefreshMessages: boolean = false;
 	public mapsAPIKey: string = 'AIzaSyAljeRYn74ohN2X7IVgLeT7WC4ZIe07VS4';
 	public menu = [
@@ -144,8 +142,16 @@ export class GlobalsService {
 			allowed: true,
 		},
 		{
+			title: 'Payment',
+			url: 'app/tabs/payment',
+			icon: 'book-outline',
+			visible: true,
+			index: 200,
+			allowed: true,
+		},
+		{
 			title: 'Process Payment',
-			url: 'payment/process-payment',
+			url: 'app/tabs/payment/process-payment',
 			icon: 'book-outline',
 			visible: false,
 			index: 200,
@@ -153,7 +159,7 @@ export class GlobalsService {
 		},
 		{
 			title: 'Payment Status',
-			url: 'payment/payment-status',
+			url: 'app/tabs/payment/payment-status',
 			icon: 'book-outline',
 			visible: false,
 			index: 200,
@@ -299,8 +305,8 @@ export class GlobalsService {
 		tokenKey: '',
 
 		// Version information
-		appVersion: '0.0.5',
-		versionDate: '2022-05-17',
+		appVersion: '0.0.6',
+		versionDate: '2022-06-01',
 
 		// Copyright information
 		companyName: 'SmartMob',

@@ -4,13 +4,13 @@
 		(closeButton)="closePopover()"
 	></app-popover-modal-toolbar>
 	<!-- sign in -->
-	<ion-item (click)="downloadFile('')" class="ion-activatable ripple-parent">
+	<ion-item (click)="downloadPreview('SIGN IN')" class="ion-activatable ripple-parent">
 		<ion-icon name="download-outline"></ion-icon> &nbsp;
 		<ion-label class="wrapText"> Download event sign in QR code</ion-label>
 		<ion-ripple-effect></ion-ripple-effect>
 	</ion-item>
 	<!-- sign out -->
-	<ion-item (click)="downloadFile('')" class="ion-activatable ripple-parent">
+	<ion-item (click)="downloadPreview('SIGN OUT')" class="ion-activatable ripple-parent">
 		<ion-icon name="download-outline"></ion-icon> &nbsp;
 		<ion-label class="wrapText"> Download event sign out QR code</ion-label>
 		<ion-ripple-effect></ion-ripple-effect>

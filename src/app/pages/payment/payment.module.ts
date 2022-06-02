@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
 
@@ -12,13 +12,7 @@ import { SharedModule } from '@shared/SharedModules/shared.module';
 import { ProcessPaymentComponent } from './process-payment/process-payment.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    SharedModule,
-    PaymentPageRoutingModule
-  ],
-  declarations: [PaymentPage,PaymentStatusComponent,ProcessPaymentComponent]
+	imports: [CommonModule, FormsModule, IonicModule, SharedModule, PaymentPageRoutingModule, ReactiveFormsModule],
+	declarations: [PaymentPage, PaymentStatusComponent, ProcessPaymentComponent],
 })
 export class PaymentPageModule {}

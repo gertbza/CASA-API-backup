@@ -5,35 +5,30 @@
 </ion-header> -->
 
 <ion-header>
-  <ion-toolbar color="var(-ion-color-light">  
-    <ion-icon style="font-size: 28px" slot="end" name="close-circle-outline" (click)="close()"></ion-icon>
-    <ion-title>Confirm Payment</ion-title>
-  </ion-toolbar>
+	<ion-toolbar color="var(-ion-color-light">
+		<ion-icon style="font-size: 28px" slot="end" name="close-circle-outline" (click)="close()"></ion-icon>
+		<ion-title>Confirm Payment</ion-title>
+	</ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <app-info-blurb style="padding-top:0; white-space: pre-wrap;" [text]="info">
-  </app-info-blurb>
- 
-    <div style="text-align: center;">
-      <span>Do you agree to continue with the payment of</span>
-    <br />
-    <strong class="amount">
-      <span>R {{totalAmount}} </span> &nbsp; <span>incl VAT</span>
-    </strong>
-    
-    <br />
-    <span>
-      for the selected products/events?
-    </span>
-    <br/>
-    <ion-row>
-      <ion-col style="text-align: center">
-        <ion-button  (click)="acceptConfirmation()">Accept</ion-button>
-      </ion-col>
-    </ion-row>
-    </div>
-    
- 
+	<app-info-blurb
+		style="padding-top: 0; white-space: pre-wrap"
+		text="You are about to process a payment for the events/items you selected. When you click the ACCEPT button below, you will be redirected to a secure payment gateway where your selected payment method will to processed.<br>Once the payment is completed, you can return to CASA Events app, where your payment will be reflected."
+	>
+	</app-info-blurb>
 
+	<div style="text-align: center">
+		<ion-row>
+			<ion-col style="text-align: center">
+				<ion-button (click)="acceptConfirmation()">Testing the payment component</ion-button>
+			</ion-col>
+		</ion-row>
+
+		<ion-row>
+			<ion-col style="text-align: center">
+				<ion-button (click)="testStatus()">Testing the status component</ion-button>
+			</ion-col>
+		</ion-row>
+	</div>
 </ion-content>

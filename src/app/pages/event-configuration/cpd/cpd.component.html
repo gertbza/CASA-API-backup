@@ -1,48 +1,42 @@
-<ion-content>
-	<form [formGroup]="CPDform">
-		<!--Green Information Content-->
-		<app-info-blurb
-			text="Please provide the following information to configure the CPD certificate"
-		></app-info-blurb>
+<!-- <ion-content> -->
+<form [formGroup]="CPDform">
+	<!--Green Information Content-->
+	<app-info-blurb text="Please provide the following information to configure the CPD certificate"></app-info-blurb>
 
-		<!--Upload Logo-->
-		<ion-img id="logo" class="menu-logo" [src]="eventLogo"></ion-img>
-		<div style="text-align: center">
-			<ion-button fill="outline" (click)="imageInput.click()" [style.color]="'var(--ion-color-primary)'">
-				<ion-icon name="camera-outline"></ion-icon>
-				&nbsp;&nbsp; Import Logo
-			</ion-button>
-			<input
-				type="file"
-				#imageInput
-				accept="image/png,image/jpeg"
-				(change)="saveFile($event, 'logo')"
-				[hidden]="true"
-			/>
-		</div>
+	<!--Upload Logo-->
+	<ion-img id="logo" class="menu-logo" [src]="eventLogo"></ion-img>
+	<div style="text-align: center">
+		<ion-button fill="outline" (click)="imageInput.click()" [style.color]="'var(--ion-color-primary)'">
+			<ion-icon name="camera-outline"></ion-icon>
+			&nbsp;&nbsp; Import Logo
+		</ion-button>
+		<input
+			type="file"
+			#imageInput
+			accept="image/png,image/jpeg"
+			(change)="saveFile($any($event).target.files[0], 'logo')"
+			[hidden]="true"
+		/>
+	</div>
 
-		<!--Event Name-->
-		<ion-item>
-			<ion-label position="stacked">Event name</ion-label>
-			<ion-input
-				placeholder="Enter Event name"
-				[value]="globals.eventConfigurationName"
-				formControlName="event_name"
-			>
-			</ion-input>
-		</ion-item>
+	<!--Event Name-->
+	<ion-item>
+		<ion-label position="stacked">Event name</ion-label>
+		<ion-input placeholder="Enter Event name" [value]="this.eventService.eventName" formControlName="event_name">
+		</ion-input>
+	</ion-item>
 
-		<ion-item>
-			<ion-label position="stacked">CPA/CEU Reference Number</ion-label>
-			<ion-input placeholder="Enter CPA/CEU Reference Number" formControlName="event_number"></ion-input>
-		</ion-item>
+	<ion-item>
+		<ion-label position="stacked">CPA/CEU Reference Number</ion-label>
+		<ion-input placeholder="Enter CPA/CEU Reference Number" formControlName="event_number"></ion-input>
+	</ion-item>
 
-		<ion-item>
-			<ion-label position="stacked">CPD points</ion-label>
-			<ion-input placeholder="Enter CPD points" formControlName="cpd_points"></ion-input>
-		</ion-item>
+	<ion-item>
+		<ion-label position="stacked">CPD points</ion-label>
+		<ion-input placeholder="Enter CPD points" formControlName="cpd_points"></ion-input>
+	</ion-item>
 
-		<!-- <ion-item>
+	<!-- <ion-item>
 			<ion-label style="text-align: center" position="stacked"
 				>Record Signature for CPD certificate points
 				<ion-icon slot="end" name="pencil-outline"></ion-icon>
@@ -51,57 +45,76 @@
 			</signature-pad>
 		</ion-item> -->
 
-		<ion-item class="ion-item-with-button">
-			<ion-label class="wrapText"> Record Signature for CPD certificate points </ion-label>
-			<div slot="end">
-				<ion-button type="button" fill="none" (click)="signatureInput.click()">
-					<ion-icon style="color: var(--ion-color-dark)" name="share-outline"></ion-icon>
-				</ion-button>
-				<ion-button type="button" fill="none" (click)="this.pictureSketchHelper.getSignature()">
-					<ion-icon style="color: var(--ion-color-dark)" name="pencil-outline"></ion-icon>
-				</ion-button>
-			</div>
-		</ion-item>
+	<ion-item class="ion-item-with-button">
+		<ion-label class="wrapText"> Record Signature for CPD certificate points </ion-label>
+		<div slot="end">
+			<ion-button type="button" fill="none" (click)="signatureInput.click()">
+				<ion-icon style="color: var(--ion-color-dark)" name="share-outline"></ion-icon>
+			</ion-button>
+			<ion-button type="button" fill="none" (click)="this.getSignature()">
+				<ion-icon style="color: var(--ion-color-dark)" name="pencil-outline"></ion-icon>
+			</ion-button>
+		</div>
+	</ion-item>
 
-		<!-- signature image -->
-		<ion-img [src]="this.signature"></ion-img>
+	<input
+		type="file"
+		#signatureInput
+		accept="image/png,image/jpeg"
+		(change)="saveFile($any($event).target.files[0], 'signature')"
+		[hidden]="true"
+	/>
 
-		<input
-			type="file"
-			#signatureInput
-			accept="image/png,image/jpeg"
-			(change)="saveFile($event, 'signature')"
-			[hidden]="true"
-		/>
+	<!-- signature image -->
+	<div class="ion-text-center">
+		<img [src]="this.signature" style="max-height: 250px" />
+	</div>
 
-		<app-info-blurb
-			text="Please provide 5 questions relevant to your event. This will be used to ensure attendance of attendees viewing a recorded session. Also tick the correct answer"
-		>
-		</app-info-blurb>
-
-		<div style="border-bottom: 1px solid; padding: 0px 20px" *ngFor="let question of userQuestions; let i = index">
-			<ion-label position="stacked">{{ question.questionID }}{{ i + 1 }}</ion-label>
-			<ion-input placeholder="Please enter your question" formControlName="question{{ 1 + i }}"></ion-input>
-			<ng-container *ngFor="let answer of question.questionAnswers; let ai = index">
-				<ion-checkbox slot="start"></ion-checkbox>
-				<ion-label>Provide answer {{ ai + 1 }}</ion-label> <br />
-				<ion-input
-					placeholder="Please enter a possible answer"
-					formControlName="answer{{ ai + 1 }}"
-				></ion-input>
+	<app-info-blurb
+		text="Please provide 5 questions relevant to your event. This will be used to ensure attendance of attendees viewing a recorded session. Also tick the correct answer"
+	>
+	</app-info-blurb>
+	<!-- questions array -->
+	<ng-container formArrayName="questions">
+		<div style="border-bottom: 1px solid" *ngFor="let question of questions.controls; let i = index">
+			<ng-container [formGroupName]="i">
+				<ion-item>
+					<ion-label position="stacked">Question {{ i + 1 }}</ion-label>
+					<ion-input placeholder="Please enter your question" formControlName="question"></ion-input>
+				</ion-item>
+				<!-- answers array -->
+				<ng-container formArrayName="answers">
+					<ng-container *ngFor="let answer of answers(i).controls; let j = index">
+						<ng-container [formGroupName]="j">
+							<ion-item>
+								<ion-label position="stacked">Provide answer {{ j + 1 }}</ion-label>
+								<ion-checkbox
+									formControlName="correctAnswer"
+									style="margin-bottom: auto; margin-top: auto"
+									slot="start"
+									(click)="checkboxChange(i, j)"
+								></ion-checkbox>
+								<ion-input
+									placeholder="Please enter a possible answer"
+									formControlName="answer"
+								></ion-input>
+							</ion-item>
+						</ng-container>
+					</ng-container>
+				</ng-container>
 			</ng-container>
 		</div>
+	</ng-container>
+	<ion-grid>
+		<ion-row>
+			<ion-col>
+				<ion-button expand="block" (click)="downloadPreview()">PREVIEW</ion-button>
+			</ion-col>
 
-		<ion-grid>
-			<ion-row>
-				<ion-col>
-					<ion-button expand="block" (click)="downloadPreview()">PREVIEW</ion-button>
-				</ion-col>
-
-				<ion-col>
-					<ion-button expand="block" (click)="saveInfo()">SAVE</ion-button>
-				</ion-col>
-			</ion-row>
-		</ion-grid>
-	</form>
-</ion-content>
+			<ion-col>
+				<ion-button expand="block" (click)="saveInfo()">SAVE</ion-button>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
+</form>
+<!-- </ion-content> -->

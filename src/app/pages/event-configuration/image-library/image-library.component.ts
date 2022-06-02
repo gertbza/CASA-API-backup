@@ -1,13 +1,10 @@
-import { stringify } from 'querystring';
 import { PopupHelper } from '@utils/popup-helper';
 import { imageObj } from '@components/image-display/image-display.component';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
-// import { FileService } from '@services/file.service';
 import { ModalController, ActionSheetController } from '@ionic/angular';
 import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import * as uuid from 'uuid';
 import { FileService, uploadEventType } from '@services/file.service';
-import { map, lastValueFrom } from 'rxjs';
 
 @Component({
 	selector: 'app-image-library',
@@ -34,10 +31,6 @@ export class ImageLibraryComponent implements OnInit {
 	) {}
 
 	ngOnInit() {
-		if (!this.blogPost) {
-			this.filetype = 'special';
-		}
-
 		this.downloadAllImages();
 	}
 

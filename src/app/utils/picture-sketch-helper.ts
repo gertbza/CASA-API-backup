@@ -3,7 +3,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
-import { Camera, CameraDirection, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
+import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import imageCompression from 'browser-image-compression';
 
@@ -54,7 +54,7 @@ export class PictureSketchHelper {
 
 			if (error.message.search('denied')) {
 				this.popupHelper.showError(
-					`Camera permissions denied.<br><br>We need access to the camera to scan QR codes. <br><br>Please allow camera permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
+					`Camera permissions denied.<br> To be able to take a picture we need permission to use the camera. <br>Please allow camera permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
 						location.origin + '/app/tabs/help'
 					}" target="_blank" rel="noopener">FAQ section</a>.`
 				);
