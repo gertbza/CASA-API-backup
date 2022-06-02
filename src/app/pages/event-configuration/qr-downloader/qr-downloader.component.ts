@@ -134,7 +134,7 @@ export class QrDownloaderComponent implements OnInit {
 		};
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
-		doc.addImage(qrCode, 'PNG', 5, yPosition, 200, 200);
+		doc.addImage(qrCode, 'PNG', 30, yPosition, 150, 150);
 
 		doc.save(`Event ${selector}.pdf`);
 	}
