@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { paygateQueryType, PaymentService } from '@services/payment.service';
 import { Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
@@ -16,36 +17,45 @@ interface statusType {
 export class PaymentStatusComponent implements OnInit {
 	returnedStatus: statusType;
 	errorOccurred: boolean = false;
-	loading = true;
-	constructor(private paymentService: PaymentService, private location: Location) {}
+	constructor(
+		private paymentService: PaymentService,
+		private location: Location,
+		private activatedRoute: ActivatedRoute
+	) {}
 
-	ngOnInit() {}
+	ngOnInit() {
+		// this is used to check if the page is loaded in an iframe. if it is them the top page will be redirected to the page in the iframe
+		if (this.inIframe()) {
+			window.top.location.href = window.location.href;
+		}
+	}
+
+	// used to check if the page is loaded in an iframe.
+	inIframe() {
+		try {
+			return window.self !== window.top;
+		} catch (e) {
+			return true;
+		}
+	}
 
 	async ionViewWillEnter() {
 		// reset values
 		this.errorOccurred = false;
-		this.loading = true;
 
-		// get passed data
-		let passedData = await this.location.getState();
-		// TODO get data from passed data
-		let object: paygateQueryType = {
-			PAYGATE_ID: '10011072130',
-			PAY_REQUEST_ID: '5FF70857-452E-7943-9CE5-E7493239D899',
-			REFERENCE: 'Test-Reference',
-			CHECKSUM: '3b1879f96f3d8fb95c989ccec4e9a49c',
-		};
+		// check if data was passed in url
+		let PAY_REQUEST_ID = this.activatedRoute.snapshot.queryParamMap.get('PAY_REQUEST_ID');
+		let TRANSACTION_STATUS = this.activatedRoute.snapshot.queryParamMap.get('TRANSACTION_STATUS');
+		let CHECKSUM = this.activatedRoute.snapshot.queryParamMap.get('CHECKSUM');
 
-		let response = await this.paymentService.getPaygatePaymentStatues(object).catch((err) => {
+		if (TRANSACTION_STATUS) {
+			this.returnedStatus = this.returnTransactionStatusCode(Number(TRANSACTION_STATUS));
+		} else {
 			this.errorOccurred = true;
-			this.loading = false;
-			throw err;
-		});
-		this.loading = false;
-		this.returnedStatus = this.returnTransactionStatusCode(Number(response.TRANSACTION_STATUS));
+		}
 	}
 
-	returnTransactionStatusCode(transactionCode) {
+	returnTransactionStatusCode(transactionCode: number) {
 		switch (transactionCode) {
 			case 0:
 				return {

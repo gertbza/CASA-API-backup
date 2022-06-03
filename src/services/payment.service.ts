@@ -3,6 +3,7 @@ import { NGXLogger } from 'ngx-logger';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import MD5 from 'crypto-js/md5';
 
 export interface paygateInitiateType {
 	PAYGATE_ID: string;
@@ -26,10 +27,10 @@ export interface paygateInitiateType {
 }
 
 export interface paygateResponseType {
-	PAYGATE_ID: string;
-	PAY_REQUEST_ID: string;
-	REFERENCE: string;
-	CHECKSUM: string;
+	PAYGATE_ID?: string;
+	PAY_REQUEST_ID?: string;
+	REFERENCE?: string;
+	CHECKSUM?: string;
 }
 
 export interface paygateQueryType {
@@ -60,6 +61,9 @@ export interface paygateQueryResponseType {
 	providedIn: 'root',
 })
 export class PaymentService {
+	// TODO change the secret ket to the one you use in your paygate account
+	secretKey = 'secret';
+
 	constructor(private httpClient: HttpClient, private logger: NGXLogger, private popupHelper: PopupHelper) {}
 
 	async initiatePaygatePayment(paymentInformation: paygateInitiateType) {
@@ -74,18 +78,32 @@ export class PaymentService {
 					responseType: 'text',
 				})
 			);
-			let responseObj = {};
+			let responseObj: paygateResponseType = {};
 			if (response.includes('&')) {
 				let tempArray = response.split('&');
 				for (const item of tempArray) {
 					if (item.includes('=')) {
-						let temp = item.split(/=(.*)/s);
-						responseObj[temp[0]] = temp[1];
+						let temp: string[] = item.split(/=(.*)/s);
+						Object.assign(responseObj, { [temp[0]]: temp[1] });
 					}
 				}
 			}
 
-			return responseObj as paygateResponseType;
+			// the check sum is calculated off the sum of all the values in the form
+			let checksumString = '';
+			for (const [key, value] of Object.entries(responseObj)) {
+				if (key !== 'CHECKSUM') {
+					checksumString += value;
+				}
+			}
+			// add the secret key to the checksum string
+			checksumString += this.secretKey;
+
+			if (MD5(checksumString).toString() === responseObj.CHECKSUM) {
+				return responseObj as paygateResponseType;
+			} else {
+				throw new Error('payment service - checksum verification failed');
+			}
 		} catch (error) {
 			this.logger.error('payment service - failed to setup transaction', error);
 			this.popupHelper.showToast('Failed to process transaction', 'warning');
@@ -116,7 +134,6 @@ export class PaymentService {
 				}
 			}
 
-			console.log(responseObj);
 			return responseObj as paygateQueryResponseType;
 		} catch (error) {
 			this.logger.error('payment service - failed to setup transaction', error);

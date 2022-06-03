@@ -113,7 +113,7 @@ export class PopupHelper {
 
 	async showConfirm(
 		title: string,
-		subTitle: string,
+		message: string,
 		buttonConfirm: string,
 		callbackConfirm: () => void,
 		buttonCancel: string,
@@ -121,7 +121,7 @@ export class PopupHelper {
 	) {
 		let alert = await this.alertCtrl.create({
 			header: title,
-			message: subTitle,
+			message: message,
 
 			buttons: [
 				{
