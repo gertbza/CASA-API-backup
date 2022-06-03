@@ -22,6 +22,8 @@ export class QrDownloaderComponent implements OnInit {
 	// TODO change from hard set id to dynamic
 	eventId = 1;
 	eventLogo: string = '';
+	//3050: unique meeting ID
+	meetingId = Date.now();
 
 	constructor(
 		private httpClient: HttpClient,
@@ -131,6 +133,7 @@ export class QrDownloaderComponent implements OnInit {
 			time: formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
 			venue: this.basicInfoForm.venueAddress,
 			eventStartOrEnd: selector,
+			meetingId: this.meetingId //3050 unique meeting id
 		};
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
