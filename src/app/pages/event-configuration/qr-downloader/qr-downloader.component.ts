@@ -76,7 +76,7 @@ export class QrDownloaderComponent implements OnInit {
 		let text = 'Event name:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
-		doc.text(this.basicInfoForm.eventName, 10 + doc.getTextWidth(text), yPosition, {
+		doc.text(this.basicInfoForm.eventName, 12 + doc.getTextWidth(text), yPosition, {
 			maxWidth: 140 - doc.getTextWidth(text),
 		});
 
@@ -88,7 +88,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
 			formatDate(this.basicInfoForm.eventStartDateTime, 'd MMMM y', 'en-SA', '+0200'),
-			10 + doc.getTextWidth(text),
+			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
 		);
@@ -101,7 +101,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
 			formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
-			10 + doc.getTextWidth(text),
+			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
 		);
@@ -112,7 +112,7 @@ export class QrDownloaderComponent implements OnInit {
 		text = 'Venue:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
-		doc.text(this.basicInfoForm.venueAddress, 10 + doc.getTextWidth(text), yPosition, {
+		doc.text(this.basicInfoForm.venueAddress, 25 + doc.getTextWidth(text), yPosition, {
 			maxWidth: 140 - doc.getTextWidth(text),
 		});
 
