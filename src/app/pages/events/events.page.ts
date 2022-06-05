@@ -7,6 +7,7 @@ import { buttonRowObj } from '@components/button-row/button-row.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
+import jsPDF from 'jspdf';
 
 @Component({
 	selector: 'app-events',
@@ -100,7 +101,18 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
-		} else if (ev.clickedButtonData.routerLink) {
+		} 
+		//TODO 3065 CPD Certificate button to download my CPD certificate
+		else if (ev.clickedButtonData.id === 'Certificate') {
+			const doc = new jsPDF({
+				orientation: 'p', //portrait
+				unit: 'mm', //units for grid on pdf
+				format: 'a4', //measurements/limits for entire grid
+				putOnlyUsedFonts: true,
+			}); //page is measured in mm: 210*297
+	
+		} 
+		else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});
