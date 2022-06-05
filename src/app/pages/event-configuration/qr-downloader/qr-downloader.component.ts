@@ -22,8 +22,8 @@ export class QrDownloaderComponent implements OnInit {
 	// TODO change from hard set id to dynamic
 	eventId = 1;
 	eventLogo: string = '';
-	//3050: unique meeting ID
-	meetingId = Date.now();
+	//3050: TODO retrieve meeting ID from API
+	meetingId: string = '';
 
 	constructor(
 		private httpClient: HttpClient,
@@ -120,7 +120,7 @@ export class QrDownloaderComponent implements OnInit {
 
 		yPosition = yPosition + 50;
 
-		doc.setFontSize(28);
+		doc.setFontSize(20);
 		doc.setFont('Helvetica', 'bold');
 		doc.text('SCAN THIS CODE TO ' + selector, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
 
@@ -139,6 +139,15 @@ export class QrDownloaderComponent implements OnInit {
 		// add QR code
 		doc.addImage(qrCode, 'PNG', 30, yPosition, 150, 150);
 
+		yPosition = yPosition + 160;
+		doc.text('ALTERNATIVELY ENTER THIS CODE: ', doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+
+		//3051 display meeting Id under QR code (retrieve from api)
+		yPosition = yPosition + 10;
+		doc.setFontSize(20);
+		doc.setFont('Helvetica', 'bold');
+		doc.text(`${this.meetingId}`, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+		
 		doc.save(`Event ${selector}.pdf`);
 	}
 
