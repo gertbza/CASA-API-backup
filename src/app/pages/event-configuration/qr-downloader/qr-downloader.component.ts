@@ -8,6 +8,7 @@ import { jsPDF } from 'jspdf';
 import { FileService } from '@services/file.service';
 import { basicInfoFormType } from '../basic-info/basic-info.component';
 import { formatDate } from '@angular/common';
+import { EventService } from '@services/event.service';
 
 type selectorType = 'SIGN IN' | 'SIGN OUT';
 
@@ -28,7 +29,8 @@ export class QrDownloaderComponent implements OnInit {
 	constructor(
 		private httpClient: HttpClient,
 		private popoverController: PopoverController,
-		private fileService: FileService
+		private fileService: FileService,
+		private eventService: EventService
 	) {}
 
 	async ngOnInit() {}
@@ -146,7 +148,7 @@ export class QrDownloaderComponent implements OnInit {
 		yPosition = yPosition + 10;
 		doc.setFontSize(20);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`${this.meetingId}`, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+		doc.text(`${this.eventService.meetingId}`, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
 		
 		doc.save(`Event ${selector}.pdf`);
 	}

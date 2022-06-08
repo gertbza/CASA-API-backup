@@ -37,6 +37,7 @@ export interface contactList {
 })
 export class EventService {
 	eventName: string = '';
+	meetingId: string = '';
 
 	constructor(
 		private logger: NGXLogger,
@@ -57,9 +58,12 @@ export class EventService {
 		this.logger.error('event service - getEventList -request URL', url);
 		try {
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
+			
 			for (const item of events) {
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
+				//Pass the Meeting ID to use in the QR Code
+				this.meetingId = item.meetingId;
 			}
 
 			return events;

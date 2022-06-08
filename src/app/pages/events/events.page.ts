@@ -86,7 +86,6 @@ export class EventsPage implements OnInit {
 		this.receivedAllEventsPast = false;
 		this.receivedAllEventsPresent = false;
 	}
-
 	async doRefresh(ev) {
 		this.resetValues();
 		this.logger.info('event page - ionViewWillEnter');
