@@ -6,7 +6,19 @@
 			<ion-spinner name="circles"></ion-spinner>
 		</div>
 
-		<iframe allow="payment" [hidden]="!this.paymentSetupDone" class="autoFill" name="my_iframe"></iframe>
+		<div class="ion-text-center" style="margin-top: 12px">
+			<ion-text *ngIf="this.error">
+				<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
+				<p>Failed to setup payment.</p>
+			</ion-text>
+		</div>
+
+		<iframe
+			allow="payment"
+			[hidden]="!this.paymentSetupDone || this.error"
+			class="autoFill"
+			name="my_iframe"
+		></iframe>
 
 		<ion-row>
 			<ion-col>

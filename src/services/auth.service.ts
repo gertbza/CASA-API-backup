@@ -14,6 +14,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { NewUserObj } from '@models/newUserObj.model';
 import { GetPinComponent } from '@components/get-pin/get-pin.component';
 import { StorageService } from 'app/core/services/storage.service';
+import { Location } from '@angular/common';
 // import { NotificationsService } from 'app/core/services/notifications.service';
 // import { Device } from '@ionic-native/device/ngx';
 
@@ -36,6 +37,7 @@ export class AuthService {
 	};
 
 	constructor(
+		private location: Location,
 		private storageService: StorageService,
 		private http: HttpClient,
 		private router: Router,
@@ -67,8 +69,15 @@ export class AuthService {
 					// this.setMenuRights();
 
 					// // if the page is reloaded on the login in page for example and the login token is still valid then it will route to the home page
-					if (!this.router.url.includes('/app/tabs/')) {
-						// this.router.navigateByUrl(this.globals.returnHomeURL());
+					this.logger.info(
+						'auth.service - URL on load',
+						this.router.url,
+						window.location.href,
+						this.location.path()
+					);
+
+					if (!this.location.path().includes('/app/tabs/')) {
+						this.router.navigateByUrl(this.returnHomeURL());
 					}
 				} else {
 					// await this.storageService.clear();
@@ -219,10 +228,7 @@ export class AuthService {
 				// this.getUserRights();
 				// this.setMenuRights();
 
-				// if the page is reloaded on the login in page for example and the login token is still valid then it will route to the home page
-				if (!this.router.url.includes('/app/tabs/')) {
-					this.router.navigateByUrl(this.globals.returnHomeURL());
-				}
+				this.router.navigateByUrl(this.returnHomeURL());
 
 				return true;
 			}
@@ -368,22 +374,13 @@ export class AuthService {
 		} else return data.data.code;
 	}
 
-	// async getResetPinPopup(): Promise<any> {
-	//   this.logger.debug('auth.service getResetPinPopup');
-
-	//   const popover = await this.popoverController.create({
-	//     component: GetPinComponent,
-	//     translucent: true
-	//   });
-
-	//   popover.onDidDismiss().then((dataReturned: any) => {
-
-	//     this.credentials.pin = dataReturned.data.code;
-	//     return Promise.resolve({pin: dataReturned.data.code});
-
-	//   });
-
-	//   await popover.present();
-
-	// }
+	returnHomeURL() {
+		for (const item of this.globals.allMenuItems) {
+			if (item.homePage === true) {
+				return item.url;
+			}
+		}
+		this.logger.log('Error: No home address set in global menus');
+		return '/app/tabs/messages';
+	}
 }

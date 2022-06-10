@@ -129,8 +129,6 @@ export class CpdComponent implements OnInit {
 
 	checkboxChange(questionIndex: number, answerIndex: number) {
 		for (const [index, item] of this.answers(questionIndex).controls.entries()) {
-			console.log('test point', index, answerIndex, item.value);
-
 			if (index !== answerIndex) {
 				item.get('correctAnswer').setValue(false);
 			}
