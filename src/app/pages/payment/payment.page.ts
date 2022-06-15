@@ -1,3 +1,4 @@
+import { GlobalsService } from '@services/globals.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { PaymentService } from './../../../services/payment.service';
 import { Location } from '@angular/common';
@@ -36,14 +37,15 @@ export class PaymentPage implements OnInit {
 		private formBuilder: FormBuilder,
 		public domSanitizer: DomSanitizer,
 		private popupHelper: PopupHelper,
-		private router: Router
+		private router: Router,
+		private globalsService: GlobalsService
 	) {
 		this.payGateInit = this.formBuilder.group({
 			PAYGATE_ID: ['10011072130', Validators.required],
 			REFERENCE: ['', Validators.required],
 			AMOUNT: ['', Validators.required],
 			CURRENCY: ['ZAR', Validators.required],
-			RETURN_URL: ['http://dev.smartmob:3000/paygate', Validators.required],
+			RETURN_URL: [`${this.globalsService.baseUrl}/dyn/paygate-redirect`, Validators.required],
 			TRANSACTION_DATE: [new Date().toISOString(), Validators.required],
 			LOCALE: ['en-us', Validators.required],
 			COUNTRY: ['ZAF', Validators.required],
@@ -79,7 +81,6 @@ export class PaymentPage implements OnInit {
 				REFERENCE: passedData.REFERENCE,
 				AMOUNT: passedData.AMOUNT,
 				CURRENCY: 'ZAR',
-				RETURN_URL: 'http://dev.smartmob:3000/paygate',
 				TRANSACTION_DATE: new Date().toISOString(),
 				EMAIL: 'support@paygate.co.za',
 			});
