@@ -126,7 +126,7 @@ export class FileService {
 
 			return fileList;
 		} catch (error) {
-			if (error.error.message === 'Folder does not exist') {
+			if (error.error.message === 'No files in folder') {
 				return [];
 			}
 

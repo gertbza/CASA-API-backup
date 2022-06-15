@@ -61,13 +61,22 @@ export class EventsPage implements OnInit {
 			authIndex: '',
 			excludedStatues: [],
 		},
+
 		{
 			id: 'Certificate',
-			icon: 'folder-outline',
-			name: 'CPD <br />Certificate',
+			icon: 'download-outline',
+			name: 'Material <br />Download',
 			authIndex: '',
 			excludedStatues: [],
 		},
+		// {
+		// 	id: 'Certificate',
+		// 	icon: 'folder-outline',
+		// 	name: 'CPD <br />Certificate',
+		// 	authIndex: '',
+		// 	routerLink: 'app/tabs/messages',
+		// 	excludedStatues: [],
+		// },
 	];
 
 	constructor(
@@ -107,7 +116,6 @@ export class EventsPage implements OnInit {
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
 
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
-
 		if (ev) ev.target.complete();
 	}
 

@@ -28,7 +28,7 @@
 							<div
 								*ngIf="event?.event_status?.status"
 								class="corner-ribbon"
-								routerLink="/app/tabs/events/event-detail"
+								routerLink="/app/tabs/event-configuration"
 								[state]="{ eventId: event.id }"
 								[queryParams]="{ eventId: event.id }"
 							>

@@ -43,7 +43,7 @@ export class DescriptionComponent implements OnInit {
 		this.logger.log('initial value', this.initialValue);
 		// this is the setting for the Tiny MCE. it also adjust the height according to the parent div
 		this.tinyMCESettings = {
-			// height: this.editorDiv.nativeElement.clientHeight + '',
+			onchange: this.editorChange,
 			height: '100%',
 			menubar: true,
 			initialValue: '',
@@ -68,9 +68,14 @@ export class DescriptionComponent implements OnInit {
 
 			// toolbar:
 			// 	'fullscreen | undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media template link anchor codesample | ltr rtl',
+			setup: (editor) => {
+				editor.on('change', this.editorChange.bind(this));
+			},
 		};
 
 		this.pageLoaded = true;
+		this.eventDesc == this.eventService.eventDetails.eventDescriptionHtml;
+		this.editor.initialValue == this.eventService.eventDetails.eventDescriptionHtml;
 	}
 
 	async imagesModals() {
@@ -80,7 +85,7 @@ export class DescriptionComponent implements OnInit {
 			backdropDismiss: false,
 			componentProps: {
 				// TODO change to the event id of the page
-				passedEventId: 1,
+				passedEventId: this.eventService.eventDetails.id,
 			},
 		});
 
@@ -98,5 +103,13 @@ export class DescriptionComponent implements OnInit {
 				);
 			}
 		});
+	}
+
+	editorChange() {
+		let tempData = {
+			id: this.eventService.eventDetails.id,
+			eventDescriptionHtml: this.editor.editor.getContent(),
+		};
+		this.eventService.postEventDescription(tempData);
 	}
 }

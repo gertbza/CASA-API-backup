@@ -95,7 +95,7 @@ export class CpdComponent implements OnInit {
 	}
 
 	async onPageLoad() {
-		this.logger.log('q&a test:', this.CPDform.controls.questions)
+		this.logger.log('q&a test:', this.CPDform.controls.questions);
 		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.eventName);
 		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.cpdRefNo);
 		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.cpdPoints);
@@ -196,14 +196,14 @@ export class CpdComponent implements OnInit {
 	// ============================================PDF Download=====================================================
 
 	async downloadPreview() {
-		await this.certificateService.generateCertificate(false)
+		await this.certificateService.generateCertificate(false);
 	}
 
 	async saveInfo() {
 		//this.logger.log('cpd component - saveInfo', this.CPDform.value);
 
-		this.logger.log('to post: '+ JSON.stringify(this.CPDform.value))
-		this.eventService.postCPD(this.CPDform.value)
+		this.logger.log('to post: ' + JSON.stringify(this.CPDform.value));
+		this.eventService.postCPD(this.CPDform.value);
 		this.logger.log('NO ORDERS YET OF WHAT NEEDS TO BE SAVE');
 		// if(this.CPDform){
 		// 	this.eventService.postCPD(this.CPDform)
