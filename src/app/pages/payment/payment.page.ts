@@ -43,7 +43,7 @@ export class PaymentPage implements OnInit {
 			REFERENCE: ['', Validators.required],
 			AMOUNT: ['', Validators.required],
 			CURRENCY: ['ZAR', Validators.required],
-			RETURN_URL: ['http://dev.smartmob:3000/paygate', Validators.required],
+			RETURN_URL: ['https://san-wa-dev-casa-api-001.azurewebsites.net/paygate', Validators.required],
 			TRANSACTION_DATE: [new Date().toISOString(), Validators.required],
 			LOCALE: ['en-us', Validators.required],
 			COUNTRY: ['ZAF', Validators.required],
@@ -79,7 +79,7 @@ export class PaymentPage implements OnInit {
 				REFERENCE: passedData.REFERENCE,
 				AMOUNT: passedData.AMOUNT,
 				CURRENCY: 'ZAR',
-				RETURN_URL: 'http://dev.smartmob:3000/paygate',
+				RETURN_URL: 'https://san-wa-dev-casa-api-001.azurewebsites.net/paygate',
 				TRANSACTION_DATE: new Date().toISOString(),
 				EMAIL: 'support@paygate.co.za',
 			});

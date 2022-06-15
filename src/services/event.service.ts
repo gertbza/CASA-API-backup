@@ -120,7 +120,6 @@ export class EventService {
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
 				//Pass the Meeting ID to use in the QR Code
-				this.meetingId = item.meetingId;
 			}
 
 			return events;
