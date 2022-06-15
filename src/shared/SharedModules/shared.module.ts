@@ -119,7 +119,7 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		TabBarPopoverComponent,
 		EventDetailComponent,
 	],
-	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }],
+	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }, DecodeHtmlStringPipe],
 	// providers: [StorageService],
 })
 export class SharedModule {}

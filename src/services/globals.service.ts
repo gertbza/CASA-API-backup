@@ -430,14 +430,4 @@ export class GlobalsService {
 		}
 		return dateArray;
 	}
-
-	returnHomeURL() {
-		for (const item of this.allMenuItems) {
-			if (item.homePage === true) {
-				return item.url;
-			}
-		}
-		this.logger.log('Error: No home address set in global menus');
-		return '/app/tabs/messages';
-	}
 }

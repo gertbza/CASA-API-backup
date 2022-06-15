@@ -1,8 +1,10 @@
+import { DecodeHtmlStringPipe } from 'app/pipes/decode-html-string.pipe';
 import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import md5 from 'md5';
 
 export interface paygateInitiateType {
 	PAYGATE_ID: string;
@@ -26,10 +28,10 @@ export interface paygateInitiateType {
 }
 
 export interface paygateResponseType {
-	PAYGATE_ID: string;
-	PAY_REQUEST_ID: string;
-	REFERENCE: string;
-	CHECKSUM: string;
+	PAYGATE_ID?: string;
+	PAY_REQUEST_ID?: string;
+	REFERENCE?: string;
+	CHECKSUM?: string;
 }
 
 export interface paygateQueryType {
@@ -60,7 +62,15 @@ export interface paygateQueryResponseType {
 	providedIn: 'root',
 })
 export class PaymentService {
-	constructor(private httpClient: HttpClient, private logger: NGXLogger, private popupHelper: PopupHelper) {}
+	// TODO change the secret ket to the one you use in your paygate account
+	secretKey = 'secret';
+
+	constructor(
+		private httpClient: HttpClient,
+		private logger: NGXLogger,
+		private popupHelper: PopupHelper,
+		private decodeHtmlStringPipe: DecodeHtmlStringPipe
+	) {}
 
 	async initiatePaygatePayment(paymentInformation: paygateInitiateType) {
 		let TempForm = new FormData();
@@ -74,18 +84,49 @@ export class PaymentService {
 					responseType: 'text',
 				})
 			);
-			let responseObj = {};
+			let responseObj: paygateResponseType = {};
+
+			if (response.includes('ERROR=')) {
+				throw new Error(response);
+			}
+
 			if (response.includes('&')) {
 				let tempArray = response.split('&');
 				for (const item of tempArray) {
 					if (item.includes('=')) {
-						let temp = item.split(/=(.*)/s);
-						responseObj[temp[0]] = temp[1];
+						let temp: string[] = item.split(/=(.*)/s);
+						Object.assign(responseObj, { [temp[0]]: temp[1] });
 					}
 				}
 			}
 
-			return responseObj as paygateResponseType;
+			// the check sum is calculated off the sum of all the values in the form
+			let checksumString = '';
+			for (const [key, value] of Object.entries(responseObj)) {
+				if (key !== 'CHECKSUM') {
+					// decode the reference to to calculate the checksum
+					if (key === 'REFERENCE') {
+						// i had to decode the reference twice to get the original string but they seem to calculate the checksum on the encoded xml string
+						responseObj[key] = decodeURIComponent(value);
+						checksumString += responseObj[key];
+						// at this point the reference is still encoded but decoding further will throw an error when loading the payment portal
+						// responseObj[key] = this.decodeHtmlStringPipe.transform(responseObj[key]);
+					} else {
+						checksumString += responseObj[key];
+					}
+				} else {
+				}
+			}
+
+			// add the secret key to the checksum string
+			checksumString += this.secretKey;
+			console.log(md5(checksumString).toString(), responseObj.CHECKSUM);
+
+			if (md5(checksumString).toString() === responseObj.CHECKSUM) {
+				return responseObj as paygateResponseType;
+			} else {
+				throw new Error('payment service - checksum verification failed');
+			}
 		} catch (error) {
 			this.logger.error('payment service - failed to setup transaction', error);
 			this.popupHelper.showToast('Failed to process transaction', 'warning');
@@ -116,7 +157,6 @@ export class PaymentService {
 				}
 			}
 
-			console.log(responseObj);
 			return responseObj as paygateQueryResponseType;
 		} catch (error) {
 			this.logger.error('payment service - failed to setup transaction', error);
@@ -134,7 +174,6 @@ export class PaymentService {
 		try {
 			let response = await lastValueFrom(
 				this.httpClient.post('https://secure.paygate.co.za/payweb3/process.trans', TempForm, {
-					// headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 					responseType: 'text',
 				})
 			);

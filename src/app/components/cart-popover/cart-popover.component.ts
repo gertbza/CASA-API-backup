@@ -18,8 +18,8 @@ export class CartPopoverComponent implements OnInit {
 
 	ionViewWillEnter() {}
 
-	closePopover(sendData) {
-		this.popCtrl.dismiss({ updatedCart: sendData });
+	closePopover(cart) {
+		this.popCtrl.dismiss({ updatedCart: cart });
 	}
 
 	removeItem(itemIndex) {
@@ -36,6 +36,6 @@ export class CartPopoverComponent implements OnInit {
 
 	checkOut(cart) {
 		this.popupHelper.showToast('Successful checkout', 'success');
-		this.popCtrl.dismiss({ updatedCart: [] });
+		this.popCtrl.dismiss({ updatedCart: cart, checkout: true });
 	}
 }

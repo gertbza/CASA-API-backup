@@ -49,18 +49,25 @@ export class PictureSketchHelper {
 				audio: false,
 			});
 			this.logger.info('picture sketch helper - User media:', userMedia);
+			userMedia.getTracks().forEach((track) => {
+				track.stop();
+			});
 		} catch (error) {
 			this.logger.error('Camera Helper component - Camera error:', error);
 
 			if (error.message.search('denied')) {
-				this.popupHelper.showError(
-					`Camera permissions denied.<br> To be able to take a picture we need permission to use the camera. <br>Please allow camera permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
-						location.origin + '/app/tabs/help'
-					}" target="_blank" rel="noopener">FAQ section</a>.`
-				);
+				this.cameraPermissionErrorMessage();
 			}
 			throw new Error(error);
 		}
+	}
+
+	cameraPermissionErrorMessage() {
+		this.popupHelper.showError(
+			`Camera permissions denied.<br> To be able to take a picture we need permission to use the camera. <br>Please allow camera permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
+				location.origin + '/app/tabs/help'
+			}" target="_blank" rel="noopener">FAQ section</a>.`
+		);
 	}
 
 	// brings up the camera to take a picture

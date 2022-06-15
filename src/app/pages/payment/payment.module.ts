@@ -9,10 +9,9 @@ import { PaymentPageRoutingModule } from './payment-routing.module';
 import { PaymentPage } from './payment.page';
 import { PaymentStatusComponent } from './payment-status/payment-status.component';
 import { SharedModule } from '@shared/SharedModules/shared.module';
-import { ProcessPaymentComponent } from './process-payment/process-payment.component';
 
 @NgModule({
 	imports: [CommonModule, FormsModule, IonicModule, SharedModule, PaymentPageRoutingModule, ReactiveFormsModule],
-	declarations: [PaymentPage, PaymentStatusComponent, ProcessPaymentComponent],
+	declarations: [PaymentPage, PaymentStatusComponent],
 })
 export class PaymentPageModule {}

@@ -213,14 +213,28 @@ export class StorePage implements OnInit {
 		this.popover.present();
 		await this.popover.onDidDismiss().then((data) => {
 			// run if item has been added to cart
-			if (data.data?.updatedCart) {
-				this.cart = data.data.updatedCart;
-			}
+			// if (data.data?.updatedCart) {
+			this.cart = data.data.updatedCart;
+			// }
 			// clear the cart after successful checkout
-			if (data.data?.clearCart) {
+			if (data.data?.checkout) {
+				this.router.navigate(['/app/tabs/payment'], {
+					state: {
+						REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
+						AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
+					},
+				});
 				this.cart = [];
 			}
 		});
+	}
+
+	calculateTotalCartPrice() {
+		let totalCost = 0;
+		for (const item of this.cart) {
+			totalCost += item.price * item.quantity;
+		}
+		return totalCost;
 	}
 
 	enlargeImage(id: number, urlOriginal: string) {
