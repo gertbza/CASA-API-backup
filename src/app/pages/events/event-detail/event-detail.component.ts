@@ -6,6 +6,7 @@ import { GlobalsService } from '@services/globals.service';
 import { NavigateService } from '@services/navigate.service';
 import { ApiService } from '@services/api.service';
 import { MessagesHelper } from '@utils/messages-helper';
+import { EventService } from '@services/event.service';
 
 @Component({
 	selector: 'app-event-detail',
@@ -21,15 +22,20 @@ export class EventDetailComponent implements OnInit {
 		private globals: GlobalsService,
 		private api_: ApiService,
 		public navigateService: NavigateService,
-		public messagesHelper: MessagesHelper
+		public messagesHelper: MessagesHelper,
+		private eventService: EventService
 	) {}
 
-	ngOnInit() {}
+	ngOnInit() {
+	}
+
+
 
 	async ionViewWillEnter() {
 		let passedData: any = this.location.getState();
 		this.logger.log('Mark 01', passedData);
 		this.logger.log('Mark 02', this.globals.configData.tokenKey);
+		this.eventDetails = passedData
 
 		this.eventDetails = await this.api_.getEventDetails(passedData);
 		this.logger.log('Mark Event Details: ', this.eventDetails);

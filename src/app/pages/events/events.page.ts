@@ -19,6 +19,8 @@ export class EventsPage implements OnInit {
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
 
+	meetingId = '';
+
 	eventListPresent: eventType[] = [];
 	eventListPast: eventType[] = [];
 	pagePast = 0;
@@ -72,9 +74,11 @@ export class EventsPage implements OnInit {
 		private eventService: EventService
 	) {}
 
-	ngOnInit() {}
-
+	ngOnInit() {
+	}
+	
 	ionViewWillEnter() {
+		this.logger.log("Meeting ID test", this.eventService.eventDetails)
 		this.doRefresh(null);
 	}
 
@@ -93,6 +97,8 @@ export class EventsPage implements OnInit {
 		this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
 
+		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
+		this.logger.log("Meeting ID test", this.eventService.eventDetails)
 		if (ev) ev.target.complete();
 	}
 

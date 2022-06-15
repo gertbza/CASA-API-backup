@@ -6,6 +6,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
 import { GlobalsService } from '@services/globals.service';
+import { NGXLogger } from 'ngx-logger';
 
 interface fileType {
 	file?: File;
@@ -60,13 +61,14 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 	styleUrls: ['./basic-info.component.scss'],
 })
 export class BasicInfoComponent implements OnInit {
+
 	basicInfoForm: basicInfoFormGroup;
+
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	@Input() reloadPageData: boolean;
 
 	congressList: congressList[] = [];
 	contactList: contactList[] = [];
-
 	fileList: fileType[] = [];
 	filesLoaded: boolean = false;
 
@@ -78,7 +80,8 @@ export class BasicInfoComponent implements OnInit {
 		private eventService: EventService,
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
-		public _cdr: ChangeDetectorRef
+		public _cdr: ChangeDetectorRef,
+		private logger: NGXLogger
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [1, [Validators.maxLength(50)]], //TODO change the event id
@@ -124,7 +127,14 @@ export class BasicInfoComponent implements OnInit {
 		this.resetVariable();
 		this.congressList = await this.eventService.getCongressList();
 		this.contactList = await this.eventService.getContactList();
+
+		//populate basic info from API
+		this.basicInfoForm.patchValue(this.eventService.eventDetails);
+		this.basicInfoForm.controls.eventStartDateTime.setValue(this.eventService.eventDetails.startDate);
+		this.basicInfoForm.controls.eventEndDateTime.setValue(this.eventService.eventDetails.endDate);
+
 		this.filesLoaded = true;
+		//this.logger.log("testing Max attendees", this.eventService.eventDetails)
 	}
 
 	resetVariable() {

@@ -3,6 +3,8 @@ import { PopupHelper } from '@utils/popup-helper';
 import { ImageLibraryComponent } from './../image-library/image-library.component';
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { EditorComponent } from '@tinymce/tinymce-angular';
+import { EventService } from '@services/event.service';
+import { NGXLogger } from 'ngx-logger';
 
 @Component({
 	selector: 'app-description',
@@ -13,10 +15,13 @@ export class DescriptionComponent implements OnInit {
 	@Input() reloadPageData: boolean;
 	@ViewChild('editor') editor: EditorComponent;
 	pageLoaded: boolean = false;
-
+	eventDesc: string;
 	tinyMCESettings = {};
 
-	constructor(private popupHelper: PopupHelper, private modalController: ModalController) {}
+	constructor(private popupHelper: PopupHelper,
+		 private modalController: ModalController,
+		 public logger: NGXLogger,
+		 private eventService: EventService) {}
 
 	ngOnInit() {}
 
@@ -27,14 +32,17 @@ export class DescriptionComponent implements OnInit {
 			this.onPageLoad();
 		}
 	}
+	
+
 
 	onPageLoad() {
+		this.eventDesc == this.eventService.eventDetails.eventDescriptionHtml;
 		// this is the setting for the Tiny MCE. it also adjust the height according to the parent div
 		this.tinyMCESettings = {
 			// height: this.editorDiv.nativeElement.clientHeight + '',
 			height: '100%',
 			menubar: true,
-
+			initialValue: this.eventDesc,
 			toolbar_mode: 'scrolling',
 			// toolbar_mode: 'wrap',
 			// for custom mobile settings use the format below (https://www.tiny.cloud/docs/mobile/)
@@ -59,6 +67,9 @@ export class DescriptionComponent implements OnInit {
 		};
 
 		this.pageLoaded = true;
+		this.eventDesc == this.eventService.eventDetails.eventDescriptionHtml;
+		this.editor.initialValue ==	this.eventService.eventDetails.eventDescriptionHtml;
+		this.logger.log("test from desc", this.eventService.eventDetails.eventDescriptionHtml)
 	}
 
 	async imagesModals() {

@@ -135,7 +135,7 @@ export class QrDownloaderComponent implements OnInit {
 			time: formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
 			venue: this.basicInfoForm.venueAddress,
 			eventStartOrEnd: selector,
-			meetingId: this.meetingId //3050 unique meeting id
+			meetingId: selector === 'SIGN IN'? this.basicInfoForm.contactNumber: this.basicInfoForm.eventName
 		};
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
