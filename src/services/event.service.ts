@@ -20,44 +20,43 @@ export interface eventType {
 	};
 }
 
-export interface eventInfo{
-			id: number;
-			eventName: string;
-			eventDescriptionHtml: string;
-			startDate: string;
-			endDate: string;
-			meetingLink: string;
-			meetingIdSignIn: string;
-			meetingIdSignOut: string;
-			venueAddress: string;
-			rsvpDate: string;
-			maxAttendees: number;
-			costForMember: number;
-			costForNonMember:number;
-			costForStudents: number;
-			costForWebinar: number;
-			cpdRefNo: string
-			cpdPoints: number;
-			createdAt: string;
-			updatedAt: string;
-			userId: number;
-			eventStatusId: number;
-			parentEventId: null;
-			event_status: {
-				id: number;
-				status: string;
-				html_colour: string;
-			};
-			eventQuestions:
-				{
-					question:string;
-					answer1: string;
-					answer2: string;
-					answer3: string;
-					answer4: string;
-					answer5: string;
-					correct: number;
-				};
+export interface eventInfo {
+	id: number;
+	eventName: string;
+	eventDescriptionHtml: string;
+	startDate: string;
+	endDate: string;
+	meetingLink: string;
+	meetingIdSignIn: string;
+	meetingIdSignOut: string;
+	venueAddress: string;
+	rsvpDate: string;
+	maxAttendees: number;
+	costForMember: number;
+	costForNonMember: number;
+	costForStudents: number;
+	costForWebinar: number;
+	cpdRefNo: string;
+	cpdPoints: number;
+	createdAt: string;
+	updatedAt: string;
+	userId: number;
+	eventStatusId: number;
+	parentEventId: null;
+	event_status: {
+		id: number;
+		status: string;
+		html_colour: string;
+	};
+	eventQuestions: {
+		question: string;
+		answer1: string;
+		answer2: string;
+		answer3: string;
+		answer4: string;
+		answer5: string;
+		correct: number;
+	};
 }
 
 export type eventPeriodOptions = 'past' | 'present';
@@ -78,7 +77,6 @@ export interface contactList {
 })
 export class EventService {
 	eventName: string = '';
-	meetingId: string = '';
 	eventDetails: eventInfo;
 	constructor(
 		private logger: NGXLogger,
@@ -87,16 +85,14 @@ export class EventService {
 		private globalsService: GlobalsService
 	) {}
 
-
-	async getEventDetails(eventId: number){
-		try{
+	async getEventDetails(eventId: number) {
+		try {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}`;
 			//test;
 			let info = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
-			this.eventDetails = info.events
+			this.eventDetails = info.events;
 			return this.eventDetails;
-
-		}catch (error) {
+		} catch (error) {
 			this.logger.error('event service - getEventDetails - error', error);
 			this.popupHelper.showToast('Failed to get event details', 'danger');
 			throw error;
@@ -115,12 +111,10 @@ export class EventService {
 		this.logger.info('event service - getEventList -request URL', url);
 		try {
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
-			
+
 			for (const item of events) {
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
-				//Pass the Meeting ID to use in the QR Code
-				this.meetingId = item.meetingId;
 			}
 
 			return events;
