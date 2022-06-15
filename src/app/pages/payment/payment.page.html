@@ -1,6 +1,11 @@
 <app-toolbar></app-toolbar>
 
 <ion-content>
+	<app-info-blurb
+		style="padding-top: 0; white-space: pre-wrap"
+		text="You are about to process a payment for the events/items you selected. When you click the ACCEPT button below, you will be redirected to a secure payment gateway where your selected payment method will to processed.<br>Once the payment is completed, you can return to CASA Events app, where your payment will be reflected."
+	>
+	</app-info-blurb>
 	<div class="box ion-text-center">
 		<div style="margin: auto" *ngIf="!this.paymentSetupDone">
 			<ion-spinner name="circles"></ion-spinner>

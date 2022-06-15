@@ -8,6 +8,7 @@ import { jsPDF } from 'jspdf';
 import { FileService } from '@services/file.service';
 import { basicInfoFormType } from '../basic-info/basic-info.component';
 import { formatDate } from '@angular/common';
+import { EventService } from '@services/event.service';
 
 type selectorType = 'SIGN IN' | 'SIGN OUT';
 
@@ -23,10 +24,13 @@ export class QrDownloaderComponent implements OnInit {
 	eventId = 1;
 	eventLogo: string = '';
 
+	meetingId: string = '';
+
 	constructor(
 		private httpClient: HttpClient,
 		private popoverController: PopoverController,
-		private fileService: FileService
+		private fileService: FileService,
+		private eventService: EventService
 	) {}
 
 	async ngOnInit() {}
@@ -76,7 +80,7 @@ export class QrDownloaderComponent implements OnInit {
 		let text = 'Event name:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
-		doc.text(this.basicInfoForm.eventName, 10 + doc.getTextWidth(text), yPosition, {
+		doc.text(this.basicInfoForm.eventName, 12 + doc.getTextWidth(text), yPosition, {
 			maxWidth: 140 - doc.getTextWidth(text),
 		});
 
@@ -88,7 +92,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
 			formatDate(this.basicInfoForm.eventStartDateTime, 'd MMMM y', 'en-SA', '+0200'),
-			10 + doc.getTextWidth(text),
+			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
 		);
@@ -101,7 +105,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
 			formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
-			10 + doc.getTextWidth(text),
+			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
 		);
@@ -112,13 +116,13 @@ export class QrDownloaderComponent implements OnInit {
 		text = 'Venue:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
-		doc.text(this.basicInfoForm.venueAddress, 10 + doc.getTextWidth(text), yPosition, {
+		doc.text(this.basicInfoForm.venueAddress, 25 + doc.getTextWidth(text), yPosition, {
 			maxWidth: 140 - doc.getTextWidth(text),
 		});
 
 		yPosition = yPosition + 50;
 
-		doc.setFontSize(28);
+		doc.setFontSize(20);
 		doc.setFont('Helvetica', 'bold');
 		doc.text('SCAN THIS CODE TO ' + selector, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
 
@@ -131,11 +135,21 @@ export class QrDownloaderComponent implements OnInit {
 			time: formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
 			venue: this.basicInfoForm.venueAddress,
 			eventStartOrEnd: selector,
+			meetingId: selector === 'SIGN IN'? this.eventService.eventDetails.meetingIdSignIn: this.eventService.eventDetails.meetingIdSignOut
 		};
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
-		doc.addImage(qrCode, 'PNG', 5, yPosition, 200, 200);
+		doc.addImage(qrCode, 'PNG', 30, yPosition, 150, 150);
 
+		yPosition = yPosition + 160;
+		doc.text('ALTERNATIVELY ENTER THIS CODE: ', doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+
+		//display meeting Id (sign in/ sign out) under QR code (retrieve from api)
+		yPosition = yPosition + 10;
+		doc.setFontSize(20);
+		doc.setFont('Helvetica', 'bold');
+		doc.text(`${object.meetingId}`, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+		
 		doc.save(`Event ${selector}.pdf`);
 	}
 

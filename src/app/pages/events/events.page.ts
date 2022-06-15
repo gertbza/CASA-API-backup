@@ -7,6 +7,7 @@ import { buttonRowObj } from '@components/button-row/button-row.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
+import jsPDF from 'jspdf';
 
 @Component({
 	selector: 'app-events',
@@ -17,6 +18,8 @@ export class EventsPage implements OnInit {
 	public searchTextPAST: any = '';
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
+
+	meetingId = '';
 
 	eventListPresent: eventType[] = [];
 	eventListPast: eventType[] = [];
@@ -71,9 +74,11 @@ export class EventsPage implements OnInit {
 		private eventService: EventService
 	) {}
 
-	ngOnInit() {}
-
+	ngOnInit() {
+	}
+	
 	ionViewWillEnter() {
+		this.logger.log("Meeting ID test", this.eventService.eventDetails)
 		this.doRefresh(null);
 	}
 
@@ -85,7 +90,6 @@ export class EventsPage implements OnInit {
 		this.receivedAllEventsPast = false;
 		this.receivedAllEventsPresent = false;
 	}
-
 	async doRefresh(ev) {
 		this.resetValues();
 		this.logger.info('event page - ionViewWillEnter');
@@ -93,6 +97,8 @@ export class EventsPage implements OnInit {
 		this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
 
+		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
+		this.logger.log("Meeting ID test", this.eventService.eventDetails)
 		if (ev) ev.target.complete();
 	}
 
@@ -100,7 +106,18 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
-		} else if (ev.clickedButtonData.routerLink) {
+		} 
+		//TODO 3065 CPD Certificate button to download my CPD certificate
+		else if (ev.clickedButtonData.id === 'Certificate') {
+			const doc = new jsPDF({
+				orientation: 'p', //portrait
+				unit: 'mm', //units for grid on pdf
+				format: 'a4', //measurements/limits for entire grid
+				putOnlyUsedFonts: true,
+			}); //page is measured in mm: 210*297
+	
+		} 
+		else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});

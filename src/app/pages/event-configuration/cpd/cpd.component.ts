@@ -108,6 +108,12 @@ export class CpdComponent implements OnInit {
 	}
 
 	async onPageLoad() {
+		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.eventName);
+		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.cpdRefNo);
+		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.cpdPoints);
+		this.CPDform.controls.questions.setValue(this.eventService.eventDetails.eventQuestions.question);
+		this.logger.log('cpd test data', this.eventService)
+
 		// get file List
 		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
 		// get logo

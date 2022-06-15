@@ -42,6 +42,25 @@ export class ProfileService {
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService
 	) {}
+	
+	async getMyProfileInfo() {
+		try {
+			let {users} = await this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/get-my-profile').toPromise();
+			return users;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to load profile data', 'danger');
+			this.logger.error('error');
+			throw error;
+		}
+	}
+
+
+
+
+
+
+
+
 
 	async getMyVehiclesInfo() {
 		try {
@@ -154,19 +173,6 @@ export class ProfileService {
 			}
 		} catch (error) {
 			this.popupHelper.showToast('Failed to save profile details', 'danger');
-			throw error;
-		}
-	}
-
-	async getMyProfileInfo() {
-		try {
-			let results = await this.httpClient.get<any>(this.url + '/dyn/get-my-profile', this.options).toPromise();
-			this.getUserInfo = results.user;
-			this.getUserProfile = results.user.profile;
-			// delete this.getUserInfo.id;
-			// delete this.getUserProfile.id;
-		} catch (error) {
-			this.popupHelper.showToast('Failed to load profile data', 'danger');
 			throw error;
 		}
 	}
