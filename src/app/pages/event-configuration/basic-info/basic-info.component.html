@@ -209,81 +209,9 @@
 		></ion-datetime>
 	</ion-item>
 
-	<!-- number of RSVP attendees -->
-	<!-- <ion-item>
-			<ion-label position="stacked">Maximum attendees</ion-label>
-			<ion-input
-				formControlName="RSVPMaxAttendees"
-				type="number"
-				autocomplete="off"
-				placeholder="Enter maximum No. of attendees"
-			></ion-input>
-		</ion-item>
-		<ion-item
-			*ngIf="
-				this.basicInfoForm.controls.RSVPMaxAttendees.invalid &&
-				this.basicInfoForm.controls.RSVPMaxAttendees.touched
-			"
-			lines="none"
-		>
-			<ion-text color="danger" class="form-error"> Please enter a valid number. </ion-text>
-		</ion-item> -->
-
-	<!-- <ng-container *ngIf="!this.variables.userIsClient || this.variables.isQuoteSubmitted"> -->
-	<div class="ion-text-center" *ngIf="!this.filesLoaded">
-		<ion-spinner class="iconSpinner" name="bubbles"></ion-spinner>
-		<ion-text>
-			<p>Checking for file</p>
-		</ion-text>
-	</div>
-
-	<!-- show files available-->
-	<div *ngIf="this.fileList.length > 0">
-		<ion-item class="fileListWithButtons" *ngFor="let item of this.fileList">
-			<ion-label>
-				<ion-row>
-					<!-- first icon column -->
-					<ion-col class="firstColumn" size="1">
-						<img class="iconImg" size="large" [src]="item.icon" />
-					</ion-col>
-					<!-- text column -->
-					<ion-col class="textColumn">
-						{{ item.name }}
-					</ion-col>
-					<!-- download button -->
-					<ion-col *ngIf="!item.disableButton" class="smallButtonColumn" size="1">
-						<ion-button (click)="downloadFile(item)" fill="none">
-							<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
-						</ion-button>
-					</ion-col>
-					<!-- delete button -->
-					<ion-col *ngIf="!item.disableButton" class="smallButtonColumn" size="1">
-						<ion-button (click)="deleteFile(item.name)" fill="none">
-							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-						</ion-button>
-					</ion-col>
-				</ion-row>
-				<ion-progress-bar
-					*ngIf="item.uploadProgress >= 0 && !item.uploaded"
-					[value]="item.uploadProgress"
-				></ion-progress-bar>
-			</ion-label>
-		</ion-item>
-	</div>
-
-	<!-- hidden input function for selecting files -->
-	<input
-		type="file"
-		#imageInput
-		multiple
-		accept="image/png,image/jpeg,application/pdf"
-		(change)="saveFile($event)"
-		[hidden]="true"
-	/>
-
 	<ion-row>
 		<ion-col>
-			<ion-button type="button" expand="block" (click)="this.fileInput.nativeElement.click()">
+			<ion-button type="button" expand="block" (click)="this.bulkUpload()">
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
 			</ion-button>
 		</ion-col>

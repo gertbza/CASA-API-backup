@@ -7,6 +7,9 @@ import { PopoverController } from '@ionic/angular';
 	styleUrls: ['./add-bulk-member.component.scss'],
 })
 export class AddBulkMemberComponent implements OnInit {
+	// context for different applications
+	context: string = 'members';
+
 	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];

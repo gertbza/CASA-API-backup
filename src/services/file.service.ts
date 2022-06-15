@@ -196,7 +196,6 @@ export class FileService {
 					let tempString = fileOrImage.split(';base64,');
 					fileType = tempString[0].split(':')[1];
 					fileExtension = fileType.split('/')[1];
-					if (fileExtension === 'jpeg') fileExtension = 'jpg'; //TODO file extension .jpeg is give an error but should be working so for now changing it to .jpg works
 
 					// convert from string to blob
 					tempFile = new File([this.dataURItoBlob(tempString[1], fileType)], fileName + '.' + fileExtension, {

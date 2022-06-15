@@ -1,49 +1,10 @@
-.submitButton {
-	// position: fixed;
-	text-align: center !important;
-	// bottom: 10px;
-	// left:25%;
-	// padding: 10px;
-}
-
-.cart {
-	// width: 300px;
-	padding: 10px;
-	height: 100%;
-	// height: 500px;
-	// top: 50% !important;
-	// left: 50% !important;
-	// transform: translate(-50%, -50%) !important;
-}
-
 .box {
 	display: flex;
 	flex-flow: column;
-	height: 80vh;
+	height: 78vh;
 }
 
 .box .content {
 	flex: 1 1 auto;
 	overflow-y: auto;
 }
-
-// .scrollDiv[scrollx='true'],
-// .scrollDiv[scrolly='true'] {
-// 	position: relative;
-// 	overflow: hidden;
-
-// 	::-webkit-scrollbar {
-// 		display: none;
-// 	}
-// }
-
-// .scrollDiv[scrollx='true'] {
-// 	overflow-x: auto;
-// }
-
-// .scrollDiv[scrolly='true'] {
-// 	overflow-y: auto;
-// }
-// div.scrollable {
-// 	overflow: scroll;
-// }

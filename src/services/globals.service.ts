@@ -145,18 +145,11 @@ export class GlobalsService {
 			title: 'Payment',
 			url: 'app/tabs/payment',
 			icon: 'book-outline',
-			visible: true,
-			index: 200,
-			allowed: true,
-		},
-		{
-			title: 'Process Payment',
-			url: 'app/tabs/payment/process-payment',
-			icon: 'book-outline',
 			visible: false,
 			index: 200,
 			allowed: true,
 		},
+
 		{
 			title: 'Payment Status',
 			url: 'app/tabs/payment/payment-status',

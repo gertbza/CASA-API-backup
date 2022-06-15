@@ -11,7 +11,8 @@ export interface eventType {
 	startDate: string;
 	maxAttendees: number;
 	meetingLink: string;
-	meetingId: string;
+	meetingIdSignIn: string;
+	meetingIdSignOut: string;
 	event_status: {
 		id: number;
 		status: string;
@@ -54,7 +55,7 @@ export class EventService {
 			url += `&search=${search}`;
 		}
 
-		this.logger.error('event service - getEventList -request URL', url);
+		this.logger.info('event service - getEventList -request URL', url);
 		try {
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
 			for (const item of events) {

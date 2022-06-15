@@ -1,5 +1,5 @@
 import { PopupHelper } from './../../utils/popup-helper';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
 import { cartItemsType } from '@services/store.service';
 
@@ -12,7 +12,9 @@ export class CartPopoverComponent implements OnInit {
 	cart: cartItemsType[] = [];
 	public totalCartValue: number = 0;
 
-	constructor(private popCtrl: PopoverController, private popupHelper: PopupHelper) {}
+	deliveryAddress: string = '';
+
+	constructor(private popCtrl: PopoverController, private popupHelper: PopupHelper, public _cdr: ChangeDetectorRef) {}
 
 	ngOnInit() {}
 
