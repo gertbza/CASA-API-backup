@@ -61,22 +61,6 @@
 									</ion-col>
 								</ion-row>
 
-								<!-- Meeting ID -->
-								<ion-row
-									class="rowWithIcon"
-									routerLink="/app/tabs/events/event-detail"
-									[state]="{ eventId: event.id }"
-								>
-									<ion-col size="1">
-										<ion-icon name="alert-circle-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<span
-											[innerHTML]="'Meeting ID: ' + (event.meetingIdSignOut | highlight:searchTextPAST)"
-										></span>
-									</ion-col>
-								</ion-row>
-
 								<!-- Max Attendance -->
 								<ion-row
 									class="rowWithIcon"
@@ -169,22 +153,6 @@
 									<ion-col size="11">
 										<span
 											[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA'  | highlight:searchTextPLANNED"
-										></span>
-									</ion-col>
-								</ion-row>
-
-								<!-- Meeting ID -->
-								<ion-row
-									class="rowWithIcon"
-									routerLink="/app/tabs/events/event-detail"
-									[state]="{ eventId: event.id }"
-								>
-									<ion-col size="1">
-										<ion-icon name="alert-circle-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<span
-											[innerHTML]="'Meeting ID: ' + (event.meetingIdSignIn | highlight:searchTextPLANNED)"
 										></span>
 									</ion-col>
 								</ion-row>
