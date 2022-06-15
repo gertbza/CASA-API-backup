@@ -18,10 +18,12 @@ export class DescriptionComponent implements OnInit {
 	eventDesc: string;
 	tinyMCESettings = {};
 
-	constructor(private popupHelper: PopupHelper,
-		 private modalController: ModalController,
-		 public logger: NGXLogger,
-		 private eventService: EventService) {}
+	constructor(
+		private popupHelper: PopupHelper,
+		private modalController: ModalController,
+		public logger: NGXLogger,
+		private eventService: EventService
+	) {}
 
 	ngOnInit() {}
 
@@ -32,14 +34,12 @@ export class DescriptionComponent implements OnInit {
 			this.onPageLoad();
 		}
 	}
-	
-
 
 	onPageLoad() {
 		this.eventDesc == this.eventService.eventDetails.eventDescriptionHtml;
 		// this is the setting for the Tiny MCE. it also adjust the height according to the parent div
 		this.tinyMCESettings = {
-			// height: this.editorDiv.nativeElement.clientHeight + '',
+			onchange: this.editorChange,
 			height: '100%',
 			menubar: true,
 			initialValue: this.eventDesc,
@@ -64,12 +64,15 @@ export class DescriptionComponent implements OnInit {
 
 			// toolbar:
 			// 	'fullscreen | undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media template link anchor codesample | ltr rtl',
+			setup: (editor) => {
+				editor.on('change', this.editorChange.bind(this));
+			},
 		};
 
 		this.pageLoaded = true;
 		this.eventDesc == this.eventService.eventDetails.eventDescriptionHtml;
-		this.editor.initialValue ==	this.eventService.eventDetails.eventDescriptionHtml;
-		this.logger.log("test from desc", this.eventService.eventDetails.eventDescriptionHtml)
+		this.editor.initialValue == this.eventService.eventDetails.eventDescriptionHtml;
+		this.logger.log('test from desc', this.eventService.eventDetails.eventDescriptionHtml);
 	}
 
 	async imagesModals() {
@@ -79,7 +82,7 @@ export class DescriptionComponent implements OnInit {
 			backdropDismiss: false,
 			componentProps: {
 				// TODO change to the event id of the page
-				passedEventId: 1,
+				passedEventId: this.eventService.eventDetails.id,
 			},
 		});
 
@@ -88,9 +91,7 @@ export class DescriptionComponent implements OnInit {
 		await modalController.onDidDismiss().then((data) => {
 			if (data.data) {
 				let tempURL =
-					'https://sambra-app.co.za/assets-blog/b-' +
-					// this.blogEditorForm.value.blogId +
-					'/' +
+					`https://sansadevcasablog001.blob.core.windows.net/$web/event-html-${this.eventService.eventDetails.id}/` +
 					data.data.imageName;
 
 				// add image to the tinyMCE content at the cursor
@@ -101,5 +102,13 @@ export class DescriptionComponent implements OnInit {
 				);
 			}
 		});
+	}
+
+	editorChange() {
+		let tempData = {
+			id: this.eventService.eventDetails.id,
+			eventDescriptionHtml: this.editor.editor.getContent(),
+		};
+		this.eventService.postEventDescription(tempData);
 	}
 }

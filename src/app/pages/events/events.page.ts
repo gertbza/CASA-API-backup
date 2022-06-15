@@ -55,14 +55,23 @@ export class EventsPage implements OnInit {
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
+
 		{
 			id: 'Certificate',
-			icon: 'folder-outline',
-			name: 'CPD <br />Certificate',
+			icon: 'download-outline',
+			name: 'Material <br />Download',
 			authIndex: '',
 			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
+		// {
+		// 	id: 'Certificate',
+		// 	icon: 'folder-outline',
+		// 	name: 'CPD <br />Certificate',
+		// 	authIndex: '',
+		// 	routerLink: 'app/tabs/messages',
+		// 	excludedStatues: [],
+		// },
 	];
 
 	constructor(
@@ -74,11 +83,10 @@ export class EventsPage implements OnInit {
 		private eventService: EventService
 	) {}
 
-	ngOnInit() {
-	}
-	
+	ngOnInit() {}
+
 	ionViewWillEnter() {
-		this.logger.log("Meeting ID test", this.eventService.eventDetails)
+		this.logger.log('Meeting ID test', this.eventService.eventDetails);
 		this.doRefresh(null);
 	}
 
@@ -98,7 +106,7 @@ export class EventsPage implements OnInit {
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
 
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
-		this.logger.log("Meeting ID test", this.eventService.eventDetails)
+		this.logger.log('Meeting ID test', this.eventService.eventDetails);
 		if (ev) ev.target.complete();
 	}
 
@@ -106,7 +114,7 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
-		} 
+		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
 			const doc = new jsPDF({
@@ -115,9 +123,7 @@ export class EventsPage implements OnInit {
 				format: 'a4', //measurements/limits for entire grid
 				putOnlyUsedFonts: true,
 			}); //page is measured in mm: 210*297
-	
-		} 
-		else if (ev.clickedButtonData.routerLink) {
+		} else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});

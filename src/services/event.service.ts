@@ -59,6 +59,11 @@ export interface eventInfo {
 	};
 }
 
+interface postEventDescriptionType {
+	id: number;
+	eventDescriptionHtml: string;
+}
+
 export type eventPeriodOptions = 'past' | 'present';
 
 export interface congressList {
@@ -153,6 +158,22 @@ export class EventService {
 			return results;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get warehouse list', 'danger');
+		}
+	}
+
+	async postEventDescription(postData: postEventDescriptionType) {
+		try {
+			let url = this.globalsService.baseUrl + '/dyn/events-description';
+
+			let { result } = (await lastValueFrom(this.httpClient.post(url, postData))) as { result: number[] };
+
+			if (result[0] !== 1) {
+				throw new Error('Invalid response from post event description');
+			}
+		} catch (error) {
+			this.logger.error('event service - postEventDescription - error', error);
+			this.popupHelper.showToast('Failed to upload event description', 'danger');
+			throw error;
 		}
 	}
 }

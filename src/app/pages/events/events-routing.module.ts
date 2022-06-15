@@ -11,7 +11,7 @@ const routes: Routes = [
 	},
 	{
 		path: 'event-detail',
-		component: EventConfigurationPage,
+		component: EventDetailComponent,
 	},
 ];
 
