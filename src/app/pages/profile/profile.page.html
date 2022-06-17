@@ -16,13 +16,13 @@
 		<!-- title -->
 		<ion-item>
 			<ion-label position="stacked">Title</ion-label>
-			<ion-select formControlName="title" placeholder="Please select your title" interface="popover">
-				<ion-select-option value="Mr">Mr</ion-select-option>
+			<ion-input formControlName="title" placeholder="Please select your title" interface="popover">
+				<!-- <ion-select-option value="Mr">Mr</ion-select-option>
 				<ion-select-option value="Mrs">Mrs</ion-select-option>
 				<ion-select-option value="Miss">Miss</ion-select-option>
 				<ion-select-option value="Prof">Prof</ion-select-option>
-				<ion-select-option value="Dr">Dr</ion-select-option>
-			</ion-select>
+				<ion-select-option value="Dr">Dr</ion-select-option> -->
+			</ion-input>
 		</ion-item>
 
 		<!-- first name -->
@@ -74,8 +74,8 @@
 			</div>
 		</ion-item>
 
-		<!-- Info -->
-		<ion-item>
+		<!-- Info: OTP blurb -->
+		<!-- <ion-item>
 			<ion-row>
 				<ion-col>
 					<app-info-blurb
@@ -83,7 +83,7 @@
 					></app-info-blurb>
 				</ion-col>
 			</ion-row>
-		</ion-item>
+		</ion-item> -->
 
 		<!-- email -->
 		<ion-item>
@@ -100,33 +100,37 @@
 				</div>
 			</div>
 		</ion-item>
-
-
+		
+		
 		<!-- Mobile number -->
 		<ion-item>
 			<ion-label position="stacked">Mobile number</ion-label>
 			<ion-input type="text" formControlName="mobileNumber"
-				placeholder="Please enter mobile number, e.g. 082 345 6789" (keyup)="enterMobile($event)"></ion-input>
+			placeholder="Please enter mobile number, e.g. 082 345 6789" (keyup)="enterMobile($event)"></ion-input>
 			<div *ngIf="!userProfileForm.get('mobileNumber').valid" class="invalid">
 				<div *ngIf="userProfileForm.get('mobileNumber').hasError('maxlength')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
 					This field is required and should not be longer than 15 characters.
 				</div>
-				<div *ngIf="userProfileForm.get('mobileNumber').hasError('pattern')">
+				<!-- <div *ngIf="userProfileForm.get('mobileNumber').hasError('pattern')">
 					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
 					Pleas enter a valid mobile number.
-				</div>
+				</div> -->
 			</div>
 		</ion-item>
-
+		
 	</form>
 
+	<!-- Info: Contact Support blurb-->
+	<ion-item>
+		<ion-row>
+			<ion-col>
+				<app-info-blurb
+				text="To update your information, please contact your representative at CASA"
+				></app-info-blurb>
+			</ion-col>
+		</ion-row>
+	</ion-item>
+	
 	<app-disclaimer></app-disclaimer>
-
-	<!-- button -->
-	<div class="ion-text-center">
-		<ion-button [disabled]="!this.userProfileForm.valid" (click)="submit()" style="width: 96%">
-			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Save
-		</ion-button>
-	</div>
 </ion-content>

@@ -26,9 +26,9 @@ export class ProfilePage implements OnInit {
 	) {
 		this.userProfileForm = this.formBuilder.group({
 			id: [null],
-			title: ['', [Validators.required]],
+			title: [{ value: '', disabled: true }, [Validators.required]],
 			firstName: [
-				'',
+				{ value: '', disabled: true },
 				[
 					Validators.required,
 					Validators.pattern(validatorsService.REGEX_NAME),
@@ -37,7 +37,7 @@ export class ProfilePage implements OnInit {
 				],
 			],
 			lastName: [
-				'',
+				{ value: '', disabled: true },
 				[
 					Validators.required,
 					Validators.pattern(validatorsService.REGEX_NAME),
@@ -46,12 +46,12 @@ export class ProfilePage implements OnInit {
 				],
 			],
 			mobileNumber: [
-				'',
+				{ value: '', disabled: true },
 				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15),Validators.minLength(10)],
 			],
-			councilRegNum: ['', [Validators.maxLength(20), Validators.required]],
+			councilRegNum: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
 			email: [
-				'',
+				{ value: '', disabled: true },
 				[
 					Validators.maxLength(50),
 					Validators.pattern(this.validatorsService.REGEX_EMAIL),
@@ -67,10 +67,20 @@ export class ProfilePage implements OnInit {
 	async ionViewWillEnter() {
 		
 		// load user information on page load
-		this.userProfileForm.patchValue(this.profileService.getUserProfile);
-		let userData = await this.profileService.getUserProfile();
-		this.userProfileForm.patchValue(userData);
+		this.logger.log("My User Info", this.profileService.getMyProfileInfo());
+		this.PopulateUserInfo()
+		
 	}
+
+	async PopulateUserInfo(){
+		this.userProfileForm.controls.title.patchValue(this.profileService.myUser.title)
+		this.userProfileForm.controls.firstName.patchValue(this.profileService.myUser.fname)
+		this.userProfileForm.controls.lastName.patchValue(this.profileService.myUser.lname)
+		this.userProfileForm.controls.councilRegNum.patchValue(this.profileService.myUser.councilRegistrationNo)
+		this.userProfileForm.controls.email.patchValue(this.profileService.myUser.email)
+		this.userProfileForm.controls.mobileNumber.patchValue(this.profileService.myUser.mobileNo)
+	}
+
 
 	async submit() {
 		// this.logger.log(this.userProfileForm.value);

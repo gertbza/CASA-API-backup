@@ -4,13 +4,26 @@ import { HttpClient } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
 import { NGXLogger } from 'ngx-logger';
 import { formatDate } from '@angular/common';
+import { lastValueFrom } from 'rxjs';
+
+//User Profile Info
+export interface UserProfile {
+        id: number,
+        title: string,
+        fname: string,
+        lname: string,
+        councilRegistrationNo: string,
+        email: string,
+        mobileNo: string,
+}
+
 
 @Injectable({
 	providedIn: 'root',
 })
 export class ProfileService {
 	url = this.globalsService.baseUrl;
-
+	myUser: UserProfile;
 	allManufacturers = [];
 	allUserRoles = [];
 	getUserVehicles: any = [];
@@ -45,8 +58,10 @@ export class ProfileService {
 	
 	async getMyProfileInfo() {
 		try {
-			let {users} = await this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/get-my-profile').toPromise();
-			return users;
+			let url = this.globalsService.baseUrl + '/dyn/get-my-profile';
+			let info = await lastValueFrom(this.httpClient.get<{ users: UserProfile }>(url));
+			this.myUser = info.users
+			return this.myUser;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to load profile data', 'danger');
 			this.logger.error('error');

@@ -87,6 +87,7 @@
     "http": "0.0.1-security",
     "ionic-selectable": "^4.9.0",
     "ionic2-super-tabs": "^5.2.0",
+    "js-md5": "^0.7.3",
     "jspdf": "^2.5.1",
     "libphonenumber-js": "^1.9.42",
     "md5": "^2.3.0",
