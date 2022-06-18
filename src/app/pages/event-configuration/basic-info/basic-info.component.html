@@ -173,7 +173,7 @@
 		<ion-input
 			min="0"
 			step="0.01"
-			formControlName="costForStudent"
+			formControlName="costForStudents"
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
@@ -220,6 +220,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
 				expand="block"
 				type="submit"
+				(click)="saveFormData()"
 			>
 				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
 			</ion-button>

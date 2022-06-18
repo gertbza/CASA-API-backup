@@ -2,8 +2,28 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
-import { lastValueFrom } from 'rxjs';
+import { catchError, lastValueFrom, Observable } from 'rxjs';
 import { GlobalsService } from './globals.service';
+
+
+export interface BasicInfoType{
+	id: number;
+	userId: number,
+	eventName: string;
+	eventDescriptionHtml: string;
+	startDate: string;
+	endDate: string;
+	meetingLink: string;
+	meetingIdSignIn: string;
+	meetingIdSignOut: string;
+	venueAddress: string;
+	rsvpDate: string;
+	maxAttendees: number;
+	costForMember: number;
+	costForNonMember:number;
+	costForStudents: number;
+	costForWebinar: number;
+}
 
 export interface eventType {
 	id: number;
@@ -80,6 +100,7 @@ export class EventService {
 	eventName: string = '';
 	meetingId: string = '';
 	eventDetails: eventInfo;
+	postBasicInfoResults: BasicInfoType;
 	constructor(
 		private logger: NGXLogger,
 		private popupHelper: PopupHelper,
@@ -99,6 +120,30 @@ export class EventService {
 		}catch (error) {
 			this.logger.error('event service - getEventDetails - error', error);
 			this.popupHelper.showToast('Failed to get event details', 'danger');
+			throw error;
+		}
+	}
+
+	async postBasicInfo(basicInfoData: BasicInfoType){
+		try
+		{
+			let url = this.globalsService.baseUrl + `/dyn/events-basic-info`;
+			let info  = this.httpClient.post<{ info: BasicInfoType; }>(url, basicInfoData)
+			.subscribe(data => {
+				data.info == basicInfoData},
+				);
+
+			if (info) {
+				this.popupHelper.showToast('Information Successfully Saved ', 'success');
+				return true;
+			} else {
+				this.popupHelper.showToast('failed to Save Information', 'danger');
+				return false;
+			}
+		}
+		catch (error) {
+			this.logger.error('event service - postBasicInfo - error', error);
+			this.popupHelper.showToast('Failed to post Basic info', 'danger');
 			throw error;
 		}
 	}
