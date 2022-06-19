@@ -81,6 +81,14 @@ export class CpdComponent implements OnInit {
 			})
 		);
 	}
+	setValue() {
+		this.CPDform.setValue({
+			event_name:this.eventService.eventDetails.eventName,
+			event_number:this.eventService.eventDetails.cpdRefNo,
+			cpd_points:this.eventService.eventDetails.cpdPoints,
+			questions: this.eventService.eventDetails.eventQuestions.map(question => question.question),
+		});
+	  }
 
 	deleteQuestion(index: number) {
 		this.questions.removeAt(index);
@@ -108,12 +116,17 @@ export class CpdComponent implements OnInit {
 	}
 
 	async onPageLoad() {
-		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.eventName);
-		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.cpdRefNo);
-		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.cpdPoints);
-		this.CPDform.controls.questions.setValue(this.eventService.eventDetails.eventQuestions.question);
-		this.logger.log('cpd test data', this.eventService)
-
+		
+		this.logger.log('cpd test eventQuestions', this.eventService.eventDetails.eventQuestions.map(question => question.question));
+		// this.CPDform.controls.event_name.patchValue(this.eventService.eventDetails.eventName);
+		// this.CPDform.controls.event_number.patchValue(this.eventService.eventDetails.cpdRefNo);
+		// this.CPDform.controls.cpd_points.patchValue(this.eventService.eventDetails.cpdPoints);
+		// this.questions.push(this.eventService.eventQuestions);
+		// this.CPDform.controls.answers.patchValue(this.eventService.eventAnswers);
+		// this.logger.log('cpd test All data', this.eventService.eventDetails);
+		this.logger.log('event Questions', this.eventService.eventQuestions);
+		// this.logger.log('event Answers 1', this.eventService.eventAnswers);
+		this.setValue();
 		// get file List
 		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
 		// get logo

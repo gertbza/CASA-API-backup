@@ -68,8 +68,9 @@ export interface eventInfo{
 				status: string;
 				html_colour: string;
 			};
-			eventQuestions:
+			eventQuestions:[
 				{
+					[x: string]: any;
 					question:string;
 					answer1: string;
 					answer2: string;
@@ -77,7 +78,8 @@ export interface eventInfo{
 					answer4: string;
 					answer5: string;
 					correct: number;
-				};
+				}
+			]
 }
 
 export type eventPeriodOptions = 'past' | 'present';
@@ -101,6 +103,8 @@ export class EventService {
 	meetingId: string = '';
 	eventDetails: eventInfo;
 	postBasicInfoResults: BasicInfoType;
+	eventQuestions: any;
+	eventAnswers: string[];
 	constructor(
 		private logger: NGXLogger,
 		private popupHelper: PopupHelper,
@@ -115,6 +119,11 @@ export class EventService {
 			//test;
 			let info = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 			this.eventDetails = info.events
+
+			this.eventQuestions = this.eventDetails.eventQuestions.map(question => question.question);
+			for(let i = 1; i < 6; i++){
+				this.eventAnswers = this.eventDetails.eventQuestions.map(answer => answer.answer1);
+			}
 			return this.eventDetails;
 
 		}catch (error) {
@@ -143,7 +152,7 @@ export class EventService {
 		}
 		catch (error) {
 			this.logger.error('event service - postBasicInfo - error', error);
-			this.popupHelper.showToast('Failed to post Basic info', 'danger');
+			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
 			throw error;
 		}
 	}
