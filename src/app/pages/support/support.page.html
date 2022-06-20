@@ -5,35 +5,31 @@
 		<br />
 		<h1>CASA Mobile App</h1>
 		<p>
-			&copy; {{ globals.configData.copyrightYear }} -
-			<a href="https://www.smartmob.co.za" target="_blank" rel="noopener">{{ globals.configData.companyName }}</a>
+			&copy; {{ globalsService.configData.copyrightYear }} -
+			<a href="https://www.smartmob.co.za" target="_blank" rel="noopener"
+				>{{ globalsService.configData.companyName }}</a
+			>
 		</p>
-		<p><strong>App version:</strong> {{ globals.configData.appVersion }}</p>
-		<p><strong>Version date:</strong> {{ globals.configData.versionDate }}</p>
+		<p><strong>App version:</strong> {{ globalsService.configData.appVersion }}</p>
+		<p><strong>Version date:</strong> {{ globalsService.configData.versionDate }}</p>
 		<h3>Developers:</h3>
 		<p>Gert Botha<br />Abdel Muhra<br />Guy Simmons<br />Thabo Maduna<br />Gerdo Breytenbach</p>
 		<h3>Device data:</h3>
-		<!-- <p *ngIf="globals.deviceInfo.appBuild">
-			<strong>App Build: </strong>{{globals.deviceInfo.appBuild | titlecase}}
-		</p> -->
-		<p *ngIf="globals.deviceInfo.appVersion">
-			<strong>App Version: </strong>{{globals.deviceInfo.appVersion | titlecase}}
+
+		<p *ngIf="globalsService.deviceInfo.appVersion">
+			<strong>App Version: </strong>{{globalsService.deviceInfo.appVersion | titlecase}}
 		</p>
-		<p *ngIf="globals.deviceInfo.isVirtual">
-			<strong>Is Virtual: </strong>{{globals.deviceInfo.isVirtual ? 'Yes' : 'No'}}
+		<p *ngIf="globalsService.deviceInfo.manufacturer">
+			<strong>Manufacturer: </strong>{{globalsService.deviceInfo.manufacturer | titlecase}}
 		</p>
-		<p *ngIf="globals.deviceInfo.manufacturer">
-			<strong>Manufacturer: </strong>{{globals.deviceInfo.manufacturer | titlecase}}
+		<p *ngIf="globalsService.deviceInfo.model">
+			<strong>Model: </strong>{{globalsService.deviceInfo.model | titlecase}}
 		</p>
-		<p *ngIf="globals.deviceInfo.model"><strong>Model: </strong>{{globals.deviceInfo.model | titlecase}}</p>
-		<!-- <p *ngIf="globals.deviceInfo.operatingSystem">
-			<strong>Operating System: </strong>{{globals.deviceInfo.operatingSystem | titlecase}}
+		<p *ngIf="globalsService.deviceInfo.operatingSystem">
+			<strong>Operating System: </strong>{{globalsService.deviceInfo.operatingSystem | titlecase}}
 		</p>
-		<p *ngIf="globals.deviceInfo.osVersion">
-			<strong>OS Version: </strong>{{globals.deviceInfo.osVersion | titlecase}}
-		</p> -->
-		<p *ngIf="globals.deviceInfo.platform">
-			<strong>Platform: </strong>{{globals.deviceInfo.platform | titlecase}}
+		<p *ngIf="globalsService.deviceInfo.osVersion">
+			<strong>OS Version: </strong>{{globalsService.deviceInfo.osVersion | titlecase}}
 		</p>
 		<p *ngIf="globalsService.deviceInfo.platform">
 			<strong>Platform: </strong>{{globalsService.deviceInfo.platform | titlecase}}

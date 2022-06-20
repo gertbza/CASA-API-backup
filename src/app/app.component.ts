@@ -12,12 +12,9 @@ import { AuthService } from '@services/auth.service';
 // import { firebase } from '@ionic-native/firebase/ngx';
 import { environment } from '../environments/environment';
 
-import { filter } from 'rxjs/operators';
-// import { NotificationsService } from './core/services/notifications.service';
 import { HttpClient } from '@angular/common/http';
-import { Plugins } from '@capacitor/core';
 import { ApiService } from '@services/api.service';
-import { Device } from '@ionic-native/device/ngx';
+import { Device } from '@capacitor/device';
 import { SwUpdate } from '@angular/service-worker';
 import { GlobalsService } from '@services/globals.service';
 
