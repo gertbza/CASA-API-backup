@@ -9,11 +9,7 @@ import { NGXLogger } from 'ngx-logger';
 	styleUrls: ['./support.page.scss'],
 })
 export class SupportPage implements OnInit {
-	globals: GlobalsService;
+	constructor(public globalsService: GlobalsService, private device: Device, private logger: NGXLogger) {}
 
-	constructor(private globService: GlobalsService, private device: Device, private logger: NGXLogger) {}
-
-	ngOnInit() {
-		this.globals = this.globService;
-	}
+	ngOnInit() {}
 }

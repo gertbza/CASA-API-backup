@@ -4,6 +4,7 @@ import { Subject, BehaviorSubject } from 'rxjs';
 import * as moment from 'moment';
 import { environment } from '../environments/environment';
 import { StorageService } from 'app/core/services/storage.service';
+import { DeviceId, DeviceInfo } from '@capacitor/device';
 
 export interface UserRights {
 	index: string;
@@ -27,6 +28,7 @@ export class GlobalsService {
 	baseUrl: string = environment.baseUrl;
 	baseFileURL: string = environment.baseFileURL;
 	stockApiUrl: string = environment.stockApiUrl;
+	azureDirectImageURL: string = environment.azureDirectImageURL;
 
 	// max file size for uploading images
 	maxFileSizeInBytes = 500000;
@@ -314,19 +316,8 @@ export class GlobalsService {
 		},
 	};
 
-	deviceInfo = {
-		// appBuild: '',
-		appVersion: '',
-		isVirtual: false,
-		manufacturer: '',
-		model: '',
-		serial: '',
-		// operatingSystem: '',
-		version: '',
-		cordova: '',
-		platform: '',
-		uuid: '',
-	};
+	// device information
+	deviceInfo: DeviceInfo & DeviceId & { appVersion: string } = null;
 
 	// PWA install related
 	deferredPrompt: any;

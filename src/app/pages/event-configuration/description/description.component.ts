@@ -1,3 +1,4 @@
+import { GlobalsService } from '@services/globals.service';
 import { ModalController } from '@ionic/angular';
 import { PopupHelper } from '@utils/popup-helper';
 import { ImageLibraryComponent } from './../image-library/image-library.component';
@@ -22,7 +23,8 @@ export class DescriptionComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private modalController: ModalController,
 		public logger: NGXLogger,
-		private eventService: EventService
+		private eventService: EventService,
+		private globalsService: GlobalsService
 	) {}
 
 	ngOnInit() {}
@@ -90,9 +92,7 @@ export class DescriptionComponent implements OnInit {
 
 		await modalController.onDidDismiss().then((data) => {
 			if (data.data) {
-				let tempURL =
-					`https://sansadevcasablog001.blob.core.windows.net/$web/event-html-${this.eventService.eventDetails.id}/` +
-					data.data.imageName;
+				let tempURL = `${this.globalsService.azureDirectImageURL}/$web/event-html-${this.eventService.eventDetails.id}/${data.data.imageName}`;
 
 				// add image to the tinyMCE content at the cursor
 				this.editor.editor.execCommand(

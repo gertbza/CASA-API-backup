@@ -13,12 +13,9 @@ import { AuthService } from '@services/auth.service';
 // import { firebase } from '@ionic-native/firebase/ngx';
 import { environment } from '../environments/environment';
 
-import { filter } from 'rxjs/operators';
-// import { NotificationsService } from './core/services/notifications.service';
 import { HttpClient } from '@angular/common/http';
-import { Plugins } from '@capacitor/core';
 import { ApiService } from '@services/api.service';
-import { Device } from '@ionic-native/device/ngx';
+import { Device } from '@capacitor/device';
 import { SwUpdate } from '@angular/service-worker';
 
 declare var gtag; // Google Analytics
@@ -42,7 +39,6 @@ export class AppComponent {
 		private menu: MenuController,
 		private router: Router,
 		private authService: AuthService,
-		private device: Device,
 		private logger: NGXLogger, // private notificationsService: NotificationsService
 		private swUpdate: SwUpdate,
 		private popupHelper: PopupHelper
@@ -102,16 +98,12 @@ export class AppComponent {
 			// this.authService.checkLastLogin();
 			this.splashScreen.hide();
 
-			// Device information
-			// this.globals.deviceInfo.isVirtual = this.device.isVirtual;
-			// this.globals.deviceInfo.manufacturer = this.device.manufacturer;
-			// this.globals.deviceInfo.model = this.device.model;
-			// this.globals.deviceInfo.serial = this.device.serial;
-			// this.globals.deviceInfo.version = this.device.version;
-			// this.globals.deviceInfo.cordova = this.device.cordova;
-			// this.globals.deviceInfo.platform = this.device.platform;
-			// this.globals.deviceInfo.uuid = this.device.uuid;
-			this.globals.deviceInfo.appVersion = this.globals.configData.appVersion;
+			// Get Device information
+			this.globals.deviceInfo = Object.assign(
+				{ appVersion: this.globals.configData.appVersion },
+				await Device.getInfo(),
+				await Device.getId()
+			);
 
 			await this.authService.loginStillValid();
 
