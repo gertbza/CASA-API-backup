@@ -60,24 +60,18 @@ export class CpdComponent implements OnInit {
 	get questions() {
 		return this.CPDform.controls.questions as FormArray;
 	}
-	answers(index) {
-		return this.questions.controls[index].get('answers') as FormArray;
-	}
 
 	addQuestion() {
 		this.questions.push(
 			this.formBuilder.group({
 				question: ['', []],
-				answers: this.formBuilder.array([]),
-			})
-		);
-	}
 
-	addAnswer(index) {
-		this.answers(index).push(
-			this.formBuilder.group({
-				answer: ['', []],
-				correctAnswer: [false, []],
+				answer1: ['', []],
+				answer2: ['', []],
+				answer3: ['', []],
+				answer4: ['', []],
+				answer5: ['', []],
+				correct: [null, []],
 			})
 		);
 	}
@@ -85,19 +79,8 @@ export class CpdComponent implements OnInit {
 	deleteQuestion(index: number) {
 		this.questions.removeAt(index);
 	}
-	deleteAnswer(questionIndex: number, answerIndex: number) {
-		this.answers(questionIndex).removeAt(answerIndex);
-	}
 
-	ngOnInit() {
-		// create questions array
-		for (let i = 0; i < 5; i++) {
-			this.addQuestion();
-			for (let j = 0; j < 5; j++) {
-				this.addAnswer(i);
-			}
-		}
-	}
+	ngOnInit() {}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
 	ngOnChanges(changes: SimpleChanges) {
@@ -111,8 +94,19 @@ export class CpdComponent implements OnInit {
 		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.eventName);
 		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.cpdRefNo);
 		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.cpdPoints);
-		this.CPDform.controls.questions.setValue(this.eventService.eventDetails.eventQuestions.question);
-		this.logger.log('cpd test data', this.eventService);
+
+		for (const [index, item] of this.eventService.eventDetails.eventQuestions.entries()) {
+			// add questions to array
+			this.addQuestion();
+			this.questions.controls[index].patchValue(item);
+		}
+
+		// this is to make sure there are 5 questions in the form
+		let noOfQuestion = this.questions.controls.length;
+		for (let i = 0; i < 5 - noOfQuestion; i++) {
+			// add questions to array
+			this.addQuestion();
+		}
 
 		// get file List
 		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
@@ -134,11 +128,7 @@ export class CpdComponent implements OnInit {
 	}
 
 	checkboxChange(questionIndex: number, answerIndex: number) {
-		for (const [index, item] of this.answers(questionIndex).controls.entries()) {
-			if (index !== answerIndex) {
-				item.get('correctAnswer').setValue(false);
-			}
-		}
+		this.questions.controls[questionIndex].get('correct').setValue(answerIndex + 1);
 	}
 
 	async saveFile(image: string | File, selector: selectorType) {
@@ -234,6 +224,8 @@ export class CpdComponent implements OnInit {
 	}
 
 	saveInfo() {
+		this.logger.log('cpd component - saveInfo', this.CPDform.value);
+
 		this.logger.log('NO ORDERS YET OF WHAT NEEDS TO BE SAVE');
 		//!Take note that info entered in is not emitted to basicInfo Form; maybe form should be created in event-configuration.ts and be sent as input data as well as retrieved as output
 	}

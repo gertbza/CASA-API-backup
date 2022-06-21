@@ -82,25 +82,21 @@
 					<ion-label position="stacked">Question {{ i + 1 }}</ion-label>
 					<ion-input placeholder="Please enter your question" formControlName="question"></ion-input>
 				</ion-item>
-				<!-- answers array -->
-				<ng-container formArrayName="answers">
-					<ng-container *ngFor="let answer of answers(i).controls; let j = index">
-						<ng-container [formGroupName]="j">
-							<ion-item>
-								<ion-label position="stacked">Provide answer {{ j + 1 }}</ion-label>
-								<ion-checkbox
-									formControlName="correctAnswer"
-									style="margin-bottom: auto; margin-top: auto"
-									slot="start"
-									(click)="checkboxChange(i, j)"
-								></ion-checkbox>
-								<ion-input
-									placeholder="Please enter a possible answer"
-									formControlName="answer"
-								></ion-input>
-							</ion-item>
-						</ng-container>
-					</ng-container>
+				<ng-container *ngFor="let answer of [].constructor(5); let j = index">
+					<ion-item>
+						<ion-label position="stacked">Provide answer {{ j + 1 }}</ion-label>
+						<ion-checkbox
+							(ngModelChange)="checkboxChange(i, j)"
+							[ngModel]="this.questions.controls[i].get('correct').value === j + 1"
+							[ngModelOptions]="{ standalone: true }"
+							style="margin-bottom: auto; margin-top: auto"
+							slot="start"
+						></ion-checkbox>
+						<ion-input
+							placeholder="Please enter a possible answer"
+							[formControlName]="'answer' + (j + 1)"
+						></ion-input>
+					</ion-item>
 				</ng-container>
 			</ng-container>
 		</div>

@@ -56,7 +56,7 @@ export interface eventInfo {
 		answer4: string;
 		answer5: string;
 		correct: number;
-	};
+	}[];
 }
 
 interface postEventDescriptionType {
