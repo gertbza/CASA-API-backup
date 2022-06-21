@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { GlobalsService } from '../../../services/globals.service';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 import { ImageService } from '@services/image.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopoverController } from '@ionic/angular';
 import { HelpComponent } from '@components/help/help.component';
 import { HelpService } from 'app/core/services/help.service';
@@ -51,7 +51,7 @@ export class ToolbarComponent implements OnInit {
 		private imageService: ImageService,
 		private popoverController: PopoverController,
 		public helpService: HelpService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		public location: Location
 	) {
 		this.apiUrl = globalsService.baseUrl;

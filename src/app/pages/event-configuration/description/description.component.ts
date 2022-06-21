@@ -5,7 +5,7 @@ import { ImageLibraryComponent } from './../image-library/image-library.componen
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { EditorComponent } from '@tinymce/tinymce-angular';
 import { EventService } from '@services/event.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-description',
@@ -22,7 +22,7 @@ export class DescriptionComponent implements OnInit {
 	constructor(
 		private popupHelper: PopupHelper,
 		private modalController: ModalController,
-		public logger: NGXLogger,
+		public logger: LoggerService,
 		private eventService: EventService,
 		private globalsService: GlobalsService
 	) {}

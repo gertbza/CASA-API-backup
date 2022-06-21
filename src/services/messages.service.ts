@@ -7,7 +7,7 @@ import { GlobalsService } from './globals.service';
 import { SendMessageComponent } from '@components/send-message/send-message.component';
 import { PopupHelper } from '@utils/popup-helper';
 import { MessageObj } from '@models/messageObj.model';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { ApiGatewayService } from './content-apis/api-gateway.service';
 import { SimpleFilterPipe } from '../app/pipes/simple-filter.pipe';
 
@@ -44,7 +44,7 @@ export class MessagesService {
 		private globalsService: GlobalsService,
 		private popupHelper: PopupHelper,
 		private popoverController: PopoverController,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private _api: ApiGatewayService,
 		private httpClient: HttpClient
 	) {}

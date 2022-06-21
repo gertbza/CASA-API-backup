@@ -13,7 +13,7 @@ import { map, retry, catchError, timeout } from 'rxjs/operators';
 import { AlertController, LoadingController } from '@ionic/angular';
 // import { LoginPageRoutingModule } from '@pages/login/login-routing.module';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from './globals.service';
 // import { url } from 'inspector';
 import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
@@ -34,7 +34,7 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 		public loadingCtrl: LoadingController,
 		// private popupHelper: PopupHelper,
 		private globalsService: GlobalsService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private onlineStatusService: OnlineStatusService,
 		private storage: StorageService
 	) {}

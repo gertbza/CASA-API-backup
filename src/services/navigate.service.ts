@@ -4,14 +4,14 @@ import { Platform } from '@ionic/angular';
 import { PopupHelper } from '@utils/popup-helper';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 import { Injectable } from '@angular/core';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class NavigateService {
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private _api: ApiGatewayService,
 		private popupHelper: PopupHelper,
 		private platform: Platform,

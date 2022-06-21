@@ -6,9 +6,9 @@ import { catchError, finalize, map } from 'rxjs/operators';
 import { NewUserObj } from '@models/newUserObj.model';
 import { PopupHelper } from '@utils/popup-helper';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
-import parsePhoneNumber from 'libphonenumber-js'
+import parsePhoneNumber from 'libphonenumber-js';
 
 @Component({
 	selector: 'app-register',
@@ -23,7 +23,7 @@ export class RegisterPage implements OnInit {
 	newUser = new NewUserObj();
 
 	showPinEntry: Boolean = false;
-	isTelValid:boolean = true;
+	isTelValid: boolean = true;
 
 	// TODO - Split messages and users services
 
@@ -33,7 +33,7 @@ export class RegisterPage implements OnInit {
 		private router: Router,
 		public alertController: AlertController,
 		private formBuilder: FormBuilder,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popoverController: PopoverController,
 		private authService: AuthService,
 		private menu: MenuController
@@ -41,7 +41,7 @@ export class RegisterPage implements OnInit {
 		this.users = this.restService;
 	}
 
-	ngOnInit() { 
+	ngOnInit() {
 		this.showPinEntry = false;
 
 		this.registerForm = this.formBuilder.group({
@@ -86,14 +86,8 @@ export class RegisterPage implements OnInit {
 					Validators.pattern('[a-zA-Z0-9 -]*'),
 					Validators.required,
 				]),
-			], 
-			mobileNum: [
-				this.newUser.mobileNum,
-				Validators.compose([
-					Validators.maxLength(13), 
-					Validators.required
-				]),
-			], 
+			],
+			mobileNum: [this.newUser.mobileNum, Validators.compose([Validators.maxLength(13), Validators.required])],
 			password2: [
 				this.newUser.password2,
 				Validators.compose([
@@ -102,18 +96,14 @@ export class RegisterPage implements OnInit {
 					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
 				]),
-			], 
+			],
 			councilRegNum: [
 				this.newUser.councilRegNum,
-				Validators.compose([
-					Validators.maxLength(50),  
-					Validators.required,
-				]),
+				Validators.compose([Validators.maxLength(50), Validators.required]),
 			],
 		});
- 
-		this.checkValue()
 
+		this.checkValue();
 	}
 
 	onRegister() {
@@ -125,19 +115,18 @@ export class RegisterPage implements OnInit {
 		this.authService.signup(this.newUser);
 	}
 
-	validatePhone():boolean{
-		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA'); 
-		if(!phoneNumber.isValid())
-		return false;
+	validatePhone(): boolean {
+		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
+		if (!phoneNumber.isValid()) return false;
 
 		return true;
 	}
 
-	checkValue(){
-		this.registerForm.valueChanges.subscribe(regData=>{ 
-			if(regData.mobileNum.length >9){
-				this.isTelValid = this.validatePhone(); 
+	checkValue() {
+		this.registerForm.valueChanges.subscribe((regData) => {
+			if (regData.mobileNum.length > 9) {
+				this.isTelValid = this.validatePhone();
 			}
-		})
+		});
 	}
 }

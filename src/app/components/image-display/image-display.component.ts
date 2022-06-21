@@ -1,4 +1,4 @@
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { Component, Input, OnInit, Output, EventEmitter, OnChanges, SimpleChanges, DoCheck } from '@angular/core';
 import Viewer from 'viewerjs';
 
@@ -51,7 +51,7 @@ export class ImageDisplayComponent implements OnInit, OnChanges {
 
 	fullScreenImageArray = [];
 
-	constructor(private logger: NGXLogger) {}
+	constructor(private logger: LoggerService) {}
 
 	ngOnInit() {}
 

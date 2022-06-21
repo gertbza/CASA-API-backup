@@ -1,4 +1,5 @@
 import { NgxLoggerLevel } from 'ngx-logger';
+import { loggerLevels } from '@services/logger.service.d';
 
 export const environment = {
 	production: true,
@@ -22,6 +23,7 @@ export const environment = {
 
 	// NGX-logger ocnfiguration
 	apiUrl: '', // Not required for debug environment
+	loggerLevel: loggerLevels.OFF,
 	logLevel: NgxLoggerLevel.OFF,
 	serverLogLevel: NgxLoggerLevel.OFF,
 

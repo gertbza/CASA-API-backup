@@ -5,9 +5,8 @@ import { Platform, MenuController } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
-import { GlobalsService } from '../services/globals.service';
 import { Router, NavigationEnd } from '@angular/router';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 
 // import { firebase } from '@ionic-native/firebase/ngx';
@@ -17,6 +16,7 @@ import { HttpClient } from '@angular/common/http';
 import { ApiService } from '@services/api.service';
 import { Device } from '@capacitor/device';
 import { SwUpdate } from '@angular/service-worker';
+import { GlobalsService } from '@services/globals.service';
 
 declare var gtag; // Google Analytics
 
@@ -26,30 +26,26 @@ declare var gtag; // Google Analytics
 	styleUrls: ['app.component.scss'],
 })
 export class AppComponent {
-	globals: GlobalsService;
 	showMenu: Boolean = false;
 
 	constructor(
 		private platform: Platform,
 		private splashScreen: SplashScreen,
 		private statusBar: StatusBar,
-		private globService: GlobalsService,
+		public globalsService: GlobalsService,
 		private api_: ApiService,
 		private http: HttpClient,
 		private menu: MenuController,
 		private router: Router,
 		private authService: AuthService,
-		private logger: NGXLogger, // private notificationsService: NotificationsService
+		private logger: LoggerService, // private notificationsService: NotificationsService
 		private swUpdate: SwUpdate,
 		private popupHelper: PopupHelper
 	) {
-		this.globals = this.globService;
 		this.showMenu = false;
 
-		this.globService.globalsChanged.subscribe((globals) => {
-			this.globals = this.globService;
-
-			if (this.globals.configData.authenticated) this.showMenu = true;
+		this.globalsService.globalsChanged.subscribe((globals) => {
+			if (this.globalsService.configData.authenticated) this.showMenu = true;
 			else this.showMenu = false;
 		});
 
@@ -61,7 +57,7 @@ export class AppComponent {
 				if (menuSearchString.includes('?'))
 					//checks if the path has additional params the removes them
 					menuSearchString = menuSearchString.slice(0, menuSearchString.indexOf('?'));
-				var obj = this.globals.allMenuItems.find((o) => o.url === menuSearchString); // Find the page object
+				var obj = this.globalsService.allMenuItems.find((o) => o.url === menuSearchString); // Find the page object
 
 				this.logger.debug('app.component constructor menuSearchString, obj', menuSearchString, obj);
 				if (obj && !obj.title) obj.title = 'Unknown';
@@ -69,19 +65,19 @@ export class AppComponent {
 				let tag = {
 					page_title: obj.title,
 					page_path: e.urlAfterRedirects,
-					user_id: this.globals.configData.userId,
+					user_id: this.globalsService.configData.userId,
 				};
 
 				gtag('config', 'G-9HPWV3SNQ5', tag);
 				this.logger.debug('app.component Google Analytics tag', tag);
 
-				this.globService.previousUrl.next(this.globService.currentUrl.getValue());
-				this.globService.currentUrl.next(e.url);
+				this.globalsService.previousUrl.next(this.globalsService.currentUrl.getValue());
+				this.globalsService.currentUrl.next(e.url);
 
 				this.logger.debug(
 					'previousUrl currentUrl',
-					this.globService.previousUrl.getValue(),
-					this.globService.currentUrl.getValue()
+					this.globalsService.previousUrl.getValue(),
+					this.globalsService.currentUrl.getValue()
 				);
 			}
 		});
@@ -99,8 +95,8 @@ export class AppComponent {
 			this.splashScreen.hide();
 
 			// Get Device information
-			this.globals.deviceInfo = Object.assign(
-				{ appVersion: this.globals.configData.appVersion },
+			this.globalsService.deviceInfo = Object.assign(
+				{ appVersion: this.globalsService.configData.appVersion },
 				await Device.getInfo(),
 				await Device.getId()
 			);
@@ -112,7 +108,7 @@ export class AppComponent {
 			// await this.notificationsService.init();
 			// await this.notificationsService.requestPermission();
 
-			this.globals.configData.appInitialized = true;
+			this.globalsService.configData.appInitialized = true;
 
 			// check for updates
 			this.promptForAppUpdates();
@@ -154,25 +150,25 @@ export class AppComponent {
 		event.preventDefault();
 
 		// Stash the event so it can be triggered later.
-		this.globals.deferredPrompt = event;
-		this.globals.pwaButton = true;
+		this.globalsService.deferredPrompt = event;
+		this.globalsService.pwaButton = true;
 	}
 
 	addPwaToHomeScreen() {
 		// hide our user interface that shows our A2HS button
-		this.globals.pwaButton = false;
+		this.globalsService.pwaButton = false;
 
 		// Show the prompt
-		this.globals.deferredPrompt.prompt();
+		this.globalsService.deferredPrompt.prompt();
 
 		// Wait for the user to respond to the prompt
-		this.globals.deferredPrompt.userChoice.then((choiceResult) => {
+		this.globalsService.deferredPrompt.userChoice.then((choiceResult) => {
 			if (choiceResult.outcome === 'accepted') {
 				console.log('User accepted the A2HS prompt');
 			} else {
 				console.log('User dismissed the A2HS prompt');
 			}
-			this.globals.deferredPrompt = null;
+			this.globalsService.deferredPrompt = null;
 		});
 	}
 }

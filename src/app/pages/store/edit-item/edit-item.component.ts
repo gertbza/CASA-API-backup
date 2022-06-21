@@ -1,5 +1,5 @@
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
@@ -34,7 +34,7 @@ export class EditItemComponent implements OnInit {
 		private actionSheetController: ActionSheetController,
 		private formBuilder: FormBuilder,
 		private storeService: StoreService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper
 	) {
 		this.itemForm = this.formBuilder.group({

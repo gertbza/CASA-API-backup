@@ -1,7 +1,8 @@
+import { StorageService } from 'app/core/services/storage.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import { GlobalsService } from '@services/globals.service';
-import { Device } from '@ionic-native/device/ngx';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-support',
@@ -9,7 +10,54 @@ import { NGXLogger } from 'ngx-logger';
 	styleUrls: ['./support.page.scss'],
 })
 export class SupportPage implements OnInit {
-	constructor(public globalsService: GlobalsService, private device: Device, private logger: NGXLogger) {}
+	loggerForm: FormGroup;
+
+	constructor(
+		public globalsService: GlobalsService,
+		private logger: LoggerService,
+		private formBuilder: FormBuilder,
+		private storageService: StorageService
+	) {
+		this.loggerForm = this.formBuilder.group({
+			loggerTime: [5, [Validators.required]],
+			loggerLevel: [2, [Validators.required]],
+		});
+	}
 
 	ngOnInit() {}
+
+	onSubmit() {
+		let body = {
+			logUntil: new Date(new Date().getTime() + this.loggerForm.value.loggerTime * 60000).toISOString(),
+			logLevel: this.loggerForm.value.loggerLevel,
+		};
+		this.logger.info('Support page - enable logger results ', body);
+		this.storageService.set('enableLoggerInfo', body);
+		this.globalsService.logUntil = body.logUntil;
+		this.globalsService.loggerLevelServer = body.logLevel;
+	}
+
+	displayCurrentTimeLeft() {
+		return Math.round((new Date(this.globalsService.logUntil).getTime() - new Date().getTime()) / 60000);
+	}
+
+	returnLogLevel() {
+		// return this.globalsService.loggerLevelServer;
+		switch (this.globalsService.loggerLevelServer) {
+			case 0:
+				return 'TRACE';
+			case 1:
+				return 'DEBUG';
+			case 2:
+				return 'INFO';
+			case 3:
+				return 'LOG';
+			case 4:
+				return 'WARN';
+			case 5:
+				return 'ERROR';
+			default:
+				return 'FATAL';
+		}
+	}
 }

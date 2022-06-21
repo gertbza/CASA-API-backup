@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
 // import { stringify } from 'querystring';
 // import * as moment from 'moment';
 import { GlobalsService } from './globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { NewUserObj } from '@models/newUserObj.model';
 import { GetPinComponent } from '@components/get-pin/get-pin.component';
@@ -44,7 +44,7 @@ export class AuthService {
 		private globals: GlobalsService,
 		private popup: PopupHelper,
 		private menu: MenuController,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popoverController: PopoverController // private notificationsService: NotificationsService
 	) {}
 
@@ -96,9 +96,11 @@ export class AuthService {
 				}
 			} else {
 				this.logger.debug('auth.service loginStillValid no stored user ');
+				this.router.navigateByUrl('/');
 			}
 		} catch (err) {
 			this.logger.debug('auth.service loginStillValid, error ', err);
+			this.router.navigateByUrl('/');
 		}
 	}
 
@@ -219,8 +221,24 @@ export class AuthService {
 
 				this.getUserFromStorageService();
 
+				// used to submit extra user and device information to the logger DB
+				let body = {
+					remoteName: this.globals.configData.appName,
+					remoteVersion: this.globals.deviceInfo?.appVersion,
+					remoteDeviceDateTimeUTC: new Date().toISOString(),
+					remoteDeviceIdentifier: this.globals.deviceInfo?.uuid,
+					remoteDeviceModel: this.globals.deviceInfo?.model,
+					remoteDevicePlatform: this.globals.deviceInfo?.platform,
+					remoteDeviceOperatingSystem: this.globals.deviceInfo?.operatingSystem,
+					RemoteUser: this.globals.configData?.userId,
+					APIDateTimeUTC: '', //This is filled on the server
+					logMessage: 'Login Function - Device Info',
+				};
+				this.logger.postLogger([body], 'deviceInformation');
+
 				// await this.popup.dismissLoading();
 				this.globals.configData.authenticated = true;
+				this.globals.updateGlobals(this.globals);
 
 				// PWA Push - request permission from user
 				// await this.notificationsService.requestPermission();

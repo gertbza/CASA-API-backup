@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
 
@@ -56,7 +56,7 @@ export class InstallationsService {
 	installationsList: installationProductObj[] = [];
 
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService

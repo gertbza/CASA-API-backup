@@ -77,8 +77,6 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		ImageCropperModule,
 		FormsModule,
 		ReactiveFormsModule,
-		// AwaitingReceiptPageModule,
-		// AwaitingStorePageModule,
 		CodeInputModule,
 		AgmCoreModule,
 		EditorModule,
@@ -95,8 +93,6 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		GetPinComponent,
 		AgmCoreModule,
 		EditorModule,
-		// AwaitingReceiptPageModule,
-		// AwaitingStorePageModule,
 		SuperTabsModule,
 		ButtonRowComponent,
 		DecodeHtmlStringPipe,
@@ -120,6 +116,5 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		EventDetailComponent,
 	],
 	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }, DecodeHtmlStringPipe],
-	// providers: [StorageService],
 })
 export class SharedModule {}

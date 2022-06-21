@@ -7,7 +7,7 @@ import { Messaging, getToken, onMessage } from '@angular/fire/messaging';
 import { environment } from 'environments/environment';
 
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { share, tap } from 'rxjs/operators';
 
 @Injectable({
@@ -18,7 +18,7 @@ export class NotificationsService {
 
 	constructor(
 		private messaging: Messaging,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private globalsService: GlobalsService,
 		private swPush: SwPush,
 		private HttpClient: HttpClient,

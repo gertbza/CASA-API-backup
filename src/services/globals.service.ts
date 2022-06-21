@@ -1,4 +1,4 @@
-import { NGXLogger } from 'ngx-logger';
+import { loggerLevels } from '@services/logger.service.d';
 import { Injectable } from '@angular/core';
 import { Subject, BehaviorSubject } from 'rxjs';
 import * as moment from 'moment';
@@ -29,6 +29,12 @@ export class GlobalsService {
 	baseFileURL: string = environment.baseFileURL;
 	stockApiUrl: string = environment.stockApiUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
+
+	// logger settings
+	loggerUrl: string = environment.loggerUrl;
+	loggerLevelConsole: number = environment.loggerLevel;
+	loggerLevelServer: number = loggerLevels.OFF;
+	logUntil: string = '';
 
 	// max file size for uploading images
 	maxFileSizeInBytes = 500000;
@@ -299,6 +305,9 @@ export class GlobalsService {
 		//shared global token Key
 		tokenKey: '',
 
+		// App name
+		appName: 'CASA-app',
+
 		// Version information
 		appVersion: '0.0.6',
 		versionDate: '2022-06-01',
@@ -323,7 +332,7 @@ export class GlobalsService {
 	deferredPrompt: any;
 	pwaButton = false;
 
-	constructor(private storageService: StorageService, private logger: NGXLogger) {
+	constructor(private storageService: StorageService) {
 		this.storageService.get('jwt-token').then((res: any) => {
 			this.configData.tokenKey = res;
 		});

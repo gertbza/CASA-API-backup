@@ -1,7 +1,7 @@
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
-
+import { loggerLevels } from '@services/logger.service.d';
 import { NgxLoggerLevel } from 'ngx-logger';
 
 export const environment = {
@@ -24,8 +24,10 @@ export const environment = {
 	stockApiUrl: 'https://casa-app.co.za/stockapi',
 	azureDirectImageURL: 'https://sansadevcasablog001.blob.core.windows.net',
 
-	// NGX-logger configuration
+	// logger configuration
+	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	apiUrl: '', // Not required for debug environment
+	loggerLevel: loggerLevels.TRACE,
 	logLevel: NgxLoggerLevel.TRACE,
 	serverLogLevel: NgxLoggerLevel.OFF,
 

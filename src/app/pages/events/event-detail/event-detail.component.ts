@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { Location } from '@angular/common';
 import { GlobalsService } from '@services/globals.service';
 import { NavigateService } from '@services/navigate.service';
@@ -16,7 +16,7 @@ import { EventService } from '@services/event.service';
 export class EventDetailComponent implements OnInit {
 	public eventDetails: any;
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private location: Location,
 		private popupHelper: PopupHelper,
 		private globals: GlobalsService,
@@ -26,16 +26,13 @@ export class EventDetailComponent implements OnInit {
 		private eventService: EventService
 	) {}
 
-	ngOnInit() {
-	}
-
-
+	ngOnInit() {}
 
 	async ionViewWillEnter() {
 		let passedData: any = this.location.getState();
 		this.logger.log('Mark 01', passedData);
 		this.logger.log('Mark 02', this.globals.configData.tokenKey);
-		this.eventDetails = passedData
+		this.eventDetails = passedData;
 
 		this.eventDetails = await this.api_.getEventDetails(passedData);
 		this.logger.log('Mark Event Details: ', this.eventDetails);

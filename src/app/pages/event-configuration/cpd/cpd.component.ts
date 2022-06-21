@@ -1,7 +1,7 @@
 import { EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
@@ -40,7 +40,7 @@ export class CpdComponent implements OnInit {
 	@ViewChild(SignaturePad) signaturePad: SignaturePad;
 
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		public actionSheetController: ActionSheetController,
 		private popupHelper: PopupHelper,
 		private fileService: FileService,

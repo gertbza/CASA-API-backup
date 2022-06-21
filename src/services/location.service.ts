@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Geolocation } from '@capacitor/geolocation';
 
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { BehaviorSubject } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
 
@@ -15,7 +15,7 @@ export class LocationService {
 	constructor(
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private mapsAPILoader: MapsAPILoader,
 		private popupHelper: PopupHelper
 	) {}

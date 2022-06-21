@@ -2,7 +2,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { formatDate } from '@angular/common';
 
 @Injectable({
@@ -37,15 +37,17 @@ export class ProfileService {
 	};
 
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService
 	) {}
-	
+
 	async getMyProfileInfo() {
 		try {
-			let {users} = await this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/get-my-profile').toPromise();
+			let { users } = await this.httpClient
+				.get<any>(this.globalsService.baseUrl + '/dyn/get-my-profile')
+				.toPromise();
 			return users;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to load profile data', 'danger');
@@ -53,14 +55,6 @@ export class ProfileService {
 			throw error;
 		}
 	}
-
-
-
-
-
-
-
-
 
 	async getMyVehiclesInfo() {
 		try {

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from '@services/globals.service';
 import { MessagesService } from '@services/messages.service';
 import { UserBioComponent } from '@components/user-bio/user-bio.component';
@@ -9,12 +9,11 @@ import { MessagesPage } from '../messages.page';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 
 @Component({
-  selector: 'app-messages-component',
-  templateUrl: './messages-component.component.html',
-  styleUrls: ['./messages-component.component.scss'],
+	selector: 'app-messages-component',
+	templateUrl: './messages-component.component.html',
+	styleUrls: ['./messages-component.component.scss'],
 })
 export class MessagesComponentComponent implements OnInit {
-
 	loading: any;
 	tmp: any;
 	apiUrl: string;
@@ -30,15 +29,15 @@ export class MessagesComponentComponent implements OnInit {
 		private apiService: ApiService, // TODO - MUST CONSOLIDATE API SERVICES!!!!!!
 		public globals: GlobalsService,
 		private _api: ApiGatewayService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popoverController: PopoverController,
 		public messageService: MessagesService,
 		private messagesPage: MessagesPage
 	) {}
 
-  ngOnInit() {}
+	ngOnInit() {}
 
-  onReply(toUser: number) {
+	onReply(toUser: number) {
 		this.logger.debug('Messages - onReply toUser', toUser);
 		// this.messageService.toUser = toUser;
 		this.messageService.newMessage(toUser);
@@ -75,5 +74,4 @@ export class MessagesComponentComponent implements OnInit {
 		await this.messageService.getMessages(false, true, ev);
 		ev.target.complete();
 	}
-
 }
