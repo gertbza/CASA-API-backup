@@ -3,7 +3,7 @@ import { CategoriesComponent } from './categories/categories.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { HttpErrorInterceptor } from './../../../services/http-error.interceptor';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
@@ -46,7 +46,7 @@ export class StorePage implements OnInit {
 
 	constructor(
 		private router: Router,
-		public logger: NGXLogger,
+		public logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private popoverController: PopoverController,
 		public storeService: StoreService,

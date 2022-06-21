@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 // import { StorageService } from 'app/core/services/storage.service';
 
 @Injectable({
@@ -15,9 +15,8 @@ export class ApiService {
 	constructor(
 		private http: HttpClient,
 		private globals: GlobalsService,
-		private logger: NGXLogger
-	) // private storageService: StorageService
-	{
+		private logger: LoggerService // private storageService: StorageService
+	) {
 		this.options = {
 			headers: {
 				'Content-Type': 'application/json',
@@ -103,7 +102,7 @@ export class ApiService {
 		let url = this.globals.baseUrl + `/dyn/public/bio/${userId}`;
 		const options = {
 			headers: {
-				"Content-Type": "application/json",
+				'Content-Type': 'application/json',
 				'x-access-token': this.globals.configData.tokenKey,
 			},
 		};
@@ -116,7 +115,7 @@ export class ApiService {
 		return await this.http.post(url, payload).toPromise();
 	}
 
-	async getEventDetails(eventId:number){
+	async getEventDetails(eventId: number) {
 		let url = this.globals.baseUrl + `/dyn/event/${eventId}`;
 
 		// return await this.http.get(url)
@@ -137,7 +136,7 @@ export class ApiService {
 			contactNumber: '0123456789',
 			venueAddress: '934 Andersen street, Arcadia, Pretoria, 0184',
 			RSVPclosingDate: '31 March 2022, 18:00',
-			RSVPstatus: false
-		}
+			RSVPstatus: false,
+		};
 	}
 }

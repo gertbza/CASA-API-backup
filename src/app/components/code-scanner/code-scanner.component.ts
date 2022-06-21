@@ -1,6 +1,6 @@
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopoverController, Platform } from '@ionic/angular';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { Html5QrcodeSupportedFormats, Html5Qrcode } from 'html5-qrcode';
@@ -30,7 +30,7 @@ export class CodeScannerComponent implements OnInit {
 	@ViewChild(BarcodeScannerLivestreamComponent) barcodeScanner: BarcodeScannerLivestreamComponent;
 	constructor(
 		private popoverController: PopoverController,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private platform: Platform,
 		public globalsService: GlobalsService,
 		private pictureSketchHelper: PictureSketchHelper

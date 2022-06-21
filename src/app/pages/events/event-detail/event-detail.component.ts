@@ -1,7 +1,7 @@
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { Location } from '@angular/common';
 import { GlobalsService } from '@services/globals.service';
 import { NavigateService } from '@services/navigate.service';
@@ -17,7 +17,7 @@ import { EventService } from '@services/event.service';
 export class EventDetailComponent implements OnInit {
 	public eventDetails: any;
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private location: Location,
 		private popupHelper: PopupHelper,
 		private globals: GlobalsService,

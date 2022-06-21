@@ -1,6 +1,6 @@
 import { ProfileService } from '@services/profile.service';
 import { ValidatorsService } from 'app/core/services/validators.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { UserBio } from '@models/user-bio.model';
@@ -20,7 +20,7 @@ export class UserProfileComponent implements OnInit {
 
 	constructor(
 		public formBuilder: FormBuilder,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private validatorsService: ValidatorsService,
 		public profileService: ProfileService,
 		private modalController: ModalController
@@ -48,7 +48,12 @@ export class UserProfileComponent implements OnInit {
 			],
 			mobileNumber: [
 				'',
-				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15),Validators.minLength(10)],
+				[
+					Validators.required,
+					Validators.pattern(validatorsService.REGEX_MOBILE),
+					Validators.maxLength(15),
+					Validators.minLength(10),
+				],
 			],
 			councilRegNum: ['', [Validators.maxLength(20), Validators.required]],
 			email: [
@@ -84,7 +89,7 @@ export class UserProfileComponent implements OnInit {
 		await this.profileService.postUserDetails(this.userProfileForm.value);
 	}
 
-	async onAvatarUpload() { 
+	async onAvatarUpload() {
 		const modalController = await this.modalController.create({
 			component: ImageLibraryComponent,
 			// cssClass: customClass,
@@ -94,13 +99,14 @@ export class UserProfileComponent implements OnInit {
 			},
 		});
 
-		await modalController.present().then((data) => {console.log()});
+		await modalController.present().then((data) => {
+			console.log();
+		});
 
-		await modalController.onDidDismiss().then((data) => { });
+		await modalController.onDidDismiss().then((data) => {});
 	}
-	
-	
-	enterMobile(evt) {  
+
+	enterMobile(evt) {
 		if (evt.target.value == '') {
 			this.userProfileForm.get('mobileNumber').clearValidators();
 			this.userProfileForm.get('mobileNumber').updateValueAndValidity();
@@ -115,12 +121,12 @@ export class UserProfileComponent implements OnInit {
 				Validators.maxLength(15),
 				Validators.minLength(10),
 			]);
-		 this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+		this.userProfileForm.get('mobileNumber').updateValueAndValidity();
 		this.userProfileForm.get('email').clearValidators();
 		this.userProfileForm.get('email').updateValueAndValidity();
 	}
 
-	enterEmail(evt) { 
+	enterEmail(evt) {
 		if (evt.target.value == '') {
 			this.userProfileForm.get('email').clearValidators();
 			this.userProfileForm.get('email').updateValueAndValidity();

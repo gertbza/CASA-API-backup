@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from '@services/globals.service';
 import { MessagesService } from '@services/messages.service';
 // import { UserBioComponent } from '@components/user-bio/user-bio.component';
@@ -8,29 +8,28 @@ import { PopoverController } from '@ionic/angular';
 import { SuperTabs } from '@ionic-super-tabs/angular';
 
 @Component({
-  selector: 'app-messages',
-  templateUrl: './messages.page.html',
-  styleUrls: ['./messages.page.scss'],
+	selector: 'app-messages',
+	templateUrl: './messages.page.html',
+	styleUrls: ['./messages.page.scss'],
 })
 export class MessagesPage implements OnInit {
+	@ViewChild(SuperTabs) superTabs: SuperTabs;
 
-  @ViewChild(SuperTabs) superTabs: SuperTabs;
-
-  messageTimer: any;
+	messageTimer: any;
 
 	public chatId: number = 0;
 	public interVal: any;
-  constructor(		
-    private apiService: ApiService, // TODO - MUST CONSOLIDATE API SERVICES!!!!!!
+	constructor(
+		private apiService: ApiService, // TODO - MUST CONSOLIDATE API SERVICES!!!!!!
 		public globals: GlobalsService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popoverController: PopoverController,
-		public messageService: MessagesService) { }
+		public messageService: MessagesService
+	) {}
 
-  ngOnInit() {
-  }
+	ngOnInit() {}
 
-  async ionViewWillEnter() {
+	async ionViewWillEnter() {
 		//Deselct any possible preselected contact
 		this.messageService.contactSelected = false;
 		await this.doRefresh(null);
@@ -49,7 +48,7 @@ export class MessagesPage implements OnInit {
 		clearInterval(this.interVal);
 	}
 
-  setTabIndex() {
+	setTabIndex() {
 		this.superTabs.selectTab(0);
 	}
 
@@ -62,5 +61,4 @@ export class MessagesPage implements OnInit {
 
 		if (event) event.target.complete();
 	}
-
 }

@@ -2,21 +2,20 @@ import { PopupHelper } from '@utils/popup-helper';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { formatDate } from '@angular/common';
 import { lastValueFrom } from 'rxjs';
 
 //User Profile Info
 export interface UserProfile {
-        id: number,
-        title: string,
-        fname: string,
-        lname: string,
-        councilRegistrationNo: string,
-        email: string,
-        mobileNo: string,
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: string;
+	email: string;
+	mobileNo: string;
 }
-
 
 @Injectable({
 	providedIn: 'root',
@@ -50,17 +49,17 @@ export class ProfileService {
 	};
 
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService
 	) {}
-	
+
 	async getMyProfileInfo() {
 		try {
 			let url = this.globalsService.baseUrl + '/dyn/get-my-profile';
 			let info = await lastValueFrom(this.httpClient.get<{ users: UserProfile }>(url));
-			this.myUser = info.users
+			this.myUser = info.users;
 			return this.myUser;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to load profile data', 'danger');
@@ -68,14 +67,6 @@ export class ProfileService {
 			throw error;
 		}
 	}
-
-
-
-
-
-
-
-
 
 	async getMyVehiclesInfo() {
 		try {

@@ -1,5 +1,5 @@
 import { ScannerHelper } from './../../utils/scanner-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
 import { CodeScannerComponent } from '@components/code-scanner/code-scanner.component';
@@ -12,11 +12,10 @@ import { Router } from '@angular/router';
 	styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnInit {
-	constructor(private logger: NGXLogger, private scannerHelper: ScannerHelper,
-	private router: Router) {}
+	constructor(private logger: LoggerService, private scannerHelper: ScannerHelper, private router: Router) {}
 
 	ngOnInit() {}
-	payment(){
-		this.router.navigate(['payment'])
+	payment() {
+		this.router.navigate(['payment']);
 	}
 }

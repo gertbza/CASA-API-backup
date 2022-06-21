@@ -5,7 +5,7 @@ import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import jsPDF from 'jspdf';
 import { ProfileService } from '@services/profile.service';
@@ -74,7 +74,7 @@ export class EventsPage implements OnInit {
 	constructor(
 		private datePipe: DatePipe,
 		private router: Router,
-		public logger: NGXLogger,
+		public logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
 		private eventService: EventService,

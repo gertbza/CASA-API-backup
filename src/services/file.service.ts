@@ -6,7 +6,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { lastValueFrom, Observable } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
 
@@ -23,7 +23,7 @@ export class FileService {
 	allowedFileTypes = [];
 
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private http: HttpClient,
 		private globalsService: GlobalsService,
 		private popupHelper: PopupHelper,

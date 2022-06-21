@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { imageObj } from '@components/image-display/image-display.component';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
 
@@ -66,7 +66,7 @@ export class StoreService {
 	stockList: stockType[];
 
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService

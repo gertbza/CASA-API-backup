@@ -4,7 +4,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { Validators, FormBuilder, FormGroup } from '@angular/forms';
 import { IpersonalInformation } from '@pages/profile-edit/personal-info/personal-info.component';
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-profile-view',
@@ -58,7 +58,7 @@ export class ViewProfileReadOnlyPage implements OnInit {
 		private popUp: PopupHelper,
 		private formBuilder: FormBuilder,
 		private globalsService: GlobalsService,
-		private logger: NGXLogger
+		private logger: LoggerService
 	) {
 		this.personalInformationForm = this.formBuilder.group({
 			title: ['', Validators.required],

@@ -7,8 +7,7 @@ import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeD
 import { saveAs as fileDownloader } from 'file-saver';
 import { GlobalsService } from '@services/globals.service';
 import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-member.component';
-import { NGXLogger } from 'ngx-logger';
-import { HttpClient } from '@angular/common/http';
+import { LoggerService } from '@services/logger.service';
 
 interface fileType {
 	file?: File;
@@ -82,8 +81,7 @@ export class BasicInfoComponent implements OnInit {
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
 		public _cdr: ChangeDetectorRef,
-		private logger: NGXLogger,
-		private httpClient: HttpClient
+		private logger: LoggerService
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [1, [Validators.maxLength(50)]], //TODO change the event id
@@ -154,7 +152,7 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	saveFormData() {
-		this.logger.log('basic info data to post: ',this.basicInfoForm)
+		this.logger.log('basic info data to post: ', this.basicInfoForm);
 		this.eventService.postBasicInfo(this.basicInfoForm.value);
 	}
 

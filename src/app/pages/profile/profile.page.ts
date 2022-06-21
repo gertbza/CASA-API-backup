@@ -1,6 +1,6 @@
 import { ProfileService } from '@services/profile.service';
 import { ValidatorsService } from 'app/core/services/validators.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { UserBio } from '@models/user-bio.model';
@@ -19,7 +19,7 @@ export class ProfilePage implements OnInit {
 
 	constructor(
 		public formBuilder: FormBuilder,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private validatorsService: ValidatorsService,
 		public profileService: ProfileService,
 		private modalController: ModalController
@@ -47,7 +47,12 @@ export class ProfilePage implements OnInit {
 			],
 			mobileNumber: [
 				{ value: '', disabled: true },
-				[Validators.required, Validators.pattern(validatorsService.REGEX_MOBILE), Validators.maxLength(15),Validators.minLength(10)],
+				[
+					Validators.required,
+					Validators.pattern(validatorsService.REGEX_MOBILE),
+					Validators.maxLength(15),
+					Validators.minLength(10),
+				],
 			],
 			councilRegNum: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
 			email: [
@@ -65,22 +70,19 @@ export class ProfilePage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		
 		// load user information on page load
-		this.logger.log("My User Info", this.profileService.getMyProfileInfo());
-		this.PopulateUserInfo()
-		
+		this.logger.log('My User Info', this.profileService.getMyProfileInfo());
+		this.PopulateUserInfo();
 	}
 
-	async PopulateUserInfo(){
-		this.userProfileForm.controls.title.patchValue(this.profileService.myUser.title)
-		this.userProfileForm.controls.firstName.patchValue(this.profileService.myUser.fname)
-		this.userProfileForm.controls.lastName.patchValue(this.profileService.myUser.lname)
-		this.userProfileForm.controls.councilRegNum.patchValue(this.profileService.myUser.councilRegistrationNo)
-		this.userProfileForm.controls.email.patchValue(this.profileService.myUser.email)
-		this.userProfileForm.controls.mobileNumber.patchValue(this.profileService.myUser.mobileNo)
+	async PopulateUserInfo() {
+		this.userProfileForm.controls.title.patchValue(this.profileService.myUser.title);
+		this.userProfileForm.controls.firstName.patchValue(this.profileService.myUser.fname);
+		this.userProfileForm.controls.lastName.patchValue(this.profileService.myUser.lname);
+		this.userProfileForm.controls.councilRegNum.patchValue(this.profileService.myUser.councilRegistrationNo);
+		this.userProfileForm.controls.email.patchValue(this.profileService.myUser.email);
+		this.userProfileForm.controls.mobileNumber.patchValue(this.profileService.myUser.mobileNo);
 	}
-
 
 	async submit() {
 		// this.logger.log(this.userProfileForm.value);
@@ -88,7 +90,7 @@ export class ProfilePage implements OnInit {
 		await this.profileService.postUserDetails(this.userProfileForm.value);
 	}
 
-	async onAvatarUpload() { 
+	async onAvatarUpload() {
 		const modalController = await this.modalController.create({
 			component: ImageLibraryComponent,
 			// cssClass: customClass,
@@ -98,13 +100,14 @@ export class ProfilePage implements OnInit {
 			},
 		});
 
-		await modalController.present().then((data) => {console.log()});
+		await modalController.present().then((data) => {
+			console.log();
+		});
 
-		await modalController.onDidDismiss().then((data) => { });
+		await modalController.onDidDismiss().then((data) => {});
 	}
-	
-	
-	enterMobile(evt) {  
+
+	enterMobile(evt) {
 		if (evt.target.value == '') {
 			this.userProfileForm.get('mobileNumber').clearValidators();
 			this.userProfileForm.get('mobileNumber').updateValueAndValidity();
@@ -119,12 +122,12 @@ export class ProfilePage implements OnInit {
 				Validators.maxLength(15),
 				Validators.minLength(10),
 			]);
-		 this.userProfileForm.get('mobileNumber').updateValueAndValidity();
+		this.userProfileForm.get('mobileNumber').updateValueAndValidity();
 		this.userProfileForm.get('email').clearValidators();
 		this.userProfileForm.get('email').updateValueAndValidity();
 	}
 
-	enterEmail(evt) { 
+	enterEmail(evt) {
 		if (evt.target.value == '') {
 			this.userProfileForm.get('email').clearValidators();
 			this.userProfileForm.get('email').updateValueAndValidity();

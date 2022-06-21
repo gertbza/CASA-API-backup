@@ -1,5 +1,5 @@
 import { ValidatorsService } from 'app/core/services/validators.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { ProfileService } from '@services/profile.service';
@@ -82,7 +82,7 @@ export class MbrProfileComponent implements OnInit {
 
 	constructor(
 		public formBuilder: FormBuilder,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private validatorsService: ValidatorsService,
 		public profileService: ProfileService,
 		private _cdr: ChangeDetectorRef

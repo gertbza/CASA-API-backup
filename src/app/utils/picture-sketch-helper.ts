@@ -1,6 +1,6 @@
 import { GlobalsService } from '@services/globals.service';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera';
@@ -14,7 +14,7 @@ export class PictureSketchHelper {
 	constructor(
 		public modalController: ModalController,
 		private popoverController: PopoverController,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private globalsService: GlobalsService
 	) {}

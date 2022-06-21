@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { RestService } from '@services/rest.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from '@services/globals.service';
 import { MessagesPage } from '../messages.page';
 import { MessagesService } from '@services/messages.service';
@@ -10,20 +10,19 @@ import { PopoverController } from '@ionic/angular';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 
 @Component({
-  selector: 'app-contacts-component',
-  templateUrl: './contacts-component.component.html',
-  styleUrls: ['./contacts-component.component.scss'],
+	selector: 'app-contacts-component',
+	templateUrl: './contacts-component.component.html',
+	styleUrls: ['./contacts-component.component.scss'],
 })
 export class ContactsComponentComponent implements OnInit {
+	@ViewChild('info') information;
 
-  @ViewChild('info') information;
-	
 	public api_users: [];
 	public searchText;
 
 	public users: [];
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private api: RestService,
 		public globals: GlobalsService,
 		private messagesPage: MessagesPage,
@@ -38,34 +37,35 @@ export class ContactsComponentComponent implements OnInit {
 	}
 
 	async doRefresh(event) {
-	//	this.chatId = this.messagesPage.chatId;
-	
+		//	this.chatId = this.messagesPage.chatId;
+
 		this.logger.debug('Users page doRefresh');
-	
+
 		// await this.messageService.getDataFromApi();
 		// this.Messages = this.messageService.searchMessages
-		await this._api.getUsers()
-			  .then((response) => {
+		await this._api
+			.getUsers()
+			.then((response) => {
 				this.api_users = response.users;
 				this.users = this.usersFill(this.api_users);
-			  }).catch((err) => {
+			})
+			.catch((err) => {
 				//  this.logger.log('Niks');
 				this.logger.log(err);
-			  })
-		
-		if(event) event.target.complete();
-	
+			});
+
+		if (event) event.target.complete();
 	}
 
-	usersFill(apiData: any){
+	usersFill(apiData: any) {
 		let users_ = [];
-		for (let obj in apiData){
+		for (let obj in apiData) {
 			users_[obj] = {
-				'id': apiData[obj]['id'],
-				'fname': apiData[obj]['fname'],
-				'lname': apiData[obj]['lname'],
-				'name': apiData[obj]['fname'] + ' ' + apiData[obj]['lname']
-			}
+				id: apiData[obj]['id'],
+				fname: apiData[obj]['fname'],
+				lname: apiData[obj]['lname'],
+				name: apiData[obj]['fname'] + ' ' + apiData[obj]['lname'],
+			};
 		}
 		return <any>users_;
 	}
@@ -77,7 +77,7 @@ export class ContactsComponentComponent implements OnInit {
 
 	async onAvatar(userIndex: any) {
 		let userBio: any = await this.apiService.getBio(userIndex);
-	
+
 		const popover = await this.popoverController.create({
 			component: UserBioComponent,
 			componentProps: { user: userBio.user, buttons: { message: true, call: false, book: false } },
@@ -87,5 +87,4 @@ export class ContactsComponentComponent implements OnInit {
 
 		await popover.present();
 	}
-
 }

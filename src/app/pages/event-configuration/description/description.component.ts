@@ -4,7 +4,7 @@ import { ImageLibraryComponent } from './../image-library/image-library.componen
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { EditorComponent } from '@tinymce/tinymce-angular';
 import { EventService } from '@services/event.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-description',
@@ -19,10 +19,12 @@ export class DescriptionComponent implements OnInit {
 	tinyMCESettings = {};
 	initialValue: any;
 
-	constructor(private popupHelper: PopupHelper,
-		 private modalController: ModalController,
-		 public logger: NGXLogger,
-		 private eventService: EventService) {}
+	constructor(
+		private popupHelper: PopupHelper,
+		private modalController: ModalController,
+		public logger: LoggerService,
+		private eventService: EventService
+	) {}
 
 	ngOnInit() {}
 
@@ -33,8 +35,6 @@ export class DescriptionComponent implements OnInit {
 			this.onPageLoad();
 		}
 	}
-	
-
 
 	onPageLoad() {
 		this.initialValue = this.eventService.eventDetails.eventDescriptionHtml;

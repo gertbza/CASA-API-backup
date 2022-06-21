@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { ApiGatewayService } from './content-apis/api-gateway.service';
@@ -13,82 +13,72 @@ import { ApiGatewayService } from './content-apis/api-gateway.service';
 // Also consider last accessed????
 
 interface CachedImage {
-  url: string;
-  blob: Blob;
-  count: number;
-  lastAccess: string;
-  self: boolean;
+	url: string;
+	blob: Blob;
+	count: number;
+	lastAccess: string;
+	self: boolean;
 }
 
 @Injectable({
-  providedIn: 'root'
+	providedIn: 'root',
 })
 export class ImageService {
+	private _cacheUrls: string[] = [];
+	private _cachedImages: CachedImage[] = [];
 
-  private _cacheUrls: string[] = [];
-  private _cachedImages: CachedImage[] = [];
+	constructor(private http: HttpClient, private _api: ApiGatewayService, private logger: LoggerService) {}
 
-  constructor(
-    private http: HttpClient,
-    private _api: ApiGatewayService,
-    private logger: NGXLogger
+	async getImage(docId?: number): Promise<any> {
+		// TODO - Get from file or storage
+		await this._api.getProfilePic(docId).subscribe(async (res) => {
+			if (res) {
+				let result = await URL.createObjectURL(res);
+				this.logger.debug('image.service getImage', result);
+				return result;
+				// let reader = new FileReader();
 
-  ) { }
+				// reader.addEventListener("load", () => {
+				//   let photo: string = 'data:image/jpg;base64' + reader.result.toString().substring(reader.result.toString().indexOf(','));
+				//   this.logger.debug('Toolbar createImageFromBlob', photo)
+				//   return photo;
+				// }, false);
 
-  async getImage(docId?: number): Promise<any> {
+				// reader.readAsDataURL(res);
+			}
+		});
+	}
 
-    // TODO - Get from file or storage
-    await this._api.getProfilePic(docId).subscribe(async res => {
+	// getImage(url: string) {
 
-      if (res) {
+	//   const index = this._cachedImages.findIndex(image => image.url === url);
 
-        let result = await URL.createObjectURL(res);
-        this.logger.debug('image.service getImage', result);
-        return result;
-        // let reader = new FileReader();
-        
-        // reader.addEventListener("load", () => {
-        //   let photo: string = 'data:image/jpg;base64' + reader.result.toString().substring(reader.result.toString().indexOf(','));
-        //   this.logger.debug('Toolbar createImageFromBlob', photo)
-        //   return photo;
-        // }, false);
+	//   if (index > -1) {
+	//     const image = this._cachedImages[index];
+	//     return of(URL.createObjectURL(image.blob));
+	//   }
 
-        // reader.readAsDataURL(res);
-      }
-    })
-  }
+	//   return this.http.get(url, { responseType: 'blob' }).pipe(
+	//     tap(blob => this.checkAndCacheImage(url, blob))
+	//   );
 
-  // getImage(url: string) {
+	// }
 
-  //   const index = this._cachedImages.findIndex(image => image.url === url);
-    
-  //   if (index > -1) {
-  //     const image = this._cachedImages[index];
-  //     return of(URL.createObjectURL(image.blob));
-  //   }
-    
-  //   return this.http.get(url, { responseType: 'blob' }).pipe(
-  //     tap(blob => this.checkAndCacheImage(url, blob))
-  //   );
+	// checkAndCacheImage(url: string, blob: Blob) {
+	//   if (this._cacheUrls.indexOf(url) > -1) {
+	//     this._cachedImages.push({url, blob});
+	//   }
+	// }
 
-  // }
+	// set cacheUrls(urls: string[]) {
+	//   this._cacheUrls = [...urls];
+	// }
 
-  // checkAndCacheImage(url: string, blob: Blob) {
-  //   if (this._cacheUrls.indexOf(url) > -1) {
-  //     this._cachedImages.push({url, blob});
-  //   }
-  // }
+	// get cacheUrls(): string[] {
+	//   return this._cacheUrls;
+	// }
 
-  // set cacheUrls(urls: string[]) {
-  //   this._cacheUrls = [...urls];
-  // }
-
-  // get cacheUrls(): string[] {
-  //   return this._cacheUrls;
-  // }
-
-  // set cachedImages(image: CachedImage) {
-  //   this._cachedImages.push(image);
-  // }
-
+	// set cachedImages(image: CachedImage) {
+	//   this._cachedImages.push(image);
+	// }
 }

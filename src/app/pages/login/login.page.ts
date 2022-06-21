@@ -4,7 +4,7 @@ import { MenuController } from '@ionic/angular';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { Location } from '@angular/common';
 import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
 @Component({
@@ -25,29 +25,24 @@ export class LoginPage implements OnInit {
 
 	globals: GlobalsService;
 	public onlineOffline: boolean = navigator.onLine;
-	
+
 	constructor(
 		private auth: AuthService,
 		private menu: MenuController,
 		public formBuilder: FormBuilder,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		public globalService: GlobalsService,
 		public popupHelper: PopupHelper,
-		private location: Location,
-		
+		private location: Location
 	) {}
 
 	ngOnInit() {
 		this.globals = this.globalService;
-		
+
 		this.loginForm = this.formBuilder.group({
 			idPassport: [
 				this.credentials.idPassport,
-				Validators.compose([
-					Validators.maxLength(13), 
-					Validators.minLength(6), 
-					Validators.required,
-				]),
+				Validators.compose([Validators.maxLength(13), Validators.minLength(6), Validators.required]),
 			],
 			password: [
 				this.credentials.password,

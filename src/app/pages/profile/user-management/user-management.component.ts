@@ -1,4 +1,4 @@
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { ProfileService } from './../../../../services/profile.service';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 
@@ -12,7 +12,7 @@ export class UserManagementComponent implements OnInit {
 
 	searchText = '';
 
-	constructor(public profileService: ProfileService, private logger: NGXLogger) {}
+	constructor(public profileService: ProfileService, private logger: LoggerService) {}
 
 	ngOnInit() {}
 

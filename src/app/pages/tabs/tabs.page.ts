@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
 import { PopoverController } from '@ionic/angular';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 import { GlobalsService } from '../../../services/globals.service';
 
@@ -20,7 +20,7 @@ export class TabsPage implements OnInit {
 
 	constructor(
 		private globService: GlobalsService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popoverController: PopoverController
 	) {
 		this.globals = this.globService;

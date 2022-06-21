@@ -1,4 +1,4 @@
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthGuard } from '@guards/auth.guard';
 import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
@@ -36,7 +36,7 @@ export class ButtonRowComponent implements OnInit {
 		public authGuard: AuthGuard,
 		private router: Router,
 		private popoverController: PopoverController,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private route: ActivatedRoute
 	) {}
 

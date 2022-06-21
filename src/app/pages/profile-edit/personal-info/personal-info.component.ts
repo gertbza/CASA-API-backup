@@ -10,7 +10,7 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { CompileShallowModuleMetadata } from '@angular/compiler';
 import { Router } from '@angular/router';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { StorageService } from 'app/core/services/storage.service';
 
 @Component({
@@ -92,7 +92,7 @@ export class PersonalInfoComponent implements OnInit, AfterViewInit {
 		private router: Router,
 		private formBuilder: FormBuilder,
 		private _api: ApiGatewayService,
-		private logger: NGXLogger
+		private logger: LoggerService
 	) {
 		this.personalInformationForm = this.formBuilder.group({
 			title: ['', Validators.required],

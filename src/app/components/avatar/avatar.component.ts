@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-avatar',
@@ -40,16 +40,11 @@ export class AvatarComponent implements OnInit {
 	constructor(
 		private globalsService: GlobalsService,
 		private apiGatewayService: ApiGatewayService,
-		private logger: NGXLogger
+		private logger: LoggerService
 	) {}
 
 	async ngOnInit() {
-		this.logger.debug(
-			'avatar.component onInit',
-			this.userId,
-			this.firstName,
-			this.lastName
-		);
+		this.logger.debug('avatar.component onInit', this.userId, this.firstName, this.lastName);
 
 		this.setInitials();
 		this.dataReady = true;
@@ -59,19 +54,13 @@ export class AvatarComponent implements OnInit {
 
 	setInitials() {
 		if (this.firstName || this.lastName) {
-			this.initials =
-				this.firstName.slice(0, 1).toUpperCase() +
-				this.lastName.slice(0, 1).toUpperCase();
+			this.initials = this.firstName.slice(0, 1).toUpperCase() + this.lastName.slice(0, 1).toUpperCase();
 		} else {
 			this.initials = 'NN';
 		}
 		this.backgroundColor = this.assignBackgroundColour(this.initials);
 
-		this.logger.debug(
-			'avatar.component setInitials',
-			this.initials,
-			this.backgroundColor
-		);
+		this.logger.debug('avatar.component setInitials', this.initials, this.backgroundColor);
 	}
 
 	assignBackgroundColour(input: string) {
@@ -87,14 +76,9 @@ export class AvatarComponent implements OnInit {
 	}
 
 	async getImage() {
-		if (
-			this.globalsService.configData.settings.downloadProfilePics &&
-			this.userId > 0
-		) {
+		if (this.globalsService.configData.settings.downloadProfilePics && this.userId > 0) {
 			try {
-				let result: any = await this.apiGatewayService.getProfilePic(
-					this.userId
-				);
+				let result: any = await this.apiGatewayService.getProfilePic(this.userId);
 				// if (result instanceof Blob) {
 				this.createImageFromBlob(result);
 				// }
@@ -113,9 +97,7 @@ export class AvatarComponent implements OnInit {
 				() => {
 					this.photoUrl =
 						'data:image/jpg;base64' +
-						reader.result
-							.toString()
-							.substring(reader.result.toString().indexOf(','));
+						reader.result.toString().substring(reader.result.toString().indexOf(','));
 				},
 				false
 			);

@@ -1,6 +1,6 @@
 import { DecodeHtmlStringPipe } from 'app/pipes/decode-html-string.pipe';
 import { PopupHelper } from '@utils/popup-helper';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -67,7 +67,7 @@ export class PaymentService {
 
 	constructor(
 		private httpClient: HttpClient,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private decodeHtmlStringPipe: DecodeHtmlStringPipe
 	) {}

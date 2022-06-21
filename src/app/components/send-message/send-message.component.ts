@@ -3,7 +3,7 @@ import { RestService } from '@services/rest.service';
 import { GlobalsService } from '@services/globals.service';
 import { NewMessageObj } from '@models/newMessageObj.model';
 import { formatDate } from '@angular/common';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { PopoverController } from '@ionic/angular';
 
@@ -29,7 +29,7 @@ export class SendMessageComponent implements OnInit {
 		private api: RestService,
 		private popup: PopupHelper,
 		private globService: GlobalsService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		public popoverController: PopoverController
 	) {
 		// this.users = this.api;

@@ -1,4 +1,4 @@
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, AfterViewInit, Renderer2, ElementRef } from '@angular/core';
 import { ModalController, PopoverController, MenuController } from '@ionic/angular';
@@ -34,7 +34,7 @@ export class CanvasPopoverComponent implements OnInit, AfterViewInit {
 
 	constructor(
 		private plt: Platform,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private modalController: ModalController,
 		private popoverController: PopoverController,
 		private _location: Location,

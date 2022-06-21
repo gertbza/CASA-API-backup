@@ -1,17 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
-import { error } from 'console';
-import { STATUS_CODES } from 'http';
-import { NGXLogger } from 'ngx-logger';
-import { catchError, lastValueFrom, Observable, map } from 'rxjs';
-import { $ } from 'protractor';
+import { LoggerService } from '@services/logger.service';
+import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
-
 
 export interface BasicInfoType {
 	id: number;
-	userId: number,
+	userId: number;
 	eventName: string;
 	eventDescriptionHtml: string;
 	startDate: string;
@@ -23,7 +19,7 @@ export interface BasicInfoType {
 	rsvpDate: string;
 	maxAttendees: number;
 	costForMember: number;
-	costForNonMember:number;
+	costForNonMember: number;
 	costForStudents: number;
 	costForWebinar: number;
 }
@@ -73,26 +69,28 @@ export interface eventInfo {
 		html_colour: string;
 	};
 	currentUserRegistered: boolean;
-	eventQuestions: [{
-		id: number;
-		eventId: number;
-		question: string;
-		answer1: string;
-		answer2: string;
-		answer3: string;
-		answer4: string;
-		answer5: string;
-		correct: number;
-		createdAt: Date;
-		updatedAt: Date;
-	}];
+	eventQuestions: [
+		{
+			id: number;
+			eventId: number;
+			question: string;
+			answer1: string;
+			answer2: string;
+			answer3: string;
+			answer4: string;
+			answer5: string;
+			correct: number;
+			createdAt: Date;
+			updatedAt: Date;
+		}
+	];
 }
 
 export interface eventCPD {
-		id: number,
-		cpdRefNo: string,
-		cpdPoints: number
-	}
+	id: number;
+	cpdRefNo: string;
+	cpdPoints: number;
+}
 export interface eventQuestions {
 	id: number;
 	eventId: number;
@@ -103,8 +101,8 @@ export interface eventQuestions {
 	answer3: string;
 	answer4: string;
 	answer5: string;
-}[];
-
+}
+[];
 
 export type eventPeriodOptions = 'past' | 'present';
 
@@ -131,41 +129,37 @@ export class EventService {
 	eventAnswers: string[];
 	errorCode: any;
 	constructor(
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService
 	) {}
 
-
-	async getEventDetails(eventId: number){
-		try{
+	async getEventDetails(eventId: number) {
+		try {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}`;
 			//test;
 			let info = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
-			this.eventDetails = info.events
+			this.eventDetails = info.events;
 
-			this.eventQuestions = this.eventDetails.eventQuestions.map(question => question.question);
-			for(let i = 1; i < 6; i++){
-				this.eventAnswers = this.eventDetails.eventQuestions.map(answer => answer.answer1);
+			this.eventQuestions = this.eventDetails.eventQuestions.map((question) => question.question);
+			for (let i = 1; i < 6; i++) {
+				this.eventAnswers = this.eventDetails.eventQuestions.map((answer) => answer.answer1);
 			}
 			return this.eventDetails;
-
-		}catch (error) {
+		} catch (error) {
 			this.logger.error('event service - getEventDetails - error', error);
 			this.popupHelper.showToast('Failed to get event details', 'danger');
 			throw error;
 		}
 	}
 
-	async postBasicInfo(basicInfoData: BasicInfoType){
-		try
-		{
+	async postBasicInfo(basicInfoData: BasicInfoType) {
+		try {
 			let url = this.globalsService.baseUrl + `/dyn/events-basic-info`;
-			let info  = this.httpClient.post<{ info: BasicInfoType; }>(url, basicInfoData)
-			.subscribe(data => {
-				data.info == basicInfoData},
-				);
+			let info = this.httpClient.post<{ info: BasicInfoType }>(url, basicInfoData).subscribe((data) => {
+				data.info == basicInfoData;
+			});
 
 			if (info) {
 				this.popupHelper.showToast('Information Successfully Saved ', 'success');
@@ -174,21 +168,19 @@ export class EventService {
 				this.popupHelper.showToast('failed to Save Information', 'danger');
 				return false;
 			}
-		}
-		catch (error) {
+		} catch (error) {
 			this.logger.error('event service - postBasicInfo - error', error);
 			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
 			throw error;
 		}
 	}
-	async postCPD(cpdFormData){
-
+	async postCPD(cpdFormData) {
 		let eventcpd: eventCPD = {
 			id: this.eventDetails.id,
 			cpdRefNo: cpdFormData.event_number,
-			cpdPoints: cpdFormData.cpd_points
+			cpdPoints: cpdFormData.cpd_points,
 		};
-		this.logger.log('cpd info to post', eventcpd)
+		this.logger.log('cpd info to post', eventcpd);
 
 		let eventQuestions: eventQuestions = {
 			id: this.eventDetails.eventQuestions[0].id,
@@ -200,24 +192,20 @@ export class EventService {
 			answer4: cpdFormData.questions[0].answer4,
 			answer5: cpdFormData.questions[0].answer5,
 			correct: cpdFormData.questions[0].correct,
-			
-		}
-		this.logger.log('questions to post', eventQuestions)
-		
-		try
-		{
+		};
+		this.logger.log('questions to post', eventQuestions);
+
+		try {
 			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
-			let cpdinfo  = this.httpClient.post<{ cpdinfo: eventCPD; }>(url, eventcpd)
-			.subscribe(data => {
-				data.cpdinfo == eventcpd},
-				
-			);
+			let cpdinfo = this.httpClient.post<{ cpdinfo: eventCPD }>(url, eventcpd).subscribe((data) => {
+				data.cpdinfo == eventcpd;
+			});
 			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question`;
-			let cpdQuestions = this.httpClient.post<{ cpdQuestions: eventQuestions; }>(questionsUrl, eventQuestions)
-			.subscribe(data => {
-				data.cpdQuestions == eventQuestions},
-				
-			);
+			let cpdQuestions = this.httpClient
+				.post<{ cpdQuestions: eventQuestions }>(questionsUrl, eventQuestions)
+				.subscribe((data) => {
+					data.cpdQuestions == eventQuestions;
+				});
 
 			if (cpdinfo || cpdQuestions) {
 				this.popupHelper.showToast('Information Successfully Saved ', 'success');
@@ -226,15 +214,12 @@ export class EventService {
 				this.popupHelper.showToast('failed to Save Information', 'danger');
 				return false;
 			}
-		}
-		catch (error) {
+		} catch (error) {
 			this.logger.error('event service - postCPD - error', error);
 			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
 			throw error;
 		}
 	}
-
-
 
 	async getEventList(page: number, rows: number, events: eventPeriodOptions, search: string = null) {
 		let url = this.globalsService.baseUrl + `/dyn/events?page=${page}&rows=${rows}`;
@@ -248,7 +233,7 @@ export class EventService {
 		this.logger.info('event service - getEventList -request URL', url);
 		try {
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
-			
+
 			for (const item of events) {
 				// this.logger.log('checking bools' + item.currentUserRegistered)
 				// this is needed so apple devices don't throw an error for changing the date format
@@ -295,42 +280,44 @@ export class EventService {
 		}
 	}
 
-	async rsvpUser(eventId: string, userId: number){
-		try{
+	async rsvpUser(eventId: string, userId: number) {
+		try {
 			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}`;
 			//do http fetch
 			let data = {
 				eventId: eventId,
-				userId: userId}
-			let header =  {headers: {					//just incase
-				'Content-Type': 'application/json',
-				'x-access-token': this.globalsService.configData.tokenKey,
-				 }
-			}
-			
-			let response = await this.httpClient.post<any>(url, data)
-			.subscribe({ 
-				next: data =>{
+				userId: userId,
+			};
+			let header = {
+				headers: {
+					//just incase
+					'Content-Type': 'application/json',
+					'x-access-token': this.globalsService.configData.tokenKey,
+				},
+			};
+
+			let response = await this.httpClient.post<any>(url, data).subscribe({
+				next: (data) => {
 					this.logger.log(data.status);
 					this.popupHelper.showToast('You have been registered for the event successfully', 'success');
 					return true;
 				},
-				error: error =>{
-					if(error.status === 400){
-						this.popupHelper.showToast(error.error.errors , 'danger');
+				error: (error) => {
+					if (error.status === 400) {
+						this.popupHelper.showToast(error.error.errors, 'danger');
 						throw error.message;
-					
-					}
-					else{
-						this.popupHelper.showToast('You could not be registered. Please make sure you are online and try again.', 'danger');
+					} else {
+						this.popupHelper.showToast(
+							'You could not be registered. Please make sure you are online and try again.',
+							'danger'
+						);
 						throw error.message;
 					}
-				}
+				},
 			});
 			return true;
-		}
-		catch (error) {
-			this.logger.log('The user registration failed' + error)
+		} catch (error) {
+			this.logger.log('The user registration failed' + error);
 			return false;
 		}
 	}

@@ -5,7 +5,7 @@ import { MenuController, PopoverController } from '@ionic/angular';
 import { AuthService } from '@services/auth.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { ValidatorsService } from 'app/core/services/validators.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-reset-password',
@@ -21,7 +21,7 @@ export class ResetPasswordPage implements OnInit {
 	constructor(
 		private menu: MenuController,
 		public formBuilder: FormBuilder,
-		public logger: NGXLogger,
+		public logger: LoggerService,
 		public popoverController: PopoverController,
 		public authService: AuthService,
 		public popup: PopupHelper,

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { GlobalsService } from '@services/globals.service';
-import { NGXLogger } from 'ngx-logger';
+import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { formatDate } from '@angular/common';
 
@@ -26,7 +26,7 @@ export class HelpdeskService {
 	constructor(
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService,
-		private logger: NGXLogger,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper
 	) {}
 
