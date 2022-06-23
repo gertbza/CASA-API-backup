@@ -78,7 +78,6 @@ export class EventsPage implements OnInit {
 	}
 	
 	ionViewWillEnter() {
-		this.logger.log("Meeting ID test", this.eventService.eventDetails)
 		this.doRefresh(null);
 	}
 
@@ -98,7 +97,7 @@ export class EventsPage implements OnInit {
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
 
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
-		this.logger.log("Meeting ID test", this.eventService.eventDetails)
+		
 		if (ev) ev.target.complete();
 	}
 

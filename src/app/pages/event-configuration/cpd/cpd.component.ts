@@ -64,6 +64,14 @@ export class CpdComponent implements OnInit {
 		return this.questions.controls[index].get('answers') as FormArray;
 	}
 
+	setValue() {
+		this.CPDform.setValue({
+			event_name:this.eventService.eventDetails.eventName,
+			event_number:this.eventService.eventDetails.cpdRefNo,
+			cpd_points:this.eventService.eventDetails.cpdPoints,
+			questions: this.eventService.eventDetails.eventQuestions[0].question,
+		});
+	  }
 	addQuestion() {
 		this.questions.push(
 			this.formBuilder.group({
@@ -71,6 +79,7 @@ export class CpdComponent implements OnInit {
 				answers: this.formBuilder.array([]),
 			})
 		);
+		//this.CPDform.controls.questions[0].question.value = this.eventService.eventDetails.eventQuestions[0].question
 	}
 
 	addAnswer(index) {
@@ -81,14 +90,6 @@ export class CpdComponent implements OnInit {
 			})
 		);
 	}
-	setValue() {
-		this.CPDform.setValue({
-			event_name:this.eventService.eventDetails.eventName,
-			event_number:this.eventService.eventDetails.cpdRefNo,
-			cpd_points:this.eventService.eventDetails.cpdPoints,
-			questions: this.eventService.eventDetails.eventQuestions.map(question => question.question),
-		});
-	  }
 
 	deleteQuestion(index: number) {
 		this.questions.removeAt(index);
@@ -100,6 +101,8 @@ export class CpdComponent implements OnInit {
 	ngOnInit() {
 		// create questions array
 		for (let i = 0; i < 5; i++) {
+			//this.CPDform.controls.questions[i].question == 'test'
+			//this.questions[i].push(this.eventService.eventDetails.eventQuestions.map(question => question.question))
 			this.addQuestion();
 			for (let j = 0; j < 5; j++) {
 				this.addAnswer(i);
@@ -117,15 +120,8 @@ export class CpdComponent implements OnInit {
 
 	async onPageLoad() {
 		
-		this.logger.log('cpd test eventQuestions', this.eventService.eventDetails.eventQuestions.map(question => question.question));
-		// this.CPDform.controls.event_name.patchValue(this.eventService.eventDetails.eventName);
-		// this.CPDform.controls.event_number.patchValue(this.eventService.eventDetails.cpdRefNo);
-		// this.CPDform.controls.cpd_points.patchValue(this.eventService.eventDetails.cpdPoints);
-		// this.questions.push(this.eventService.eventQuestions);
-		// this.CPDform.controls.answers.patchValue(this.eventService.eventAnswers);
-		// this.logger.log('cpd test All data', this.eventService.eventDetails);
-		this.logger.log('event Questions', this.eventService.eventQuestions);
-		// this.logger.log('event Answers 1', this.eventService.eventAnswers);
+		this.logger.log('Question', this.eventService.eventDetails.eventQuestions.map(question => question.question));
+
 		this.setValue();
 		// get file List
 		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
@@ -248,6 +244,9 @@ export class CpdComponent implements OnInit {
 
 	saveInfo() {
 		this.logger.log('NO ORDERS YET OF WHAT NEEDS TO BE SAVE');
+		this.logger.log('cpd form to post',this.CPDform.value);
+
+		this.eventService.postCPD(this.CPDform.value)
 		//!Take note that info entered in is not emitted to basicInfo Form; maybe form should be created in event-configuration.ts and be sent as input data as well as retrieved as output
 	}
 

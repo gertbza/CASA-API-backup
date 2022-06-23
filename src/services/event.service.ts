@@ -157,6 +157,34 @@ export class EventService {
 		}
 	}
 
+	async postCPD(cpdFormData: any){
+		try
+		{
+			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
+			let info  = this.httpClient.post<{ info: eventInfo; }>(url, cpdFormData)
+			.subscribe(data => {
+				data.info.cpdRefNo == cpdFormData.event_number,
+				data.info.cpdPoints == cpdFormData.cpd_points
+			},
+				);
+
+			if (info) {
+				this.popupHelper.showToast('Information Successfully Saved ', 'success');
+				return true;
+			} else {
+				this.popupHelper.showToast('failed to Save Information', 'danger');
+				return false;
+			}
+		}
+		catch (error) {
+			this.logger.error('event service - postCPD - error', error);
+			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+			throw error;
+		}
+	}
+
+
+
 	async getEventList(page: number, rows: number, events: eventPeriodOptions, search: string = null) {
 		let url = this.globalsService.baseUrl + `/dyn/events?page=${page}&rows=${rows}`;
 		if (events) {
