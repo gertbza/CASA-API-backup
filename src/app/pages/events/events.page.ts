@@ -8,6 +8,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import jsPDF from 'jspdf';
+import { PopoverController } from '@ionic/angular';
+import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 
 @Component({
 	selector: 'app-events',
@@ -48,11 +50,10 @@ export class EventsPage implements OnInit {
 			excludedStatues: [],
 		},
 		{
-			id: 'AttendanceDownload',
+			id: 'materialDownload',
 			icon: 'download-outline',
 			name: 'Material <br />Download',
 			authIndex: '',
-			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
 
@@ -80,7 +81,8 @@ export class EventsPage implements OnInit {
 		public logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
-		private eventService: EventService
+		private eventService: EventService,
+		private popoverController: PopoverController
 	) {}
 
 	ngOnInit() {}
@@ -123,6 +125,8 @@ export class EventsPage implements OnInit {
 				format: 'a4', //measurements/limits for entire grid
 				putOnlyUsedFonts: true,
 			}); //page is measured in mm: 210*297
+		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
+			this.openMaterialDownloadPopover(stateData.id);
 		} else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
@@ -190,5 +194,22 @@ export class EventsPage implements OnInit {
 		}
 
 		ev.target.complete();
+	}
+
+	async openMaterialDownloadPopover(eventId) {
+		const popover = await this.popoverController.create({
+			component: UploadsComponent,
+			cssClass: 'popover-width-large-with-transform',
+			backdropDismiss: true,
+			translucent: true,
+			animated: false,
+			componentProps: {
+				popoverMode: true,
+				eventId: eventId,
+			},
+		});
+		await popover.present().then((data) => {});
+
+		await popover.onDidDismiss().then((data) => {});
 	}
 }
