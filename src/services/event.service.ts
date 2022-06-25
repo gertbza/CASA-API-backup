@@ -40,47 +40,66 @@ export interface eventType {
 	};
 }
 
-export interface eventInfo{
-			id: number;
-			eventName: string;
-			eventDescriptionHtml: string;
-			startDate: string;
-			endDate: string;
-			meetingLink: string;
-			meetingIdSignIn: string;
-			meetingIdSignOut: string;
-			venueAddress: string;
-			rsvpDate: string;
-			maxAttendees: number;
-			costForMember: number;
-			costForNonMember:number;
-			costForStudents: number;
-			costForWebinar: number;
-			cpdRefNo: string
-			cpdPoints: number;
-			createdAt: string;
-			updatedAt: string;
-			userId: number;
-			eventStatusId: number;
-			parentEventId: null;
-			event_status: {
-				id: number;
-				status: string;
-				html_colour: string;
-			};
-			eventQuestions:[
-				{
-					[x: string]: any;
-					question:string;
-					answer1: string;
-					answer2: string;
-					answer3: string;
-					answer4: string;
-					answer5: string;
-					correct: number;
-				}
-			]
+export interface eventInfo {
+	id: number;
+	eventName: string;
+	eventDescriptionHtml: string;
+	startDate: string;
+	endDate: string;
+	meetingLink: string;
+	meetingIdSignIn: string;
+	meetingIdSignOut: string;
+	venueAddress: string;
+	rsvpDate: string;
+	maxAttendees: number;
+	costForMember: number;
+	costForNonMember: number;
+	costForStudents: number;
+	costForWebinar: number;
+	cpdRefNo: string;
+	cpdPoints: number;
+	createdAt: string;
+	updatedAt: string;
+	userId: number;
+	eventStatusId: number;
+	parentEventId: null;
+	event_status: {
+		id: number;
+		status: string;
+		html_colour: string;
+	};
+	eventQuestions: [{
+		id: number;
+		eventId: number;
+		question: string;
+		answer1: string;
+		answer2: string;
+		answer3: string;
+		answer4: string;
+		answer5: string;
+		correct: number;
+		createdAt: Date;
+		updatedAt: Date;
+	}];
 }
+
+export interface eventCPD {
+		id: number,
+		cpdRefNo: string,
+		cpdPoints: number
+	}
+export interface eventQuestions {
+	id: number;
+	eventId: number;
+	question: string;
+	correct: number;
+	answer1: string;
+	answer2: string;
+	answer3: string;
+	answer4: string;
+	answer5: string;
+}[];
+
 
 export type eventPeriodOptions = 'past' | 'present';
 
@@ -156,19 +175,45 @@ export class EventService {
 			throw error;
 		}
 	}
+	async postCPD(cpdFormData){
 
-	async postCPD(cpdFormData: any){
+		let eventcpd: eventCPD = {
+			id: this.eventDetails.id,
+			cpdRefNo: cpdFormData.event_number,
+			cpdPoints: cpdFormData.cpd_points
+		};
+		this.logger.log('cpd info to post', eventcpd)
+
+		let eventQuestions: eventQuestions = {
+			id: this.eventDetails.eventQuestions[0].id,
+			eventId: this.eventDetails.id,
+			question: cpdFormData.questions[0].question,
+			answer1: cpdFormData.questions[0].answer1,
+			answer2: cpdFormData.questions[0].answer2,
+			answer3: cpdFormData.questions[0].answer3,
+			answer4: cpdFormData.questions[0].answer4,
+			answer5: cpdFormData.questions[0].answer5,
+			correct: cpdFormData.questions[0].correct,
+			
+		}
+		this.logger.log('questions to post', eventQuestions)
+		
 		try
 		{
 			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
-			let info  = this.httpClient.post<{ info: eventInfo; }>(url, cpdFormData)
+			let cpdinfo  = this.httpClient.post<{ cpdinfo: eventCPD; }>(url, eventcpd)
 			.subscribe(data => {
-				data.info.cpdRefNo == cpdFormData.event_number,
-				data.info.cpdPoints == cpdFormData.cpd_points
-			},
-				);
+				data.cpdinfo == eventcpd},
+				
+			);
+			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question`;
+			let cpdQuestions = this.httpClient.post<{ cpdQuestions: eventQuestions; }>(questionsUrl, eventQuestions)
+			.subscribe(data => {
+				data.cpdQuestions == eventQuestions},
+				
+			);
 
-			if (info) {
+			if (cpdinfo || cpdQuestions) {
 				this.popupHelper.showToast('Information Successfully Saved ', 'success');
 				return true;
 			} else {
