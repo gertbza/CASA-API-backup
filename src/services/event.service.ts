@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
+import { $ } from 'protractor';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
 
@@ -158,6 +159,28 @@ export class EventService {
 			return results;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get warehouse list', 'danger');
+		}
+	}
+
+	async rsvpUser(eventId: string, userId: number){
+		try{
+			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}`;
+			//do http fetch
+			let response: any = await this.httpClient.post(url, null);
+			
+			if(response.status === 200){
+				this.logger.log('The user was registered for the event successfully')
+				this.popupHelper.showToast('You have been registered for the event successfully', 'success');
+				return true;
+			}
+			else{
+				this.logger.log('The user was not registered for the event successfully');
+				this.popupHelper.showToast('You have not been registered for the event successfully', 'danger');
+				return false;
+            }
+		}
+		catch (error) {
+			this.popupHelper.showToast('Failed to get register', 'danger');
 		}
 	}
 }

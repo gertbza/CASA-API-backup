@@ -93,10 +93,7 @@
 									[buttonArray]="buttonArray"
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
-									(iconClick)="buttonRowClick($event,{
-									receivingDetails:event,
-									loadPage: true
-							})"
+									(iconClick)="buttonRowClick($event,event)"
 								></app-button-row>
 							</ion-grid>
 						</ion-item>
