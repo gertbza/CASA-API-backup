@@ -211,7 +211,6 @@ export class CpdComponent implements OnInit {
 			putOnlyUsedFonts: true,
 		}); //page is measured in mm: 210*297
 
-		var xOffset = (doc.internal.pageSize.width / 2); 
 		doc.setProperties({ title: 'Sample Event' });
 
 		doc.setLineWidth(0.25);
