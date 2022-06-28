@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
+import { error } from 'console';
+import { STATUS_CODES } from 'http';
 import { NGXLogger } from 'ngx-logger';
-import { catchError, lastValueFrom, Observable } from 'rxjs';
+import { catchError, lastValueFrom, Observable, map } from 'rxjs';
 import { $ } from 'protractor';
 import { GlobalsService } from './globals.service';
 
@@ -125,6 +127,7 @@ export class EventService {
 	postBasicInfoResults: BasicInfoType;
 	eventQuestions: any;
 	eventAnswers: string[];
+	errorCode: any;
 	constructor(
 		private logger: NGXLogger,
 		private popupHelper: PopupHelper,
@@ -293,21 +296,34 @@ export class EventService {
 		try{
 			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}`;
 			//do http fetch
-			let response: any = await this.httpClient.post(url, null);
-			
-			if(response.status === 200){
-				this.logger.log('The user was registered for the event successfully')
-				this.popupHelper.showToast('You have been registered for the event successfully', 'success');
-				return true;
+			let data = {
+				eventId: eventId,
+				userId: userId}
+			let header =  {headers: {					//just incase
+				'Content-Type': 'application/json',
+				'x-access-token': this.globalsService.configData.tokenKey,
+				 }
 			}
-			else{
-				this.logger.log('The user was not registered for the event successfully');
-				this.popupHelper.showToast('You have not been registered for the event successfully', 'danger');
-				return false;
-            }
+			
+			let response = await this.httpClient.post<any>(url, data)
+			.subscribe({ 
+				next: data =>{
+					this.logger.log(data.status);
+						this.popupHelper.showToast('You have been registered for the event successfully', 'success');
+				},
+				error: error =>{
+					this.popupHelper.showToast('You have not been registered for the event successfully' + error.status, 'danger');
+					this.logger.log('error code or messages: '+ error.message) //have to cater for checking if the user is already there
+					this.errorCode = error.status;
+					throw error.message;
+				}
+			});
+			return true;
+
 		}
 		catch (error) {
-			this.popupHelper.showToast('Failed to get register', 'danger');
+			this.logger.log('The user registration failed' + error)
+			return false;
 		}
 	}
 }
