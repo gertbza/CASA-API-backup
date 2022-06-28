@@ -8,6 +8,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NGXLogger } from 'ngx-logger';
 import { PopupHelper } from '@utils/popup-helper';
 import jsPDF from 'jspdf';
+import { ProfileService } from '@services/profile.service';
+import { PictureSketchHelper } from '@utils/picture-sketch-helper';
+import { CertificateService } from '@services/certificate.service';
 
 @Component({
 	selector: 'app-events',
@@ -71,7 +74,10 @@ export class EventsPage implements OnInit {
 		public logger: NGXLogger,
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
-		private eventService: EventService
+		private eventService: EventService,
+		private profileService: ProfileService,
+		private pictureSketchHelper: PictureSketchHelper,
+		private certificateService: CertificateService
 	) {}
 
 	ngOnInit() {
@@ -101,19 +107,15 @@ export class EventsPage implements OnInit {
 		if (ev) ev.target.complete();
 	}
 
-	buttonRowClick(ev, stateData) {
+	async buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
 		} 
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
-			const doc = new jsPDF({
-				orientation: 'p', //portrait
-				unit: 'mm', //units for grid on pdf
-				format: 'a4', //measurements/limits for entire grid
-				putOnlyUsedFonts: true,
-			}); //page is measured in mm: 210*297
+
+			this.certificateService.generateCertificate(true)
 	
 		} 
 		else if (ev.clickedButtonData.routerLink) {
