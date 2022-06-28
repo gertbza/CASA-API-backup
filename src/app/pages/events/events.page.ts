@@ -13,6 +13,8 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { CertificateService } from '@services/certificate.service';
 import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
+import { GlobalsService } from '@services/globals.service';
+import { PopoverRsvpComponent } from '@components/popoverrsvp/popoverrsvp.component';
 
 @Component({
 	selector: 'app-events',
@@ -23,6 +25,7 @@ export class EventsPage implements OnInit {
 	public searchTextPAST: any = '';
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
+	public popOver: PopoverController;
 
 	meetingId = '';
 
@@ -79,7 +82,8 @@ export class EventsPage implements OnInit {
 		private profileService: ProfileService,
 		private pictureSketchHelper: PictureSketchHelper,
 		private certificateService: CertificateService,
-		private popoverController: PopoverController
+		private popoverController: PopoverController,
+		private globalsService: GlobalsService
 	) {}
 
 	ngOnInit() {
@@ -120,6 +124,15 @@ export class EventsPage implements OnInit {
 			this.certificateService.generateCertificate(true)
 	
 		} 
+		else if(ev.clickedButtonData.id == 'RSVP'){
+			this.logger.log('user clicked the rsvp button');
+			//call the rsvp function
+			//TODO: where do I get the eventID?
+			//TODO: do a pop over to confirm the user clicked
+			this.rsvpClicked();
+			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId)
+			// this.rsvpUser( stateData.id, this.globalsService.configData.userId);
+		}
 		else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
@@ -127,6 +140,7 @@ export class EventsPage implements OnInit {
 		}
 	}
 
+	
 	eventClick(ev) {
 		this.logger.log('MARK EVENT', ev);
 		this.logger.log('MARK EVENT', ev.target);
@@ -204,5 +218,20 @@ export class EventsPage implements OnInit {
 		await popover.present().then((data) => {});
 
 		await popover.onDidDismiss().then((data) => {});
+	}
+	
+	async rsvpUser(eventId: string, userId: number){
+		//call the rsvpUser from event service
+		let registered = await this.eventService.rsvpUser(eventId, userId);
+		return registered;
+    }
+
+	async rsvpClicked() {
+		this.logger.log('Attempt pop up')
+		const pop = await this.popOver.create({
+			component: PopoverRsvpComponent,
+			event
+		}) 
+		return await pop.present();
 	}
 }
