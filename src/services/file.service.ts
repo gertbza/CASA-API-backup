@@ -129,6 +129,10 @@ export class FileService {
 			if (error.error.message === 'Folder does not exist') {
 				return [];
 			}
+
+			if (error.error.message === 'File/Folder does not exist') {
+				return [];
+			}
 			this.popupHelper.showToast('Failed to get file list', 'danger');
 			throw error;
 		}

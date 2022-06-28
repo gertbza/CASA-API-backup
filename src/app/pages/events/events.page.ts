@@ -11,6 +11,8 @@ import jsPDF from 'jspdf';
 import { ProfileService } from '@services/profile.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { CertificateService } from '@services/certificate.service';
+import { PopoverController } from '@ionic/angular';
+import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 
 @Component({
 	selector: 'app-events',
@@ -51,11 +53,10 @@ export class EventsPage implements OnInit {
 			excludedStatues: [],
 		},
 		{
-			id: 'AttendanceDownload',
+			id: 'materialDownload',
 			icon: 'download-outline',
 			name: 'Material <br />Download',
 			authIndex: '',
-			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
 		{
@@ -77,7 +78,8 @@ export class EventsPage implements OnInit {
 		private eventService: EventService,
 		private profileService: ProfileService,
 		private pictureSketchHelper: PictureSketchHelper,
-		private certificateService: CertificateService
+		private certificateService: CertificateService,
+		private popoverController: PopoverController
 	) {}
 
 	ngOnInit() {
@@ -185,5 +187,22 @@ export class EventsPage implements OnInit {
 		}
 
 		ev.target.complete();
+	}
+
+	async openMaterialDownloadPopover(eventId) {
+		const popover = await this.popoverController.create({
+			component: UploadsComponent,
+			cssClass: 'popover-width-large-with-transform',
+			backdropDismiss: true,
+			translucent: true,
+			animated: false,
+			componentProps: {
+				popoverMode: true,
+				eventId: eventId,
+			},
+		});
+		await popover.present().then((data) => {});
+
+		await popover.onDidDismiss().then((data) => {});
 	}
 }

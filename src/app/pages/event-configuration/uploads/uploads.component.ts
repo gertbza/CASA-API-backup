@@ -1,9 +1,11 @@
+import { EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { PopupHelper } from '@utils/popup-helper';
 import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '@angular/core';
 import { FileService, uploadEventType } from '@services/file.service';
 import { saveAs as fileDownloader } from 'file-saver';
+import { PopoverController } from '@ionic/angular';
 
 interface fileType {
 	file?: File;
@@ -25,12 +27,15 @@ export class UploadsComponent implements OnInit {
 	fileList: fileType[] = [];
 	filesLoaded: boolean = false;
 	filetype = 'eventUpload';
-	eventId = 1;
+	eventId = null;
+	popoverMode = false;
 
 	constructor(
 		public fileService: FileService,
 		private popupHelper: PopupHelper,
-		private pictureSketchHelper: PictureSketchHelper
+		private pictureSketchHelper: PictureSketchHelper,
+		private popoverController: PopoverController,
+		private eventService: EventService
 	) {}
 
 	ngOnInit() {}
@@ -39,12 +44,18 @@ export class UploadsComponent implements OnInit {
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.reloadPageData?.currentValue) {
 			// on page load
+			this.popoverMode = false;
+			this.eventId = this.eventService.eventDetails.id;
 			this.onPageLoad();
 		}
 	}
 
-	onPageLoad() {
-		this.reloadFileList();
+	ionViewWillEnter() {
+		this.onPageLoad();
+	}
+
+	async onPageLoad() {
+		await this.reloadFileList();
 		this.filesLoaded = true;
 	}
 
@@ -145,5 +156,9 @@ export class UploadsComponent implements OnInit {
 			// reload file List
 			this.reloadFileList();
 		}
+	}
+
+	closePopover() {
+		this.popoverController.dismiss();
 	}
 }
