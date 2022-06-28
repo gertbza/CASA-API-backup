@@ -1,29 +1,38 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
+import { EventService } from '@services/event.service';
+import { GlobalsService } from '@services/globals.service';
+import { NGXLogger } from 'ngx-logger';
 
 @Component({
 	selector: 'app-popover',
 	templateUrl: './popoverrsvp.component.html',
 	styleUrls: ['./popoverrsvp.component.scss'],
 })
+
 export class PopoverRsvpComponent implements OnInit {
-	@Input() message?: string = null;
-
-	@Input() buttons?: {
-		cancel: boolean;
-		confirm: boolean;
-	};
-
-	//*notes  price should be in product object retreived from API
-	//TODO: Dynamify the maintain cart thingy; add option to increase qty in cart self
-	public totalCartValue: number = 0;
-	constructor(private popCtrl: PopoverController) {}
+	private eventId: string = '';
+	constructor(
+		private popController: PopoverController,
+		private logger: NGXLogger,
+		private eventService: EventService,
+		private globals: GlobalsService
+	) {}
 
 	ngOnInit() {}
 
 	ionViewWillEnter() {}
 
-	closePopover(sendData?) {
-		this.popCtrl.dismiss(sendData);
+	
+	async rsvpUser(){
+		//call the rsvpUser from event service
+		let registered = await this.eventService.rsvpUser(this.eventId, this.globals.configData.userId);
+		this.closePopover();
+		return registered;
+    }
+	
+	closePopover() {
+		this.logger.log(this.eventId);
+		this.popController.dismiss({'message': 'message sent'});
 	}
 }

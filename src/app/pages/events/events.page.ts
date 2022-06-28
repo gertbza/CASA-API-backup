@@ -21,7 +21,7 @@ export class EventsPage implements OnInit {
 	public searchTextPAST: any = '';
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
-	public popOver: PopoverController;
+	// public confirmRsvp: PopoverRsvpComponent;
 
 	meetingId = '';
 
@@ -76,7 +76,9 @@ export class EventsPage implements OnInit {
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
 		private eventService: EventService,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private popOver: PopoverController,
+		// private confirmRsvp: PopoverRsvpComponent
 	) {}
 
 	ngOnInit() {
@@ -127,8 +129,9 @@ export class EventsPage implements OnInit {
 			//call the rsvp function
 			//TODO: where do I get the eventID?
 			//TODO: do a pop over to confirm the user clicked
-			this.rsvpClicked();
+			
 			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId)
+			this.rsvpClicked(stateData.id);
 			// this.rsvpUser( stateData.id, this.globalsService.configData.userId);
 		}
 		else if (ev.clickedButtonData.routerLink) {
@@ -201,18 +204,24 @@ export class EventsPage implements OnInit {
 		ev.target.complete();
 	}
 
-	async rsvpUser(eventId: string, userId: number){
-		//call the rsvpUser from event service
-		let registered = await this.eventService.rsvpUser(eventId, userId);
-		return registered;
-    }
+	// async rsvpUser(eventId: string, userId: number){
+	// 	//call the rsvpUser from event service
+	// 	let registered = await this.eventService.rsvpUser(eventId, userId);
+	// 	return registered;
+    // }
 
-	async rsvpClicked() {
+	async rsvpClicked(eventId: any ) {
 		this.logger.log('Attempt pop up')
 		const pop = await this.popOver.create({
 			component: PopoverRsvpComponent,
-			event
-		}) 
-		return await pop.present();
+			componentProps: {eventId: eventId}
+		});
+		await pop.present();
+		pop.onDidDismiss().then(
+			(data)=>{
+				this.logger.log('Rsvp clicked', data.data)
+
+			}
+		)
 	}
 }
