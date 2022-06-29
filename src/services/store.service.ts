@@ -18,6 +18,17 @@ export interface shopListType {
 	categoryId: number;
 }
 
+export interface productType{
+	id: number | null,
+    productCategoryId: number,
+    name: string,
+    description: string,
+    price: number,
+    stockCount: number,
+    delivery: boolean,
+    collectAtEvent: boolean
+}
+
 export interface cartItemsType extends shopListType {
 	quantity: number;
 }
@@ -39,6 +50,49 @@ export class StoreService {
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService
 	) {}
+
+	//Post request: save item
+	async postItem(product){
+		let url = this.globalsService.baseUrl + `/dyn/product`;
+
+		let deliver: boolean = false;
+		let collect: boolean = false;
+		try {
+			
+			if(product.itemDeliveryOption === 'delivery'){
+				deliver = true
+			}
+			else if(product.itemDeliveryOption === 'collect'){
+				collect = true
+			}
+			let itemData: productType = {
+				id: product.id,
+				productCategoryId: product.itemCategory,
+				description: product.itemDescription,
+				name: product.itemName,
+				price: product.price,
+				stockCount: 100,
+				delivery: deliver,
+				collectAtEvent: collect
+			}
+			
+			this.logger.log('itemData', itemData);
+			let info = this.httpClient.post<{info: productType}>(url, itemData).subscribe();
+				if (info) {
+					this.popupHelper.showToast('Item Successfully Added ', 'success');
+					return true;
+				} else {
+					this.popupHelper.showToast('failed to Add Item', 'danger');
+					return false;
+				}
+			}
+			catch (error) {
+				this.logger.error('event service - PostItem - error', error);
+				this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+				throw error;
+			}
+
+	}
 
 	async getStoreListWithSearch(
 		addNewDataToList: boolean,
