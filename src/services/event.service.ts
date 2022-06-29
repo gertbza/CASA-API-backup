@@ -309,11 +309,12 @@ export class EventService {
 			.subscribe({ 
 				next: data =>{
 					this.logger.log(data.status);
-						this.popupHelper.showToast('You have been registered for the event successfully', 'success');
+					this.popupHelper.showToast('You have been registered for the event successfully', 'success');
+					return true;
 				},
 				error: error =>{
-					this.popupHelper.showToast('You have not been registered for the event successfully' + error.status, 'danger');
-					this.logger.log('error code or messages: '+ error.message) //have to cater for checking if the user is already there
+					this.popupHelper.showToast('You have not been registered for the event successfully ' + error.status, 'danger');
+					this.logger.log('error code or messages: '+ error.message) //TODO:  wait for api to return if registered or not to disable the button
 					this.errorCode = error.status;
 					throw error.message;
 				}
