@@ -44,7 +44,6 @@ export class EventsPage implements OnInit {
 			icon: 'reader-outline',
 			name: 'Register <br />/RSVP',
 			authIndex: '',
-			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
 		{
@@ -67,7 +66,6 @@ export class EventsPage implements OnInit {
 			icon: 'folder-outline',
 			name: 'CPD <br />Certificate',
 			authIndex: '',
-			routerLink: 'app/tabs/messages',
 			excludedStatues: [],
 		},
 	];
@@ -84,13 +82,11 @@ export class EventsPage implements OnInit {
 		private certificateService: CertificateService,
 		private popoverController: PopoverController,
 		private globalsService: GlobalsService,
-		private popOver: PopoverController,
-		// private confirmRsvp: PopoverRsvpComponent
+		private popOver: PopoverController // private confirmRsvp: PopoverRsvpComponent
 	) {}
 
-	ngOnInit() {
-	}
-	
+	ngOnInit() {}
+
 	ionViewWillEnter() {
 		this.doRefresh(null);
 	}
@@ -111,7 +107,7 @@ export class EventsPage implements OnInit {
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
 
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
-		
+
 		if (ev) ev.target.complete();
 	}
 
@@ -119,31 +115,28 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
-		} 
+		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
-
-			this.certificateService.generateCertificate(true)
-	
-		} 
-		else if(ev.clickedButtonData.id == 'RSVP'){
+			this.certificateService.generateCertificate(true);
+		} else if (ev.clickedButtonData.id == 'RSVP') {
 			this.logger.log('user clicked the rsvp button');
 			//call the rsvp function
 			//TODO: where do I get the eventID?
 			//TODO: do a pop over to confirm the user clicked
-			
-			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId)
+
+			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId);
 			this.rsvpClicked(stateData.id);
 			// this.rsvpUser( stateData.id, this.globalsService.configData.userId);
-		}
-		else if (ev.clickedButtonData.routerLink) {
+		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
+			this.openMaterialDownloadPopover(stateData.id);
+		} else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: stateData,
 			});
 		}
 	}
 
-	
 	eventClick(ev) {
 		this.logger.log('MARK EVENT', ev);
 		this.logger.log('MARK EVENT', ev.target);
@@ -222,25 +215,22 @@ export class EventsPage implements OnInit {
 
 		await popover.onDidDismiss().then((data) => {});
 	}
-	
-	async rsvpUser(eventId: string, userId: number){
+
+	async rsvpUser(eventId: string, userId: number) {
 		//call the rsvpUser from event service
 		let registered = await this.eventService.rsvpUser(eventId, userId);
 		return registered;
-    }
+	}
 
-	async rsvpClicked(eventId: any ) {
-		this.logger.log('Attempt pop up')
+	async rsvpClicked(eventId: any) {
+		this.logger.log('Attempt pop up');
 		const pop = await this.popOver.create({
 			component: PopoverRsvpComponent,
-			componentProps: {eventId: eventId}
+			componentProps: { eventId: eventId },
 		});
 		await pop.present();
-		pop.onDidDismiss().then(
-			(data)=>{
-				this.logger.log('Rsvp clicked', data.data)
-
-			}
-		)
+		pop.onDidDismiss().then((data) => {
+			this.logger.log('Rsvp clicked', data.data);
+		});
 	}
 }

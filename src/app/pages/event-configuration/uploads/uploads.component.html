@@ -13,10 +13,21 @@
 		</ion-text>
 	</div>
 
-	<div *ngIf="this.fileList.length === 0 && this.filesLoaded" class="ion-text-center" style="margin-top: 12px">
+	<div
+		*ngIf="this.fileList.length === 0 && this.filesLoaded && !error"
+		class="ion-text-center"
+		style="margin-top: 12px"
+	>
 		<ion-text>
 			<ion-icon style="font-size: 46px" name="document-outline"></ion-icon>
 			<p>No files have been uploaded.</p>
+		</ion-text>
+	</div>
+
+	<div *ngIf="error" class="ion-text-center" style="margin-top: 12px">
+		<ion-text>
+			<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
+			<p>Failed to load files</p>
 		</ion-text>
 	</div>
 

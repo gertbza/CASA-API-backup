@@ -30,6 +30,7 @@
 								class="corner-ribbon"
 								routerLink="/app/tabs/events/event-detail"
 								[state]="{ eventId: event.id }"
+								[queryParams]="{ eventId: event.id }"
 							>
 								<p
 									[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
@@ -39,18 +40,18 @@
 
 							<ion-grid class="listGridWithIcons">
 								<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-								<ion-row routerLink="/app/tabs/events/event-detail" [state]="{ eventId: event.id }">
+								<ion-row
+									routerLink="/app/tabs/event-configuration"
+									[queryParams]="{ eventId: event.id }"
+									[state]="{ eventId: event.id }"
+								>
 									<ion-col style="padding: 0px" size="8">
 										<h3 [innerHTML]="event?.eventName | highlight:searchTextPAST"></h3>
 									</ion-col>
 								</ion-row>
 
 								<!-- Event Date -->
-								<ion-row
-									class="rowWithIcon"
-									routerLink="/app/tabs/events/event-detail"
-									[state]="{ eventId: event.id }"
-								>
+								<ion-row class="rowWithIcon">
 									<ion-col size="1">
 										<ion-icon name="calendar-outline"></ion-icon>
 									</ion-col>
@@ -62,11 +63,7 @@
 								</ion-row>
 
 								<!-- Max Attendance -->
-								<ion-row
-									class="rowWithIcon"
-									routerLink="/app/tabs/events/event-detail"
-									[state]="{ eventId: event.id }"
-								>
+								<ion-row class="rowWithIcon">
 									<ion-col size="1">
 										<ion-icon name="people-outline"></ion-icon>
 									</ion-col>
@@ -92,7 +89,6 @@
 								<app-button-row
 									[buttonArray]="buttonArray"
 									[index]="i"
-									
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
 								></app-button-row>

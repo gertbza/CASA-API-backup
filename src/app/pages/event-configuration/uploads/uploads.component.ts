@@ -29,6 +29,7 @@ export class UploadsComponent implements OnInit {
 	filetype = 'eventUpload';
 	eventId = null;
 	popoverMode = false;
+	error = false;
 
 	constructor(
 		public fileService: FileService,
@@ -55,7 +56,12 @@ export class UploadsComponent implements OnInit {
 	}
 
 	async onPageLoad() {
-		await this.reloadFileList();
+		this.error = false;
+		await this.reloadFileList().catch((error) => {
+			this.filesLoaded = true;
+			this.error = true;
+			throw error;
+		});
 		this.filesLoaded = true;
 	}
 
