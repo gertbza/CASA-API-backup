@@ -10,7 +10,7 @@
 	</div>
 </ion-content> -->
 <ion-list>
-	<ion-item (click)="rsvpUser()">		<!--will call the rsvpUser function-->
+	<ion-item (click)="rsvpUser()" [disabled]="getEvent().currentUserRegistered">		<!--will call the rsvpUser function-->
 		<ion-label>I will attend</ion-label>
 	</ion-item>
 	<ion-item (click)="closePopover()">

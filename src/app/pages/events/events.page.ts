@@ -11,6 +11,7 @@ import jsPDF from 'jspdf';
 import { GlobalsService } from '@services/globals.service';
 import { PopoverController } from '@ionic/angular';
 import { PopoverRsvpComponent } from '@components/popoverrsvp/popoverrsvp.component';
+import { eventNames } from 'process';
 
 @Component({
 	selector: 'app-events',
@@ -78,7 +79,6 @@ export class EventsPage implements OnInit {
 		private eventService: EventService,
 		private globalsService: GlobalsService,
 		private popOver: PopoverController,
-		// private confirmRsvp: PopoverRsvpComponent
 	) {}
 
 	ngOnInit() {
@@ -109,6 +109,7 @@ export class EventsPage implements OnInit {
 		if (ev) ev.target.complete();
 	}
 
+
 	buttonRowClick(ev, stateData) {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
@@ -126,13 +127,9 @@ export class EventsPage implements OnInit {
 		} 
 		else if(ev.clickedButtonData.id == 'RSVP'){
 			this.logger.log('user clicked the rsvp button');
-			//call the rsvp function
-			//TODO: where do I get the eventID?
-			//TODO: do a pop over to confirm the user clicked
-			
+			this.logger.log('is the user registered? ' + stateData.currentUserRegistered)
 			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId)
-			this.rsvpClicked(stateData.id);
-			// this.rsvpUser( stateData.id, this.globalsService.configData.userId);
+			this.rsvpClicked(stateData);
 		}
 		else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
@@ -204,24 +201,35 @@ export class EventsPage implements OnInit {
 		ev.target.complete();
 	}
 
-	// async rsvpUser(eventId: string, userId: number){
-	// 	//call the rsvpUser from event service
-	// 	let registered = await this.eventService.rsvpUser(eventId, userId);
-	// 	return registered;
-    // }
-
-	async rsvpClicked(eventId: any ) {
-		this.logger.log('Attempt pop up')
-		const pop = await this.popOver.create({
-			component: PopoverRsvpComponent,
-			componentProps: {eventId: eventId}
-		});
-		await pop.present();
-		pop.onDidDismiss().then(
-			(data)=>{
-				this.logger.log('Rsvp clicked', data.data)
-
+	async rsvpClicked(event: any ) {
+		if (event.currentUserRegistered == true){
+			this.popupHelper.showToast('You have registered for this event already', 'success')
+		}
+		else{
+			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
+				'Confirm attending event',
+					'Will you attend the meeting?',
+					'Accept',
+					'Decline'
+			)
+			this.logger.log('Attempt pop up' + confirm)
+	
+			if( confirm){
+				let result = await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId)
+				event.currentUserRegistered = result;
 			}
-		)
+		}
+		// await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId)
+		// const pop = await this.popOver.create({
+		// 	component: PopoverRsvpComponent,
+		// 	componentProps: {event: event}
+		// });
+		// await pop.present();
+		// pop.onDidDismiss().then(
+		// 	(data)=>{
+		// 		this.logger.log('Rsvp clicked', data.data)
+
+		// 	}
+		// )
 	}
 }

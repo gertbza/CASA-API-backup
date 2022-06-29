@@ -21,6 +21,7 @@ export interface eventType {
 		status: string;
 		html_colour: string;
 	};
+	currentUserRegistered: boolean;
 }
 
 export interface eventInfo{
@@ -51,6 +52,7 @@ export interface eventInfo{
 				status: string;
 				html_colour: string;
 			};
+			currentUserRegistered: boolean;
 			eventQuestions:
 				{
 					question:string;
@@ -121,6 +123,7 @@ export class EventService {
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
 			
 			for (const item of events) {
+				// this.logger.log('checking bools' + item.currentUserRegistered)
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
 				//Pass the Meeting ID to use in the QR Code
@@ -186,14 +189,18 @@ export class EventService {
 					return true;
 				},
 				error: error =>{
-					this.popupHelper.showToast('You have not been registered for the event successfully ' + error.status, 'danger');
-					this.logger.log('error code or messages: '+ error.message) //TODO:  wait for api to return if registered or not to disable the button
-					this.errorCode = error.status;
-					throw error.message;
+					if(error.status === 400){
+						this.popupHelper.showToast(error.error.errors , 'danger');
+						throw error.message;
+					
+					}
+					else{
+						this.popupHelper.showToast('You could not be registered. Please make sure you are online and try again.', 'danger');
+						throw error.message;
+					}
 				}
 			});
 			return true;
-
 		}
 		catch (error) {
 			this.logger.log('The user registration failed' + error)
