@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
@@ -23,19 +24,20 @@ export class EventDetailComponent implements OnInit {
 		private api_: ApiService,
 		public navigateService: NavigateService,
 		public messagesHelper: MessagesHelper,
-		private eventService: EventService
+		private eventService: EventService,
+		private activatedRoute: ActivatedRoute
 	) {}
 
-	ngOnInit() {
-	}
-
-
+	ngOnInit() {}
 
 	async ionViewWillEnter() {
+		// get passed id
+		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
+
 		let passedData: any = this.location.getState();
 		this.logger.log('Mark 01', passedData);
 		this.logger.log('Mark 02', this.globals.configData.tokenKey);
-		this.eventDetails = passedData
+		this.eventDetails = passedData;
 
 		this.eventDetails = await this.api_.getEventDetails(passedData);
 		this.logger.log('Mark Event Details: ', this.eventDetails);
