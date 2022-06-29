@@ -9,10 +9,10 @@ import { ProfileService } from './profile.service';
   providedIn: 'root'
 })
 export class CertificateService {
-  eventId = 1;
+  	eventId = 1;
 	filetype = 'eventCpd';
-  eventLogo: string;
-  signature: string;
+  	eventLogo: string;
+  	signature: string;
 
   constructor(
     public profileService: ProfileService,
@@ -40,7 +40,9 @@ export class CertificateService {
 		//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
 
 		let myUser = await this.profileService.getMyProfileInfo().then()
+		let eventDetails = await this.eventService.getEventDetails(this.eventId).then()
 		this.logger.log('my User', myUser)
+		this.logger.log('event details to download', eventDetails)
 
 
 		let today = new Date().toLocaleString("en-uk", { day: "2-digit",month: "long", year:"numeric" });
@@ -77,7 +79,7 @@ export class CertificateService {
 
 		doc.setFontSize(14);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(<string>this.eventService.eventDetails.eventName, 105, 115, { align: 'center' });
+		doc.text(<string>eventDetails.eventName, 105, 115, { align: 'center' });
 
 
 		doc.setFontSize(8);
@@ -91,7 +93,7 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(<string>this.eventService.eventDetails.cpdRefNo, 105, 165, { align: 'center' });
+		doc.text(<string>eventDetails.cpdRefNo, 105, 165, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
@@ -99,7 +101,7 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`${this.eventService.eventDetails.cpdPoints} Clinical`, 105, 180, { align: 'center' });
+		doc.text(`${eventDetails.cpdPoints} Clinical`, 105, 180, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.addImage(this.signature, 'PNG', 95, 185, 50, 30);
