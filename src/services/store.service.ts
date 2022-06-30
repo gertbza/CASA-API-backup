@@ -29,6 +29,25 @@ export interface productType{
     collectAtEvent: boolean
 }
 
+export interface stockType{
+	id: number,
+        name: string,
+        description: string,
+        price: number,
+        stockCount: number,
+        deliveryOption: string,
+        createdAt: Date,
+        updatedAt: Date,
+        productCategoryId: number,
+        product_category: {
+            id: number,
+            name: string,
+            createdAt: Date,
+            updatedAt: Date
+        }
+	
+}
+
 export interface cartItemsType extends shopListType {
 	quantity: number;
 }
@@ -44,6 +63,8 @@ export interface categoriesType {
 export class StoreService {
 	shopList: Array<shopListType> = [];
 
+	stockList: stockType[];
+
 	constructor(
 		private logger: NGXLogger,
 		private popupHelper: PopupHelper,
@@ -51,7 +72,7 @@ export class StoreService {
 		private globalsService: GlobalsService
 	) {}
 
-	//Post request: save item
+	//Post request: save new item
 	async postItem(product){
 		let url = this.globalsService.baseUrl + `/dyn/product`;
 
@@ -92,6 +113,23 @@ export class StoreService {
 				throw error;
 			}
 
+	}
+
+	//get stock list (products stored in DB)
+	async getStockList(page: number = 0, rows: number = 20){
+		let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}`;
+
+		try{
+			let info = await lastValueFrom(this.httpClient.get<{results:stockType[]}>(url));
+			this.logger.log('GET stockList', info);
+
+			return info;
+		}
+		catch(error){
+			this.logger.error('event service - getStockList - error', error);
+			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
+			throw error;
+		}
 	}
 
 	async getStoreListWithSearch(
