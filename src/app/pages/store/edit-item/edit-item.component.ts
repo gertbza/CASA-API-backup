@@ -82,6 +82,8 @@ export class EditItemComponent implements OnInit {
 		}
 		this.logger.info('Edit item component - updated array', this.storeService.shopList, index);
 
+		this.logger.log('to post',this.itemForm.value)
+		this.storeService.postItem(this.itemForm.value);
 		this.location.back();
 	}
 
