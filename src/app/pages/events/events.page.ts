@@ -15,7 +15,6 @@ import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 import { GlobalsService } from '@services/globals.service';
 import { PopoverRsvpComponent } from '@components/popoverrsvp/popoverrsvp.component';
-import { eventNames } from 'process';
 
 @Component({
 	selector: 'app-events',
@@ -122,8 +121,8 @@ export class EventsPage implements OnInit {
 			this.certificateService.generateCertificate(true);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			this.logger.log('user clicked the rsvp button');
-			this.logger.log('is the user registered? ' + stateData.currentUserRegistered)
-			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId)
+			this.logger.log('is the user registered? ' + stateData.currentUserRegistered);
+			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId);
 			this.rsvpClicked(stateData);
 		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
 			this.openMaterialDownloadPopover(stateData.id);
@@ -219,21 +218,20 @@ export class EventsPage implements OnInit {
 		return registered;
 	}
 
-	async rsvpClicked(event: any ) {
-		if (event.currentUserRegistered == true){
-			this.popupHelper.showToast('You have registered for this event already', 'success')
-		}
-		else{
+	async rsvpClicked(event: any) {
+		if (event.currentUserRegistered == true) {
+			this.popupHelper.showToast('You have registered for this event already', 'success');
+		} else {
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
 				'Confirm attending event',
-					'Will you attend the meeting?',
-					'Accept',
-					'Decline'
-			)
-			this.logger.log('Attempt pop up' + confirm)
-	
-			if( confirm){
-				let result = await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId)
+				'Will you attend the meeting?',
+				'Accept',
+				'Decline'
+			);
+			this.logger.log('Attempt pop up' + confirm);
+
+			if (confirm) {
+				let result = await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId);
 				event.currentUserRegistered = result;
 			}
 		}
