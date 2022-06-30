@@ -14,6 +14,8 @@
 		<p><strong>Version date:</strong> {{ globalsService.configData.versionDate }}</p>
 		<h3>Developers:</h3>
 		<p>Gert Botha<br />Abdel Muhra<br />Guy Simmons<br />Thabo Maduna<br />Gerdo Breytenbach</p>
+
+		<!-- Device information -->
 		<h3>Device data:</h3>
 
 		<p *ngIf="globalsService.deviceInfo.appVersion">
@@ -36,7 +38,7 @@
 		</p>
 		<p *ngIf="globalsService.deviceInfo.uuid"><strong>UUID: </strong>{{globalsService.deviceInfo.uuid}}</p>
 
-		<!-- loger configuration page -->
+		<!-- logger configuration page -->
 
 		<br /><br />
 		<h1>Send logs to support</h1>

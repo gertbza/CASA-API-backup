@@ -6,6 +6,7 @@ import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/cor
 import { EditorComponent } from '@tinymce/tinymce-angular';
 import { EventService } from '@services/event.service';
 import { LoggerService } from '@services/logger.service';
+import DOMPurify from 'dompurify';
 
 @Component({
 	selector: 'app-description',
@@ -39,11 +40,12 @@ export class DescriptionComponent implements OnInit {
 	}
 
 	onPageLoad() {
-		this.initialValue = this.eventService.eventDetails.eventDescriptionHtml;
+		this.initialValue =
+			this.eventService.eventDetails.eventDescriptionHtmlSafe.changingThisBreaksApplicationSecurity;
+
 		this.logger.log('initial value', this.initialValue);
 		// this is the setting for the Tiny MCE. it also adjust the height according to the parent div
 		this.tinyMCESettings = {
-			onchange: this.editorChange,
 			height: '100%',
 			menubar: true,
 			initialValue: '',
@@ -74,8 +76,6 @@ export class DescriptionComponent implements OnInit {
 		};
 
 		this.pageLoaded = true;
-		this.eventDesc == this.eventService.eventDetails.eventDescriptionHtml;
-		this.editor.initialValue == this.eventService.eventDetails.eventDescriptionHtml;
 	}
 
 	async imagesModals() {
@@ -84,7 +84,6 @@ export class DescriptionComponent implements OnInit {
 			// cssClass: customClass,
 			backdropDismiss: false,
 			componentProps: {
-				// TODO change to the event id of the page
 				passedEventId: this.eventService.eventDetails.id,
 			},
 		});
@@ -99,7 +98,7 @@ export class DescriptionComponent implements OnInit {
 				this.editor.editor.execCommand(
 					'mceInsertRawHTML',
 					true,
-					`<img src="${tempURL}" alt="" height="250" />`
+					DOMPurify.sanitize(`<img src="${tempURL}" alt="" height="250" />`)
 				);
 			}
 		});

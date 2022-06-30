@@ -39,7 +39,8 @@
 							</div>
 
 							<ion-grid class="listGridWithIcons">
-								<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+								<!-- Event Name -->
+								<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
 								<ion-row
 									routerLink="/app/tabs/event-configuration"
 									[queryParams]="{ eventId: event.id }"
@@ -91,6 +92,13 @@
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
+									[disableButtonById]="
+									[
+										{
+											id:'RSVP',
+											disable:event.currentUserRegistered
+										}
+									]"
 								></app-button-row>
 							</ion-grid>
 						</ion-item>
@@ -128,7 +136,8 @@
 							</div>
 
 							<ion-grid class="listGridWithIcons">
-								<!-- Event Name --><!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+								<!-- Event Name -->
+								<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
 								<ion-row routerLink="/app/tabs/events/event-detail" [state]="{ eventId: event.id }">
 									<ion-col style="padding: 0px" size="8">
 										<h3 [innerHTML]="event?.eventName | highlight:searchTextPLANNED"></h3>
@@ -184,6 +193,13 @@
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
+									[disableButtonById]="
+									[
+										{
+											id:'RSVP',
+											disable:event.currentUserRegistered
+										}
+									]"
 								></app-button-row>
 							</ion-grid>
 						</ion-item>

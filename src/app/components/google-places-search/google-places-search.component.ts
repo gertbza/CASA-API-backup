@@ -1,8 +1,6 @@
 import { map } from 'rxjs/operators';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 
-declare var google: any;
-
 @Component({
 	selector: 'GooglePlacesSearchComponent',
 	templateUrl: './google-places-search.component.html',

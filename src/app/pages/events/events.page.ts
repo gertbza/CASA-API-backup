@@ -119,24 +119,24 @@ export class EventsPage implements OnInit {
 		if (ev) ev.target.complete();
 	}
 
-	async buttonRowClick(ev, stateData) {
+	async buttonRowClick(ev, eventData: eventType) {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
-			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(stateData.meeting_id, true);
+			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id, true);
 		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
 			this.certificateService.generateCertificate(true);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			this.logger.log('user clicked the rsvp button');
-			this.logger.log('is the user registered? ' + stateData.currentUserRegistered);
-			this.logger.log('IDs:' + stateData.id + this.globalsService.configData.userId);
-			this.rsvpClicked(stateData);
+			this.logger.log('is the user registered? ' + eventData.currentUserRegistered);
+			this.logger.log('IDs:' + eventData.id + this.globalsService.configData.userId);
+			this.rsvpClicked(eventData);
 		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
-			this.openMaterialDownloadPopover(stateData.id);
+			this.openMaterialDownloadPopover(eventData.id);
 		} else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
-				state: stateData,
+				state: eventData,
 			});
 		}
 	}

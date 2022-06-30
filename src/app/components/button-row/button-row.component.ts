@@ -64,7 +64,11 @@ export class ButtonRowComponent implements OnInit {
 
 	disableById(buttonId: string) {
 		for (const item of this.disableButtonById) {
-			if (item.id === buttonId && item.disable && item.atSpecificStatues === this.currentStatues) {
+			if (
+				item.id === buttonId &&
+				item.disable &&
+				(!item?.atSpecificStatues || item?.atSpecificStatues === this.currentStatues)
+			) {
 				return true;
 			}
 		}

@@ -1,20 +1,20 @@
+import { DecodeHtmlStringPipe } from 'app/pipes/decode-html-string.pipe';
+import { DomSanitizer } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
+import DOMPurify from 'dompurify';
 
 export interface BasicInfoType {
 	id: number;
 	userId: number;
 	eventName: string;
-	eventDescriptionHtml: string;
 	startDate: string;
 	endDate: string;
 	meetingLink: string;
-	meetingIdSignIn: string;
-	meetingIdSignOut: string;
 	venueAddress: string;
 	rsvpDate: string;
 	maxAttendees: number;
@@ -43,7 +43,9 @@ export interface eventType {
 export interface eventInfo {
 	id: number;
 	eventName: string;
+	// Note: use safe HTML as this have been through a dom purifier
 	eventDescriptionHtml: string;
+	eventDescriptionHtmlSafe: any;
 	startDate: string;
 	endDate: string;
 	meetingLink: string;
@@ -136,7 +138,9 @@ export class EventService {
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private domSanitizer: DomSanitizer,
+		private decodeHtmlStringPipe: DecodeHtmlStringPipe
 	) {}
 
 	async getEventDetails(eventId: number) {
@@ -145,6 +149,11 @@ export class EventService {
 			//test;
 			let info = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 			this.eventDetails = info.events;
+
+			// clean the blog code
+			this.eventDetails.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
+				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(this.eventDetails.eventDescriptionHtml))
+			);
 
 			this.eventQuestions = this.eventDetails.eventQuestions.map((question) => question.question);
 			for (let i = 1; i < 6; i++) {

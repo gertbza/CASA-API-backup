@@ -1,14 +1,12 @@
 import { EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { jsPDF } from 'jspdf';
-import { FormGroup, FormBuilder, Validators, AbstractControl, FormArray } from '@angular/forms';
-import { SignaturePad } from 'angular2-signaturepad';
+import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
@@ -29,17 +27,10 @@ export class CpdComponent implements OnInit {
 	public CPDform: FormGroup;
 	public userQuestions: Array<any> = [];
 
-	eventId = 1;
+	// eventId = 1;
 	filetype = 'eventCpd';
 
 	signature: string = '';
-
-	signaturePadOptions: Object = {
-		minWidth: 5,
-		canvasWidth: 500,
-		canvasHeight: 300,
-	};
-	@ViewChild(SignaturePad) signaturePad: SignaturePad;
 
 	constructor(
 		private logger: LoggerService,
@@ -114,16 +105,26 @@ export class CpdComponent implements OnInit {
 		}
 
 		// get file List
-		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
+		let fileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.id);
 		// get logo
 		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
 		if (matchedImageNames.length !== 0) {
-			this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+			this.eventLogo = await this.fileService.getFile(
+				true,
+				matchedImageNames[0],
+				this.filetype,
+				this.eventService.eventDetails.id
+			);
 		}
 		// get signature
 		matchedImageNames = fileList.filter((item) => item.includes('signature') === true);
 		if (matchedImageNames.length !== 0) {
-			this.signature = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+			this.signature = await this.fileService.getFile(
+				true,
+				matchedImageNames[0],
+				this.filetype,
+				this.eventService.eventDetails.id
+			);
 		}
 	}
 
@@ -160,7 +161,7 @@ export class CpdComponent implements OnInit {
 
 		// upload image
 		let results: any = await lastValueFrom(
-			this.fileService.postFile(tempImage, selector, this.filetype, this.eventId)
+			this.fileService.postFile(tempImage, selector, this.filetype, this.eventService.eventDetails.id)
 		);
 
 		if (results?.message === 'Success') {
@@ -174,11 +175,11 @@ export class CpdComponent implements OnInit {
 			this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
 
 			// delete any other files that don't have the name logo
-			let deleteFileList = await this.fileService.getFileList(this.filetype, this.eventId);
+			let deleteFileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.id);
 			const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
 			for (const item of matchedImageNames) {
 				if (results.file !== item) {
-					this.fileService.deleteFile(item, this.filetype, this.eventId);
+					this.fileService.deleteFile(item, this.filetype, this.eventService.eventDetails.id);
 				}
 			}
 		} else {
@@ -215,15 +216,4 @@ export class CpdComponent implements OnInit {
 		// }
 		//!Take note that info entered in is not emitted to basicInfo Form; maybe form should be created in event-configuration.ts and be sent as input data as well as retrieved as output
 	}
-
-	drawComplete() {
-		//image URL to be send down to API
-		console.log(this.signaturePad.toDataURL());
-	}
-	drawStart() {}
-
-	// ngAfterViewInit() {
-	// 	this.signaturePad.set('minWidth', 5);
-	// 	this.signaturePad.clear();
-	// }
 }

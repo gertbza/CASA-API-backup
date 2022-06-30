@@ -15,7 +15,7 @@
 		<editor
 			*ngIf="this.pageLoaded"
 			#editor
-			initialValue="{{ initialValue }}"
+			[initialValue]="initialValue"
 			[init]="tinyMCESettings"
 			style="height: 100%"
 		></editor>
