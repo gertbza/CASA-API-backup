@@ -2,6 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
 import { EventService } from '@services/event.service';
 import { GlobalsService } from '@services/globals.service';
+import { PopupHelper } from '@utils/popup-helper';
 import { NGXLogger } from 'ngx-logger';
 
 @Component({
@@ -11,28 +12,36 @@ import { NGXLogger } from 'ngx-logger';
 })
 
 export class PopoverRsvpComponent implements OnInit {
-	private eventId: string = '';
+	private event: any;
 	constructor(
 		private popController: PopoverController,
 		private logger: NGXLogger,
 		private eventService: EventService,
-		private globals: GlobalsService
+		private globals: GlobalsService,
+		private popupHelper: PopupHelper
 	) {}
 
 	ngOnInit() {}
 
 	ionViewWillEnter() {}
 
-	
+	public getEvent(){
+		this.logger.log('registerd?' + this.event.currentUserRegistered)
+		// if(this.event.currentUserRegistered){
+			// this.popupHelper.showToast('You have already registered for the event :', 'success')
+		// }
+		return this.event;
+	}
+
 	async rsvpUser(){
 		//call the rsvpUser from event service
-		let registered = await this.eventService.rsvpUser(this.eventId, this.globals.configData.userId);
+		let registered = await this.eventService.rsvpUser(this.event.id, this.globals.configData.userId);
 		this.closePopover();
 		return registered;
     }
 	
 	closePopover() {
-		this.logger.log(this.eventId);
+		this.logger.log(this.event.id);
 		this.popController.dismiss({'message': 'message sent'});
 	}
 }
