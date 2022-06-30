@@ -91,7 +91,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
-			formatDate(this.basicInfoForm.eventStartDateTime, 'd MMMM y', 'en-SA', '+0200'),
+			formatDate(this.basicInfoForm.startDate, 'd MMMM y', 'en-SA', '+0200'),
 			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
@@ -104,7 +104,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
-			formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
+			formatDate(this.basicInfoForm.startDate, 'HH:mm', 'en-SA', '+0200'),
 			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
@@ -131,8 +131,8 @@ export class QrDownloaderComponent implements OnInit {
 		// create object to go in QR code
 		let object = {
 			eventName: this.basicInfoForm.eventName,
-			date: formatDate(this.basicInfoForm.eventStartDateTime, 'd MMMM y', 'en-SA', '+0200'),
-			time: formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
+			date: formatDate(this.basicInfoForm.startDate, 'd MMMM y', 'en-SA', '+0200'),
+			time: formatDate(this.basicInfoForm.startDate, 'HH:mm', 'en-SA', '+0200'),
 			venue: this.basicInfoForm.venueAddress,
 			eventStartOrEnd: selector,
 			meetingId:

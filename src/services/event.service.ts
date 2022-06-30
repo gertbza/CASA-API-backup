@@ -147,19 +147,19 @@ export class EventService {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}`;
 			//test;
-			let info = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
-			this.eventDetails.next(info.events);
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 
 			// clean the blog code
-			this.eventDetails.value.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
-				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(this.eventDetails.value.eventDescriptionHtml))
+			events.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
+				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(events.eventDescriptionHtml))
 			);
 
-			this.eventQuestions = this.eventDetails.value.eventQuestions.map((question) => question.question);
+			this.eventQuestions = events.eventQuestions.map((question) => question.question);
 			for (let i = 1; i < 6; i++) {
-				this.eventAnswers = this.eventDetails.value.eventQuestions.map((answer) => answer.answer1);
+				this.eventAnswers = events.eventQuestions.map((answer) => answer.answer1);
 			}
-			return this.eventDetails.value;
+			this.eventDetails.next(events);
+			return events;
 		} catch (error) {
 			this.logger.error('event service - getEventDetails - error', error);
 			this.popupHelper.showToast('Failed to get event details', 'danger');
@@ -170,17 +170,14 @@ export class EventService {
 	async postBasicInfo(basicInfoData: BasicInfoType) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events-basic-info`;
-			let info = this.httpClient.post<{ info: BasicInfoType }>(url, basicInfoData).subscribe((data) => {
-				data.info == basicInfoData;
-			});
+			let { result } = await lastValueFrom(this.httpClient.post<{ result: BasicInfoType }>(url, basicInfoData));
 
-			if (info) {
+			if (result) {
 				this.popupHelper.showToast('Information Successfully Saved ', 'success');
-				return true;
 			} else {
 				this.popupHelper.showToast('failed to Save Information', 'danger');
-				return false;
 			}
+			return result;
 		} catch (error) {
 			this.logger.error('event service - postBasicInfo - error', error);
 			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
@@ -189,8 +186,6 @@ export class EventService {
 	}
 	async postCPD(cpdFormData) {
 		try {
-			let promiseArray = [];
-
 			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
 			let eventcpd: eventCPD = {
 				id: this.eventDetails.value.id,
@@ -199,37 +194,32 @@ export class EventService {
 			};
 
 			// save CPD information
-			promiseArray.push(lastValueFrom(this.httpClient.post<{ cpdinfo: eventCPD }>(url, eventcpd)));
+			let { result } = await lastValueFrom(this.httpClient.post<{ result: Array<number> }>(url, eventcpd));
 
-			for (const question of cpdFormData.questions) {
-				let eventQuestions: eventQuestions = {
-					id: question.id,
-					eventId: this.eventDetails.value.id,
-					question: question.question,
-					answer1: question.answer1,
-					answer2: question.answer2,
-					answer3: question.answer3,
-					answer4: question.answer4,
-					answer5: question.answer5,
-					correct: question.correct,
-				};
-
-				let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question`;
-				promiseArray.push(
-					lastValueFrom(this.httpClient.post<{ cpdQuestions: eventQuestions }>(questionsUrl, eventQuestions))
-				);
+			if (result[0] !== 1) {
+				throw new Error('CPD information or One or more questions failed to save');
 			}
 
-			let results = await Promise.all(promiseArray);
-			for (const item of results) {
-				if (item.result[0] !== 1) {
-					throw new Error('CPD information or One or more questions failed to save');
-				}
-			}
-			this.popupHelper.showToast('Information Successfully Saved ', 'success');
+			return result;
 		} catch (error) {
 			this.logger.error('event service - postCPD - error', error);
 			this.popupHelper.showToast('Internal Error, failed to Save Some Information', 'danger');
+			throw error;
+		}
+	}
+
+	async postQuestion(question: eventQuestions) {
+		try {
+			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question`;
+
+			let { result } = await lastValueFrom(
+				this.httpClient.post<{ result: eventQuestions }>(questionsUrl, question)
+			);
+
+			return result;
+		} catch (error) {
+			this.logger.error('event service - getEventDetails - error', error);
+			this.popupHelper.showToast('Failed to post question', 'danger');
 			throw error;
 		}
 	}

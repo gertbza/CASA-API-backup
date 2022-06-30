@@ -1,4 +1,4 @@
-import { EventService } from '@services/event.service';
+import { eventQuestions, EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
@@ -6,7 +6,7 @@ import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
+import { FormGroup, FormBuilder, FormArray, Validators } from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
@@ -60,14 +60,14 @@ export class CpdComponent implements OnInit {
 		this.questions.push(
 			this.formBuilder.group({
 				id: [null, []],
-				question: ['', []],
+				question: ['', [Validators.required]],
 
 				answer1: ['', []],
 				answer2: ['', []],
 				answer3: ['', []],
 				answer4: ['', []],
 				answer5: ['', []],
-				correct: [null, []],
+				correct: [null, [Validators.required]],
 			})
 		);
 	}
@@ -76,7 +76,13 @@ export class CpdComponent implements OnInit {
 		this.questions.removeAt(index);
 	}
 
-	ngOnInit() {}
+	ngOnInit() {
+		this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails?.id) {
+				this.onPageLoad();
+			}
+		});
+	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
 	ngOnChanges(changes: SimpleChanges) {
@@ -89,6 +95,11 @@ export class CpdComponent implements OnInit {
 	}
 
 	async onPageLoad() {
+		// removes added questions on load from previous page load
+		while (this.CPDform.value.questions.length !== 0) {
+			this.deleteQuestion(0);
+		}
+
 		this.logger.log('q&a test:', this.CPDform.controls.questions);
 		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.value.eventName);
 		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.value.cpdRefNo);
@@ -101,11 +112,11 @@ export class CpdComponent implements OnInit {
 		}
 
 		// this is to make sure there are 5 questions in the form
-		let noOfQuestion = this.questions.controls.length;
-		for (let i = 0; i < 5 - noOfQuestion; i++) {
-			// add questions to array
-			this.addQuestion();
-		}
+		// let noOfQuestion = this.questions.controls.length;
+		// for (let i = 0; i < 5 - noOfQuestion; i++) {
+		// 	// add questions to array
+		// 	this.addQuestion();
+		// }
 
 		// get file List
 		let fileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.value.id);
@@ -207,6 +218,35 @@ export class CpdComponent implements OnInit {
 	}
 
 	async saveInfo() {
-		this.eventService.postCPD(this.CPDform.value);
+		let postArray = [];
+
+		// upload CPDform information
+		postArray.push(this.eventService.postCPD(this.CPDform.value));
+
+		// upload all the questions
+		for (const [index, question] of this.CPDform.value.questions.entries()) {
+			let eventQuestions: eventQuestions = question;
+			eventQuestions.eventId = this.eventService.eventDetails.value.id;
+			postArray.push(
+				this.eventService.postQuestion(eventQuestions).then((result) => {
+					// this is to update the question id so it doesn't create a new question every time
+					if (result?.id) {
+						this.questions.controls[index].get('id').setValue(result.id);
+					}
+					return result;
+				})
+			);
+		}
+
+		// send all functions at the same time
+		let results = await Promise.all(postArray);
+
+		for (const result of results) {
+			if (!result?.id && result[0] !== 1) {
+				this.popupHelper.showToast('Failed to save CPD information', 'danger');
+				return;
+			}
+		}
+		this.popupHelper.showToast('Information Successfully Saved ', 'success');
 	}
 }

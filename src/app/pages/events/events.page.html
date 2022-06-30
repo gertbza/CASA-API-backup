@@ -38,54 +38,61 @@
 								></p>
 							</div>
 
-							<ion-grid class="listGridWithIcons">
-								<!-- Event Name -->
-								<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-								<ion-row
+							<ion-grid>
+								<div
+									class="listGridWithIcons"
 									routerLink="/app/tabs/event-configuration"
 									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
 								>
-									<ion-col style="padding: 0px" size="8">
-										<h3 [innerHTML]="event?.eventName | highlight:searchTextPAST"></h3>
-									</ion-col>
-								</ion-row>
+									<!-- Event Name -->
+									<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+									<ion-row>
+										<ion-col style="padding: 0px" size="8">
+											<h3 [innerHTML]="event?.eventName | highlight:searchTextPAST"></h3>
+										</ion-col>
+									</ion-row>
 
-								<!-- Event Date -->
-								<ion-row class="rowWithIcon">
-									<ion-col size="1">
-										<ion-icon name="calendar-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<span
-											[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"
-										></span>
-									</ion-col>
-								</ion-row>
+									<!-- Event Date -->
+									<ion-row class="rowWithIcon">
+										<ion-col size="1">
+											<ion-icon name="calendar-outline"></ion-icon>
+										</ion-col>
+										<ion-col size="11">
+											<span
+												[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"
+											></span>
+										</ion-col>
+									</ion-row>
 
-								<!-- Max Attendance -->
-								<ion-row class="rowWithIcon">
-									<ion-col size="1">
-										<ion-icon name="people-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<span
-											[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
-										></span>
-									</ion-col>
-								</ion-row>
+									<!-- Max Attendance -->
+									<ion-row class="rowWithIcon">
+										<ion-col size="1">
+											<ion-icon name="people-outline"></ion-icon>
+										</ion-col>
+										<ion-col size="11">
+											<span
+												[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
+											></span>
+										</ion-col>
+									</ion-row>
 
-								<!-- Meeting link -->
-								<ion-row class="rowWithIcon">
-									<ion-col size="1">
-										<ion-icon name="headset-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<a [href]="event.meetingLink" target="_blank" rel="noopener" class="underline"
-											>Meeting link</a
-										>
-									</ion-col>
-								</ion-row>
+									<!-- Meeting link -->
+									<ion-row class="rowWithIcon">
+										<ion-col size="1">
+											<ion-icon name="headset-outline"></ion-icon>
+										</ion-col>
+										<ion-col size="11">
+											<a
+												[href]="event.meetingLink"
+												target="_blank"
+												rel="noopener"
+												class="underline"
+												>Meeting link</a
+											>
+										</ion-col>
+									</ion-row>
+								</div>
 
 								<app-button-row
 									[buttonArray]="buttonArray"
@@ -120,14 +127,15 @@
 				<ion-content>
 					<ion-searchbar [(ngModel)]="searchTextPLANNED"></ion-searchbar>
 
-					<div *ngFor="let event of eventListPresent ;let i = index">
+					<div *ngFor="let event of eventListPresent; let i = index">
 						<ion-item>
 							<!-- status ribbon -->
 							<div
 								*ngIf="event?.event_status?.status"
 								class="corner-ribbon"
-								routerLink="/app/tabs/events/event-detail"
+								routerLink="/app/tabs/event-configuration"
 								[state]="{ eventId: event.id }"
+								[queryParams]="{ eventId: event.id }"
 							>
 								<p
 									[innerHTML]="event?.event_status?.status | highlight:searchTextPLANNED"
@@ -135,58 +143,60 @@
 								></p>
 							</div>
 
-							<ion-grid class="listGridWithIcons">
-								<!-- Event Name -->
-								<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-								<ion-row routerLink="/app/tabs/events/event-detail" [state]="{ eventId: event.id }">
-									<ion-col style="padding: 0px" size="8">
-										<h3 [innerHTML]="event?.eventName | highlight:searchTextPLANNED"></h3>
-									</ion-col>
-								</ion-row>
-
-								<!-- Event Date -->
-								<ion-row
-									class="rowWithIcon"
-									routerLink="/app/tabs/events/event-detail"
+							<ion-grid>
+								<div
+									class="listGridWithIcons"
+									routerLink="/app/tabs/event-configuration"
+									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
 								>
-									<ion-col size="1">
-										<ion-icon name="calendar-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<span
-											[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA'  | highlight:searchTextPLANNED"
-										></span>
-									</ion-col>
-								</ion-row>
+									<!-- Event Name -->
+									<ion-row>
+										<ion-col style="padding: 0px" size="8">
+											<h3 [innerHTML]="event?.eventName | highlight:searchTextPLANNED"></h3>
+										</ion-col>
+									</ion-row>
 
-								<!-- Max Attendance -->
-								<ion-row
-									class="rowWithIcon"
-									routerLink="/app/tabs/events/event-detail"
-									[state]="{ eventId: event.id }"
-								>
-									<ion-col size="1">
-										<ion-icon name="people-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<span
-											[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
-										></span>
-									</ion-col>
-								</ion-row>
+									<!-- Event Date -->
+									<ion-row class="rowWithIcon">
+										<ion-col size="1">
+											<ion-icon name="calendar-outline"></ion-icon>
+										</ion-col>
+										<ion-col size="11">
+											<span
+												[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA'  | highlight:searchTextPLANNED"
+											></span>
+										</ion-col>
+									</ion-row>
 
-								<!-- Meeting link -->
-								<ion-row class="rowWithIcon">
-									<ion-col size="1">
-										<ion-icon name="headset-outline"></ion-icon>
-									</ion-col>
-									<ion-col size="11">
-										<a [href]="event.meetingLink" target="_blank" rel="noopener" class="underline"
-											>Meeting link</a
-										>
-									</ion-col>
-								</ion-row>
+									<!-- Max Attendance -->
+									<ion-row class="rowWithIcon">
+										<ion-col size="1">
+											<ion-icon name="people-outline"></ion-icon>
+										</ion-col>
+										<ion-col size="11">
+											<span
+												[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
+											></span>
+										</ion-col>
+									</ion-row>
+
+									<!-- Meeting link -->
+									<ion-row class="rowWithIcon">
+										<ion-col size="1">
+											<ion-icon name="headset-outline"></ion-icon>
+										</ion-col>
+										<ion-col size="11">
+											<a
+												[href]="event.meetingLink"
+												target="_blank"
+												rel="noopener"
+												class="underline"
+												>Meeting link</a
+											>
+										</ion-col>
+									</ion-row>
+								</div>
 
 								<app-button-row
 									[buttonArray]="buttonArray"

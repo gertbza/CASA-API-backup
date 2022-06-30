@@ -37,7 +37,7 @@
 	<ion-item>
 		<ion-label position="stacked">Start date/time</ion-label>
 		<ion-datetime
-			formControlName="eventStartDateTime"
+			formControlName="startDate"
 			display-format="DD MMMM YYYY, HH:mm"
 			placeholder="Select event start date and time"
 			[min]="minDate"
@@ -49,7 +49,7 @@
 	<ion-item>
 		<ion-label position="stacked">End date/time</ion-label>
 		<ion-datetime
-			formControlName="eventEndDateTime"
+			formControlName="endDate"
 			display-format="DD MMMM YYYY, HH:mm"
 			placeholder="Select event end date and time"
 			[min]="minDate"
@@ -220,7 +220,6 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
 				expand="block"
 				type="submit"
-				(click)="saveFormData()"
 			>
 				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
 			</ion-button>

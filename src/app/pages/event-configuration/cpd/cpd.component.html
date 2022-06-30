@@ -32,6 +32,7 @@
 		<ion-item>
 			<ion-label position="stacked">Event name</ion-label>
 			<ion-input
+				[readonly]="true"
 				placeholder="Enter Event name"
 				[value]="this.eventService.eventName"
 				formControlName="event_name"
@@ -83,7 +84,9 @@
 			<div style="border-bottom: 1px solid" *ngFor="let question of questions.controls; let i = index">
 				<ng-container [formGroupName]="i">
 					<ion-item>
-						<ion-label position="stacked">Question {{ i + 1 }}</ion-label>
+						<ion-label position="stacked"
+							>Question {{ i + 1 }}&nbsp; <span class="requiredAsterisk">*</span></ion-label
+						>
 						<ion-input placeholder="Please enter your question" formControlName="question"></ion-input>
 					</ion-item>
 					<ng-container *ngFor="let answer of [].constructor(5); let j = index">
@@ -105,6 +108,12 @@
 				</ng-container>
 			</div>
 		</ng-container>
+
+		<div class="ion-text-center" (click)="this.addQuestion()" *ngIf="this.CPDform.value.questions.length < 5">
+			<ion-icon style="font-size: 46px" name="add-circle-outline"></ion-icon><br />
+			<ion-text> Add question </ion-text>
+			<ion-ripple-effect></ion-ripple-effect>
+		</div>
 		<ion-grid>
 			<ion-row>
 				<ion-col>
@@ -112,7 +121,7 @@
 				</ion-col>
 
 				<ion-col>
-					<ion-button expand="block" (click)="saveInfo()">SAVE</ion-button>
+					<ion-button [disabled]="!this.CPDform.valid" expand="block" (click)="saveInfo()">SAVE</ion-button>
 				</ion-col>
 			</ion-row>
 		</ion-grid>

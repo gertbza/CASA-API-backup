@@ -39,7 +39,13 @@ export class UploadsComponent implements OnInit {
 		public eventService: EventService
 	) {}
 
-	ngOnInit() {}
+	ngOnInit() {
+		this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails?.id) {
+				this.onPageLoad();
+			}
+		});
+	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
 	ngOnChanges(changes: SimpleChanges) {

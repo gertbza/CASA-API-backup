@@ -23,8 +23,8 @@ export interface basicInfoFormType {
 	id: number;
 	congressId: number;
 	eventName: string;
-	eventStartDateTime: string;
-	eventEndDateTime: string;
+	startDate: string;
+	endDate: string;
 	maxAttendees: number;
 	contactId: number;
 	contactNumber: string;
@@ -39,10 +39,11 @@ export interface basicInfoFormType {
 
 interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 	controls: {
+		id: AbstractControl;
 		congressId: AbstractControl;
 		eventName: AbstractControl;
-		eventStartDateTime: AbstractControl;
-		eventEndDateTime: AbstractControl;
+		startDate: AbstractControl;
+		endDate: AbstractControl;
 		maxAttendees: AbstractControl;
 		contactId: AbstractControl;
 		contactNumber: AbstractControl;
@@ -84,14 +85,14 @@ export class BasicInfoComponent implements OnInit {
 		private logger: LoggerService
 	) {
 		this.basicInfoForm = this.formBuilder.group({
-			id: [1, [Validators.maxLength(50)]], //TODO change the event id
+			id: [null, [Validators.maxLength(50)]], //TODO change the event id
 			congressId: [null, [Validators.maxLength(50)]],
 
 			eventName: ['', [Validators.required, Validators.maxLength(50)]],
 
-			eventStartDateTime: ['', [Validators.required, Validators.maxLength(50)]],
+			startDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			eventEndDateTime: ['', [Validators.maxLength(50)]],
+			endDate: ['', [Validators.maxLength(50)]],
 
 			maxAttendees: [
 				null,
@@ -131,8 +132,6 @@ export class BasicInfoComponent implements OnInit {
 
 		//populate basic info from API
 		this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
-		this.basicInfoForm.controls.eventStartDateTime.setValue(this.eventService.eventDetails.value.startDate);
-		this.basicInfoForm.controls.eventEndDateTime.setValue(this.eventService.eventDetails.value.endDate);
 
 		this.filesLoaded = true;
 	}
@@ -152,9 +151,19 @@ export class BasicInfoComponent implements OnInit {
 		this._cdr.detectChanges();
 	}
 
-	saveFormData() {
-		this.logger.log('basic info data to post: ', this.basicInfoForm);
-		this.eventService.postBasicInfo(this.basicInfoForm.value);
+	async saveFormData() {
+		this.logger.log('basic info data to post: ', this.basicInfoForm.value);
+		// update the time formats
+		let postObj = this.basicInfoForm.value;
+		postObj.startDate = this.basicInfoForm.value.startDate ? new Date(this.basicInfoForm.value.startDate) : null;
+		postObj.endDate = this.basicInfoForm.value.endDate ? new Date(this.basicInfoForm.value.endDate) : null;
+
+		let results = await this.eventService.postBasicInfo(postObj);
+		// if a new event is created then an id will be returned. this can be used to reload the required data
+		if (results?.id) {
+			this.basicInfoForm.controls.id.setValue(results.id);
+			this.eventService.getEventDetails(results.id);
+		}
 	}
 
 	async downloadQRCode(eventId: number) {
