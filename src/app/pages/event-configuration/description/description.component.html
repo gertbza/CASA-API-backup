@@ -1,11 +1,11 @@
-<ng-container *ngIf="!this.eventService.eventDetails?.id">
+<ng-container *ngIf="!this.eventService.eventDetails.value?.id">
 	<!-- information point -->
 	<app-info-blurb
 		text="Please fill in events Basic Info tab information and save before accessing the other tabs."
 	></app-info-blurb>
 </ng-container>
 
-<ng-container *ngIf="this.eventService.eventDetails?.id">
+<ng-container *ngIf="this.eventService.eventDetails.value?.id">
 	<div class="flexBox">
 		<ion-row>
 			<ion-col size="8">

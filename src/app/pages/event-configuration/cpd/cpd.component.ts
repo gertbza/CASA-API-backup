@@ -82,17 +82,19 @@ export class CpdComponent implements OnInit {
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.reloadPageData?.currentValue) {
 			// on page load
-			this.onPageLoad();
+			if (this.eventService.eventDetails.value?.id) {
+				this.onPageLoad();
+			}
 		}
 	}
 
 	async onPageLoad() {
 		this.logger.log('q&a test:', this.CPDform.controls.questions);
-		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.eventName);
-		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.cpdRefNo);
-		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.cpdPoints);
+		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.value.eventName);
+		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.value.cpdRefNo);
+		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.value.cpdPoints);
 
-		for (const [index, item] of this.eventService.eventDetails.eventQuestions.entries()) {
+		for (const [index, item] of this.eventService.eventDetails.value.eventQuestions.entries()) {
 			// add questions to array
 			this.addQuestion();
 			this.questions.controls[index].patchValue(item);
@@ -106,7 +108,7 @@ export class CpdComponent implements OnInit {
 		}
 
 		// get file List
-		let fileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.id);
+		let fileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.value.id);
 		// get logo
 		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
 		if (matchedImageNames.length !== 0) {
@@ -114,7 +116,7 @@ export class CpdComponent implements OnInit {
 				true,
 				matchedImageNames[0],
 				this.filetype,
-				this.eventService.eventDetails.id
+				this.eventService.eventDetails.value.id
 			);
 		}
 		// get signature
@@ -124,7 +126,7 @@ export class CpdComponent implements OnInit {
 				true,
 				matchedImageNames[0],
 				this.filetype,
-				this.eventService.eventDetails.id
+				this.eventService.eventDetails.value.id
 			);
 		}
 	}
@@ -162,7 +164,7 @@ export class CpdComponent implements OnInit {
 
 		// upload image
 		let results: any = await lastValueFrom(
-			this.fileService.postFile(tempImage, selector, this.filetype, this.eventService.eventDetails.id)
+			this.fileService.postFile(tempImage, selector, this.filetype, this.eventService.eventDetails.value.id)
 		);
 
 		if (results?.message === 'Success') {
@@ -176,11 +178,14 @@ export class CpdComponent implements OnInit {
 			this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
 
 			// delete any other files that don't have the name logo
-			let deleteFileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.id);
+			let deleteFileList = await this.fileService.getFileList(
+				this.filetype,
+				this.eventService.eventDetails.value.id
+			);
 			const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
 			for (const item of matchedImageNames) {
 				if (results.file !== item) {
-					this.fileService.deleteFile(item, this.filetype, this.eventService.eventDetails.id);
+					this.fileService.deleteFile(item, this.filetype, this.eventService.eventDetails.value.id);
 				}
 			}
 		} else {

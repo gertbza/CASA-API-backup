@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, BehaviorSubject } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import DOMPurify from 'dompurify';
 
@@ -129,7 +129,7 @@ export interface contactList {
 export class EventService {
 	eventName: string = '';
 	meetingId: string = '';
-	eventDetails: eventInfo;
+	eventDetails: BehaviorSubject<eventInfo> = new BehaviorSubject(null);
 	postBasicInfoResults: BasicInfoType;
 	eventQuestions: any;
 	eventAnswers: string[];
@@ -148,18 +148,18 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}`;
 			//test;
 			let info = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
-			this.eventDetails = info.events;
+			this.eventDetails.next(info.events);
 
 			// clean the blog code
-			this.eventDetails.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
-				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(this.eventDetails.eventDescriptionHtml))
+			this.eventDetails.value.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
+				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(this.eventDetails.value.eventDescriptionHtml))
 			);
 
-			this.eventQuestions = this.eventDetails.eventQuestions.map((question) => question.question);
+			this.eventQuestions = this.eventDetails.value.eventQuestions.map((question) => question.question);
 			for (let i = 1; i < 6; i++) {
-				this.eventAnswers = this.eventDetails.eventQuestions.map((answer) => answer.answer1);
+				this.eventAnswers = this.eventDetails.value.eventQuestions.map((answer) => answer.answer1);
 			}
-			return this.eventDetails;
+			return this.eventDetails.value;
 		} catch (error) {
 			this.logger.error('event service - getEventDetails - error', error);
 			this.popupHelper.showToast('Failed to get event details', 'danger');
@@ -193,7 +193,7 @@ export class EventService {
 
 			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
 			let eventcpd: eventCPD = {
-				id: this.eventDetails.id,
+				id: this.eventDetails.value.id,
 				cpdRefNo: cpdFormData.event_number,
 				cpdPoints: cpdFormData.cpd_points,
 			};
@@ -204,7 +204,7 @@ export class EventService {
 			for (const question of cpdFormData.questions) {
 				let eventQuestions: eventQuestions = {
 					id: question.id,
-					eventId: this.eventDetails.id,
+					eventId: this.eventDetails.value.id,
 					question: question.question,
 					answer1: question.answer1,
 					answer2: question.answer2,

@@ -6,24 +6,23 @@ import { FileService } from './file.service';
 import { ProfileService } from './profile.service';
 
 @Injectable({
-  providedIn: 'root'
+	providedIn: 'root',
 })
 export class CertificateService {
-  	eventId = 1;
+	eventId = 1;
 	filetype = 'eventCpd';
-  	eventLogo: string;
-  	signature: string;
+	eventLogo: string;
+	signature: string;
 
-  constructor(
-    public profileService: ProfileService,
-    public eventService: EventService,
-    public fileService: FileService,
-    private logger: NGXLogger
-  ) { }
+	constructor(
+		public profileService: ProfileService,
+		public eventService: EventService,
+		public fileService: FileService,
+		private logger: NGXLogger
+	) {}
 
-  async generateCertificate(download: Boolean) {
-    
-    // get file List
+	async generateCertificate(download: Boolean) {
+		// get file List
 		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
 		// get logo
 		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
@@ -39,13 +38,12 @@ export class CertificateService {
 
 		//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
 
-		let myUser = await this.profileService.getMyProfileInfo().then()
-		let eventDetails = await this.eventService.getEventDetails(this.eventId).then()
-		this.logger.log('my User', myUser)
-		this.logger.log('event details to download', eventDetails)
+		let myUser = await this.profileService.getMyProfileInfo().then();
+		let eventDetails = await this.eventService.getEventDetails(this.eventId).then();
+		this.logger.log('my User', myUser);
+		this.logger.log('event details to download', eventDetails);
 
-
-		let today = new Date().toLocaleString("en-uk", { day: "2-digit",month: "long", year:"numeric" });
+		let today = new Date().toLocaleString('en-uk', { day: '2-digit', month: 'long', year: 'numeric' });
 		//DOCUMENT STRUCTURE
 		const doc = new jsPDF({
 			orientation: 'p', //portrait
@@ -63,33 +61,37 @@ export class CertificateService {
 
 		doc.setFontSize(7);
 		doc.setFont('Helvetica', 'normal');
-		doc.text('This is to certify that', 105,75, { align: 'center' })
+		doc.text('This is to certify that', 105, 75, { align: 'center' });
 
 		doc.setFontSize(17);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`${myUser.title} ${myUser.fname} ${myUser.lname} - ${myUser.councilRegistrationNo}`, 105, 85, { align: 'center' })
+		doc.text(`${myUser.title} ${myUser.fname} ${myUser.lname} - ${myUser.councilRegistrationNo}`, 105, 85, {
+			align: 'center',
+		});
 
 		doc.setDrawColor(226, 226, 226);
 		doc.line(65, 90, 150, 90);
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'normal');
-		doc.text('Has participated in the following CPD activity provided by the \n Chiropractic Association of South Africa:', 105, 95, { align: 'center' })
-
+		doc.text(
+			'Has participated in the following CPD activity provided by the \n Chiropractic Association of South Africa:',
+			105,
+			95,
+			{ align: 'center' }
+		);
 
 		doc.setFontSize(14);
 		doc.setFont('Helvetica', 'bold');
 		doc.text(<string>eventDetails.eventName, 105, 115, { align: 'center' });
 
-
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'normal');
-		doc.text('Held via formally organised special purpose lecture', 105, 135, { align: 'center' })
-
+		doc.text('Held via formally organised special purpose lecture', 105, 135, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`On ${today}`, 105, 145, { align: 'center' })
+		doc.text(`On ${today}`, 105, 145, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
@@ -121,11 +123,10 @@ export class CertificateService {
 		//doc.save('Quote from Conveyancing Calculator.pdf');
 
 		// //!For local testing only (only display pdf in browser, does not work for iPhones)
-    if (download === false){
-      doc.output('dataurlnewwindow');
-    }
-    else{
-      doc.save('Certificate.pdf');
-    }
+		if (download === false) {
+			doc.output('dataurlnewwindow');
+		} else {
+			doc.save('Certificate.pdf');
+		}
 	}
 }

@@ -35,13 +35,15 @@ export class DescriptionComponent implements OnInit {
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.reloadPageData?.currentValue) {
 			// on page load
-			this.onPageLoad();
+			if (this.eventService.eventDetails.value?.id) {
+				this.onPageLoad();
+			}
 		}
 	}
 
 	onPageLoad() {
 		this.initialValue =
-			this.eventService.eventDetails.eventDescriptionHtmlSafe.changingThisBreaksApplicationSecurity;
+			this.eventService.eventDetails.value.eventDescriptionHtmlSafe.changingThisBreaksApplicationSecurity;
 
 		this.logger.log('initial value', this.initialValue);
 		// this is the setting for the Tiny MCE. it also adjust the height according to the parent div
@@ -86,7 +88,7 @@ export class DescriptionComponent implements OnInit {
 			// cssClass: customClass,
 			backdropDismiss: false,
 			componentProps: {
-				passedEventId: this.eventService.eventDetails.id,
+				passedEventId: this.eventService.eventDetails.value.id,
 			},
 		});
 
@@ -94,7 +96,7 @@ export class DescriptionComponent implements OnInit {
 
 		await modalController.onDidDismiss().then((data) => {
 			if (data.data) {
-				let tempURL = `${this.globalsService.azureDirectImageURL}/$web/event-html-${this.eventService.eventDetails.id}/${data.data.imageName}`;
+				let tempURL = `${this.globalsService.azureDirectImageURL}/$web/event-html-${this.eventService.eventDetails.value.id}/${data.data.imageName}`;
 
 				// add image to the tinyMCE content at the cursor
 				this.editor.editor.execCommand(
@@ -108,7 +110,7 @@ export class DescriptionComponent implements OnInit {
 
 	Save() {
 		let tempData = {
-			id: this.eventService.eventDetails.id,
+			id: this.eventService.eventDetails.value.id,
 			eventDescriptionHtml: this.editor.editor.getContent(),
 		};
 		this.eventService.postEventDescription(tempData);

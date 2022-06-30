@@ -119,7 +119,9 @@ export class BasicInfoComponent implements OnInit {
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.reloadPageData?.currentValue) {
 			// on page load
-			this.onPageLoad();
+			if (this.eventService.eventDetails.value?.id) {
+				this.onPageLoad();
+			}
 		}
 	}
 
@@ -128,12 +130,11 @@ export class BasicInfoComponent implements OnInit {
 		this.contactList = await this.eventService.getContactList();
 
 		//populate basic info from API
-		this.basicInfoForm.patchValue(this.eventService.eventDetails);
-		this.basicInfoForm.controls.eventStartDateTime.setValue(this.eventService.eventDetails.startDate);
-		this.basicInfoForm.controls.eventEndDateTime.setValue(this.eventService.eventDetails.endDate);
+		this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
+		this.basicInfoForm.controls.eventStartDateTime.setValue(this.eventService.eventDetails.value.startDate);
+		this.basicInfoForm.controls.eventEndDateTime.setValue(this.eventService.eventDetails.value.endDate);
 
 		this.filesLoaded = true;
-		//this.logger.log("testing Max attendees", this.eventService.eventDetails)
 	}
 
 	resetVariable() {

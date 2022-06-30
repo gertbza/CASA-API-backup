@@ -135,21 +135,26 @@ export class QrDownloaderComponent implements OnInit {
 			time: formatDate(this.basicInfoForm.eventStartDateTime, 'HH:mm', 'en-SA', '+0200'),
 			venue: this.basicInfoForm.venueAddress,
 			eventStartOrEnd: selector,
-			meetingId: selector === 'SIGN IN'? this.eventService.eventDetails.meetingIdSignIn: this.eventService.eventDetails.meetingIdSignOut
+			meetingId:
+				selector === 'SIGN IN'
+					? this.eventService.eventDetails.value.meetingIdSignIn
+					: this.eventService.eventDetails.value.meetingIdSignOut,
 		};
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
 		doc.addImage(qrCode, 'PNG', 30, yPosition, 150, 150);
 
 		yPosition = yPosition + 160;
-		doc.text('ALTERNATIVELY ENTER THIS CODE: ', doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+		doc.text('ALTERNATIVELY ENTER THIS CODE: ', doc.internal.pageSize.getWidth() / 2, yPosition, {
+			align: 'center',
+		});
 
 		//display meeting Id (sign in/ sign out) under QR code (retrieve from api)
 		yPosition = yPosition + 10;
 		doc.setFontSize(20);
 		doc.setFont('Helvetica', 'bold');
 		doc.text(`${object.meetingId}`, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
-		
+
 		doc.save(`Event ${selector}.pdf`);
 	}
 

@@ -1,11 +1,11 @@
-<ng-container *ngIf="!this.eventService.eventDetails?.id && !this.popoverMode">
+<ng-container *ngIf="!this.eventService.eventDetails.value?.id && !this.popoverMode">
 	<!-- information point -->
 	<app-info-blurb
 		text="Please fill in events Basic Info tab information and save before accessing the other tabs."
 	></app-info-blurb>
 </ng-container>
 
-<ng-container *ngIf="this.eventService.eventDetails?.id || this.popoverMode">
+<ng-container *ngIf="this.eventService.eventDetails.value?.id || this.popoverMode">
 	<ion-content>
 		<app-popover-modal-toolbar
 			*ngIf="this.popoverMode"

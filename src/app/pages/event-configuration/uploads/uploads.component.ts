@@ -27,7 +27,7 @@ export class UploadsComponent implements OnInit {
 	fileList: fileType[] = [];
 	filesLoaded: boolean = false;
 	filetype = 'eventUpload';
-	eventId = null;
+
 	popoverMode = false;
 	error = false;
 
@@ -46,8 +46,9 @@ export class UploadsComponent implements OnInit {
 		if (changes.reloadPageData?.currentValue) {
 			// on page load
 			this.popoverMode = false;
-			this.eventId = this.eventService.eventDetails.id;
-			this.onPageLoad();
+			if (this.eventService.eventDetails.value?.id) {
+				this.onPageLoad();
+			}
 		}
 	}
 
@@ -68,7 +69,12 @@ export class UploadsComponent implements OnInit {
 	// ====================== file functions =========================
 
 	async downloadFile(fileObj: fileType) {
-		let tempFile = await this.fileService.getFile(false, fileObj.name, this.filetype, this.eventId);
+		let tempFile = await this.fileService.getFile(
+			false,
+			fileObj.name,
+			this.filetype,
+			this.eventService.eventDetails.value.id
+		);
 
 		// this will start a download of the file
 		fileDownloader(tempFile, fileObj.name);
@@ -104,30 +110,35 @@ export class UploadsComponent implements OnInit {
 	async imageUpload(file: File) {
 		// upload image
 		// let results: any = await lastValueFrom(
-		this.fileService.postFile(file, file.name.replace(/\.[^/.]+$/, ''), this.filetype, this.eventId).subscribe({
-			next: (results) => {
-				if (results.type === uploadEventType.fileUploadProgress) {
-					this.fileList[this.fileList.length - 1].uploadProgress = results.progress;
-				} else if (results.type === uploadEventType.fileUploadComplete) {
-					// unsubscribe from the variable
-					if (results?.message === 'Success') {
-						this.fileList[this.fileList.length - 1].name = results.file;
-						this.fileList[this.fileList.length - 1].uploaded = true;
-					} else {
-						this.fileList.pop();
+		this.fileService
+			.postFile(file, file.name.replace(/\.[^/.]+$/, ''), this.filetype, this.eventService.eventDetails.value.id)
+			.subscribe({
+				next: (results) => {
+					if (results.type === uploadEventType.fileUploadProgress) {
+						this.fileList[this.fileList.length - 1].uploadProgress = results.progress;
+					} else if (results.type === uploadEventType.fileUploadComplete) {
+						// unsubscribe from the variable
+						if (results?.message === 'Success') {
+							this.fileList[this.fileList.length - 1].name = results.file;
+							this.fileList[this.fileList.length - 1].uploaded = true;
+						} else {
+							this.fileList.pop();
+						}
 					}
-				}
-			},
-			error: (error) => {
-				this.fileList.pop();
-			},
-		});
+				},
+				error: (error) => {
+					this.fileList.pop();
+				},
+			});
 		// );
 	}
 
 	async reloadFileList() {
 		// load files list and check for matches
-		let tempFileList: string[] = await this.fileService.getFileList(this.filetype, this.eventId);
+		let tempFileList: string[] = await this.fileService.getFileList(
+			this.filetype,
+			this.eventService.eventDetails.value.id
+		);
 
 		// reset the file list
 		this.fileList = [];
@@ -154,7 +165,11 @@ export class UploadsComponent implements OnInit {
 				'Decline'
 			)
 		) {
-			let results = await this.fileService.deleteFile(fileName, this.filetype, this.eventId);
+			let results = await this.fileService.deleteFile(
+				fileName,
+				this.filetype,
+				this.eventService.eventDetails.value.id
+			);
 
 			if (results.message === 'Deleted') {
 				this.popupHelper.showToast('File deleted', 'success');

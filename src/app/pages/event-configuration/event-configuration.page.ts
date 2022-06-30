@@ -37,7 +37,7 @@ export class EventConfigurationPage implements OnInit {
 	}
 
 	ionViewWillLeave() {
-		this.eventService.eventDetails = null;
+		this.eventService.eventDetails.next(null);
 		this.reloadPageData = false;
 	}
 }
