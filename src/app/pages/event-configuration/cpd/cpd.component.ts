@@ -59,6 +59,7 @@ export class CpdComponent implements OnInit {
 	addQuestion() {
 		this.questions.push(
 			this.formBuilder.group({
+				id: [null, []],
 				question: ['', []],
 
 				answer1: ['', []],
@@ -201,19 +202,6 @@ export class CpdComponent implements OnInit {
 	}
 
 	async saveInfo() {
-		//this.logger.log('cpd component - saveInfo', this.CPDform.value);
-
-		this.logger.log('to post: ' + JSON.stringify(this.CPDform.value));
 		this.eventService.postCPD(this.CPDform.value);
-		this.logger.log('NO ORDERS YET OF WHAT NEEDS TO BE SAVE');
-		// if(this.CPDform){
-		// 	this.eventService.postCPD(this.CPDform)
-		// 	//this.eventService.postCPDQuestions(this.CPDform.value)
-		// 	this.popupHelper.showToast(`Successfully Saved`, 'success');
-		// }
-		// else{
-		// 	this.popupHelper.showToast(`Failed to Save`, 'danger');
-		// }
-		//!Take note that info entered in is not emitted to basicInfo Form; maybe form should be created in event-configuration.ts and be sent as input data as well as retrieved as output
 	}
 }

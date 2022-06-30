@@ -36,7 +36,7 @@ export class UploadsComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private pictureSketchHelper: PictureSketchHelper,
 		private popoverController: PopoverController,
-		private eventService: EventService
+		public eventService: EventService
 	) {}
 
 	ngOnInit() {}

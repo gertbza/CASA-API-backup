@@ -27,7 +27,7 @@ export class ProfilePage implements OnInit {
 		this.userProfileForm = this.formBuilder.group({
 			id: [null],
 			title: [{ value: '', disabled: true }, [Validators.required]],
-			firstName: [
+			fname: [
 				{ value: '', disabled: true },
 				[
 					Validators.required,
@@ -36,7 +36,7 @@ export class ProfilePage implements OnInit {
 					Validators.minLength(3),
 				],
 			],
-			lastName: [
+			lname: [
 				{ value: '', disabled: true },
 				[
 					Validators.required,
@@ -45,7 +45,7 @@ export class ProfilePage implements OnInit {
 					Validators.minLength(3),
 				],
 			],
-			mobileNumber: [
+			mobileNo: [
 				{ value: '', disabled: true },
 				[
 					Validators.required,
@@ -54,7 +54,7 @@ export class ProfilePage implements OnInit {
 					Validators.minLength(10),
 				],
 			],
-			councilRegNum: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
+			councilRegistrationNo: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
 			email: [
 				{ value: '', disabled: true },
 				[
@@ -70,18 +70,12 @@ export class ProfilePage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		// load user information on page load
-		this.logger.log('My User Info', this.profileService.getMyProfileInfo());
-		this.PopulateUserInfo();
-	}
+		// get user information
 
-	async PopulateUserInfo() {
-		this.userProfileForm.controls.title.patchValue(this.profileService.myUser.title);
-		this.userProfileForm.controls.firstName.patchValue(this.profileService.myUser.fname);
-		this.userProfileForm.controls.lastName.patchValue(this.profileService.myUser.lname);
-		this.userProfileForm.controls.councilRegNum.patchValue(this.profileService.myUser.councilRegistrationNo);
-		this.userProfileForm.controls.email.patchValue(this.profileService.myUser.email);
-		this.userProfileForm.controls.mobileNumber.patchValue(this.profileService.myUser.mobileNo);
+		let userInfo = await this.profileService.getMyProfileInfo();
+		this.userProfileForm.patchValue(userInfo);
+		// load user information on page load
+		this.logger.log('My User Info', userInfo);
 	}
 
 	async submit() {
@@ -105,49 +99,5 @@ export class ProfilePage implements OnInit {
 		});
 
 		await modalController.onDidDismiss().then((data) => {});
-	}
-
-	enterMobile(evt) {
-		if (evt.target.value == '') {
-			this.userProfileForm.get('mobileNumber').clearValidators();
-			this.userProfileForm.get('mobileNumber').updateValueAndValidity();
-			this.validateEmail();
-			return;
-		}
-		this.userProfileForm
-			.get('mobileNumber')
-			.setValidators([
-				Validators.required,
-				Validators.pattern(this.validatorsService.REGEX_MOBILE),
-				Validators.maxLength(15),
-				Validators.minLength(10),
-			]);
-		this.userProfileForm.get('mobileNumber').updateValueAndValidity();
-		this.userProfileForm.get('email').clearValidators();
-		this.userProfileForm.get('email').updateValueAndValidity();
-	}
-
-	enterEmail(evt) {
-		if (evt.target.value == '') {
-			this.userProfileForm.get('email').clearValidators();
-			this.userProfileForm.get('email').updateValueAndValidity();
-			return;
-		}
-		this.validateEmail();
-		this.userProfileForm.get('mobileNumber').clearValidators();
-		this.userProfileForm.get('mobileNumber').updateValueAndValidity();
-	}
-
-	validateEmail() {
-		this.userProfileForm
-			.get('email')
-			.setValidators([
-				Validators.maxLength(50),
-				Validators.minLength(6),
-				Validators.pattern(this.validatorsService.REGEX_EMAIL),
-				Validators.email,
-				Validators.required,
-			]);
-		this.userProfileForm.get('email').updateValueAndValidity();
 	}
 }

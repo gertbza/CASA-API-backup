@@ -1,92 +1,105 @@
-<ion-content>
-	<app-popover-modal-toolbar
-		*ngIf="this.popoverMode"
-		headerTitle="Material downloads"
-		(closeButton)="closePopover()"
-	></app-popover-modal-toolbar>
+<ng-container *ngIf="!this.eventService.eventDetails?.id && !this.popoverMode">
+	<!-- information point -->
+	<app-info-blurb
+		text="Please fill in events Basic Info tab information and save before accessing the other tabs."
+	></app-info-blurb>
+</ng-container>
 
-	<!-- <ng-container *ngIf="!this.variables.userIsClient || this.variables.isQuoteSubmitted"> -->
-	<div class="ion-text-center" *ngIf="!this.filesLoaded">
-		<ion-spinner class="iconSpinner" name="bubbles"></ion-spinner>
-		<ion-text>
-			<p>Checking for file</p>
-		</ion-text>
-	</div>
+<ng-container *ngIf="this.eventService.eventDetails?.id || this.popoverMode">
+	<ion-content>
+		<app-popover-modal-toolbar
+			*ngIf="this.popoverMode"
+			headerTitle="Material downloads"
+			(closeButton)="closePopover()"
+		></app-popover-modal-toolbar>
 
-	<div
-		*ngIf="this.fileList.length === 0 && this.filesLoaded && !error"
-		class="ion-text-center"
-		style="margin-top: 12px"
-	>
-		<ion-text>
-			<ion-icon style="font-size: 46px" name="document-outline"></ion-icon>
-			<p>No files have been uploaded.</p>
-		</ion-text>
-	</div>
+		<!-- <ng-container *ngIf="!this.variables.userIsClient || this.variables.isQuoteSubmitted"> -->
+		<div class="ion-text-center" *ngIf="!this.filesLoaded">
+			<ion-spinner class="iconSpinner" name="bubbles"></ion-spinner>
+			<ion-text>
+				<p>Checking for file</p>
+			</ion-text>
+		</div>
 
-	<div *ngIf="error" class="ion-text-center" style="margin-top: 12px">
-		<ion-text>
-			<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
-			<p>Failed to load files</p>
-		</ion-text>
-	</div>
+		<div
+			*ngIf="this.fileList.length === 0 && this.filesLoaded && !error"
+			class="ion-text-center"
+			style="margin-top: 12px"
+		>
+			<ion-text>
+				<ion-icon style="font-size: 46px" name="document-outline"></ion-icon>
+				<p>No files have been uploaded.</p>
+			</ion-text>
+		</div>
 
-	<!-- show files available-->
-	<div *ngIf="this.fileList.length > 0">
-		<ion-item class="fileListWithButtons" *ngFor="let item of this.fileList">
+		<div *ngIf="error" class="ion-text-center" style="margin-top: 12px">
+			<ion-text>
+				<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
+				<p>Failed to load files</p>
+			</ion-text>
+		</div>
+
+		<!-- show files available-->
+		<div *ngIf="this.fileList.length > 0">
+			<ion-item class="fileListWithButtons" *ngFor="let item of this.fileList">
+				<ion-label>
+					<ion-row>
+						<!-- first icon column -->
+						<ion-col class="firstColumn" size="1">
+							<img
+								class="iconImg"
+								size="large"
+								[src]="this.fileService.getIconImageLocation(item.name)"
+							/>
+						</ion-col>
+						<!-- text column -->
+						<ion-col class="textColumn">
+							{{ item.name }}
+						</ion-col>
+						<!-- download button -->
+						<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
+							<ion-button (click)="downloadFile(item)" fill="none">
+								<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
+							</ion-button>
+						</ion-col>
+						<!-- delete button -->
+						<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
+							<ion-button (click)="deleteFile(item.name)" fill="none">
+								<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+							</ion-button>
+						</ion-col>
+					</ion-row>
+					<ion-progress-bar
+						*ngIf="item.uploadProgress >= 0 && !item.uploaded"
+						[value]="item.uploadProgress"
+					></ion-progress-bar>
+				</ion-label>
+			</ion-item>
+		</div>
+
+		<ion-item *ngIf="!this.popoverMode" (click)="this.fileInput.nativeElement.click()" class="fileListWithButtons">
 			<ion-label>
 				<ion-row>
 					<!-- first icon column -->
-					<ion-col class="firstColumn" size="1">
-						<img class="iconImg" size="large" [src]="this.fileService.getIconImageLocation(item.name)" />
-					</ion-col>
-					<!-- text column -->
-					<ion-col class="textColumn">
-						{{ item.name }}
-					</ion-col>
+					<!-- <ion-col class="firstColumn" size="1"> </ion-col> -->
+					<ion-col *ngIf="this.fileList.length > 0" class="textColumn"> Attach another document </ion-col>
+					<ion-col *ngIf="this.fileList.length === 0" class="textColumn"> Attach document </ion-col>
+
 					<!-- download button -->
-					<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
-						<ion-button (click)="downloadFile(item)" fill="none">
-							<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
-						</ion-button>
-					</ion-col>
+					<ion-col class="smallButtonColumn" size="1"> </ion-col>
 					<!-- delete button -->
-					<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
-						<ion-button (click)="deleteFile(item.name)" fill="none">
-							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+					<ion-col class="smallButtonColumn" size="1">
+						<ion-button fill="none">
+							<ion-icon slot="icon-only" name="attach-outline"></ion-icon>
 						</ion-button>
 					</ion-col>
 				</ion-row>
-				<ion-progress-bar
-					*ngIf="item.uploadProgress >= 0 && !item.uploaded"
-					[value]="item.uploadProgress"
-				></ion-progress-bar>
 			</ion-label>
 		</ion-item>
-	</div>
 
-	<ion-item *ngIf="!this.popoverMode" (click)="this.fileInput.nativeElement.click()" class="fileListWithButtons">
-		<ion-label>
-			<ion-row>
-				<!-- first icon column -->
-				<!-- <ion-col class="firstColumn" size="1"> </ion-col> -->
-				<ion-col *ngIf="this.fileList.length > 0" class="textColumn"> Attach another document </ion-col>
-				<ion-col *ngIf="this.fileList.length === 0" class="textColumn"> Attach document </ion-col>
+		<!-- hidden input function for selecting files -->
+		<input type="file" #imageInput multiple (change)="saveFile($event)" [hidden]="true" />
 
-				<!-- download button -->
-				<ion-col class="smallButtonColumn" size="1"> </ion-col>
-				<!-- delete button -->
-				<ion-col class="smallButtonColumn" size="1">
-					<ion-button fill="none">
-						<ion-icon slot="icon-only" name="attach-outline"></ion-icon>
-					</ion-button>
-				</ion-col>
-			</ion-row>
-		</ion-label>
-	</ion-item>
-
-	<!-- hidden input function for selecting files -->
-	<input type="file" #imageInput multiple (change)="saveFile($event)" [hidden]="true" />
-
-	<!-- <ion-button type="button" expand="block"> <ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save </ion-button> -->
-</ion-content>
+		<!-- <ion-button type="button" expand="block"> <ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save </ion-button> -->
+	</ion-content>
+</ng-container>

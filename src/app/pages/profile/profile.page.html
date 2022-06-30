@@ -20,94 +20,35 @@
 		<!-- title -->
 		<ion-item>
 			<ion-label position="stacked">Title</ion-label>
-			<ion-input formControlName="title" placeholder="Please select your title" interface="popover">
-				<!-- <ion-select-option value="Mr">Mr</ion-select-option>
-				<ion-select-option value="Mrs">Mrs</ion-select-option>
-				<ion-select-option value="Miss">Miss</ion-select-option>
-				<ion-select-option value="Prof">Prof</ion-select-option>
-				<ion-select-option value="Dr">Dr</ion-select-option> -->
-			</ion-input>
+			<ion-input formControlName="title" placeholder="Please select your title" interface="popover"> </ion-input>
 		</ion-item>
 
 		<!-- first name -->
 		<ion-item>
 			<ion-label position="stacked">First name</ion-label>
-			<ion-input type="text" formControlName="firstName" placeholder="Enter your first name"></ion-input>
-			<div *ngIf="!userProfileForm.get('firstName').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('firstName').hasError('maxlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 30 characters.
-				</div>
-				<div *ngIf="userProfileForm.get('firstName').hasError('minlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be shorter than 3 characters.
-				</div>
-			</div>
+			<ion-input type="text" formControlName="fname" placeholder="Enter your first name"></ion-input>
 		</ion-item>
 
 		<!-- last name -->
 		<ion-item>
 			<ion-label position="stacked">Last name</ion-label>
-			<ion-input type="text" formControlName="lastName" placeholder="Enter your last name"></ion-input>
-			<div *ngIf="!userProfileForm.get('lastName').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('lastName').hasError('maxlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 30 characters.
-				</div>
-				<div *ngIf="userProfileForm.get('lastName').hasError('minlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be shorter than 3 characters.
-				</div>
-			</div>
+			<ion-input type="text" formControlName="lname" placeholder="Enter your last name"></ion-input>
 		</ion-item>
 
 		<!-- Council registration number -->
 		<ion-item>
 			<ion-label position="stacked">Council registration number</ion-label>
-			<ion-input type="text" formControlName="councilRegNum" placeholder="Enter council registration number">
-			</ion-input>
-			<div *ngIf="!userProfileForm.get('councilRegNum').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('councilRegNum').hasError('maxlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 13 characters.
-				</div>
-				<div *ngIf="userProfileForm.get('councilRegNum').hasError('minlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be shorter than 6 characters.
-				</div>
-			</div>
+			<ion-input
+				type="text"
+				formControlName="councilRegistrationNo"
+				placeholder="Enter council registration number"
+			></ion-input>
 		</ion-item>
-
-		<!-- Info: OTP blurb -->
-		<!-- <ion-item>
-			<ion-row>
-				<ion-col>
-					<app-info-blurb
-					text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
-					></app-info-blurb>
-				</ion-col>
-			</ion-row>
-		</ion-item> -->
 
 		<!-- email -->
 		<ion-item>
 			<ion-label position="stacked">Email address</ion-label>
-			<ion-input
-				type="text"
-				formControlName="email"
-				placeholder="Enter email address"
-				(keyup)="enterEmail($event)"
-			></ion-input>
-			<div *ngIf="!userProfileForm.get('email').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('email').hasError('maxlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 13 characters.
-				</div>
-				<div *ngIf="userProfileForm.get('email').hasError('minlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be shorter than 6 characters.
-				</div>
-			</div>
+			<ion-input type="text" formControlName="email" placeholder="Enter email address"></ion-input>
 		</ion-item>
 
 		<!-- Mobile number -->
@@ -115,20 +56,9 @@
 			<ion-label position="stacked">Mobile number</ion-label>
 			<ion-input
 				type="text"
-				formControlName="mobileNumber"
+				formControlName="mobileNo"
 				placeholder="Please enter mobile number, e.g. 082 345 6789"
-				(keyup)="enterMobile($event)"
 			></ion-input>
-			<div *ngIf="!userProfileForm.get('mobileNumber').valid" class="invalid">
-				<div *ngIf="userProfileForm.get('mobileNumber').hasError('maxlength')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					This field is required and should not be longer than 15 characters.
-				</div>
-				<!-- <div *ngIf="userProfileForm.get('mobileNumber').hasError('pattern')">
-					<ion-icon class="invalid-icon" name="alert-circle"></ion-icon>
-					Pleas enter a valid mobile number.
-				</div> -->
-			</div>
 		</ion-item>
 	</form>
 

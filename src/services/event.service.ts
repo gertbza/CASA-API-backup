@@ -188,48 +188,48 @@ export class EventService {
 		}
 	}
 	async postCPD(cpdFormData) {
-		let eventcpd: eventCPD = {
-			id: this.eventDetails.id,
-			cpdRefNo: cpdFormData.event_number,
-			cpdPoints: cpdFormData.cpd_points,
-		};
-		this.logger.log('cpd info to post', eventcpd);
-
-		let eventQuestions: eventQuestions = {
-			id: this.eventDetails.eventQuestions[0].id,
-			eventId: this.eventDetails.id,
-			question: cpdFormData.questions[0].question,
-			answer1: cpdFormData.questions[0].answer1,
-			answer2: cpdFormData.questions[0].answer2,
-			answer3: cpdFormData.questions[0].answer3,
-			answer4: cpdFormData.questions[0].answer4,
-			answer5: cpdFormData.questions[0].answer5,
-			correct: cpdFormData.questions[0].correct,
-		};
-		this.logger.log('questions to post', eventQuestions);
-
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
-			let cpdinfo = this.httpClient.post<{ cpdinfo: eventCPD }>(url, eventcpd).subscribe((data) => {
-				data.cpdinfo == eventcpd;
-			});
-			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question`;
-			let cpdQuestions = this.httpClient
-				.post<{ cpdQuestions: eventQuestions }>(questionsUrl, eventQuestions)
-				.subscribe((data) => {
-					data.cpdQuestions == eventQuestions;
-				});
+			let promiseArray = [];
 
-			if (cpdinfo || cpdQuestions) {
-				this.popupHelper.showToast('Information Successfully Saved ', 'success');
-				return true;
-			} else {
-				this.popupHelper.showToast('failed to Save Information', 'danger');
-				return false;
+			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
+			let eventcpd: eventCPD = {
+				id: this.eventDetails.id,
+				cpdRefNo: cpdFormData.event_number,
+				cpdPoints: cpdFormData.cpd_points,
+			};
+
+			// save CPD information
+			promiseArray.push(lastValueFrom(this.httpClient.post<{ cpdinfo: eventCPD }>(url, eventcpd)));
+
+			for (const question of cpdFormData.questions) {
+				let eventQuestions: eventQuestions = {
+					id: question.id,
+					eventId: this.eventDetails.id,
+					question: question.question,
+					answer1: question.answer1,
+					answer2: question.answer2,
+					answer3: question.answer3,
+					answer4: question.answer4,
+					answer5: question.answer5,
+					correct: question.correct,
+				};
+
+				let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question`;
+				promiseArray.push(
+					lastValueFrom(this.httpClient.post<{ cpdQuestions: eventQuestions }>(questionsUrl, eventQuestions))
+				);
 			}
+
+			let results = await Promise.all(promiseArray);
+			for (const item of results) {
+				if (item.result[0] !== 1) {
+					throw new Error('CPD information or One or more questions failed to save');
+				}
+			}
+			this.popupHelper.showToast('Information Successfully Saved ', 'success');
 		} catch (error) {
 			this.logger.error('event service - postCPD - error', error);
-			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to Save Some Information', 'danger');
 			throw error;
 		}
 	}
@@ -344,6 +344,7 @@ export class EventService {
 			if (result[0] !== 1) {
 				throw new Error('Invalid response from post event description');
 			}
+			this.popupHelper.showToast('Description successfully saved ', 'success');
 		} catch (error) {
 			this.logger.error('event service - postEventDescription - error', error);
 			this.popupHelper.showToast('Failed to upload event description', 'danger');

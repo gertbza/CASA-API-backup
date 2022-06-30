@@ -25,7 +25,7 @@ export class DescriptionComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private modalController: ModalController,
 		public logger: LoggerService,
-		private eventService: EventService,
+		public eventService: EventService,
 		private globalsService: GlobalsService
 	) {}
 
@@ -70,8 +70,10 @@ export class DescriptionComponent implements OnInit {
 
 			// toolbar:
 			// 	'fullscreen | undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist | forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media template link anchor codesample | ltr rtl',
+
+			// run function if there is a change in the blog editor
 			setup: (editor) => {
-				editor.on('change', this.editorChange.bind(this));
+				// editor.on('change', this.Save.bind(this));
 			},
 		};
 
@@ -104,7 +106,7 @@ export class DescriptionComponent implements OnInit {
 		});
 	}
 
-	editorChange() {
+	Save() {
 		let tempData = {
 			id: this.eventService.eventDetails.id,
 			eventDescriptionHtml: this.editor.editor.getContent(),

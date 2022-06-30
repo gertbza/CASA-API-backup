@@ -22,17 +22,22 @@ export class EventConfigurationPage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
+		// get passed event id
 		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
 		if (!eventId) {
 			eventId = (this.location.getState() as passedDataType).eventId;
 		}
+		// get event information if there is an event id
+		if (eventId) {
+			await this.eventService.getEventDetails(eventId);
+		}
 
-		await this.eventService.getEventDetails(eventId);
 		// used to refresh page in the components for the tabs
 		this.reloadPageData = true;
 	}
 
 	ionViewWillLeave() {
+		this.eventService.eventDetails = null;
 		this.reloadPageData = false;
 	}
 }
