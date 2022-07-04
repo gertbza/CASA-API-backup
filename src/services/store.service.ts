@@ -5,6 +5,8 @@ import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
+import { analyzeAndValidateNgModules } from '@angular/compiler';
+import { async } from '@firebase/util';
 
 export interface shopListType {
 	id: number;
@@ -31,21 +33,19 @@ export interface productType{
 
 export interface stockType{
 	id: number,
-        name: string,
-        description: string,
-        price: number,
-        stockCount: number,
-        deliveryOption: string,
-        createdAt: Date,
-        updatedAt: Date,
-        productCategoryId: number,
-        product_category: {
-            id: number,
-            name: string,
-            createdAt: Date,
-            updatedAt: Date
-        }
-	
+	name: string,
+	description: string,
+	price: number,
+	stockCount: number,
+	deliveryOption: string,
+	createdAt: Date,
+	updatedAt: Date,
+	product_category: {
+		id: number,
+		name: string,
+		createdAt: Date,
+		updatedAt: Date
+	}
 }
 
 export interface cartItemsType extends shopListType {
@@ -139,149 +139,52 @@ export class StoreService {
 		rows: number = 20
 	) {
 		try {
-			// let results = await lastValueFrom(
-			// 	this.httpClient.get<{results:shopListType[]}>(
-			// 		this.globalsService.stockApiUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
-			// 	)
-			// );
+			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`
+			await lastValueFrom(this.httpClient.get<{result: stockType[]}>(url)).then(
+				(result)=>{
+					if(result.result.length == 0){
+						this.popupHelper.showToast('The are no more products available', 'danger')
+					}
+					else{
+						
+						let data:shopListType[] = [];
+						for(let item of result.result){
+							data.push({
+								id: item.id,
+								itemName: item.name,
+								itemDescription: item.description,
+								itemDescriptionLimitedLength: '',
+								itemAlternativeImages: [
+									'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+									'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+									'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+								],
+								itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+								price: item.price,
+								categoryId: item.product_category.id
+							})
+						}
+						// sorts Array alphabetically by itemName
+						data.sort((a, b) => a.itemName.localeCompare(b.itemName));
 
-			// let data:shopListType[] = results.results;
-			let data: shopListType[] = [
-				{
-					id: 0,
-					itemName: 'Shirt XL',
-					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					price: 120,
-					categoryId: 1,
+						for (let item of data) {
+							item.itemDescriptionLimitedLength =	item.itemDescription.length > 75 ? item.itemDescription.slice(0, 75) + '...' : item.itemDescription;
+							item.itemAlternativeImagesObj = [];
+							for (const image of item.itemAlternativeImages) {
+								item.itemAlternativeImagesObj.push(new imageObj(image));
+							}
+							this.shopList.push(item);
+						}
+						this.logger.log('store service - shopList', this.shopList);
+					}
 				},
-				{
-					id: 1,
-					itemName: 'Shorts XL',
-					itemDescription:
-						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					price: 120.01,
-					categoryId: 1,
-				},
-				{
-					id: 2,
-					itemName: 'Head band',
-					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					price: 120,
-					categoryId: 2,
-				},
-				{
-					id: 3,
-					itemName: 'Cap',
-					itemDescription:
-						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					price: 120.01,
-					categoryId: 2,
-				},
-				{
-					id: 4,
-					itemName: 'Socks',
-					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					price: 120,
-					categoryId: 3,
-				},
-				{
-					id: 5,
-					itemName: 'Banner',
-					itemDescription:
-						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					price: 120.01,
-					categoryId: 3,
-				},
-				{
-					id: 6,
-					itemName: 'Blanket',
-					itemDescription: 'This is a t-shirt with a print on it.',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					price: 120,
-					categoryId: 4,
-				},
-				{
-					id: 7,
-					itemName: 'Glasses',
-					itemDescription:
-						'This is a pair of shorts with a print on it. This is a test description of the item to dest the 75 character limit',
-					itemAlternativeImages: [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					],
-					itemDescriptionLimitedLength: '',
-					itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					price: 120.01,
-					categoryId: 4,
-				},
-			];
-
-			// sorts Array alphabetically by itemName
-			data.sort((a, b) => a.itemName.localeCompare(b.itemName));
-
-			for (let item of data) {
-				item.itemDescriptionLimitedLength =
-					item.itemDescription.length > 75 ? item.itemDescription.slice(0, 75) + '...' : item.itemDescription;
-				item.itemAlternativeImagesObj = [];
-				for (const image of item.itemAlternativeImages) {
-					item.itemAlternativeImagesObj.push(new imageObj(image));
+				(error)=>{
+					this.logger.error('error: ' + error.message)
+					throw error
 				}
-
-				this.shopList.push(item);
-			}
-
-			this.logger.log('store service - shopList', this.shopList);
+				);
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get stock list', 'danger');
+			this.popupHelper.showToast('Failed to get stock list, please make sure your internet connection is on', 'danger');
 			throw error;
 		}
 	}
