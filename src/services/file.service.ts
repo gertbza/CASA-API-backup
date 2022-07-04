@@ -126,17 +126,6 @@ export class FileService {
 
 			return fileList;
 		} catch (error) {
-			if (error.error.message === 'No files in folder') {
-				return [];
-			}
-
-			if (error.error.message === 'File/Folder does not exist') {
-				return [];
-			}
-			if (error.error.message === 'No files in folder') {
-				return [];
-			}
-
 			this.popupHelper.showToast('Failed to get file list', 'danger');
 			throw error;
 		}

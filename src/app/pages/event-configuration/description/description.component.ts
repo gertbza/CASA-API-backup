@@ -102,7 +102,7 @@ export class DescriptionComponent implements OnInit {
 
 		await modalController.onDidDismiss().then((data) => {
 			if (data.data) {
-				let tempURL = `${this.globalsService.azureDirectImageURL}/$web/event-html-${this.eventService.eventDetails.value.id}/${data.data.imageName}`;
+				let tempURL = `${this.globalsService.azureDirectImageURL}/eventhtml/event-html-${this.eventService.eventDetails.value.id}/${data.data.imageName}`;
 
 				// add image to the tinyMCE content at the cursor
 				this.editor.editor.execCommand(

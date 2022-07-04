@@ -19,9 +19,10 @@ export const environment = {
 	// Endpoint configuration
 	// baseUrl: 'http://localhost:3000/dev',
 	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	// baseFileURL: 'http://localhost:3000/dev',
 	baseFileURL: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	stockApiUrl: 'https://casa-app.co.za/stockapi',
-	azureDirectImageURL: 'https://sansadevcasablog001.blob.core.windows.net',
+	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// logger configuration
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
