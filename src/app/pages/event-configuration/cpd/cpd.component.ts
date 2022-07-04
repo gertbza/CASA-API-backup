@@ -57,19 +57,26 @@ export class CpdComponent implements OnInit {
 	}
 
 	addQuestion() {
-		this.questions.push(
-			this.formBuilder.group({
-				id: [null, []],
-				question: ['', [Validators.required]],
+		if(this.questions.length > 4){
+			this.logger.log('question blocked');
+			// this.popupHelper.showToast('You can only add t questions and each question is limited to 5 answers', 'danger')
+		}
+		else{
+			this.logger.log('question added');
+			this.questions.push(
+				this.formBuilder.group({
+					id: [null, []],
+					question: ['', [Validators.required]],
 
-				answer1: ['', []],
-				answer2: ['', []],
-				answer3: ['', []],
-				answer4: ['', []],
-				answer5: ['', []],
-				correct: [null, [Validators.required]],
-			})
-		);
+					answer1: ['', []],
+					answer2: ['', []],
+					answer3: ['', []],
+					answer4: ['', []],
+					answer5: ['', []],
+					correct: [null, [Validators.required]],
+				})
+			);
+		}
 	}
 
 	deleteQuestion(index: number) {
