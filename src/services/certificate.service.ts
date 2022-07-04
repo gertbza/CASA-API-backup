@@ -1,6 +1,6 @@
+import { LoggerService } from '@services/logger.service';
 import { Injectable } from '@angular/core';
 import jsPDF from 'jspdf';
-import { NGXLogger } from 'ngx-logger';
 import { EventService } from './event.service';
 import { FileService } from './file.service';
 import { ProfileService } from './profile.service';
@@ -18,7 +18,7 @@ export class CertificateService {
 		public profileService: ProfileService,
 		public eventService: EventService,
 		public fileService: FileService,
-		private logger: NGXLogger
+		private logger: LoggerService
 	) {}
 
 	async generateCertificate(download: Boolean) {

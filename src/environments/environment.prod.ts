@@ -1,4 +1,3 @@
-import { NgxLoggerLevel } from 'ngx-logger';
 import { loggerLevels } from '@services/logger.service.d';
 
 export const environment = {
@@ -26,8 +25,6 @@ export const environment = {
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	apiUrl: '', // Not required for debug environment
 	loggerLevel: loggerLevels.TRACE,
-	logLevel: NgxLoggerLevel.TRACE,
-	serverLogLevel: NgxLoggerLevel.OFF,
 
 	// update check interval
 	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production

@@ -2,7 +2,6 @@
 // `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 import { loggerLevels } from '@services/logger.service.d';
-import { NgxLoggerLevel } from 'ngx-logger';
 
 export const environment = {
 	production: false,
@@ -28,8 +27,6 @@ export const environment = {
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	apiUrl: '', // Not required for debug environment
 	loggerLevel: loggerLevels.TRACE,
-	logLevel: NgxLoggerLevel.TRACE,
-	serverLogLevel: NgxLoggerLevel.OFF,
 
 	// update check interval
 	updateCheckInterval: 30000, // 0.5 minute = 0.5*60*1000
