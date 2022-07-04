@@ -1,11 +1,12 @@
-<app-toolbar></app-toolbar>
+<ion-header  class="storeHead"><app-toolbar></app-toolbar>
 
-<ion-content>
+
 	<!-- used for pull down refresh  -->
 	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
 
+	<div class="filter-div">
 	<ion-row class="filters">
 		<ion-col class="col-with-arrow" size="1">
 			<div style="padding-left: 5px" (click)="slidePrev()">
@@ -28,9 +29,11 @@
 			</div>
 		</ion-col>
 	</ion-row>
+	</div>
 
 	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
-
+</ion-header>
+<ion-content>	
 	<ng-container
 		*ngFor="let product of this.storeService.shopList|simpleFilter:this.selectedCategoryId.toString():'categoryId':this.selectedCategoryId===0|simpleFilter:searchText:'itemName,itemDescriptionLimitedLength,price'
       let i = index"
