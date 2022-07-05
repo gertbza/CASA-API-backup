@@ -30,6 +30,7 @@ export class UploadsComponent implements OnInit {
 	eventId = null;
 	popoverMode = false;
 	error = false;
+	onEventPage = false;
 
 	constructor(
 		public fileService: FileService,
