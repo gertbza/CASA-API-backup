@@ -29,13 +29,6 @@ export class AuthService {
 	public user: Observable<any>;
 	public userData = new BehaviorSubject(null);
 
-	credentials: any = {
-		email: '',
-		pin: '',
-		password: '',
-		confirmPassword: '',
-	};
-
 	constructor(
 		private location: Location,
 		private storageService: StorageService,
@@ -320,7 +313,6 @@ export class AuthService {
 			if (result.status === 200) {
 				let code: any = await this.getPinPopup();
 				if (code && code.length === 6) {
-					this.credentials.pin = code;
 					return Promise.resolve(code);
 				} else return Promise.reject();
 			} else return Promise.reject();
@@ -334,13 +326,13 @@ export class AuthService {
 		}
 	}
 
-	async resetPassword() {
+	async resetPassword(credentials) {
 		try {
-			this.logger.debug('auth.service completeSignup code entered', this.credentials.pin);
+			this.logger.debug('auth.service completeSignup code entered');
 
 			const sendUrl = this.globals.baseUrl + '/auth/reset-password';
 
-			let result = await this.http.post(sendUrl, this.credentials, { observe: 'response' }).toPromise();
+			let result = await this.http.post(sendUrl, credentials, { observe: 'response' }).toPromise();
 
 			if (result.status === 200) {
 				this.popup.showToast('Password successfully changed', 'success');

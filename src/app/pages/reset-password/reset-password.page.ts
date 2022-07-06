@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MenuController, PopoverController } from '@ionic/angular';
+import { PopoverController } from '@ionic/angular';
 import { AuthService } from '@services/auth.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { ValidatorsService } from 'app/core/services/validators.service';
@@ -13,13 +13,12 @@ import { LoggerService } from '@services/logger.service';
 	styleUrls: ['./reset-password.page.scss'],
 })
 export class ResetPasswordPage implements OnInit {
-	emailForm: FormGroup;
+	resetForm: FormGroup;
 	passwordForm: FormGroup;
 	submitted: boolean = false;
 	showPasswordForm: boolean = false;
 
 	constructor(
-		private menu: MenuController,
 		public formBuilder: FormBuilder,
 		public logger: LoggerService,
 		public popoverController: PopoverController,
@@ -30,25 +29,33 @@ export class ResetPasswordPage implements OnInit {
 	) {}
 
 	ngOnInit() {
-		this.authService.credentials = {};
-
 		this.submitted = false;
 		this.showPasswordForm = false;
 
-		this.emailForm = this.formBuilder.group({
-			email: [
+		this.resetForm = this.formBuilder.group({
+			idPassport: [
 				'',
-				Validators.compose([
-					Validators.maxLength(50),
-					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
-					Validators.email,
+				[
+					Validators.maxLength(13),
+					Validators.minLength(6),
+					Validators.pattern(this.validatorsService.REGEX_NAME),
 					Validators.required,
-				]),
+				],
 			],
 		});
 
 		this.passwordForm = this.formBuilder.group(
 			{
+				idPassport: [
+					'',
+					[
+						Validators.maxLength(13),
+						Validators.minLength(6),
+						Validators.pattern(this.validatorsService.REGEX_NAME),
+						Validators.required,
+					],
+				],
+				pin: [null, []],
 				password: [
 					'',
 					Validators.compose([
@@ -73,16 +80,13 @@ export class ResetPasswordPage implements OnInit {
 	}
 
 	async onSubmit() {
-		if (this.emailForm.valid) {
+		if (this.resetForm.valid) {
 			this.submitted = true;
 
-			this.authService.credentials.email = this.emailForm.value.email;
-
-			let result: any = await this.authService.getResetPin({
-				email: this.authService.credentials.email,
-			});
+			let result: any = await this.authService.getResetPin(this.resetForm.value);
 
 			if (result && result.length === 6) {
+				this.passwordForm.patchValue({ idPassport: this.resetForm.value.idPassport, pin: result });
 				this.showPasswordForm = true;
 			}
 
@@ -96,50 +100,13 @@ export class ResetPasswordPage implements OnInit {
 
 		this.submitted = true;
 
-		this.authService.credentials.password = this.passwordForm.value.password;
-		this.authService.credentials.confirmPassword = this.passwordForm.value.confirmPassword;
+		let credentials: any = {
+			idPassport: '',
+			pin: '',
+			password: '',
+			confirmPassword: '',
+		};
 
-		let result = await this.authService.resetPassword();
-
-		// this.popup.dismissLoading();
-
-		// if (result.status === 200) {
-		//   this.popup.showAlert('Success', 'Your password was successfully changed')
-		// } else {           // Error message
-		//   this.popup.showError('Your password could not be changed');
-		// }
+		let result = await this.authService.resetPassword(this.passwordForm.value);
 	}
-
-	// async getPin() {
-	//   this.logger.debug('reset.page getPin');
-
-	//   const popover = await this.popoverController.create({
-	//     component: GetPinComponent,
-	//     translucent: true
-	//   });
-
-	//   popover.onDidDismiss().then(async (dataReturned: any) => {
-
-	//     if (dataReturned.data.code !== undefined && dataReturned.data.code.length === 6) {
-	//       this.logger.debug('register.page getPin ', dataReturned.data.code);
-
-	//       try {
-	//         let result: any = await this.authService.getResetPin(this.credentials.email, dataReturned.data.code);
-
-	//         if (result) {
-	//           // Welcome user
-	//           this.popup.showAlert('Congratulations', result.message);
-
-	//           this.router.navigate(['login'])
-	//         }
-	//       } catch (err) {
-	//         this.popup.showError(err)
-	//       }
-	//     }
-
-	//   });
-
-	//   await popover.present();
-
-	// }
 }
