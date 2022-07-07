@@ -67,23 +67,20 @@ export class EditItemComponent implements OnInit {
 	save() {
 		let index = this.storeService.shopList.findIndex((obj) => obj.id === this.itemForm.value.id);
 		if (index > -1) {
-			this.storeService.shopList[index] = this.itemForm.value;
-			this.storeService.shopList[index].itemImageLink = this.mainImage;
-			this.storeService.shopList[index].itemAlternativeImagesObj = this.otherImages;
-			this.storeService.shopList[index].itemDescriptionLimitedLength =
-				this.itemForm.value.itemDescription.substring(0, 75) + '...';
+			this.logger.log('The index is.......' + index + this.storeService.shopList[index].itemName);
+			this.logger.log('Item will be edited');
 		} else {
+			this.logger.log('adding a new item to the list' + index);
 			this.storeService.shopList.push({
-				...this.itemForm.value,
-				itemDescriptionLimitedLength: this.itemForm.value.itemDescription.substring(0, 75) + '...',
-				itemImageLink: this.mainImage,
-				itemAlternativeImagesObj: this.otherImages,
+			...this.itemForm.value,
+			itemDescriptionLimitedLength: this.itemForm.value.itemDescription.substring(0, 75) + '...',
+			itemImageLink: this.mainImage,
+			itemAlternativeImagesObj: this.otherImages,
 			});
 		}
-		this.logger.info('Edit item component - updated array', this.storeService.shopList, index);
-
-		this.logger.log('to post',this.itemForm.value)
 		this.storeService.postItem(this.itemForm.value);
+		this.logger.info('Now we updating the list');
+		this.storeService.getStoreListWithSearch(false, '');
 		this.location.back();
 	}
 

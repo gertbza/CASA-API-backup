@@ -166,7 +166,8 @@ export class StoreService {
 						}
 						// sorts Array alphabetically by itemName
 						data.sort((a, b) => a.itemName.localeCompare(b.itemName));
-
+						//make shopList empty before assigning
+						this.shopList = [];
 						for (let item of data) {
 							item.itemDescriptionLimitedLength =	item.itemDescription.length > 75 ? item.itemDescription.slice(0, 75) + '...' : item.itemDescription;
 							item.itemAlternativeImagesObj = [];
