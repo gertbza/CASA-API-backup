@@ -5,7 +5,7 @@ import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
-import { categoriesType, shopListType, StoreService } from '@services/store.service';
+import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
 
@@ -21,8 +21,9 @@ export class EditItemComponent implements OnInit {
 
 	mainImage: string = '';
 	otherImages: imageObj[] = [];
+	defaultCategory: number = 1;
 
-	passedProductData: shopListType = null;
+	passedProductData: stockType = null;
 	dataReady: boolean = false;
 
 	categories: categoriesType[] = [];
@@ -53,38 +54,51 @@ export class EditItemComponent implements OnInit {
 		this.passedProductData = <any>this.location.getState();
 
 		// check if there is a passed product data
-		if (this.passedProductData?.itemImageLink) {
-			this.mainImage = this.passedProductData.itemImageLink;
-		}
-		if (this.passedProductData?.itemAlternativeImagesObj) {
-			this.otherImages = this.passedProductData.itemAlternativeImagesObj;
-		}
+		// if (this.passedProductData?.itemImageLink) {
+		// 	this.mainImage = this.passedProductData.itemImageLink;
+		// }
+		// if (this.passedProductData?.itemAlternativeImagesObj) {
+		// 	this.otherImages = this.passedProductData.itemAlternativeImagesObj;
+		// }
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories();
+		if(this.passedProductData?.product_category?.id){
+			this.itemForm.controls.itemCategory.setValue(this.passedProductData.product_category.id);
+		}
+		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
 	}
 
 	save() {
 		let index = this.storeService.shopList.findIndex((obj) => obj.id === this.itemForm.value.id);
 		if (index > -1) {
-			this.storeService.shopList[index] = this.itemForm.value;
-			this.storeService.shopList[index].itemImageLink = this.mainImage;
-			this.storeService.shopList[index].itemAlternativeImagesObj = this.otherImages;
-			this.storeService.shopList[index].itemDescriptionLimitedLength =
-				this.itemForm.value.itemDescription.substring(0, 75) + '...';
+			this.logger.log('The index is.......' + index + this.storeService.shopList[index].name);
+			this.logger.log('Item will be edited');
 		} else {
+			this.logger.log('adding a new item to the list' + index);
 			this.storeService.shopList.push({
-				...this.itemForm.value,
-				itemDescriptionLimitedLength: this.itemForm.value.itemDescription.substring(0, 75) + '...',
-				itemImageLink: this.mainImage,
-				itemAlternativeImagesObj: this.otherImages,
+			...this.itemForm.value,
+			itemDescriptionLimitedLength: this.itemForm.value.itemDescription.substring(0, 75) + '...',
+			itemImageLink: this.mainImage,
+			itemAlternativeImagesObj: this.otherImages,
 			});
 		}
-		this.logger.info('Edit item component - updated array', this.storeService.shopList, index);
-
-		this.logger.log('to post',this.itemForm.value)
 		this.storeService.postItem(this.itemForm.value);
+		this.logger.info('Now we updating the list');
+		this.storeService.getStoreListWithSearch(false, '');
 		this.location.back();
+	}
+
+	isNewItem(){
+		let index = this.storeService.shopList.findIndex((obj) => obj.id === this.itemForm.value.id);
+		if(index > -1){
+			this.logger.log('item is old');
+			return index; 
+		}
+		else{
+			this.logger.log('item is new');
+			return -1;
+		}
 	}
 
 	// ======================= images  ============================
