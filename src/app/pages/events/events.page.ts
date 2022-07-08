@@ -4,17 +4,15 @@ import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
-import jsPDF from 'jspdf';
 import { ProfileService } from '@services/profile.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { CertificateService } from '@services/certificate.service';
 import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 import { GlobalsService } from '@services/globals.service';
-import { PopoverRsvpComponent } from '@components/popoverrsvp/popoverrsvp.component';
 
 @Component({
 	selector: 'app-events',
@@ -69,29 +67,17 @@ export class EventsPage implements OnInit {
 			authIndex: '',
 			excludedStatues: [],
 		},
-		// {
-		// 	id: 'Certificate',
-		// 	icon: 'folder-outline',
-		// 	name: 'CPD <br />Certificate',
-		// 	authIndex: '',
-		// 	routerLink: 'app/tabs/messages',
-		// 	excludedStatues: [],
-		// },
 	];
 
 	constructor(
-		private datePipe: DatePipe,
 		private router: Router,
 		public logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
 		private eventService: EventService,
-		private profileService: ProfileService,
-		private pictureSketchHelper: PictureSketchHelper,
 		private certificateService: CertificateService,
 		private popoverController: PopoverController,
-		private globalsService: GlobalsService,
-		private popOver: PopoverController // private confirmRsvp: PopoverRsvpComponent
+		private globalsService: GlobalsService
 	) {}
 
 	ngOnInit() {
@@ -246,17 +232,5 @@ export class EventsPage implements OnInit {
 				event.currentUserRegistered = result;
 			}
 		}
-		// await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId)
-		// const pop = await this.popOver.create({
-		// 	component: PopoverRsvpComponent,
-		// 	componentProps: {event: event}
-		// });
-		// await pop.present();
-		// pop.onDidDismiss().then(
-		// 	(data)=>{
-		// 		this.logger.log('Rsvp clicked', data.data)
-
-		// 	}
-		// )
 	}
 }

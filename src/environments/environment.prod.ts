@@ -1,4 +1,3 @@
-import { NgxLoggerLevel } from 'ngx-logger';
 import { loggerLevels } from '@services/logger.service.d';
 
 export const environment = {
@@ -16,18 +15,16 @@ export const environment = {
 	},
 
 	// Endpoint configuration
-	// baseUrl: 'http://localhost:3000/dev',
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	baseUrl: 'http://localhost:3000/dev',
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	baseFileURL: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	stockApiUrl: 'https://casa-app.co.za/stockapi',
-	azureDirectImageURL: 'https://sansadevcasablog001.blob.core.windows.net',
+	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// logger configuration
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	apiUrl: '', // Not required for debug environment
 	loggerLevel: loggerLevels.TRACE,
-	logLevel: NgxLoggerLevel.TRACE,
-	serverLogLevel: NgxLoggerLevel.OFF,
 
 	// update check interval
 	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production

@@ -3,7 +3,6 @@ import { loggerLevels } from './logger.service.d';
 import { GlobalsService } from '@services/globals.service';
 import { lastValueFrom } from 'rxjs';
 import { HttpBackend, HttpClient } from '@angular/common/http';
-import { NGXLogger } from 'ngx-logger';
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -12,12 +11,7 @@ import { Injectable } from '@angular/core';
 export class LoggerService {
 	private httpClientInterceptorBypass: HttpClient;
 
-	constructor(
-		private logger: NGXLogger,
-		private httpClient: HttpClient,
-		private globalsService: GlobalsService,
-		private httpBackend: HttpBackend
-	) {
+	constructor(private globalsService: GlobalsService, private httpBackend: HttpBackend) {
 		this.httpClientInterceptorBypass = new HttpClient(httpBackend);
 	}
 

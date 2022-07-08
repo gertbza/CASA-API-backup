@@ -22,8 +22,6 @@ import { FileTransfer } from '@ionic-native/file-transfer/ngx';
 import { SharedModule } from '@shared/SharedModules/shared.module';
 import { SocialSharing } from '@ionic-native/social-sharing/ngx';
 
-import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
-
 import { Camera, CameraOptions } from '@ionic-native/camera/ngx';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -36,7 +34,7 @@ import { DecimalPipe } from '@angular/common';
 
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { getMessaging, provideMessaging } from '@angular/fire/messaging';
-import { OnlineStatusService } from 'ngx-online-status'; 
+import { OnlineStatusService } from 'ngx-online-status';
 
 @NgModule({
 	declarations: [AppComponent],
@@ -51,16 +49,10 @@ import { OnlineStatusService } from 'ngx-online-status';
 		SuperTabsModule.forRoot(),
 		// SuperTabsModule.forRoot(),
 		IonicStorageModule.forRoot(),
-		HttpClientModule, 
+		HttpClientModule,
 
 		FilterModalPageModule,
-		LoggerModule.forRoot({
-			serverLoggingUrl: `${environment.apiUrl}`,
-			level: environment.logLevel,
-			serverLogLevel: environment.serverLogLevel,
-			disableConsoleLogging: false,
-			enableSourceMaps: false, //This flag  gave errors when set to true. the source mapping file (main.js.map) isn't made when compiling so it throws errors saying file is missing
-		}),
+
 		AgmCoreModule.forRoot({
 			apiKey: 'AIzaSyAljeRYn74ohN2X7IVgLeT7WC4ZIe07VS4', // GoogleMaps/Geolocation ApiKey
 			libraries: ['places', 'geometry'],
@@ -83,7 +75,7 @@ import { OnlineStatusService } from 'ngx-online-status';
 		{ provide: HTTP_INTERCEPTORS, useClass: HttpErrorInterceptor, multi: true },
 		File,
 		FileTransfer,
-		OnlineStatusService
+		OnlineStatusService,
 	],
 	bootstrap: [AppComponent],
 })
