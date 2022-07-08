@@ -8,7 +8,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { IonSlides, PopoverController } from '@ionic/angular';
-import { cartItemsType, categoriesType, shopListType, StoreService } from '@services/store.service';
+import { cartItemsType, categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { Location } from '@angular/common';
 
@@ -248,10 +248,10 @@ export class StorePage implements OnInit {
 		viewer.show();
 	}
 
-	filterList(): shopListType[] {
+	filterList(): stockType[] {
 		if (this.selectedCategoryId !== 0) {
-			return this.storeService.shopList;
-			return this.storeService.shopList.filter((item) => item.categoryId === this.selectedCategoryId);
+			// return this.storeService.shopList;
+			return this.storeService.shopList.filter((item) => item?.product_category?.id === this.selectedCategoryId);
 		} else {
 			return this.storeService.shopList;
 		}

@@ -45,7 +45,11 @@ export interface stockType{
 		name: string,
 		createdAt: Date,
 		updatedAt: Date
-	}
+	},
+	itemAlternativeImages: string[],
+	itemImageLink: string,
+	itemDescriptionLimitedLength: string;
+	itemAlternativeImagesObj?: imageObj[];
 }
 
 export interface cartItemsType extends shopListType {
@@ -61,7 +65,7 @@ export interface categoriesType {
 	providedIn: 'root',
 })
 export class StoreService {
-	shopList: Array<shopListType> = [];
+	shopList: Array<stockType> = [];
 
 	stockList: stockType[];
 
@@ -140,50 +144,41 @@ export class StoreService {
 	) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`
-			await lastValueFrom(this.httpClient.get<{result: stockType[]}>(url)).then(
-				(result)=>{
-					if(result.result.length == 0){
-						this.popupHelper.showToast('The are no more products available', 'danger')
-					}
-					else{
-						
-						let data:shopListType[] = [];
-						for(let item of result.result){
-							data.push({
-								id: item.id,
-								itemName: item.name,
-								itemDescription: item.description,
-								itemDescriptionLimitedLength: '',
-								itemAlternativeImages: [
-									'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-									'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-									'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-								],
-								itemImageLink: 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-								price: item.price,
-								categoryId: item.product_category.id
-							})
-						}
-						// sorts Array alphabetically by itemName
-						data.sort((a, b) => a.itemName.localeCompare(b.itemName));
-						//make shopList empty before assigning
-						this.shopList = [];
-						for (let item of data) {
-							item.itemDescriptionLimitedLength =	item.itemDescription.length > 75 ? item.itemDescription.slice(0, 75) + '...' : item.itemDescription;
-							item.itemAlternativeImagesObj = [];
-							for (const image of item.itemAlternativeImages) {
-								item.itemAlternativeImagesObj.push(new imageObj(image));
-							}
-							this.shopList.push(item);
-						}
-						this.logger.log('store service - shopList', this.shopList);
-					}
-				},
-				(error)=>{
-					this.logger.error('error: ' + error.message)
-					throw error
+			let {result} = await lastValueFrom(this.httpClient.get<{result: stockType[]}>(url))
+				
+			if(result.length == 0){
+				this.popupHelper.showToast('The are no more products available', 'warning')
+			}
+			else{
+				
+				// TODO: This should be changed when api returns image files
+				for(let item of result){
+						item.itemAlternativeImages = [
+							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+						],
+						item.itemImageLink = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
 				}
-				);
+				// sorts Array alphabetically by itemName
+				// result.sort((a, b) => a.name.localeCompare(b.name));
+				//make shopList empty before assigning
+				for (let item of result) {
+					item.itemDescriptionLimitedLength =	item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+					item.itemAlternativeImagesObj = [];
+					for (const image of item.itemAlternativeImages) {
+						item.itemAlternativeImagesObj.push(new imageObj(image));
+					}
+				}
+			}
+			if(page == 0){
+				this.shopList = result;
+			}
+			else{
+				this.shopList.push(...result);
+			}
+			
+			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get stock list, please make sure your internet connection is on', 'danger');
 			throw error;

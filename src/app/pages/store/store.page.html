@@ -35,9 +35,9 @@
 	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 </ion-header>
 <ion-content>	
+	<!--|simpleFilter:searchText:'itemName,itemDescriptionLimitedLength,price'-->
 	<ng-container
-		*ngFor="let product of this.storeService.shopList|simpleFilter:this.selectedCategoryId.toString():'categoryId':this.selectedCategoryId===0|simpleFilter:searchText:'itemName,itemDescriptionLimitedLength,price'
-      let i = index"
+		*ngFor="let product of this.storeService.shopList let i = index"
 	>
 		<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">
 			<!-- price ribbon -->
@@ -59,7 +59,7 @@
 						<ion-grid style="padding: 0px">
 							<ion-row>
 								<ion-label
-									><strong [innerHTML]="product?.itemName | highlight:searchText"></strong
+									><strong [innerHTML]="product?.name | highlight:searchText"></strong
 								></ion-label>
 							</ion-row>
 

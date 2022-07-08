@@ -24,8 +24,20 @@
 
 	<form [formGroup]="itemForm" (ngSubmit)="save()">
 		<!-- select category -->
-		<ion-item>
-			<ion-label position="stacked">Select category&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+		<ion-item **ngIf="isNewItem()<0; else second">
+			<ion-label position="stacked">Select category&nbsp; <span class="requiredAsterisk" >*</span></ion-label>
+			<ion-select
+				interface="popover"
+				formControlName="itemCategory"
+				placeholder="Please select Category for this item"
+			>
+				<ion-select-option *ngFor="let category of this.categories" [value]="category.id">{{
+					category.name
+				}}</ion-select-option>
+			</ion-select>
+		</ion-item>
+		<ion-item #second>
+			<ion-label position="stacked">Select category&nbsp; <span class="requiredAsterisk" >*</span></ion-label>
 			<ion-select
 				interface="popover"
 				formControlName="itemCategory"
