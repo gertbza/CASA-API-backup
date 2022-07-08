@@ -1,5 +1,4 @@
 import { PopoverComponent } from '@components/popover/popover.component';
-import { PopoverRsvpComponent } from '@components/popoverrsvp/popoverrsvp.component';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import { ImageDisplayComponent } from './../../app/components/image-display/image-display.component';
 import { NgModule } from '@angular/core';
@@ -68,7 +67,6 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		InfoBlurbComponent,
 		CartPopoverComponent,
 		PopoverComponent,
-		PopoverRsvpComponent,
 		DisclaimerComponent,
 		EventDetailComponent,
 	],
@@ -106,7 +104,6 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		InfoBlurbComponent,
 		CartPopoverComponent,
 		PopoverComponent,
-		PopoverRsvpComponent,
 		DisclaimerComponent,
 		PopoverModalToolbarComponent,
 	],

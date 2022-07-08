@@ -23,7 +23,6 @@ export class EventsPage implements OnInit {
 	public searchTextPAST: any = '';
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
-	// public confirmRsvp: PopoverRsvpComponent;
 	onEventPage = false;
 	meetingId = '';
 
