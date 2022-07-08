@@ -40,7 +40,7 @@ export class EditItemComponent implements OnInit {
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
-			itemCategory: [0, [Validators.required]],
+			itemCategory: [null, [Validators.required]],
 			itemName: ['', [Validators.required]],
 			price: ['', [Validators.required]],
 			itemDescription: ['', [Validators.required]],
@@ -62,7 +62,7 @@ export class EditItemComponent implements OnInit {
 		// }
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories();
-		if(this.passedProductData?.product_category?.id){
+		if (this.passedProductData?.product_category?.id) {
 			this.itemForm.controls.itemCategory.setValue(this.passedProductData.product_category.id);
 		}
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
@@ -70,35 +70,10 @@ export class EditItemComponent implements OnInit {
 	}
 
 	save() {
-		let index = this.storeService.shopList.findIndex((obj) => obj.id === this.itemForm.value.id);
-		if (index > -1) {
-			this.logger.log('The index is.......' + index + this.storeService.shopList[index].name);
-			this.logger.log('Item will be edited');
-		} else {
-			this.logger.log('adding a new item to the list' + index);
-			this.storeService.shopList.push({
-			...this.itemForm.value,
-			itemDescriptionLimitedLength: this.itemForm.value.itemDescription.substring(0, 75) + '...',
-			itemImageLink: this.mainImage,
-			itemAlternativeImagesObj: this.otherImages,
-			});
-		}
 		this.storeService.postItem(this.itemForm.value);
 		this.logger.info('Now we updating the list');
 		this.storeService.getStoreListWithSearch(false, '');
 		this.location.back();
-	}
-
-	isNewItem(){
-		let index = this.storeService.shopList.findIndex((obj) => obj.id === this.itemForm.value.id);
-		if(index > -1){
-			this.logger.log('item is old');
-			return index; 
-		}
-		else{
-			this.logger.log('item is new');
-			return -1;
-		}
 	}
 
 	// ======================= images  ============================

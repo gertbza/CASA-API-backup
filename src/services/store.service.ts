@@ -192,10 +192,6 @@ export class StoreService {
 
 			let results: categoriesType[] = [
 				{
-					id: 0,
-					name: 'None',
-				},
-				{
 					id: 1,
 					name: 'clothing',
 				},

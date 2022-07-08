@@ -1,11 +1,6 @@
 <ion-header class="storeHead">
 	<app-toolbar></app-toolbar>
 
-	<!-- used for pull down refresh  -->
-	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-		<ion-refresher-content></ion-refresher-content>
-	</ion-refresher>
-
 	<div class="filter-div">
 		<ion-row class="filters">
 			<ion-col class="col-with-arrow" size="1">
@@ -34,6 +29,10 @@
 	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 </ion-header>
 <ion-content>
+	<!-- used for pull down refresh  -->
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
 	<ng-container *ngFor="let product of this.storeService.shopList let i = index">
 		<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">
 			<!-- price ribbon -->
