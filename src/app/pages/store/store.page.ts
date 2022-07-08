@@ -112,7 +112,7 @@ export class StorePage implements OnInit {
 
 		this.httpErrorInterceptor.disableLoader = true;
 		// call search stock API
-		// this.getStockList();
+		this.getStockList();
 		this.httpErrorInterceptor.disableLoader = false;
 	}
 

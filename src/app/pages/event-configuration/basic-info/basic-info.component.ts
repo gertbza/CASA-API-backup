@@ -122,18 +122,19 @@ export class BasicInfoComponent implements OnInit {
 			// on page load
 			this.onPageLoad();
 		}
-
 	}
 
 	async onPageLoad() {
+		this.congressList = await this.eventService.getCongressList();
+		this.logger.info('assigning the congress list done');
+		this.contactList = await this.eventService.getContactList();
+
 		//if loading prev event
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
 			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
 		}
-		this.congressList = await this.eventService.getCongressList();
-		this.logger.info('assigning the congress list done');
-		this.contactList = await this.eventService.getContactList();
+
 		this.filesLoaded = true;
 	}
 

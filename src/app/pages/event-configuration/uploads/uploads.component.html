@@ -63,7 +63,7 @@
 							</ion-button>
 						</ion-col>
 						<!-- delete button -->
-						<ion-col *ngIf="item.uploaded && !this.onEventPage" class="smallButtonColumn" size="1" >
+						<ion-col *ngIf="item.uploaded && !this.popoverMode" class="smallButtonColumn" size="1">
 							<ion-button (click)="deleteFile(item.name)" fill="none">
 								<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 							</ion-button>

@@ -57,11 +57,9 @@ export class CpdComponent implements OnInit {
 	}
 
 	addQuestion() {
-		if(this.questions.length > 4){
+		if (this.questions.length > 4) {
 			this.logger.log('question blocked');
-			// this.popupHelper.showToast('You can only add t questions and each question is limited to 5 answers', 'danger')
-		}
-		else{
+		} else {
 			this.logger.log('question added');
 			this.questions.push(
 				this.formBuilder.group({

@@ -23,7 +23,6 @@ export class EventsPage implements OnInit {
 	public searchTextPAST: any = '';
 	public searchTextPLANNED: any = '';
 	public showRibbons: boolean = false;
-	onEventPage = false;
 	meetingId = '';
 
 	eventListPresent: eventType[] = [];
@@ -79,9 +78,7 @@ export class EventsPage implements OnInit {
 		private globalsService: GlobalsService
 	) {}
 
-	ngOnInit() {
-		this.onEventPage = true;
-	}
+	ngOnInit() {}
 
 	ionViewWillEnter() {
 		this.doRefresh(null);
@@ -200,7 +197,6 @@ export class EventsPage implements OnInit {
 			componentProps: {
 				popoverMode: true,
 				eventId: eventId,
-				onEventPage: this.onEventPage,
 			},
 		});
 		await popover.present().then((data) => {});
