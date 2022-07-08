@@ -252,19 +252,21 @@ export class EventService {
 		}
 	}
 
-	async getCongressList() {
+	async getCongressList(){
 		try {
-			// let httpCall = this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/warehouses');
-			// let results: congressList[] = (await lastValueFrom(httpCall)).result;
-			let results: congressList[] = [
-				{ id: 0, name: 'Clinical Management Congress' },
-				{ id: 1, name: 'Client Congress' },
-				{ id: 2, name: 'Breakthrough Studies Congress' },
-			];
-
+			this.logger.log('trying to get congress list');
+			let list: eventType[] =  await this.getEventList(0, 10000, 'present');
+			let results: congressList[] = [];
+			for(let i=0; i< list.length-1; i++){
+				this.logger.log('event: ' + list[i].eventName + list[i].id);
+				results.push({
+					id: list[i].id,
+					name: list[i].eventName
+				})
+			}
 			return results;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get warehouse list', 'danger');
+			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}
 	}
 	async getContactList() {

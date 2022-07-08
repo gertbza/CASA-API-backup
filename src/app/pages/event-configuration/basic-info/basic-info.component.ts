@@ -21,7 +21,7 @@ interface fileType {
 
 export interface basicInfoFormType {
 	id: number;
-	congressId: number;
+	parentEventId: number;
 	eventName: string;
 	startDate: string;
 	endDate: string;
@@ -40,7 +40,7 @@ export interface basicInfoFormType {
 interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 	controls: {
 		id: AbstractControl;
-		congressId: AbstractControl;
+		parentEventId: AbstractControl;
 		eventName: AbstractControl;
 		startDate: AbstractControl;
 		endDate: AbstractControl;
@@ -86,7 +86,7 @@ export class BasicInfoComponent implements OnInit {
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
-			congressId: [null, [Validators.maxLength(50)]],
+			parentEventId: [null, [Validators.maxLength(50)]],
 
 			eventName: ['', [Validators.required, Validators.maxLength(50)]],
 
@@ -120,19 +120,20 @@ export class BasicInfoComponent implements OnInit {
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.reloadPageData?.currentValue) {
 			// on page load
-			if (this.eventService.eventDetails.value?.id) {
-				this.onPageLoad();
-			}
+			this.onPageLoad();
 		}
+
 	}
 
 	async onPageLoad() {
+		//if loading prev event
+		if (this.eventService.eventDetails.value?.id) {
+			//populate basic info from API
+			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
+		}
 		this.congressList = await this.eventService.getCongressList();
+		this.logger.info('assigning the congress list done');
 		this.contactList = await this.eventService.getContactList();
-
-		//populate basic info from API
-		this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
-
 		this.filesLoaded = true;
 	}
 
