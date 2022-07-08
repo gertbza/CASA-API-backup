@@ -72,8 +72,6 @@ export class EditItemComponent implements OnInit {
 	save() {
 		this.storeService.postItem(this.itemForm.value);
 		this.logger.info('Now we updating the list');
-		this.storeService.getStoreListWithSearch(false, '');
-		this.location.back();
 	}
 
 	// ======================= images  ============================

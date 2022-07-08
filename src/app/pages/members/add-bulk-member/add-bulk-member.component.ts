@@ -1,5 +1,7 @@
+import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
+import { saveAs as fileDownloader } from 'file-saver';
 
 @Component({
 	selector: 'app-add-bulk-member',
@@ -13,7 +15,7 @@ export class AddBulkMemberComponent implements OnInit {
 	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
-	constructor(private popCtrl: PopoverController) {}
+	constructor(private popCtrl: PopoverController, private fileService: FileService) {}
 
 	ngOnInit() {}
 
@@ -21,25 +23,17 @@ export class AddBulkMemberComponent implements OnInit {
 		this.popCtrl.dismiss({ updatedStatus: false });
 	}
 
-	downloadTemplateFile() {
-		window.open(this.fileLocation, '_blank');
-		/**
-		 * Server file download logic will be implemented once APIs are ready
-		 */
+	async downloadTemplateFile() {
+		// this will start a download of the file
+		fileDownloader(this.fileLocation, 'bulkUpload');
 	}
 
 	async saveFile(ev) {
 		const files: Array<File> = ev.target.files;
 		for (const item of files) {
-			this.fileList.push({
-				file: item,
-				icon: '/assets/icons/file.jpeg',
-				name: item.name,
-				uploaded: true,
-				uploadProgress: 0,
-				disableButton: false,
-			});
+			// save file to API
 		}
+		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
 	}
 }
