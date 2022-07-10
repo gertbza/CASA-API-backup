@@ -40,10 +40,10 @@ export class EditItemComponent implements OnInit {
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
-			itemCategory: [null, [Validators.required]],
-			itemName: ['', [Validators.required]],
+			itemCategory: [0, [Validators.required]],
+			name: ['', [Validators.required]],
 			price: ['', [Validators.required]],
-			itemDescription: ['', [Validators.required]],
+			description: ['', [Validators.required]],
 			itemDeliveryOption: ['collect', [Validators.required]],
 		});
 	}

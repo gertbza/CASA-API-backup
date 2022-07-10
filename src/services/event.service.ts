@@ -241,6 +241,7 @@ export class EventService {
 				// this.logger.log('checking bools' + item.currentUserRegistered)
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
+				this.logger.info('event',item);
 				//Pass the Meeting ID to use in the QR Code
 			}
 
@@ -255,9 +256,9 @@ export class EventService {
 	async getCongressList(){
 		try {
 			this.logger.log('trying to get congress list');
-			let list: eventType[] =  await this.getEventList(0, 10000, 'present');
+			let list: eventType[] =  await this.getEventList(0, 25, 'present', '');
 			let results: congressList[] = [];
-			for(let i=0; i< list.length-1; i++){
+			for(let i=0; i< list.length; i++){
 				this.logger.log('event: ' + list[i].eventName + list[i].id);
 				results.push({
 					id: list[i].id,

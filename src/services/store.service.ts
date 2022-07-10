@@ -10,8 +10,8 @@ import { async } from '@firebase/util';
 
 export interface shopListType {
 	id: number;
-	itemName: string;
-	itemDescription: string;
+	name: string;
+	description: string;
 	itemDescriptionLimitedLength: string;
 	itemAlternativeImages: string[];
 	itemImageLink: string;
