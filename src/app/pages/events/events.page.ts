@@ -107,6 +107,7 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id, true);
+			this.logger.log('the scan results', scanResult);
 		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {

@@ -190,7 +190,10 @@ export class BasicInfoComponent implements OnInit {
 			translucent: true,
 			backdropDismiss: false,
 			cssClass: 'popover-width-large',
-			componentProps: { context: 'invitations' },
+			componentProps: { 
+				context: 'invitations',
+				eventInfo: this.basicInfoForm.value
+			},
 		});
 
 		await popover.present();
