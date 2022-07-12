@@ -60,8 +60,8 @@ export class EventsPage implements OnInit {
 
 		{
 			id: 'Certificate',
-			icon: 'download-outline',
-			name: 'Material <br />Download',
+			icon: 'folder-outline',
+			name: 'CPD<br />Certificate',
 			authIndex: '',
 			excludedStatues: [],
 		},

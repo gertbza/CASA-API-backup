@@ -309,8 +309,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.0.8',
-		versionDate: '2022-06-30',
+		appVersion: '0.0.9',
+		versionDate: '2022-07-09',
 
 		// Copyright information
 		companyName: 'SmartMob',
