@@ -26,8 +26,6 @@ export class GlobalsService {
 	defaultUrl: string = 'app/tabs/home';
 	// Set base URL for API access
 	baseUrl: string = environment.baseUrl;
-	baseFileURL: string = environment.baseFileURL;
-	stockApiUrl: string = environment.stockApiUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
 
 	// logger settings

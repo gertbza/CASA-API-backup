@@ -186,7 +186,7 @@ export class StoreService {
 		try {
 			// let results = await lastValueFrom(
 			// 	this.httpClient.get<{results:shopListType[]}>(
-			// 		this.globalsService.stockApiUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
+			// 		this.globalsService.baseUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
 			// 	)
 			// );
 
