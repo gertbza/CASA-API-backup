@@ -61,7 +61,7 @@ export class FileService {
 	urlStringCreatorForFileAPI(sectionType: string, passedId: number, folderName: string) {
 		let tempURLString = `?type=${sectionType}`;
 
-		if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd') {
+		if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd' || sectionType === 'eventInvite') {
 			// if it is for the eventHtml then add the id to the URL
 			if (passedId !== -1) {
 				tempURLString += `&eventId=${passedId}`;

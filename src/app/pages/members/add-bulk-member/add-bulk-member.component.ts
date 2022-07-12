@@ -3,6 +3,8 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
 import { saveAs as fileDownloader } from 'file-saver';
 import { LoggerService } from '@services/logger.service';
+import { lastValueFrom } from 'rxjs';
+import { PopupHelper } from '@utils/popup-helper';
 
 @Component({
 	selector: 'app-add-bulk-member',
@@ -17,7 +19,7 @@ export class AddBulkMemberComponent implements OnInit {
 	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
-	constructor(private popCtrl: PopoverController, private fileService: FileService, private logger: LoggerService) {}
+	constructor(private popCtrl: PopoverController, private fileService: FileService, private logger: LoggerService, private popupHelper: PopupHelper) {}
 
 	ngOnInit() {}
 
@@ -36,8 +38,16 @@ export class AddBulkMemberComponent implements OnInit {
 			// save file to API
 			//TODO: Find a way to download the file and check it contains correct information
 			this.logger.log('file to be uploaded',item, 'item name', item.name,'file type', item.type, 'path?',this.fileLocation, 'event id', this.eventInfo.id);
-			this.fileService.postFile(item, item.name, 'eventInvite', this.eventInfo.id);
-			this.logger.log('The file has been uploaded');
+			let results: any = await lastValueFrom(this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id));
+			if(results.message === 'Success'){
+				this.logger.log('The file has been uploaded');
+				this.popupHelper.showToast(`Successfully imported uploaded`, 'success');
+				this.closePopover();
+			}
+			else{
+				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
+			}
+			
 		}
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
