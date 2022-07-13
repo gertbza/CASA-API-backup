@@ -140,10 +140,12 @@ export class StoreService {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url));
-
-			if (result.length == 0) {
+			// this.logger.log('length error', result.length);
+			if (result?.length == 0) {
+				this.logger.log('empty list', result.length);
 				this.popupHelper.showToast('The are no more products available', 'warning');
 			} else {
+				// this.logger.log('length error', result.length);
 				if (page == 0) {
 					this.shopList = [];
 				}
@@ -161,23 +163,19 @@ export class StoreService {
 				// result.sort((a, b) => a.name.localeCompare(b.name));
 				//make shopList empty before assigning
 				for (let item of result) {
-					item.itemDescriptionLimitedLength =
-						item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+					if(item.description != null){
+						item.itemDescriptionLimitedLength = item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+					}
 					item.itemAlternativeImagesObj = [];
 					for (const image of item.itemAlternativeImages) {
 						item.itemAlternativeImagesObj.push(new imageObj(image));
 					}
-
 					this.shopList.push(item);
+					}
 				}
-			}
-
 			return result;
 		} catch (error) {
-			this.popupHelper.showToast(
-				'Failed to get stock list, please make sure your internet connection is on',
-				'danger'
-			);
+			this.popupHelper.showToast('Failed to get stock list, please make sure your internet connection is on','danger');
 			throw error;
 		}
 	}
