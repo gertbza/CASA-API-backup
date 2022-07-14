@@ -4,7 +4,7 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { PopoverController } from '@ionic/angular';
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Html5QrcodeSupportedFormats, Html5Qrcode } from 'html5-qrcode';
 import { BarcodeScannerLivestreamComponent } from 'ngx-barcode-scanner';
 
@@ -49,12 +49,13 @@ export class CodeScannerComponent implements OnInit {
 		public globalsService: GlobalsService,
 		private pictureSketchHelper: PictureSketchHelper,
 		private popupHelper: PopupHelper,
-		private eventService: EventService
+		private eventService: EventService,
+		public _cdr: ChangeDetectorRef
 	) {}
 
 	eventId: number = null;
 
-	scannedQRCode: string = '';
+	checkingQRCode: boolean = false;
 	lastScannedQRCode: string = '';
 	manualCode: string = '';
 	manualSelect: selectorType = null;
@@ -115,7 +116,7 @@ export class CodeScannerComponent implements OnInit {
 
 	// scan results
 	async onScanSuccess(decodedText: string, decodedResult: scannerSuccessDecodedType) {
-		this.scannedQRCode = decodedText;
+		this.checkingQRCode = true;
 
 		if (decodedText !== this.lastScannedQRCode) {
 			this.lastScannedQRCode = decodedText;
@@ -126,27 +127,26 @@ export class CodeScannerComponent implements OnInit {
 
 				// confirm the variable are available
 				if (tempObj.eventStartOrEnd && tempObj.eventId && tempObj.meetingId) {
-					// validate event information
-					if (
-						tempObj.eventId === this.eventId &&
-						(await this.validateMeetingIdAndUser(tempObj.meetingId, tempObj.eventStartOrEnd))
-					) {
-						// close if the event information is valid
-						this.closePopover(true);
+					if (tempObj.eventId === this.eventId) {
+						// validate event information
+						if (await this.validateMeetingIdAndUser(tempObj.meetingId, tempObj.eventStartOrEnd)) {
+							this.verified = true;
+							// close if the event information is valid
+							this.closePopover(true);
+						}
 					} else {
-						this.popupHelper.showToast('Incorrect QR code for event', 'danger');
+						this.popupHelper.showToast('Incorrect event QR Code', 'danger');
 					}
 				} else {
 					this.popupHelper.showToast('Failed to validate the QR code.', 'danger');
 				}
-				console.log(tempObj);
 			} catch (error) {
 				this.popupHelper.showToast('Failed to decode QR Code Please try again.', 'danger');
 			}
 
 			// Add API code here to upload verification/barcode results
-			this.verified = true;
 		}
+		this.checkingQRCode = false;
 	}
 
 	closePopover(success: boolean = false) {
@@ -155,20 +155,29 @@ export class CodeScannerComponent implements OnInit {
 
 	async validateMeetingIdAndUser(meetingId: string, type: selectorType) {
 		let event = await this.eventService.getEventDetails(this.eventId);
-		if (type === 'SIGN IN') {
-			if (event.meetingIdSignIn === meetingId) return true;
-			else return false;
+		if (event.currentUserRegistered) {
+			if (type === 'SIGN IN') {
+				if (event.meetingIdSignIn === meetingId) return true;
+				else {
+					this.popupHelper.showToast('Incorrect QR code for event', 'danger');
+					return false;
+				}
+			} else {
+				if (event.meetingIdSignOut === meetingId) return true;
+				else {
+					this.popupHelper.showToast('Incorrect QR code for event', 'danger');
+					return false;
+				}
+			}
 		} else {
-			if (event.meetingIdSignOut === meetingId) return true;
-			else return false;
+			this.popupHelper.showToast("User isn't register for event", 'danger');
+			return false;
 		}
 	}
 
 	async validateManualCode() {
 		if (await this.validateMeetingIdAndUser(this.manualCode, this.manualSelect)) {
 			this.closePopover(true);
-		} else {
-			this.popupHelper.showToast('Incorrect code for event', 'danger');
 		}
 	}
 
