@@ -15,11 +15,32 @@
 		</ion-text>
 	</div>
 
-	<div class="ion-text-center" style="margin-top: 12px">
-		<ion-text *ngIf="error">
+	<div *ngIf="error" class="ion-text-center" style="margin-top: 12px">
+		<ion-text>
 			<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
 			<p>Failed to load scanner</p>
 		</ion-text>
+		<ion-list>
+			<ion-radio-group [(ngModel)]="this.manualSelect">
+				<ion-list-header>
+					<ion-label>Event</ion-label>
+				</ion-list-header>
+				<ion-item>
+					<ion-label>Sign in</ion-label>
+					<ion-radio value="SIGN IN"></ion-radio>
+				</ion-item>
+				<ion-item>
+					<ion-label>Sign out</ion-label>
+					<ion-radio value="SIGN OUT"></ion-radio>
+				</ion-item>
+			</ion-radio-group>
+		</ion-list>
+		<ion-item>
+			<ion-label position="stacked">Meeting Code</ion-label>
+			<ion-input [(ngModel)]="manualCode"></ion-input>
+		</ion-item>
+
+		<ion-button (click)="validateManualCode()" expand="block"> Validate code </ion-button>
 	</div>
 
 	<div *ngIf="!loadingScanner && !error && !this.scannedQRCode" class="ion-text-center">
@@ -31,7 +52,7 @@
 		<h5>Found QR Code! Verifying ...</h5>
 	</div>
 
-	<div *ngIf="!loadingScanner && !error && this.verified" class="ion-text-center">
+	<!-- <div *ngIf="!loadingScanner && !error && this.verified" class="ion-text-center">
 		<ion-text *ngIf="firstScan">
 			<h3 style="color: green">Welcome, {{ globalsService.configData.userName }}</h3>
 
@@ -50,5 +71,5 @@
 				<strong>{{ scannedQRCode }}</strong>
 			</p>
 		</ion-text>
-	</div>
+	</div> -->
 </ion-content>
