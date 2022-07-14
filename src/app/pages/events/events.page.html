@@ -132,6 +132,11 @@
 				<ion-content>
 					<ion-searchbar [(ngModel)]="searchTextPLANNED"></ion-searchbar>
 
+					<!-- used for pull down refresh  -->
+					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+						<ion-refresher-content></ion-refresher-content>
+					</ion-refresher>
+
 					<div *ngFor="let event of eventListPresent; let i = index">
 						<ion-item>
 							<!-- status ribbon -->
