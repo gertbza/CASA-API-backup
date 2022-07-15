@@ -28,7 +28,7 @@
 			<ion-label position="stacked">Select category&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 			<ion-select
 				interface="popover"
-				formControlName="itemCategory"
+				formControlName="productCategoryId"
 				placeholder="Please select Category for this item"
 			>
 				<ion-select-option [value]="null">None</ion-select-option>
@@ -66,7 +66,11 @@
 				Delivery options available for this item&nbsp; <span class="requiredAsterisk">*</span>
 			</ion-label>
 		</ion-item>
-		<ion-radio-group formControlName="itemDeliveryOption">
+		<ion-radio-group
+			[(ngModel)]="deliveryOption"
+			[ngModelOptions]="{ standalone: true }"
+			(ionChange)="updateDeliveryOptions($any($event))"
+		>
 			<!-- Radio icons -->
 			<ion-item>
 				<ion-label>Deliverable</ion-label>

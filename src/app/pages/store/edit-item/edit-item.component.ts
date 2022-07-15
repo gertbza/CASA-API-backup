@@ -14,7 +14,7 @@ export interface basicInfoFormType {
 	id: number;
 	name: string;
 	description: string;
-	price: number
+	price: number;
 }
 interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 	controls: {
@@ -40,6 +40,8 @@ export class EditItemComponent implements OnInit {
 	passedProductData: stockType = null;
 	dataReady: boolean = false;
 
+	deliveryOption: string = '';
+
 	categories: categoriesType[] = [];
 
 	constructor(
@@ -54,11 +56,13 @@ export class EditItemComponent implements OnInit {
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
-			itemCategory: [0, [Validators.required]],
+			productCategoryId: [0, [Validators.required]],
 			name: ['', [Validators.required]],
 			price: ['', [Validators.required]],
 			description: ['', [Validators.required]],
-			itemDeliveryOption: ['collect', [Validators.required]],
+			delivery: [false, [Validators.required]],
+			collectAtEvent: [false, [Validators.required]],
+			// itemDeliveryOption: ['collect', [Validators.required]],
 		}) as basicInfoFormGroup;
 		this.itemForm.controls.name.valueChanges.subscribe(async (value) => {
 			this.storeService.name = value;
@@ -91,16 +95,39 @@ export class EditItemComponent implements OnInit {
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories();
 		if (this.passedProductData?.product_category?.id) {
-			this.itemForm.controls.itemCategory.setValue(this.passedProductData.product_category.id);
+			this.itemForm.controls.productCategoryId.setValue(this.passedProductData.product_category.id);
 		}
+
+		// update the delivery option
+		if (this.itemForm.value.delivery) {
+			this.deliveryOption = 'delivery';
+		} else if (this.itemForm.value.collectAtEvent) {
+			this.deliveryOption = 'collect';
+		} else {
+			this.deliveryOption = 'na';
+		}
+
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
+	}
+
+	updateDeliveryOptions(ev: { detail: { value: any } }) {
+		if (ev.detail.value === 'delivery') {
+			this.itemForm.controls.delivery.setValue(true);
+			this.itemForm.controls.collectAtEvent.setValue(false);
+		} else if (ev.detail.value === 'collect') {
+			this.itemForm.controls.delivery.setValue(false);
+			this.itemForm.controls.collectAtEvent.setValue(true);
+		} else {
+			this.itemForm.controls.delivery.setValue(false);
+			this.itemForm.controls.collectAtEvent.setValue(false);
+		}
 	}
 
 	save() {
 		this.logger.log(this.itemForm.value);
 		this.storeService.postItem(this.itemForm.value);
-		this.logger.info('Now we updating the list');
+		// this.logger.info('Now we updating the list');
 	}
 
 	// ======================= images  ============================
@@ -138,11 +165,11 @@ export class EditItemComponent implements OnInit {
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
 	async saveImage(image, selector: string) {
 		this.logger.log('The image info is here', this.passedProductData?.id);
-		const file = image
+		const file = image;
 
-		if(!(file.type === 'image/jpeg' || file.type === 'image/png')) {
+		if (!(file.type === 'image/jpeg' || file.type === 'image/png')) {
 			this.popupHelper.showToast('Invalid file type', 'danger');
-			return
+			return;
 		}
 
 		// let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(file);
@@ -154,37 +181,34 @@ export class EditItemComponent implements OnInit {
 		}
 		// upload image
 		this.logger.log('got here');
-		if(this.passedProductData?.id){
-			let results: any = await lastValueFrom(this.fileService.postFile(file, selector, 'product', this.passedProductData?.id));
+		if (this.passedProductData?.id) {
+			let results: any = await lastValueFrom(
+				this.fileService.postFile(file, selector, 'product', this.passedProductData?.id)
+			);
 			this.logger.log('got here', results.message);
 			// delete previous images
 			if (results.message === 'Success') {
 				// convert image to base64
 				if (selector === 'main') {
 					this.mainImage = results.fileOrImage;
-				} 
+				}
 
 				this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
 				this.logger.log('image uploaded');
-				let deleteFileList = await this.fileService.getFileList(
-					'product',
-					this.passedProductData.id
-				);
+				let deleteFileList = await this.fileService.getFileList('product', this.passedProductData.id);
 				const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
 				for (const item of matchedImageNames) {
 					if (results.file !== item) {
 						this.fileService.deleteFile(item, 'product', this.passedProductData.id);
 					}
 				}
-			}
-			else{
+			} else {
 				this.logger.info('error', results.message);
 				this.popupHelper.showToast(`Failed to import image`, 'danger');
 			}
-		}else{
+		} else {
 			console.error('Passed Id is null');
 		}
-		
 	}
 
 	// this is user for uploading pictures take with the camera
