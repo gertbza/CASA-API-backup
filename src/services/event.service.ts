@@ -288,7 +288,7 @@ export class EventService {
 
 	async rsvpUser(eventId: string, userId: number) {
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}`;
+			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&registered=true`;
 			//do http fetch
 			let data = {
 				eventId: eventId,

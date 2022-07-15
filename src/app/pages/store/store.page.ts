@@ -102,6 +102,7 @@ export class StorePage implements OnInit {
 
 	async getStockList(addNewDataToList: boolean = false) {
 		await this.storeService.getStoreListWithSearch(addNewDataToList, this.searchText, this.currentPage);
+		
 	}
 
 	searchStock() {

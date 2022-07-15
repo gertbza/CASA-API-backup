@@ -7,6 +7,7 @@ import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { async } from '@firebase/util';
+import { FormGroup } from '@angular/forms';
 
 export interface shopListType {
 	id: number;
@@ -66,7 +67,7 @@ export interface categoriesType {
 })
 export class StoreService {
 	shopList: Array<stockType> = [];
-
+	name: string = '';
 	stockList: stockType[];
 
 	constructor(
@@ -78,6 +79,7 @@ export class StoreService {
 
 	//Post request: save new item
 	async postItem(product) {
+		this.logger.log(product.name, product.id, product.price);
 		let url = this.globalsService.baseUrl + `/dyn/product`;
 
 		let deliver: boolean = false;
@@ -151,6 +153,7 @@ export class StoreService {
 				}
 				// TODO: This should be changed when api returns image files
 				for (let item of result) {
+					
 					(item.itemAlternativeImages = [
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
 						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',

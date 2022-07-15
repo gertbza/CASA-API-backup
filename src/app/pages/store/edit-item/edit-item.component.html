@@ -18,7 +18,7 @@
 		type="file"
 		#imageChooserMain
 		accept="image/png,image/jpeg"
-		(change)="saveImage($event, 'main')"
+		(change)="saveImage($any($event).target.files[0], 'main')"
 		[hidden]="true"
 	/>
 
