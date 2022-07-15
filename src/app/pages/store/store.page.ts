@@ -11,6 +11,7 @@ import { IonSlides, PopoverController } from '@ionic/angular';
 import { cartItemsType, categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { Location } from '@angular/common';
+import { FileService } from '@services/file.service';
 
 @Component({
 	selector: 'app-store',
@@ -51,7 +52,8 @@ export class StorePage implements OnInit {
 		private popoverController: PopoverController,
 		public storeService: StoreService,
 		private httpErrorInterceptor: HttpErrorInterceptor,
-		private location: Location
+		private location: Location,
+		private fileServices: FileService
 	) {}
 
 	ngOnInit() {}
@@ -102,7 +104,6 @@ export class StorePage implements OnInit {
 
 	async getStockList(addNewDataToList: boolean = false) {
 		await this.storeService.getStoreListWithSearch(addNewDataToList, this.searchText, this.currentPage);
-		
 	}
 
 	searchStock() {

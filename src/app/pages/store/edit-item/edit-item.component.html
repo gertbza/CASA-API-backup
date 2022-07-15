@@ -8,10 +8,17 @@
 
 	<!-- upload buttom -->
 	<div class="ion-text-center" style="margin: 15px 15px">
-		<ion-button type="button" (click)="fileOrImageSelector('main')">
+		<ion-button type="button" (click)="fileOrImageSelector('main')" [disabled]="this.passedProductData.id == null">
 			<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload cover photo
 		</ion-button>
 	</div>
+
+	<ng-container *ngIf="this.passedProductData.id == null">
+		<!-- information point -->
+		<app-info-blurb
+			text="Please fill in product information and save to add images."
+		></app-info-blurb>
+	</ng-container>
 
 	<!-- file input -->
 	<input
@@ -97,7 +104,7 @@
 
 		<!-- upload button -->
 		<div class="ion-text-center" style="margin: 15px 15px">
-			<ion-button type="button" (click)="fileOrImageSelector('other')">
+			<ion-button type="button" (click)="fileOrImageSelector('other')" [disabled]="this.passedProductData.id == null">
 				<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload additional photo
 			</ion-button>
 		</div>
@@ -107,7 +114,7 @@
 			type="file"
 			#imageChooserOther
 			accept="image/png,image/jpeg"
-			(change)="saveImage($event, 'other')"
+			(change)="saveImage($any($event).target.files[0], 'other')"
 			[hidden]="true"
 		/>
 

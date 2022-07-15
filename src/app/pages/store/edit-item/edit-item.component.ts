@@ -41,7 +41,7 @@ export class EditItemComponent implements OnInit {
 	dataReady: boolean = false;
 
 	deliveryOption: string = '';
-
+	newId:number = -1;
 	categories: categoriesType[] = [];
 
 	constructor(
@@ -74,30 +74,12 @@ export class EditItemComponent implements OnInit {
 	async ionViewWillEnter() {
 		this.passedProductData = <any>this.location.getState();
 		this.logger.log('the id is..', this.passedProductData.id);
-		this.newEvent = this.passedProductData.id == null;
-		// check if there is a passed product data
-		// let fileList = await this.fileService.getFileList('product', this.passedProductData.id);
-		// let matchedImageNames = fileList.filter((item) => item.includes('main') === true);
-		// if (matchedImageNames.length !== 0) {
-		// 	this.mainImage = await this.fileService.getFile(
-		// 		true,
-		// 		matchedImageNames[0],
-		// 		'product',
-		// 		this.passedProductData.id
-		// 	);
-		// }
-		// if (this.passedProductData?.itemImageLink) {
-		// 	this.mainImage = this.passedProductData.itemImageLink;
-		// }
-		// if (this.passedProductData?.itemAlternativeImagesObj) {
-		// 	this.otherImages = this.passedProductData.itemAlternativeImagesObj;
-		// }
+		this.newEvent = this.passedProductData.id == null;		
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories();
 		if (this.passedProductData?.product_category?.id) {
 			this.itemForm.controls.productCategoryId.setValue(this.passedProductData.product_category.id);
 		}
-
 		// update the delivery option
 		if (this.itemForm.value.delivery) {
 			this.deliveryOption = 'delivery';
@@ -107,8 +89,15 @@ export class EditItemComponent implements OnInit {
 			this.deliveryOption = 'na';
 		}
 
+		//Set the images
+		this.mainImage = this.passedProductData.itemImageLink;
+		this.otherImages = this.passedProductData.itemAlternativeImagesObj;
+
+
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
+
+		this.logger.log("refreshing...", this.passedProductData.description)
 	}
 
 	updateDeliveryOptions(ev: { detail: { value: any } }) {
@@ -124,10 +113,16 @@ export class EditItemComponent implements OnInit {
 		}
 	}
 
-	save() {
+	async save() {
 		this.logger.log(this.itemForm.value);
-		this.storeService.postItem(this.itemForm.value);
-		// this.logger.info('Now we updating the list');
+		await this.storeService.postItem(this.itemForm.value).then(
+			(result)=>{
+				if(result != false){
+					this.passedProductData.id = result.id;
+					this.newId = result.id;
+				}
+			}
+		);
 	}
 
 	// ======================= images  ============================
@@ -162,6 +157,9 @@ export class EditItemComponent implements OnInit {
 		actionSheet.onDidDismiss().then((data) => {});
 	}
 
+	async assignImage(image:any, selector:string){
+		this.mainImage = image;
+	}
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
 	async saveImage(image, selector: string) {
 		this.logger.log('The image info is here', this.passedProductData?.id);
@@ -177,6 +175,10 @@ export class EditItemComponent implements OnInit {
 		if (selector === 'main') {
 			this.mainImage = await this.fileService.blobToBase64(file);
 		} else {
+			if(this.newId > -1){
+				this.otherImages = [];
+			}
+			this.logger.log(this.otherImages)
 			this.otherImages.push(new imageObj(await this.fileService.blobToBase64(file)));
 		}
 		// upload image
@@ -188,10 +190,7 @@ export class EditItemComponent implements OnInit {
 			this.logger.log('got here', results.message);
 			// delete previous images
 			if (results.message === 'Success') {
-				// convert image to base64
-				if (selector === 'main') {
-					this.mainImage = results.fileOrImage;
-				}
+				
 
 				this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
 				this.logger.log('image uploaded');
