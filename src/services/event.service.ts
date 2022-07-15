@@ -241,6 +241,7 @@ export class EventService {
 				// this.logger.log('checking bools' + item.currentUserRegistered)
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
+				this.logger.info('event', item);
 				//Pass the Meeting ID to use in the QR Code
 			}
 
@@ -287,7 +288,9 @@ export class EventService {
 
 	async rsvpUser(eventId: string, userId: number) {
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}`;
+			let url =
+				this.globalsService.baseUrl +
+				`/dyn/link-event-user?eventId=${eventId}&userId=${userId}&registered=true`;
 			//do http fetch
 			let data = {
 				eventId: eventId,

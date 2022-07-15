@@ -61,13 +61,19 @@ export class FileService {
 	urlStringCreatorForFileAPI(sectionType: string, passedId: number, folderName: string) {
 		let tempURLString = `?type=${sectionType}`;
 
-		if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd') {
-			// if it is for the eventHtml then add the id to the URL
-			if (passedId !== -1) {
+		if(passedId !== -1){
+			if(sectionType === 'product'){
+				tempURLString += `&productId=${passedId}`;
+				this.logger.log('The passed id is set');
+			}
+			else if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd' || sectionType === 'eventInvite') {
+				// if it is for the eventHtml then add the id to the URL
 				tempURLString += `&eventId=${passedId}`;
 			}
 		}
-
+		else{
+			this.logger.log('The passed id is incorrect');
+		}
 		return tempURLString;
 	}
 
@@ -186,7 +192,7 @@ export class FileService {
 				let fileExtension = '';
 				let fileSize = 0;
 				let maxFileSize = this.globalsService.maxFileSizeInBytes;
-
+				this.logger.info('getting',fileName, sectionType, passedId, folderName)
 				// if the passed data is in a string format then run this
 				if (typeof fileOrImage === 'string') {
 					// get image string and get image type

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { imageObj } from '@components/image-display/image-display.component';
 import { PopupHelper } from '@utils/popup-helper';
@@ -7,11 +7,12 @@ import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { async } from '@firebase/util';
+import { FormGroup } from '@angular/forms';
 
 export interface shopListType {
 	id: number;
-	itemName: string;
-	itemDescription: string;
+	name: string;
+	description: string;
 	itemDescriptionLimitedLength: string;
 	itemAlternativeImages: string[];
 	itemImageLink: string;
@@ -66,7 +67,7 @@ export interface categoriesType {
 })
 export class StoreService {
 	shopList: Array<stockType> = [];
-
+	name: string = '';
 	stockList: stockType[];
 
 	constructor(
@@ -80,28 +81,9 @@ export class StoreService {
 	async postItem(product) {
 		let url = this.globalsService.baseUrl + `/dyn/product`;
 
-		let deliver: boolean = false;
-		let collect: boolean = false;
 		try {
-			if (product.itemDeliveryOption === 'delivery') {
-				deliver = true;
-			} else if (product.itemDeliveryOption === 'collect') {
-				collect = true;
-			}
-			let itemData: productType = {
-				id: product.id,
-				productCategoryId: product.itemCategory,
-				description: product.itemDescription,
-				name: product.itemName,
-				price: product.price,
-				stockCount: 100,
-				delivery: deliver,
-				collectAtEvent: collect,
-			};
-
-			this.logger.log('itemData', itemData);
-			let info = this.httpClient.post<{ info: productType }>(url, itemData).subscribe();
-			if (info) {
+			let { result } = await lastValueFrom(this.httpClient.post<{ result: productType }>(url, product));
+			if (result) {
 				this.popupHelper.showToast('Item Successfully Added ', 'success');
 				return true;
 			} else {
@@ -140,10 +122,12 @@ export class StoreService {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url));
-
-			if (result.length == 0) {
+			// this.logger.log('length error', result.length);
+			if (result?.length == 0) {
+				this.logger.log('empty list', result.length);
 				this.popupHelper.showToast('The are no more products available', 'warning');
 			} else {
+				// this.logger.log('length error', result.length);
 				if (page == 0) {
 					this.shopList = [];
 				}
@@ -161,17 +145,17 @@ export class StoreService {
 				// result.sort((a, b) => a.name.localeCompare(b.name));
 				//make shopList empty before assigning
 				for (let item of result) {
-					item.itemDescriptionLimitedLength =
-						item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+					if (item.description != null) {
+						item.itemDescriptionLimitedLength =
+							item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+					}
 					item.itemAlternativeImagesObj = [];
 					for (const image of item.itemAlternativeImages) {
 						item.itemAlternativeImagesObj.push(new imageObj(image));
 					}
-
 					this.shopList.push(item);
 				}
 			}
-
 			return result;
 		} catch (error) {
 			this.popupHelper.showToast(

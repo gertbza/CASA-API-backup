@@ -18,7 +18,7 @@
 		type="file"
 		#imageChooserMain
 		accept="image/png,image/jpeg"
-		(change)="saveImage($event, 'main')"
+		(change)="saveImage($any($event).target.files[0], 'main')"
 		[hidden]="true"
 	/>
 
@@ -28,7 +28,7 @@
 			<ion-label position="stacked">Select category&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 			<ion-select
 				interface="popover"
-				formControlName="itemCategory"
+				formControlName="productCategoryId"
 				placeholder="Please select Category for this item"
 			>
 				<ion-select-option [value]="null">None</ion-select-option>
@@ -41,7 +41,7 @@
 		<!-- item name -->
 		<ion-item>
 			<ion-label position="stacked">Item name&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-			<ion-input formControlName="itemName" type="text" placeholder="Please enter item name"></ion-input>
+			<ion-input formControlName="name" type="text" placeholder="Please enter item name"></ion-input>
 		</ion-item>
 
 		<!-- item price -->
@@ -53,7 +53,7 @@
 		<ion-item>
 			<ion-label position="stacked">Item description&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 			<ion-textarea
-				formControlName="itemDescription"
+				formControlName="description"
 				rows="6"
 				placeholder="Please enter item description"
 			></ion-textarea>
@@ -66,7 +66,11 @@
 				Delivery options available for this item&nbsp; <span class="requiredAsterisk">*</span>
 			</ion-label>
 		</ion-item>
-		<ion-radio-group formControlName="itemDeliveryOption">
+		<ion-radio-group
+			[(ngModel)]="deliveryOption"
+			[ngModelOptions]="{ standalone: true }"
+			(ionChange)="updateDeliveryOptions($any($event))"
+		>
 			<!-- Radio icons -->
 			<ion-item>
 				<ion-label>Deliverable</ion-label>

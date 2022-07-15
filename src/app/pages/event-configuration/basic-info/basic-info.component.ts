@@ -133,6 +133,7 @@ export class BasicInfoComponent implements OnInit {
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
 			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
+			this.logger.log('parentId list', this.basicInfoForm.value.congressList);
 		}
 
 		this.filesLoaded = true;
@@ -189,7 +190,10 @@ export class BasicInfoComponent implements OnInit {
 			translucent: true,
 			backdropDismiss: false,
 			cssClass: 'popover-width-large',
-			componentProps: { context: 'invitations' },
+			componentProps: { 
+				context: 'invitations',
+				eventInfo: this.basicInfoForm.value
+			},
 		});
 
 		await popover.present();

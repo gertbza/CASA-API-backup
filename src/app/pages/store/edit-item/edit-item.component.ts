@@ -1,6 +1,6 @@
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActionSheetController } from '@ionic/angular';
@@ -8,7 +8,22 @@ import { FileService } from '@services/file.service';
 import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
+import { lastValueFrom } from 'rxjs';
 
+export interface basicInfoFormType {
+	id: number;
+	name: string;
+	description: string;
+	price: number;
+}
+interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
+	controls: {
+		id: AbstractControl;
+		name: AbstractControl;
+		price: AbstractControl;
+		description: AbstractControl;
+	};
+}
 @Component({
 	selector: 'app-edit-item',
 	templateUrl: './edit-item.component.html',
@@ -18,13 +33,14 @@ export class EditItemComponent implements OnInit {
 	@ViewChild('imageChooserMain') fileInputMain: ElementRef<HTMLInputElement>;
 	@ViewChild('imageChooserOther') fileInputOther: ElementRef<HTMLInputElement>;
 	itemForm: FormGroup;
-
 	mainImage: string = '';
 	otherImages: imageObj[] = [];
 	defaultCategory: number = 1;
-
+	newEvent: boolean = false;
 	passedProductData: stockType = null;
 	dataReady: boolean = false;
+
+	deliveryOption: string = '';
 
 	categories: categoriesType[] = [];
 
@@ -40,11 +56,16 @@ export class EditItemComponent implements OnInit {
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
-			itemCategory: [null, [Validators.required]],
-			itemName: ['', [Validators.required]],
+			productCategoryId: [0, [Validators.required]],
+			name: ['', [Validators.required]],
 			price: ['', [Validators.required]],
-			itemDescription: ['', [Validators.required]],
-			itemDeliveryOption: ['collect', [Validators.required]],
+			description: ['', [Validators.required]],
+			delivery: [false, [Validators.required]],
+			collectAtEvent: [false, [Validators.required]],
+			// itemDeliveryOption: ['collect', [Validators.required]],
+		}) as basicInfoFormGroup;
+		this.itemForm.controls.name.valueChanges.subscribe(async (value) => {
+			this.storeService.name = value;
 		});
 	}
 
@@ -52,8 +73,19 @@ export class EditItemComponent implements OnInit {
 
 	async ionViewWillEnter() {
 		this.passedProductData = <any>this.location.getState();
-
+		this.logger.log('the id is..', this.passedProductData.id);
+		this.newEvent = this.passedProductData.id == null;
 		// check if there is a passed product data
+		// let fileList = await this.fileService.getFileList('product', this.passedProductData.id);
+		// let matchedImageNames = fileList.filter((item) => item.includes('main') === true);
+		// if (matchedImageNames.length !== 0) {
+		// 	this.mainImage = await this.fileService.getFile(
+		// 		true,
+		// 		matchedImageNames[0],
+		// 		'product',
+		// 		this.passedProductData.id
+		// 	);
+		// }
 		// if (this.passedProductData?.itemImageLink) {
 		// 	this.mainImage = this.passedProductData.itemImageLink;
 		// }
@@ -63,15 +95,39 @@ export class EditItemComponent implements OnInit {
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories();
 		if (this.passedProductData?.product_category?.id) {
-			this.itemForm.controls.itemCategory.setValue(this.passedProductData.product_category.id);
+			this.itemForm.controls.productCategoryId.setValue(this.passedProductData.product_category.id);
 		}
+
+		// update the delivery option
+		if (this.itemForm.value.delivery) {
+			this.deliveryOption = 'delivery';
+		} else if (this.itemForm.value.collectAtEvent) {
+			this.deliveryOption = 'collect';
+		} else {
+			this.deliveryOption = 'na';
+		}
+
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
 	}
 
+	updateDeliveryOptions(ev: { detail: { value: any } }) {
+		if (ev.detail.value === 'delivery') {
+			this.itemForm.controls.delivery.setValue(true);
+			this.itemForm.controls.collectAtEvent.setValue(false);
+		} else if (ev.detail.value === 'collect') {
+			this.itemForm.controls.delivery.setValue(false);
+			this.itemForm.controls.collectAtEvent.setValue(true);
+		} else {
+			this.itemForm.controls.delivery.setValue(false);
+			this.itemForm.controls.collectAtEvent.setValue(false);
+		}
+	}
+
 	save() {
+		this.logger.log(this.itemForm.value);
 		this.storeService.postItem(this.itemForm.value);
-		this.logger.info('Now we updating the list');
+		// this.logger.info('Now we updating the list');
 	}
 
 	// ======================= images  ============================
@@ -107,39 +163,52 @@ export class EditItemComponent implements OnInit {
 	}
 
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
-	async saveImage(ev, selector: string) {
-		const file = (ev.target as HTMLInputElement).files[0];
+	async saveImage(image, selector: string) {
+		this.logger.log('The image info is here', this.passedProductData?.id);
+		const file = image;
 
-		if (file.type.split('/')[0] !== 'image') {
+		if (!(file.type === 'image/jpeg' || file.type === 'image/png')) {
 			this.popupHelper.showToast('Invalid file type', 'danger');
+			return;
 		}
 
-		let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(file);
+		// let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(file);
 
 		if (selector === 'main') {
-			this.mainImage = await this.fileService.blobToBase64(compressedImage);
+			this.mainImage = await this.fileService.blobToBase64(file);
 		} else {
-			this.otherImages.push(new imageObj(await this.fileService.blobToBase64(compressedImage)));
+			this.otherImages.push(new imageObj(await this.fileService.blobToBase64(file)));
 		}
+		// upload image
+		this.logger.log('got here');
+		if (this.passedProductData?.id) {
+			let results: any = await lastValueFrom(
+				this.fileService.postFile(file, selector, 'product', this.passedProductData?.id)
+			);
+			this.logger.log('got here', results.message);
+			// delete previous images
+			if (results.message === 'Success') {
+				// convert image to base64
+				if (selector === 'main') {
+					this.mainImage = results.fileOrImage;
+				}
 
-		// // this is for the upload progress. it subscribes to a variable in the file service that changes depending on the upload progress
-		// let tempSub = this.fileService.uploadProgress.subscribe((value) => {});
-		// // upload image
-		// let results: any = await this.fileService.postFile(compressedImage, 'logo', 'mbr');
-		// // unsubscribe from the variable
-		// tempSub.unsubscribe();
-
-		// // delete previous images
-		// if (results.message === 'Success') {
-		// 	// convert image to base64
-		// 	this.passedProductData.itemImageLink = await this.fileService.blobToBase64(file);
-		// 	let fileList = await this.fileService.getFileList('mbr');
-		// 	for (const item of fileList) {
-		// 		if (results.file !== item.name) {
-		// 			this.fileService.deleteFile(item.name, 'mbr');
-		// 		}
-		// 	}
-		// }
+				this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
+				this.logger.log('image uploaded');
+				let deleteFileList = await this.fileService.getFileList('product', this.passedProductData.id);
+				const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
+				for (const item of matchedImageNames) {
+					if (results.file !== item) {
+						this.fileService.deleteFile(item, 'product', this.passedProductData.id);
+					}
+				}
+			} else {
+				this.logger.info('error', results.message);
+				this.popupHelper.showToast(`Failed to import image`, 'danger');
+			}
+		} else {
+			console.error('Passed Id is null');
+		}
 	}
 
 	// this is user for uploading pictures take with the camera

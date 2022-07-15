@@ -108,7 +108,7 @@ export class GlobalsService {
 			allowed: true,
 		},
 		{
-			title: 'Edit item',
+			title: 'Add/Edit item',
 			url: 'app/tabs/store/edit-item',
 			icon: 'cart-outline',
 			visible: false,
