@@ -291,24 +291,15 @@ export class EventService {
 			let url =
 				this.globalsService.baseUrl +
 				`/dyn/link-event-user?eventId=${eventId}&userId=${userId}&registered=true`;
-			//do http fetch
-			let data = {
-				eventId: eventId,
-				userId: userId,
-			};
-			let header = {
-				headers: {
-					//just incase
-					'Content-Type': 'application/json',
-					'x-access-token': this.globalsService.configData.tokenKey,
-				},
-			};
 
-			let response = await this.httpClient.post<any>(url, data).subscribe({
+			let response = await this.httpClient.post<any>(url, {}).subscribe({
 				next: (data) => {
 					this.logger.log(data.status);
-					this.popupHelper.showToast('You have been registered for the event successfully', 'success');
-					return true;
+					if (data?.result?.registered) {
+						this.popupHelper.showToast('You have been registered for the event successfully', 'success');
+					} else {
+						this.popupHelper.showToast('You could not be registered. Please try again.', 'danger');
+					}
 				},
 				error: (error) => {
 					if (error.status === 400) {
