@@ -1,7 +1,7 @@
 import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.component';
 import { PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
-import { BasicInfoType, congressList, contactList, EventService } from '@services/event.service';
+import { BasicInfoType, congressList, contactList, EventService, eventType } from '@services/event.service';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
@@ -68,7 +68,7 @@ export class BasicInfoComponent implements OnInit {
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	@Input() reloadPageData: boolean;
 
-	congressList: congressList[] = [];
+	congressList: eventType[] = [];
 	contactList: contactList[] = [];
 	fileList: fileType[] = [];
 	filesLoaded: boolean = false;
@@ -125,7 +125,7 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async onPageLoad() {
-		this.congressList = await this.eventService.getCongressList();
+		this.congressList = await this.eventService.getCongressList(this.eventService.eventDetails.value?.id);
 		this.logger.info('assigning the congress list done');
 		this.contactList = await this.eventService.getContactList();
 

@@ -75,7 +75,7 @@ export class StockService {
 		try {
 			let results = await lastValueFrom(
 				this.httpClient.get<objectResults>(
-					this.globalsService.stockApiUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
+					this.globalsService.baseUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
 				)
 			);
 			let data: Array<StockObject> = results.results;

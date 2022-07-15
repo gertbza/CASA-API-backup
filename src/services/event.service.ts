@@ -30,14 +30,14 @@ export interface eventType {
 	startDate: string;
 	maxAttendees: number;
 	meetingLink: string;
-	meetingIdSignIn: string;
-	meetingIdSignOut: string;
 	event_status: {
 		id: number;
 		status: string;
 		html_colour: string;
 	};
 	currentUserRegistered: boolean;
+	currentUserSignedIn: boolean;
+	currentUserSignedOut: boolean;
 }
 
 export interface eventInfo {
@@ -252,19 +252,19 @@ export class EventService {
 		}
 	}
 
-	async getCongressList(){
+	async getCongressList(eventId: number) {
 		try {
 			this.logger.log('trying to get congress list');
-			let list: eventType[] =  await this.getEventList(0, 10000, 'present');
-			let results: congressList[] = [];
-			for(let i=0; i< list.length-1; i++){
-				this.logger.log('event: ' + list[i].eventName + list[i].id);
-				results.push({
-					id: list[i].id,
-					name: list[i].eventName
-				})
+			let list: eventType[] = await this.getEventList(0, 10000, 'present');
+
+			// remove passed event id
+			let index = list.findIndex((obj) => obj.id === eventId);
+			if (index !== -1) {
+				list.splice(index, 1);
 			}
-			return results;
+
+			// let results: congressList[] = [];
+			return list;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}

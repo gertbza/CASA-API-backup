@@ -77,7 +77,7 @@ export class FileService {
 			if (this.allowedFileTypes.length === 0) {
 				// let results = await this.http
 				let results: any = await lastValueFrom(
-					this.http.get<any>(this.globalsService.baseFileURL + '/stat/filetypes')
+					this.http.get<any>(this.globalsService.baseUrl + '/stat/filetypes')
 				);
 				this.allowedFileTypes = results.filetypes;
 			}
@@ -119,7 +119,7 @@ export class FileService {
 		try {
 			// let results = await this.http
 			let { fileList } = await lastValueFrom(
-				this.http.get<any>(this.globalsService.baseFileURL + `/stat/file-list${tempURLString}`)
+				this.http.get<any>(this.globalsService.baseUrl + `/stat/file-list${tempURLString}`)
 			);
 
 			this.logger.info('File List Information', fileList);
@@ -146,7 +146,7 @@ export class FileService {
 		try {
 			let results: any = await lastValueFrom(
 				this.http.get<any>(
-					this.globalsService.baseFileURL + `/stat/file-download${tempURLString}&fileName=${fileName}`,
+					this.globalsService.baseUrl + `/stat/file-download${tempURLString}&fileName=${fileName}`,
 					{
 						reportProgress: true,
 						observe: 'events',
@@ -247,7 +247,7 @@ export class FileService {
 
 									this.http
 										.post<any>(
-											this.globalsService.baseFileURL + `/stat/file-upload${tempURLString}`,
+											this.globalsService.baseUrl + `/stat/file-upload${tempURLString}`,
 											sendFile,
 											{
 												reportProgress: true,
@@ -339,7 +339,7 @@ export class FileService {
 		try {
 			let results = await lastValueFrom(
 				this.http.delete<any>(
-					this.globalsService.baseFileURL + `/stat/file-delete${tempURLString}&fileName=${fileName}`
+					this.globalsService.baseUrl + `/stat/file-delete${tempURLString}&fileName=${fileName}`
 				)
 			);
 

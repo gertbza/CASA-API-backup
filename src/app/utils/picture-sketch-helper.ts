@@ -55,7 +55,7 @@ export class PictureSketchHelper {
 		} catch (error) {
 			this.logger.error('Camera Helper component - Camera error:', error);
 
-			if (error.message.search('denied')) {
+			if (error.message.search('permission')) {
 				this.cameraPermissionErrorMessage();
 			}
 			throw new Error(error);

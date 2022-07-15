@@ -9,7 +9,7 @@
 		<ion-label position="stacked">Select Congress (if required)</ion-label>
 		<ion-select interface="popover" formControlName="parentEventId" placeholder="Select Congress">
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
-				{{ congress.name }}
+				{{ congress.eventName }}
 			</ion-select-option>
 		</ion-select>
 	</ion-item>

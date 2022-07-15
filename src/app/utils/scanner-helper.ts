@@ -11,7 +11,7 @@ export class ScannerHelper {
 
 	// selector is for the library the scanner uses, mode is for scanning barcode and returning or to scan a barcode and check it on a list, numberOfScans is for scanning a single barcode or multiple
 	// e.g. this.scannerHelper.scanBarcodeUsingCameraForAttendance(1, false);
-	async scanBarcodeUsingCameraForAttendance(attendanceId: number, firstScan: boolean): Promise<boolean> {
+	async scanBarcodeUsingCameraForAttendance(eventId): Promise<boolean> {
 		let scanSuccess: boolean = false;
 
 		const popover = await this.popoverController.create({
@@ -22,8 +22,7 @@ export class ScannerHelper {
 			translucent: true,
 			animated: false,
 			componentProps: {
-				attendanceId: attendanceId,
-				firstScan: firstScan,
+				eventId: eventId,
 			},
 		});
 		await popover.present();
