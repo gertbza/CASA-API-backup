@@ -107,6 +107,9 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 			let scanResult = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
+			if(scanResult){
+				this.scannedQRCode(eventData);
+			}
 		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
@@ -122,6 +125,26 @@ export class EventsPage implements OnInit {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
 				state: eventData,
 			});
+		}
+	}
+
+	//after scanning the qr code for the event
+	async scannedQRCode(event: any){
+		if(event.currentUserRegistered){
+			if(event.currentUserSignedOut){
+				this.popupHelper.showToast('You have attended this event already', 'warning');
+			}
+			else{
+				if(event.currentUserSignedIn){
+					this.eventService.signInUser(event.id, this.globalsService.configData.userId);
+				}
+				else{
+					this.eventService.signOutUser(event.id, this.globalsService.configData.userId);
+				}
+			}
+		}
+		else{
+			this.popupHelper.showToast('You have not been registered for the event. Please register first.', 'warning');
 		}
 	}
 
