@@ -26,8 +26,6 @@ export class GlobalsService {
 	defaultUrl: string = 'app/tabs/home';
 	// Set base URL for API access
 	baseUrl: string = environment.baseUrl;
-	baseFileURL: string = environment.baseFileURL;
-	stockApiUrl: string = environment.stockApiUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
 
 	// logger settings
@@ -309,8 +307,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.0.8',
-		versionDate: '2022-06-30',
+		appVersion: '0.0.9',
+		versionDate: '2022-07-09',
 
 		// Copyright information
 		companyName: 'SmartMob',

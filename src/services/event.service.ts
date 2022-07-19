@@ -30,14 +30,14 @@ export interface eventType {
 	startDate: string;
 	maxAttendees: number;
 	meetingLink: string;
-	meetingIdSignIn: string;
-	meetingIdSignOut: string;
 	event_status: {
 		id: number;
 		status: string;
 		html_colour: string;
 	};
 	currentUserRegistered: boolean;
+	currentUserSignedIn: boolean;
+	currentUserSignedOut: boolean;
 }
 
 export interface eventInfo {
@@ -241,7 +241,7 @@ export class EventService {
 				// this.logger.log('checking bools' + item.currentUserRegistered)
 				// this is needed so apple devices don't throw an error for changing the date format
 				item.startDate = item.startDate.replace(' ', 'T');
-				this.logger.info('event',item);
+				this.logger.info('event', item);
 				//Pass the Meeting ID to use in the QR Code
 			}
 
@@ -253,19 +253,19 @@ export class EventService {
 		}
 	}
 
-	async getCongressList(){
+	async getCongressList(eventId: number) {
 		try {
 			this.logger.log('trying to get congress list');
-			let list: eventType[] =  await this.getEventList(0, 25, 'present', '');
-			let results: congressList[] = [];
-			for(let i=0; i< list.length; i++){
-				this.logger.log('event: ' + list[i].eventName + list[i].id);
-				results.push({
-					id: list[i].id,
-					name: list[i].eventName
-				})
+			let list: eventType[] = await this.getEventList(0, 10000, 'present');
+
+			// remove passed event id
+			let index = list.findIndex((obj) => obj.id === eventId);
+			if (index !== -1) {
+				list.splice(index, 1);
 			}
-			return results;
+
+			// let results: congressList[] = [];
+			return list;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}
@@ -288,25 +288,18 @@ export class EventService {
 
 	async rsvpUser(eventId: string, userId: number) {
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&registered=true`;
-			//do http fetch
-			let data = {
-				eventId: eventId,
-				userId: userId,
-			};
-			let header = {
-				headers: {
-					//just incase
-					'Content-Type': 'application/json',
-					'x-access-token': this.globalsService.configData.tokenKey,
-				},
-			};
+			let url =
+				this.globalsService.baseUrl +
+				`/dyn/link-event-user?eventId=${eventId}&userId=${userId}&registered=true`;
 
-			let response = await this.httpClient.post<any>(url, data).subscribe({
+			let response = await this.httpClient.post<any>(url, {}).subscribe({
 				next: (data) => {
 					this.logger.log(data.status);
-					this.popupHelper.showToast('You have been registered for the event successfully', 'success');
-					return true;
+					if (data?.result?.registered) {
+						this.popupHelper.showToast('You have been registered for the event successfully', 'success');
+					} else {
+						this.popupHelper.showToast('You could not be registered. Please try again.', 'danger');
+					}
 				},
 				error: (error) => {
 					if (error.status === 400) {

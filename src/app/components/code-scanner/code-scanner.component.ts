@@ -1,10 +1,25 @@
+import { EventService } from './../../../services/event.service';
+import { PopupHelper } from './../../utils/popup-helper';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
-import { PopoverController, Platform } from '@ionic/angular';
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { PopoverController } from '@ionic/angular';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Html5QrcodeSupportedFormats, Html5Qrcode } from 'html5-qrcode';
 import { BarcodeScannerLivestreamComponent } from 'ngx-barcode-scanner';
+
+type selectorType = 'SIGN IN' | 'SIGN OUT';
+
+interface scannerSuccessDecodedType {
+	decodedText: string;
+	result: {
+		text: string;
+		format: {
+			format: number;
+			formatName: string;
+		};
+	};
+}
 
 export class scannerObj {
 	code: string;
@@ -31,15 +46,19 @@ export class CodeScannerComponent implements OnInit {
 	constructor(
 		private popoverController: PopoverController,
 		private logger: LoggerService,
-		private platform: Platform,
 		public globalsService: GlobalsService,
-		private pictureSketchHelper: PictureSketchHelper
+		private pictureSketchHelper: PictureSketchHelper,
+		private popupHelper: PopupHelper,
+		private eventService: EventService,
+		public _cdr: ChangeDetectorRef
 	) {}
 
-	attendanceId: number;
-	firstScan: boolean;
-	scannedBarCodes: scannerObj[] = [new scannerObj()];
-	scannedQRCode: string = '';
+	eventId: number = null;
+
+	checkingQRCode: boolean = false;
+	lastScannedQRCode: string = '';
+	manualCode: string = '';
+	manualSelect: selectorType = null;
 
 	// scanner
 	html5QrCode: Html5Qrcode;
@@ -51,12 +70,11 @@ export class CodeScannerComponent implements OnInit {
 	ngOnInit() {}
 
 	ionViewDidEnter() {
-		this.html5QrCode = new Html5Qrcode(/* element id */ 'reader', {
+		this.html5QrCode = new Html5Qrcode('reader', {
 			formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
 			verbose: false,
 		});
 
-		let divReaderElement = <HTMLElement>document.getElementById('reader');
 		// start the scanner
 		this.html5QrCode
 			.start(
@@ -64,11 +82,7 @@ export class CodeScannerComponent implements OnInit {
 				{
 					fps: 30, // Optional, frame per seconds for qr code scanning
 					aspectRatio: 1,
-					// // Optional, if you want bounded box UI
-					qrbox: {
-						width: divReaderElement.clientWidth * 0.75,
-						height: divReaderElement.clientWidth * 0.75,
-					},
+					qrbox: this.qrboxFunction, // Optional, if you want bounded box UI
 				},
 				this.onScanSuccess.bind(this),
 				(onFail) => {}
@@ -89,20 +103,82 @@ export class CodeScannerComponent implements OnInit {
 			});
 	}
 
-	// scan results
-	onScanSuccess(decodedText: string, decodedResult: any) {
-		this.scannedQRCode = decodedText;
-
-		// Add API code here to upload verification/barcode results
-		this.verified = true;
-
-		// copy the scanned barcode from the canvas
-		// let canvas = <HTMLCanvasElement>document.getElementById('qr-canvas');
-		// let image = canvas.toDataURL();
+	// Square QR box with edge size = 70% of the smaller edge of the viewfinder.
+	qrboxFunction(viewfinderWidth, viewfinderHeight) {
+		let minEdgePercentage = 0.7; // 70%
+		let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+		let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+		return {
+			width: qrboxSize,
+			height: qrboxSize,
+		};
 	}
 
-	closePopover() {
-		this.popoverController.dismiss(this.scannedBarCodes);
+	// scan results
+	async onScanSuccess(decodedText: string, decodedResult: scannerSuccessDecodedType) {
+		this.checkingQRCode = true;
+
+		if (decodedText !== this.lastScannedQRCode) {
+			this.lastScannedQRCode = decodedText;
+
+			try {
+				// decode JSON object
+				let tempObj = JSON.parse(decodedText);
+
+				// confirm the variable are available
+				if (tempObj.eventStartOrEnd && tempObj.eventId && tempObj.meetingId) {
+					if (tempObj.eventId === this.eventId) {
+						// validate event information
+						if (await this.validateMeetingIdAndUser(tempObj.meetingId, tempObj.eventStartOrEnd)) {
+							this.verified = true;
+							// close if the event information is valid
+							this.closePopover(true);
+						}
+					} else {
+						this.popupHelper.showToast('Incorrect event QR Code', 'danger');
+					}
+				} else {
+					this.popupHelper.showToast('Failed to validate the QR code.', 'danger');
+				}
+			} catch (error) {
+				this.popupHelper.showToast('Failed to decode QR Code Please try again.', 'danger');
+			}
+
+			// Add API code here to upload verification/barcode results
+		}
+		this.checkingQRCode = false;
+	}
+
+	closePopover(success: boolean = false) {
+		this.popoverController.dismiss(success);
+	}
+
+	async validateMeetingIdAndUser(meetingId: string, type: selectorType) {
+		let event = await this.eventService.getEventDetails(this.eventId);
+		if (event.currentUserRegistered) {
+			if (type === 'SIGN IN') {
+				if (event.meetingIdSignIn === meetingId) return true;
+				else {
+					this.popupHelper.showToast('Incorrect QR code for event', 'danger');
+					return false;
+				}
+			} else {
+				if (event.meetingIdSignOut === meetingId) return true;
+				else {
+					this.popupHelper.showToast('Incorrect QR code for event', 'danger');
+					return false;
+				}
+			}
+		} else {
+			this.popupHelper.showToast("User isn't register for event", 'danger');
+			return false;
+		}
+	}
+
+	async validateManualCode() {
+		if (await this.validateMeetingIdAndUser(this.manualCode, this.manualSelect)) {
+			this.closePopover(true);
+		}
 	}
 
 	ionViewWillLeave() {

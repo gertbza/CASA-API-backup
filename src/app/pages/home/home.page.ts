@@ -1,9 +1,6 @@
 import { ScannerHelper } from './../../utils/scanner-helper';
 import { LoggerService } from '@services/logger.service';
-import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
-import { CodeScannerComponent } from '@components/code-scanner/code-scanner.component';
-import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { Router } from '@angular/router';
 
 @Component({
