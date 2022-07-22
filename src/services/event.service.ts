@@ -321,6 +321,7 @@ export class EventService {
 			// return false;
 		}
 	}
+
 	async postEventDescription(postData: postEventDescriptionType) {
 		try {
 			let url = this.globalsService.baseUrl + '/dyn/events-description';
@@ -336,5 +337,35 @@ export class EventService {
 			this.popupHelper.showToast('Failed to upload event description', 'danger');
 			throw error;
 		}
+	}
+
+	async signInUser(eventId: number, userId: number){
+		let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedIn=true`;
+		let message = await this.httpClient.post<any>(url, {}).subscribe({
+			next:(message)=>{
+				if (message.registered){
+					this.popupHelper.showToast('You have been logged for the event', 'success');
+				}
+			},
+			error: (error) => {
+				this.popupHelper.showToast('You could not be signed in. Please make sure you are online and try again.','danger');
+				throw error.message;
+			}
+		});
+	}
+
+	async signOutUser(eventId: number, userId: number){
+		let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedOut=true`;
+		let message = await this.httpClient.post<any>(url, {}).subscribe({
+			next:(message)=>{
+				if (message.registered){
+					this.popupHelper.showToast('You have been logged out for the event', 'success');
+				}
+			},
+			error: (error) => {
+				this.popupHelper.showToast('You could not be signed out. Please make sure you are online and try again.','danger');
+				throw error.message;
+			}
+		});
 	}
 }

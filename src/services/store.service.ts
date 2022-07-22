@@ -8,6 +8,7 @@ import { GlobalsService } from './globals.service';
 import { analyzeAndValidateNgModules } from '@angular/compiler';
 import { async } from '@firebase/util';
 import { FormGroup } from '@angular/forms';
+import { FileService } from './file.service';
 
 export interface shopListType {
 	id: number;
@@ -74,7 +75,8 @@ export class StoreService {
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private fileServices: FileService
 	) {}
 
 	//Post request: save new item
@@ -85,7 +87,7 @@ export class StoreService {
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: productType }>(url, product));
 			if (result) {
 				this.popupHelper.showToast('Item Successfully Added ', 'success');
-				return true;
+				return result;
 			} else {
 				this.popupHelper.showToast('failed to Add Item', 'danger');
 				return false;
@@ -133,13 +135,50 @@ export class StoreService {
 				}
 				// TODO: This should be changed when api returns image files
 				for (let item of result) {
-					(item.itemAlternativeImages = [
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					]),
-						(item.itemImageLink =
-							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif');
+					
+					let fileList = await this.fileServices.getFileList('product', item.id);
+					// get main image
+					let matchedImageNames = fileList.filter((item1) => item1.includes('main') === true);
+					if (matchedImageNames.length !== 0) {
+						item.itemImageLink = await this.fileServices.getFile(
+							true,
+							matchedImageNames[0],
+							'product',
+							item.id
+						);
+					}
+					else{
+						item.itemImageLink = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif';
+					}
+
+					//get alternate images
+					matchedImageNames = fileList.filter((item1) => item1.includes('other') === true);
+					item.itemAlternativeImages = [];
+					if (matchedImageNames.length !== 0) {
+						for(let i=0; i<matchedImageNames.length; i++){
+							item.itemAlternativeImages.push(
+								await this.fileServices.getFile(
+									true,
+									matchedImageNames[i],
+									'product',
+									item.id
+								)
+							); 
+							this.logger.log('Image', item.itemAlternativeImages[i]);
+						}	
+					}
+					else{
+						item.itemAlternativeImages.push( 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif');
+						this.logger.log('Image', item.itemAlternativeImages[0]);
+						
+					}
+
+					//(item.itemAlternativeImages = [
+					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
+					//]);
+					//(item.itemImageLink ='https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif');
 				}
 				// sorts Array alphabetically by itemName
 				// result.sort((a, b) => a.name.localeCompare(b.name));
