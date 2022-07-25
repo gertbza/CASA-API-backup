@@ -5,9 +5,6 @@ import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
-import { analyzeAndValidateNgModules } from '@angular/compiler';
-import { async } from '@firebase/util';
-import { FormGroup } from '@angular/forms';
 import { FileService } from './file.service';
 
 export interface shopListType {
@@ -135,7 +132,6 @@ export class StoreService {
 				}
 				// TODO: This should be changed when api returns image files
 				for (let item of result) {
-					
 					let fileList = await this.fileServices.getFileList('product', item.id);
 					// get main image
 					let matchedImageNames = fileList.filter((item1) => item1.includes('main') === true);
@@ -146,31 +142,26 @@ export class StoreService {
 							'product',
 							item.id
 						);
-					}
-					else{
-						item.itemImageLink = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif';
+					} else {
+						item.itemImageLink =
+							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif';
 					}
 
 					//get alternate images
 					matchedImageNames = fileList.filter((item1) => item1.includes('other') === true);
 					item.itemAlternativeImages = [];
 					if (matchedImageNames.length !== 0) {
-						for(let i=0; i<matchedImageNames.length; i++){
+						for (let i = 0; i < matchedImageNames.length; i++) {
 							item.itemAlternativeImages.push(
-								await this.fileServices.getFile(
-									true,
-									matchedImageNames[i],
-									'product',
-									item.id
-								)
-							); 
+								await this.fileServices.getFile(true, matchedImageNames[i], 'product', item.id)
+							);
 							this.logger.log('Image', item.itemAlternativeImages[i]);
-						}	
-					}
-					else{
-						item.itemAlternativeImages.push( 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif');
+						}
+					} else {
+						item.itemAlternativeImages.push(
+							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
+						);
 						this.logger.log('Image', item.itemAlternativeImages[0]);
-						
 					}
 
 					//(item.itemAlternativeImages = [

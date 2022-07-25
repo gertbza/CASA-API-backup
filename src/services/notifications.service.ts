@@ -3,12 +3,11 @@ import { SwPush } from '@angular/service-worker';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
-import { Messaging, getToken, onMessage } from '@angular/fire/messaging';
 import { environment } from 'environments/environment';
 
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
-import { share, tap } from 'rxjs/operators';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
 	providedIn: 'root',
@@ -17,98 +16,144 @@ export class NotificationsService {
 	showRequest = false;
 
 	constructor(
-		private messaging: Messaging,
 		private logger: LoggerService,
 		private globalsService: GlobalsService,
 		private swPush: SwPush,
-		private HttpClient: HttpClient,
+		private httpClient: HttpClient,
 		private popupHelper: PopupHelper
 	) {}
 
-	async init() {
-		let token = '';
-
-		if ('serviceWorker' in navigator) {
-			// request permissions
-			Notification.requestPermission();
-			//use firebase messaging service worker.  (this method allows for editing of the push notification)
-			let serviceWorkerRegistration = await navigator.serviceWorker.register('firebase-messaging-sw.js', {
-				scope: 'firebase-sw',
-			});
-
-			// update the service worker file
-			await serviceWorkerRegistration.update();
-
-			// this will get the FCM token for sending push notifications. the service worker registered earlier is also specified here
-			await getToken(this.messaging, { serviceWorkerRegistration: serviceWorkerRegistration })
-				.then((currentToken) => {
-					if (currentToken) {
-						// Send the token to your server and update the UI if necessary
-						console.log('Generated registration token: ', currentToken);
-						// post token to server
-						token = currentToken;
-						this.postPushNotificationToken(currentToken);
-					} else {
-						// Show permission request UI
-						this.logger.log('No registration token available.');
-						// ...
-					}
-				})
-				.catch((err) => {
-					this.logger.log('An error occurred while retrieving token. ', err);
-					// ...
-				});
-
-			// for receiving messages when app is open
-			onMessage(this.messaging, (payload) => {
-				this.logger.log('Received foreground message', payload);
-				this.popupHelper.showAlert(payload.notification.title, payload.notification.body);
-			});
-			// //use the pwa service worker  (this doesn't allow for any editing of the message in the background(app closed)). i think this can be left here as in the future it might be possible to use the ngsw worker
-			// const serviceWorkerRegistration = await navigator.serviceWorker.getRegistration();
-			// getToken(this.messaging, { serviceWorkerRegistration: serviceWorkerRegistration })
-			// 	.then((currentToken) => {
-			// 		if (currentToken) {
-			// 			// Send the token to your server and update the UI if necessary
-			// 			console.log('Generated registration token.', currentToken);
-			// 			// ...
-			// 		} else {
-			// 			// Show permission request UI
-			// 			console.log('No registration token available.');
-			// 			// ...
-			// 		}
-			// 	})
-			// 	.catch((err) => {
-			// 		console.log('An error occurred while retrieving token. ', err);
-			// 		// ...
-			// 	});
-			// this.swPush.messages.subscribe((message: any) => {
-			// 	console.log('test', message);
-			// 	this.popupHelper.showAlert(message.notification.title, message.notification.body);
-			// });
-			// this.swPush.notificationClicks.subscribe((arg) => {
-			// 	console.log('notification click', arg);
-			// 	// window.focus();
-			// 	// window.open('https://google.com');
-			// });
-		}
-		return token;
+	pushNotificationSetup() {
+		this.swPush.messages.subscribe((message: any) => {
+			this.logger.info('Push notification information', message);
+		});
+		this.swPush.notificationClicks.subscribe((message) => {
+			this.logger.info('Push notification information on notification click', message);
+		});
 	}
 
-	postPushNotificationToken(Token) {
+	async getPushNotificationEndpoint(returnSub: boolean = false) {
+		if (this.swPush.isEnabled) {
+			let result = await this.swPush
+				.requestSubscription({
+					serverPublicKey: environment.VAPID_PUBLIC_KEY,
+				})
+
+				.catch((err) => {
+					// TODO  handle permission denied with an alert explaining in more details to the user
+					console.error('Could not subscribe to notifications', err);
+					return err;
+				});
+
+			if (returnSub) {
+				return result;
+			}
+			return result.endpoint;
+		} else {
+			this.popupHelper.showToast("This device doesn't support push notifications", 'danger');
+		}
+		return '';
+	}
+
+	async postPushNotificationToken() {
 		try {
-			const sendUrl = this.globalsService.baseUrl + '/dyn/messages/pwa-push-token';
-			const sendData = {
-				pwaPushToken: Token,
-			};
-			let result: any = this.HttpClient.post(sendUrl, sendData, {
-				headers: {
-					'Content-Type': 'application/json',
-					'x-access-token': this.globalsService.configData.tokenKey,
-				},
-			}).toPromise();
+			let sub: any = await this.getPushNotificationEndpoint(true);
+			if (sub instanceof PushSubscription) {
+				let tempObject: PushSubscriptionJSON = sub.toJSON();
+
+				const pushSubscriptionTemp = {
+					endpoint: tempObject.endpoint,
+					expirationTime: tempObject.expirationTime,
+					p256dh: tempObject.keys.p256dh,
+					auth: tempObject.keys.auth,
+				};
+
+				const sendUrl = this.globalsService.baseUrl + '/dyn/register-device-push-notification';
+				let result: any = await lastValueFrom(this.httpClient.post(sendUrl, pushSubscriptionTemp));
+				if (result) {
+					this.popupHelper.showToast('App successfully registered for push notifications', 'success');
+				}
+			}
 		} catch (error) {
-			this.logger.debug('failed to upload push notification token', error);
+			this.logger.error(
+				'notifications service - postPushNotificationToken - failed to upload push notification token',
+				error
+			);
+			this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
+		}
+	}
+
+	async checkIfCurrentDeviceIsRegisteredForPushNotification() {
+		try {
+			// get app push notifications endpoint
+			let endpoint = await this.getPushNotificationEndpoint();
+
+			if (endpoint) {
+				const sendUrl =
+					this.globalsService.baseUrl + `/dyn/device-registered-for-push-notification?endpoint=${endpoint}`;
+				let { result }: any = await lastValueFrom(this.httpClient.get(sendUrl));
+				return result;
+			}
+			return false;
+		} catch (error) {
+			this.logger.error(
+				'notifications service - checkIfCurrentDeviceIsRegisteredForPushNotification - Failed to check if device is registered for push notifications',
+				error
+			);
+			this.popupHelper.showToast('Failed to check if device is registered for push notifications', 'danger');
+		}
+	}
+
+	async removeDevicesFromPushNotification(removeAllDevices: boolean = false) {
+		try {
+			let sendUrl = this.globalsService.baseUrl + '/dyn/remove-device-push-notification';
+			let endpoint = '';
+
+			// remove all devices
+			if (removeAllDevices) {
+				sendUrl = sendUrl + '?removeAllDevices=true';
+			}
+			// remove specific device
+			else {
+				// get app push notifications endpoint
+				endpoint = await this.getPushNotificationEndpoint();
+				if (endpoint) {
+					sendUrl = sendUrl + `?endpoint=${endpoint}`;
+				}
+			}
+			// if there are one of these two options then send the API request
+			if (removeAllDevices || endpoint) {
+				let { result }: any = await lastValueFrom(this.httpClient.delete(sendUrl));
+				if (result || removeAllDevices) {
+					this.popupHelper.showToast('App successfully removed device/s from push notifications', 'success');
+					return true;
+				} else {
+					this.popupHelper.showToast('Failed to remove device from push notifications', 'danger');
+					return false;
+				}
+			} else {
+				this.popupHelper.showToast('Failed to remove device from push notifications', 'danger');
+			}
+		} catch (error) {
+			this.logger.error(
+				'notifications service - removeDevicesFromPushNotification - Failed to remove device from push notifications',
+				error
+			);
+			this.popupHelper.showToast('Failed to remove device from push notifications', 'danger');
+		}
+	}
+
+	async testPushNotificationToAllUserDevices() {
+		try {
+			const sendUrl = this.globalsService.baseUrl + '/dyn/send-push-notification';
+			let { result }: any = await lastValueFrom(this.httpClient.post(sendUrl, {}));
+			this.popupHelper.showToast('Sent push notifications to all registered devices', 'success');
+		} catch (error) {
+			this.logger.error(
+				'notifications service - testPushNotificationToAllUserDevices - Failed to send push notifications to devices',
+				error
+			);
+			this.popupHelper.showToast('Failed to send push notifications to devices', 'danger');
 		}
 	}
 }

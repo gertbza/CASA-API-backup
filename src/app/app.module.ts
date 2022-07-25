@@ -32,8 +32,6 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder/ngx';
 import { Device } from '@ionic-native/device/ngx';
 import { DecimalPipe } from '@angular/common';
 
-import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
-import { getMessaging, provideMessaging } from '@angular/fire/messaging';
 import { OnlineStatusService } from 'ngx-online-status';
 
 @NgModule({
@@ -58,8 +56,6 @@ import { OnlineStatusService } from 'ngx-online-status';
 			libraries: ['places', 'geometry'],
 		}),
 		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
-		provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
-		provideMessaging(() => getMessaging()),
 	],
 	providers: [
 		StatusBar,

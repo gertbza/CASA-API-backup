@@ -9,7 +9,6 @@ import { Router, NavigationEnd } from '@angular/router';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 
-// import { firebase } from '@ionic-native/firebase/ngx';
 import { environment } from '../environments/environment';
 
 import { HttpClient } from '@angular/common/http';
@@ -17,6 +16,7 @@ import { ApiService } from '@services/api.service';
 import { Device } from '@capacitor/device';
 import { SwUpdate } from '@angular/service-worker';
 import { GlobalsService } from '@services/globals.service';
+import { NotificationsService } from '@services/notifications.service';
 
 declare var gtag; // Google Analytics
 
@@ -40,7 +40,8 @@ export class AppComponent {
 		private authService: AuthService,
 		private logger: LoggerService, // private notificationsService: NotificationsService
 		private swUpdate: SwUpdate,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private notificationsService: NotificationsService
 	) {
 		this.showMenu = false;
 
@@ -104,9 +105,7 @@ export class AppComponent {
 			await this.authService.loginStillValid();
 
 			// PWA push notifications
-			// firebase.initializeApp(environment.firebase);
-			// await this.notificationsService.init();
-			// await this.notificationsService.requestPermission();
+			this.notificationsService.pushNotificationSetup();
 
 			this.globalsService.configData.appInitialized = true;
 

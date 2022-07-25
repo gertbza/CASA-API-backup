@@ -26,7 +26,7 @@
 
 	<ion-item>
 		<ion-toggle
-			[checked]="globServs.autoRefreshMessages"
+			[checked]="globalsService.autoRefreshMessages"
 			slot="start"
 			(ionChange)="autoMessages($event)"
 		></ion-toggle
@@ -38,9 +38,28 @@
 			(click)="helpService.getHelp($event, 102)"
 		></ion-icon>
 	</ion-item>
-	<br />
-	<ion-button (click)="enablePushNotifications()" shape="round"> Show push notification token </ion-button>
+
+	<h1>Push Notifications</h1>
+
 	<ion-text>
-		<p>{{pushToken}}</p>
+		<h6 *ngIf="this.deviceRegistered">Device is registered for push notifications.</h6>
+		<h6 *ngIf="!this.deviceRegistered">Device is not registered for push notifications.</h6>
 	</ion-text>
+
+	<ion-button [disabled]="this.deviceRegistered" (click)="this.registerDeviceForPushNotifications()" expand="block">
+		Enable push notification for this device.
+	</ion-button>
+	<ion-button
+		[disabled]="!this.deviceRegistered"
+		(click)="this.notificationsService.testPushNotificationToAllUserDevices()"
+		expand="block"
+	>
+		Test push notification for all device.
+	</ion-button>
+	<ion-button [disabled]="!this.deviceRegistered" (click)="this.removePushNotifications()" expand="block">
+		Remove this device from push notification.
+	</ion-button>
+	<ion-button (click)="this.removePushNotifications(true)" expand="block">
+		Remove all devices from push notification.
+	</ion-button>
 </ion-content>
