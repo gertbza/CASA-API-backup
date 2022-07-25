@@ -4,6 +4,7 @@ import { FormGroup } from '@angular/forms';
 
 import { GlobalsService } from '../../../services/globals.service';
 import { NotificationsService } from '@services/notifications.service';
+import { PopupHelper } from '@utils/popup-helper';
 
 @Component({
 	selector: 'app-settings',
@@ -20,7 +21,8 @@ export class SettingsPage implements OnInit {
 	constructor(
 		public helpService: HelpService,
 		public globalsService: GlobalsService,
-		public notificationsService: NotificationsService
+		public notificationsService: NotificationsService,
+		private popupHelper: PopupHelper
 	) {}
 
 	ngOnInit() {}
@@ -29,12 +31,20 @@ export class SettingsPage implements OnInit {
 
 	async ionViewWillEnter() {
 		this.deviceRegistered = false;
-		this.deviceRegistered = await this.notificationsService.checkIfCurrentDeviceIsRegisteredForPushNotification();
 	}
 
 	// Enable/Diable automatic download of messages
 	autoMessages(e: any) {
 		this.globalsService.autoRefreshMessages = e.target.checked;
+	}
+
+	async checkIfDeviceIsRegister() {
+		this.deviceRegistered = await this.notificationsService.checkIfCurrentDeviceIsRegisteredForPushNotification();
+		if (this.deviceRegistered) {
+			this.popupHelper.showToast('This device is registered push notifications', 'success');
+		} else if (this.deviceRegistered === false) {
+			this.popupHelper.showToast('This device is not registered push notifications', 'warning');
+		}
 	}
 
 	async registerDeviceForPushNotifications() {
@@ -44,7 +54,8 @@ export class SettingsPage implements OnInit {
 
 	async removePushNotifications(removeAllDevices: boolean = false) {
 		if (await this.notificationsService.removeDevicesFromPushNotification(removeAllDevices)) {
-			this.deviceRegistered = false;
+			this.deviceRegistered =
+				await this.notificationsService.checkIfCurrentDeviceIsRegisteredForPushNotification();
 		}
 	}
 }
