@@ -146,7 +146,7 @@ export class BasicInfoComponent implements OnInit {
 
 	contactChange(ev: contactList) {
 		this.basicInfoForm.controls.contactId.setValue(ev.id);
-		this.basicInfoForm.controls.contactNumber.setValue(ev.number);
+		this.basicInfoForm.controls.contactNumber.setValue(ev.mobileNo);
 	}
 
 	updateAddress(ev) {
