@@ -208,10 +208,10 @@
 			[max]="maxDate"
 		></ion-datetime>
 	</ion-item>
-
+	<app-info-blurb	text="To upoad the invite list, save the event first"></app-info-blurb>
 	<ion-row>
 		<ion-col>
-			<ion-button type="button" expand="block" (click)="this.bulkUpload()">
+			<ion-button type="button" expand="block" (click)="this.bulkUpload()" [disabled]="this.basicInfoForm.value.id == null">
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
 			</ion-button>
 		</ion-col>
