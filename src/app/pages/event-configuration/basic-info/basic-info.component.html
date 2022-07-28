@@ -81,8 +81,9 @@
 			(ionChange)="contactChange($any($event).detail.value)"
 			interface="popover"
 			placeholder="Select contact"
+			formControlName="contactId"
 		>
-			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact">
+			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
 				{{ contact.fname }}
 			</ion-select-option>
 		</ion-select>
