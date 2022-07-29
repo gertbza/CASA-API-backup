@@ -24,35 +24,47 @@ export class NotificationsService {
 	) {}
 
 	pushNotificationSetup() {
-		this.swPush.messages.subscribe((message: any) => {
-			this.logger.info('Push notification information', message);
-		});
-		this.swPush.notificationClicks.subscribe((message) => {
-			this.logger.info('Push notification information on notification click', message);
-		});
+		if (this.swPush.isEnabled) {
+			this.swPush.messages.subscribe((message: any) => {
+				this.logger.info('Push notification information', message);
+			});
+			this.swPush.notificationClicks.subscribe((message) => {
+				this.logger.info('Push notification information on notification click', message);
+			});
+		}
 	}
 
 	async getPushNotificationEndpoint(returnSub: boolean = false) {
-		if (this.swPush.isEnabled) {
-			let result = await this.swPush
-				.requestSubscription({
+		try {
+			if (this.swPush.isEnabled) {
+				let result = await this.swPush.requestSubscription({
 					serverPublicKey: environment.VAPID_PUBLIC_KEY,
-				})
-
-				.catch((err) => {
-					// TODO  handle permission denied with an alert explaining in more details to the user
-					console.error('Could not subscribe to notifications', err);
-					return err;
 				});
 
-			if (returnSub) {
-				return result;
+				if (returnSub) {
+					return result;
+				}
+				return result.endpoint;
+			} else {
+				this.popupHelper.showToast("This device doesn't support push notifications", 'danger');
 			}
-			return result.endpoint;
-		} else {
-			this.popupHelper.showToast("This device doesn't support push notifications", 'danger');
+			return '';
+		} catch (error) {
+			console.error('Could not subscribe to notifications', error);
+
+			if (error.message.search('permission denied')) {
+				this.pushNotificationsPermissionErrorMessage();
+			}
+			throw error;
 		}
-		return '';
+	}
+
+	pushNotificationsPermissionErrorMessage() {
+		this.popupHelper.showError(
+			`Notification permissions denied. <br>Please allow notification permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
+				location.origin + '/app/tabs/help'
+			}" target="_blank" rel="noopener">FAQ section</a>.`
+		);
 	}
 
 	async postPushNotificationToken() {
@@ -101,13 +113,14 @@ export class NotificationsService {
 				error
 			);
 			this.popupHelper.showToast('Failed to check if device is registered for push notifications', 'danger');
+			return null;
 		}
 	}
 
 	async removeDevicesFromPushNotification(removeAllDevices: boolean = false) {
 		try {
 			let sendUrl = this.globalsService.baseUrl + '/dyn/remove-device-push-notification';
-			let endpoint = '';
+			let endpoint = null;
 
 			// remove all devices
 			if (removeAllDevices) {
@@ -153,7 +166,11 @@ export class NotificationsService {
 				'notifications service - testPushNotificationToAllUserDevices - Failed to send push notifications to devices',
 				error
 			);
-			this.popupHelper.showToast('Failed to send push notifications to devices', 'danger');
+			if (error.status === 404) {
+				this.popupHelper.showToast('No devices are registered for push notifications.', 'warning');
+			} else {
+				this.popupHelper.showToast('Failed to send push notifications to devices', 'danger');
+			}
 		}
 	}
 }
