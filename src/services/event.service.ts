@@ -40,6 +40,16 @@ export interface eventType {
 	currentUserSignedOut: boolean;
 }
 
+export interface contactListType{
+	id: number,
+	title: string,
+	fname: string,
+	lname: string,
+	councilRegistrationNo: number,
+	email: string,
+	mobileNo: number
+}
+
 export interface eventInfo {
 	id: number;
 	eventName: string;
@@ -119,8 +129,8 @@ export interface congressList {
 
 export interface contactList {
 	id: number;
-	name: string;
-	number: string;
+	fname: string;
+	mobileNo: string;
 }
 
 @Injectable({
@@ -272,17 +282,12 @@ export class EventService {
 	}
 	async getContactList() {
 		try {
-			// let httpCall = this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/warehouses');
-			// let results: congressList[] = (await lastValueFrom(httpCall)).result;
-			let results: contactList[] = [
-				{ id: 0, name: 'Tom Smith', number: '012345678' },
-				{ id: 1, name: 'Jack Doe', number: '082345678' },
-				{ id: 2, name: 'Will Addams', number: '011789456' },
-			];
-
-			return results;
+			let url = this.globalsService.baseUrl + '/dyn/get-management-users';
+			this.logger.log('contact endpoint 1');
+			let { users }= await lastValueFrom(this.httpClient.get<{users: contactList[]}>(url));
+			return users;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get warehouse list', 'danger');
+			this.popupHelper.showToast('Failed to get contacts list', 'danger');
 		}
 	}
 

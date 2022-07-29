@@ -116,6 +116,7 @@ export class CodeScannerComponent implements OnInit {
 
 	// scan results
 	async onScanSuccess(decodedText: string, decodedResult: scannerSuccessDecodedType) {
+		this.logger.log('scan is good')
 		this.checkingQRCode = true;
 
 		if (decodedText !== this.lastScannedQRCode) {
@@ -128,19 +129,25 @@ export class CodeScannerComponent implements OnInit {
 				// confirm the variable are available
 				if (tempObj.eventStartOrEnd && tempObj.eventId && tempObj.meetingId) {
 					if (tempObj.eventId === this.eventId) {
+						this.logger.log('success', tempObj.eventStartOrEnd, tempObj.eventId, tempObj.meetingId)
 						// validate event information
 						if (await this.validateMeetingIdAndUser(tempObj.meetingId, tempObj.eventStartOrEnd)) {
 							this.verified = true;
 							// close if the event information is valid
-							this.closePopover(true);
+							this.closePopover(true, tempObj.eventStartOrEnd);
 						}
 					} else {
+						this.logger.log('failed incorrect qr');
 						this.popupHelper.showToast('Incorrect event QR Code', 'danger');
 					}
 				} else {
+					this.logger.log('failed to validate', tempObj.eventStartOrEnd, tempObj.eventId, tempObj.meetingId);
+
 					this.popupHelper.showToast('Failed to validate the QR code.', 'danger');
 				}
 			} catch (error) {
+				this.logger.log('failed exception error');
+
 				this.popupHelper.showToast('Failed to decode QR Code Please try again.', 'danger');
 			}
 
@@ -149,8 +156,11 @@ export class CodeScannerComponent implements OnInit {
 		this.checkingQRCode = false;
 	}
 
-	closePopover(success: boolean = false) {
-		this.popoverController.dismiss(success);
+	closePopover(success: boolean = false, scanType: string="") {
+		this.popoverController.dismiss({
+			success: success,
+			type: scanType
+		});
 	}
 
 	async validateMeetingIdAndUser(meetingId: string, type: selectorType) {
@@ -177,7 +187,7 @@ export class CodeScannerComponent implements OnInit {
 
 	async validateManualCode() {
 		if (await this.validateMeetingIdAndUser(this.manualCode, this.manualSelect)) {
-			this.closePopover(true);
+			this.closePopover(true, this.manualSelect);
 		}
 	}
 

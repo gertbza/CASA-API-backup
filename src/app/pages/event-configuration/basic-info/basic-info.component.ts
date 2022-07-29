@@ -45,6 +45,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 		startDate: AbstractControl;
 		endDate: AbstractControl;
 		maxAttendees: AbstractControl;
+		userId: AbstractControl;
 		contactId: AbstractControl;
 		contactNumber: AbstractControl;
 		meetingLink: AbstractControl;
@@ -98,6 +99,7 @@ export class BasicInfoComponent implements OnInit {
 				null,
 				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(50)],
 			],
+			userId: [null, [Validators.maxLength(50)]],
 			contactId: [null, [Validators.maxLength(50)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
@@ -133,9 +135,15 @@ export class BasicInfoComponent implements OnInit {
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
 			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
-			this.logger.log('parentId list', this.basicInfoForm.value.congressList);
+			//map userId to contacts
+			for(const item of this.contactList){
+				if(item.id == this.basicInfoForm.value.userId){
+					this.basicInfoForm.controls.contactId.setValue(item.id);
+					this.basicInfoForm.controls.contactNumber.setValue(item.mobileNo);
+					this._cdr.detectChanges();
+				}
+			}
 		}
-
 		this.filesLoaded = true;
 	}
 
@@ -144,9 +152,12 @@ export class BasicInfoComponent implements OnInit {
 		this.filesLoaded = false;
 	}
 
-	contactChange(ev: contactList) {
-		this.basicInfoForm.controls.contactId.setValue(ev.id);
-		this.basicInfoForm.controls.contactNumber.setValue(ev.number);
+	contactChange(ev: any) {
+		this.basicInfoForm.controls.contactId.setValue(ev);
+		//map contactId to userId
+		this.basicInfoForm.controls.userId.setValue(ev);
+		this.basicInfoForm.controls.contactNumber.setValue(this.contactList.find((a)=>{if(ev==a.id){return a}}).mobileNo);
+		this._cdr.detectChanges();
 	}
 
 	updateAddress(ev) {

@@ -1,6 +1,6 @@
 import { eventPeriodOptions, eventType } from '@services/event.service';
 import { EventService } from '@services/event.service';
-import { ScannerHelper } from '@utils/scanner-helper';
+import { ScannerHelper} from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
@@ -106,9 +106,12 @@ export class EventsPage implements OnInit {
 	async buttonRowClick(ev, eventData: eventType) {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
-			let scanResult = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
-			if(scanResult){
-				this.scannedQRCode(eventData);
+
+			let scanResult:any= await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
+			this.logger.info('result', scanResult, scanResult.success, scanResult.type);
+			if(scanResult.success == true){
+				this.logger.log('we updating the event')
+				this.scannedQRCode(eventData, scanResult);
 			}
 		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
@@ -129,17 +132,22 @@ export class EventsPage implements OnInit {
 	}
 
 	//after scanning the qr code for the event
-	async scannedQRCode(event: any){
+	async scannedQRCode(event: any, scanResult: any){
 		if(event.currentUserRegistered){
-			if(event.currentUserSignedOut){
-				this.popupHelper.showToast('You have attended this event already', 'warning');
+			if( scanResult.type == 'SIGN OUT' && event.currentUserSignedOut){
+				this.popupHelper.showToast('You have been signed out already', 'warning');
+			}
+			else if(scanResult.type == 'SIGN IN' && event.currentUserSignedIn){
+				this.popupHelper.showToast('You have been signed in already', 'warning');
 			}
 			else{
-				if(event.currentUserSignedIn){
+				if( scanResult.type == 'SIGN IN'){
 					this.eventService.signInUser(event.id, this.globalsService.configData.userId);
+					this.popupHelper.showToast('You have signed in successfully','success')
 				}
 				else{
 					this.eventService.signOutUser(event.id, this.globalsService.configData.userId);
+					this.popupHelper.showToast('You have signed out successfully','success')
 				}
 			}
 		}

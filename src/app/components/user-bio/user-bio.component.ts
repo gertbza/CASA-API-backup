@@ -5,6 +5,7 @@ import { UserBio } from '@models/user-bio.model';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { NavigateService } from '@services/navigate.service';
+import { SendMessageComponent } from '@components/send-message/send-message.component';
 
 @Component({
 	selector: 'app-user-bio',
@@ -40,7 +41,19 @@ export class UserBioComponent implements OnInit {
 	}
 
 	async sendMessage(userId: number) {
-		this.popoverController.dismiss();
+			this.logger.info('The passed in id', userId);
+			this.logger.info('The default user info', this.user.id, this.user.fname);
+			const popover = await this.popoverController.create({
+				component: SendMessageComponent,
+				translucent: true,
+				animated: false,
+				componentProps: { 
+					toUser: userId
+				}
+			});
+			await popover.present();
+	
+			await popover.onDidDismiss().then((data) => {});
 	}
 
 	async navigate() {}
