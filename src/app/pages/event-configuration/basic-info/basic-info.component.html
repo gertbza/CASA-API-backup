@@ -81,7 +81,7 @@
 			(ionChange)="contactChange($any($event).detail.value)"
 			interface="popover"
 			placeholder="Select contact"
-			formControlName="contactId"
+			formControlName="userId"
 		>
 			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
 				{{ contact.fname }}
@@ -94,10 +94,11 @@
 		<ion-label position="stacked">Contact number</ion-label>
 		<ion-input
 			readonly
-			formControlName="contactNumber"
 			type="text"
 			autocomplete="off"
 			placeholder="Select contact above"
+			[(ngModel)]="this.contactNumber"
+			[ngModelOptions]="{ standalone: true }"
 		></ion-input>
 	</ion-item>
 	<ion-item
@@ -209,10 +210,15 @@
 			[max]="maxDate"
 		></ion-datetime>
 	</ion-item>
-	<app-info-blurb	text="To upoad the invite list, save the event first"></app-info-blurb>
+	<app-info-blurb text="To upoad the invite list, save the event first"></app-info-blurb>
 	<ion-row>
 		<ion-col>
-			<ion-button type="button" expand="block" (click)="this.bulkUpload()" [disabled]="this.basicInfoForm.value.id == null">
+			<ion-button
+				type="button"
+				expand="block"
+				(click)="this.bulkUpload()"
+				[disabled]="this.basicInfoForm.value.id == null"
+			>
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
 			</ion-button>
 		</ion-col>

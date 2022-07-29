@@ -26,7 +26,6 @@ export interface basicInfoFormType {
 	startDate: string;
 	endDate: string;
 	maxAttendees: number;
-	contactId: number;
 	contactNumber: string;
 	meetingLink: string;
 	venueAddress: string;
@@ -46,7 +45,6 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 		endDate: AbstractControl;
 		maxAttendees: AbstractControl;
 		userId: AbstractControl;
-		contactId: AbstractControl;
 		contactNumber: AbstractControl;
 		meetingLink: AbstractControl;
 		venueAddress: AbstractControl;
@@ -71,8 +69,10 @@ export class BasicInfoComponent implements OnInit {
 
 	congressList: eventType[] = [];
 	contactList: contactList[] = [];
-	fileList: fileType[] = [];
+
 	filesLoaded: boolean = false;
+
+	contactNumber: string = '';
 
 	minDate = new Date().toISOString();
 	maxDate = '2200';
@@ -82,7 +82,6 @@ export class BasicInfoComponent implements OnInit {
 		private eventService: EventService,
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
-		public _cdr: ChangeDetectorRef,
 		private logger: LoggerService
 	) {
 		this.basicInfoForm = this.formBuilder.group({
@@ -100,7 +99,6 @@ export class BasicInfoComponent implements OnInit {
 				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(50)],
 			],
 			userId: [null, [Validators.maxLength(50)]],
-			contactId: [null, [Validators.maxLength(50)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.required, Validators.maxLength(150)]],
@@ -127,6 +125,7 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async onPageLoad() {
+		this.resetVariable();
 		this.congressList = await this.eventService.getCongressList(this.eventService.eventDetails.value?.id);
 		this.logger.info('assigning the congress list done');
 		this.contactList = await this.eventService.getContactList();
@@ -136,11 +135,9 @@ export class BasicInfoComponent implements OnInit {
 			//populate basic info from API
 			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
 			//map userId to contacts
-			for(const item of this.contactList){
-				if(item.id == this.basicInfoForm.value.userId){
-					this.basicInfoForm.controls.contactId.setValue(item.id);
+			for (const item of this.contactList) {
+				if (item.id == this.basicInfoForm.value.userId) {
 					this.basicInfoForm.controls.contactNumber.setValue(item.mobileNo);
-					this._cdr.detectChanges();
 				}
 			}
 		}
@@ -148,21 +145,16 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	resetVariable() {
-		this.fileList = [];
+		this.contactNumber = '';
 		this.filesLoaded = false;
 	}
 
 	contactChange(ev: any) {
-		this.basicInfoForm.controls.contactId.setValue(ev);
-		//map contactId to userId
-		this.basicInfoForm.controls.userId.setValue(ev);
-		this.basicInfoForm.controls.contactNumber.setValue(this.contactList.find((a)=>{if(ev==a.id){return a}}).mobileNo);
-		this._cdr.detectChanges();
+		this.contactNumber = this.contactList.find((a) => ev === a.id).mobileNo;
 	}
 
 	updateAddress(ev) {
 		this.basicInfoForm.controls.venueAddress.setValue(ev?.formatted_address);
-		this._cdr.detectChanges();
 	}
 
 	async saveFormData() {
@@ -201,9 +193,9 @@ export class BasicInfoComponent implements OnInit {
 			translucent: true,
 			backdropDismiss: false,
 			cssClass: 'popover-width-large',
-			componentProps: { 
+			componentProps: {
 				context: 'invitations',
-				eventInfo: this.basicInfoForm.value
+				eventInfo: this.basicInfoForm.value,
 			},
 		});
 
