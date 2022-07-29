@@ -116,7 +116,7 @@ export class CodeScannerComponent implements OnInit {
 
 	// scan results
 	async onScanSuccess(decodedText: string, decodedResult: scannerSuccessDecodedType) {
-		this.logger.log('scan is good')
+		this.logger.log('scan is good');
 		this.checkingQRCode = true;
 
 		if (decodedText !== this.lastScannedQRCode) {
@@ -125,11 +125,11 @@ export class CodeScannerComponent implements OnInit {
 			try {
 				// decode JSON object
 				let tempObj = JSON.parse(decodedText);
+				this.logger.log('scanner data', tempObj);
 
 				// confirm the variable are available
 				if (tempObj.eventStartOrEnd && tempObj.eventId && tempObj.meetingId) {
 					if (tempObj.eventId === this.eventId) {
-						this.logger.log('success', tempObj.eventStartOrEnd, tempObj.eventId, tempObj.meetingId)
 						// validate event information
 						if (await this.validateMeetingIdAndUser(tempObj.meetingId, tempObj.eventStartOrEnd)) {
 							this.verified = true;
@@ -156,10 +156,10 @@ export class CodeScannerComponent implements OnInit {
 		this.checkingQRCode = false;
 	}
 
-	closePopover(success: boolean = false, scanType: string="") {
+	closePopover(success: boolean = false, scanType: string = '') {
 		this.popoverController.dismiss({
 			success: success,
-			type: scanType
+			type: scanType,
 		});
 	}
 

@@ -218,6 +218,10 @@
 										{
 											id:'RSVP',
 											disable:event.currentUserRegistered
+										},
+										{
+											id:'Authenticator',
+											disable:event.currentUserSignedIn && event.currentUserSignedOut
 										}
 									]"
 								></app-button-row>
