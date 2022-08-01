@@ -76,11 +76,12 @@ export class ContactsComponentComponent implements OnInit {
 	}
 
 	async onAvatar(userIndex: any) {
-		let userBio: any = await this.apiService.getBio(userIndex);
+		let userBio: any = await this.apiService.getUserBio(userIndex);
+		this.logger.log('userBio', userBio);
 
 		const popover = await this.popoverController.create({
 			component: UserBioComponent,
-			componentProps: { user: userBio.user, buttons: { message: true, call: false, book: false } },
+			componentProps: { user: userBio, buttons: { message: true, call: false, book: false } },
 			cssClass: 'popover-width-large',
 			translucent: true,
 		});
