@@ -16,10 +16,15 @@ export class AddBulkMemberComponent implements OnInit {
 	context: string = 'members';
 	eventInfo = null;
 
-	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
+	fileLocation: string = '../../../assets/files/bulkUpload.xlsm';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
-	constructor(private popCtrl: PopoverController, private fileService: FileService, private logger: LoggerService, private popupHelper: PopupHelper) {}
+	constructor(
+		private popCtrl: PopoverController,
+		private fileService: FileService,
+		private logger: LoggerService,
+		private popupHelper: PopupHelper
+	) {}
 
 	ngOnInit() {}
 
@@ -37,17 +42,28 @@ export class AddBulkMemberComponent implements OnInit {
 		for (const item of files) {
 			// save file to API
 			//TODO: Find a way to download the file and check it contains correct information
-			this.logger.log('file to be uploaded',item, 'item name', item.name,'file type', item.type, 'path?',this.fileLocation, 'event id', this.eventInfo.id);
-			let results: any = await lastValueFrom(this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id));
-			if(results.message === 'Success'){
+			this.logger.log(
+				'file to be uploaded',
+				item,
+				'item name',
+				item.name,
+				'file type',
+				item.type,
+				'path?',
+				this.fileLocation,
+				'event id',
+				this.eventInfo.id
+			);
+			let results: any = await lastValueFrom(
+				this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
+			);
+			if (results.message === 'Success') {
 				this.logger.log('The file has been uploaded');
 				this.popupHelper.showToast(`Successfully imported uploaded`, 'success');
 				this.closePopover();
-			}
-			else{
+			} else {
 				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
 			}
-			
 		}
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
