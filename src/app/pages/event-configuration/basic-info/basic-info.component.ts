@@ -79,7 +79,7 @@ export class BasicInfoComponent implements OnInit {
 
 	constructor(
 		private formBuilder: FormBuilder,
-		private eventService: EventService,
+		public eventService: EventService,
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
 		private logger: LoggerService
@@ -92,11 +92,15 @@ export class BasicInfoComponent implements OnInit {
 
 			startDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			endDate: ['', [Validators.maxLength(50)]],
+			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
 			maxAttendees: [
 				null,
-				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(50)],
+				[
+					Validators.required,
+					Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER),
+					Validators.maxLength(50),
+				],
 			],
 			userId: [null, [Validators.maxLength(50)]],
 			contactNumber: ['', [Validators.maxLength(15)]],

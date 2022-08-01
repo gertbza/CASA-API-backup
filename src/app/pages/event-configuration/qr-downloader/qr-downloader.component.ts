@@ -131,10 +131,10 @@ export class QrDownloaderComponent implements OnInit {
 		// create object to go in QR code
 		let object = {
 			eventId: this.basicInfoForm.id,
-			eventName: this.basicInfoForm.eventName,
-			date: formatDate(this.basicInfoForm.startDate, 'd MMMM y', 'en-SA', '+0200'),
-			time: formatDate(this.basicInfoForm.startDate, 'HH:mm', 'en-SA', '+0200'),
-			venue: this.basicInfoForm.venueAddress,
+			// eventName: this.basicInfoForm.eventName,
+			// date: formatDate(this.basicInfoForm.startDate, 'd MMMM y', 'en-SA', '+0200'),
+			// time: formatDate(this.basicInfoForm.startDate, 'HH:mm', 'en-SA', '+0200'),
+			// venue: this.basicInfoForm.venueAddress,
 			eventStartOrEnd: selector,
 			meetingId:
 				selector === 'SIGN IN'
