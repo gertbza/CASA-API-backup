@@ -106,7 +106,7 @@ export class CertificateService {
 		doc.text(`${eventDetails.cpdPoints} Clinical`, 105, 180, { align: 'center' });
 
 		doc.setFontSize(8);
-		doc.addImage(this.signature, 'PNG', 95, 185, 50, 30);
+		doc.addImage(this.signature, 'PNG', 87, 185, 40, 40);
 
 		doc.setDrawColor(226, 226, 226);
 		doc.line(65, 225, 150, 225);
