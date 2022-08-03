@@ -13,7 +13,7 @@ import { SendMessageComponent } from '@components/send-message/send-message.comp
 	styleUrls: ['./user-bio.component.scss'],
 })
 export class UserBioComponent implements OnInit {
-	@Input() user: UserBio;
+	@Input() user: any;
 	@Input() buttons?: {
 		message: boolean;
 		call: boolean;

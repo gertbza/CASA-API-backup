@@ -48,42 +48,30 @@
 
 	<ion-item>
 		<ion-label position="stacked">Mobile Number</ion-label>
-		<ion-input readonly>{{ user?.mobile_no || '0953322044' | decodeHtmlString }}</ion-input>
+		<ion-input readonly>{{ user?.mobileNo || '0953322044' | decodeHtmlString }}</ion-input>
 		<ion-button
 			tabindex="-1"
 			type="button"
 			slot="end"
 			fill="none"
-			[disabled]="!user?.mobile_no"
-			href="tel:{{ user.mobile_no }}"
+			[disabled]="!user?.mobileNo"
+			href="tel:{{ user.mobileNo }}"
 			><ion-icon name="call-outline"></ion-icon
 		></ion-button>
 	</ion-item>
 
-	<ion-item>
-		<ion-label position="stacked">Office Number</ion-label>
-		<ion-input readonly>{{ user?.office_no || '0856799021' | decodeHtmlString }}</ion-input>
-		<ion-button
-			tabindex="-1"
-			type="button"
-			slot="end"
-			fill="none"
-			[disabled]="!user?.office_no"
-			href="tel:{{ user.office_no }}"
-			><ion-icon name="call-outline"></ion-icon
-		></ion-button>
-	</ion-item>
+
 
 	<ion-item>
-		<ion-label position="stacked">Mobile Number</ion-label>
-		<ion-input readonly>{{ user?.address || '123 ABC Road, Ridgeland, 0123' | decodeHtmlString }}</ion-input>
+		<ion-label position="stacked">Email Address</ion-label>
+		<ion-input readonly>{{ user?.email || 'someone@gmail.com' | decodeHtmlString }}</ion-input>
 
 		<ion-button
-			[disabled]="!user.address"
+			[disabled]="!user.email"
 			slot="end"
-			(click)="this.navigateService.navigate(user.address)"
+			href="mailto:{{user.email}}"
 			fill="clear"
-			><ion-icon class="agm-info-window-icons" name="navigate-outline"></ion-icon
+			><ion-icon class="agm-info-window-icons" name="mail-outline"></ion-icon
 		></ion-button>
 	</ion-item>
 	<!-- 

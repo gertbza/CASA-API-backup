@@ -58,12 +58,12 @@ export class AddBulkMemberComponent implements OnInit {
 				this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
 			);
 			if (results.message === 'Success') {
-				this.logger.log('The file has been uploaded');
-				this.popupHelper.showToast(`Successfully imported uploaded`, 'success');
-				this.closePopover();
+				//TODO: After uploading file trigger the importation of event list
+				results = await this.fileService.processEventInvitation(this.eventInfo!.id, item.name);
 			} else {
 				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
 			}
+			this.closePopover();
 		}
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
