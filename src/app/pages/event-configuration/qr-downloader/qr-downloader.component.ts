@@ -126,13 +126,13 @@ export class QrDownloaderComponent implements OnInit {
 			maxWidth: 140 - doc.getTextWidth(text),
 		});
 
-		yPosition = yPosition + 50;
+		yPosition = yPosition + 30;
 
 		doc.setFontSize(20);
 		doc.setFont('Helvetica', 'bold');
 		doc.text('SCAN THIS CODE TO ' + selector, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
 
-		yPosition = yPosition + 10;
+		yPosition = yPosition + 5;
 
 		// create object to go in QR code
 		let object: qrCodeObjType = {
@@ -147,9 +147,9 @@ export class QrDownloaderComponent implements OnInit {
 
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
-		doc.addImage(qrCode, 'PNG', 30, yPosition, 190, 190);
+		doc.addImage(qrCode, 'PNG', 10, yPosition, 190, 190);
 
-		yPosition = yPosition + 160;
+		yPosition = yPosition + 190;
 		doc.text('ALTERNATIVELY ENTER THIS CODE: ', doc.internal.pageSize.getWidth() / 2, yPosition, {
 			align: 'center',
 		});
