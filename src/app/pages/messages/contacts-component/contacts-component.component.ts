@@ -76,7 +76,7 @@ export class ContactsComponentComponent implements OnInit {
 	}
 
 	async onAvatar(userIndex: any) {
-		let userBio: any = await this.apiService.getUserBio(userIndex);
+		let userBio: any = await this.apiService.getBio(userIndex);
 		this.logger.log('userBio', userBio);
 
 		const popover = await this.popoverController.create({
