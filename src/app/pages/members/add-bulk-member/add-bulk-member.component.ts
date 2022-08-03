@@ -1,3 +1,4 @@
+import { GlobalsService } from '@services/globals.service';
 import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
@@ -16,14 +17,14 @@ export class AddBulkMemberComponent implements OnInit {
 	context: string = 'members';
 	eventInfo = null;
 
-	fileLocation: string = '../../../assets/files/bulkUpload.xlsm';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
 	constructor(
 		private popCtrl: PopoverController,
 		private fileService: FileService,
 		private logger: LoggerService,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private globalsService: GlobalsService
 	) {}
 
 	ngOnInit() {}
@@ -34,7 +35,8 @@ export class AddBulkMemberComponent implements OnInit {
 
 	async downloadTemplateFile() {
 		// this will start a download of the file
-		fileDownloader(this.fileLocation, 'bulkUpload');
+		// Note in the future this library can be replaced with https://web.dev/file-system-access/
+		fileDownloader(this.globalsService.azureDirectImageURL + '/commonfiles/bulkUpload.xlsm', 'bulkUpload');
 	}
 
 	async saveFile(ev) {
@@ -49,8 +51,6 @@ export class AddBulkMemberComponent implements OnInit {
 				item.name,
 				'file type',
 				item.type,
-				'path?',
-				this.fileLocation,
 				'event id',
 				this.eventInfo.id
 			);

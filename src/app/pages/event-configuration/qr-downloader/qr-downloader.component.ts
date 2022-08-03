@@ -12,6 +12,12 @@ import { EventService } from '@services/event.service';
 
 type selectorType = 'SIGN IN' | 'SIGN OUT';
 
+export interface qrCodeObjType {
+	eventId: number;
+	meetingIdSignIn?: string;
+	meetingIdSignOut?: string;
+}
+
 @Component({
 	selector: 'app-qr-downloader',
 	templateUrl: './qr-downloader.component.html',
@@ -129,17 +135,19 @@ export class QrDownloaderComponent implements OnInit {
 		yPosition = yPosition + 10;
 
 		// create object to go in QR code
-		let object = {
+		let object: qrCodeObjType = {
 			eventId: this.basicInfoForm.id,
-			eventStartOrEnd: selector,
-			meetingId:
-				selector === 'SIGN IN'
-					? this.eventService.eventDetails.value.meetingIdSignIn
-					: this.eventService.eventDetails.value.meetingIdSignOut,
 		};
+
+		if (selector === 'SIGN IN') {
+			object.meetingIdSignIn = this.eventService.eventDetails.value.meetingIdSignIn;
+		} else {
+			object.meetingIdSignOut = this.eventService.eventDetails.value.meetingIdSignOut;
+		}
+
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
 		// add QR code
-		doc.addImage(qrCode, 'PNG', 30, yPosition, 150, 150);
+		doc.addImage(qrCode, 'PNG', 30, yPosition, 190, 190);
 
 		yPosition = yPosition + 160;
 		doc.text('ALTERNATIVELY ENTER THIS CODE: ', doc.internal.pageSize.getWidth() / 2, yPosition, {
@@ -150,7 +158,17 @@ export class QrDownloaderComponent implements OnInit {
 		yPosition = yPosition + 10;
 		doc.setFontSize(20);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`${object.meetingId}`, doc.internal.pageSize.getWidth() / 2, yPosition, { align: 'center' });
+
+		doc.text(
+			`${
+				selector === 'SIGN IN'
+					? this.eventService.eventDetails.value.meetingIdSignIn
+					: this.eventService.eventDetails.value.meetingIdSignOut
+			}`,
+			doc.internal.pageSize.getWidth() / 2,
+			yPosition,
+			{ align: 'center' }
+		);
 
 		doc.save(`Event ${selector}.pdf`);
 	}
