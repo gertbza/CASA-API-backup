@@ -131,6 +131,12 @@ export class EventsPage implements OnInit {
 		}
 	}
 
+	toEventDetail(event: any){
+		this.router.navigate(['/app/tabs/events/event-detail'], {
+			state: event,
+		});
+	}
+
 	//after scanning the qr code for the event
 	async scannedQRCode(event: any, scanResult: any){
 		if(event.currentUserRegistered){

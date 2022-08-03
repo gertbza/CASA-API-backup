@@ -25,12 +25,13 @@
 					<div *ngFor="let event of eventListPast ;let i = index">
 						<ion-item>
 							<!-- status ribbon -->
+							<!-- [state]="{ eventDetails: event }"
+								[queryParams]="{ eventId: event.id }" -->
 							<div
 								*ngIf="event?.event_status?.status"
 								class="corner-ribbon"
-								routerLink="/app/tabs/event-configuration"
-								[state]="{ eventId: event.id }"
-								[queryParams]="{ eventId: event.id }"
+								(click)="toEventDetail(event)"
+								
 							>
 								<p
 									[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"

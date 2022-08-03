@@ -1,13 +1,13 @@
 <app-toolbar [showBackButton]="true"></app-toolbar>
 <ion-content>
-	<!-- <div *ngIf="!eventDetails?.getBlogPostsResultsOrdered || eventDetails?.getBlogPostsResultsOrdered.length < 1">
+	<div *ngIf="!eventDetails?.getBlogPostsResultsOrdered || eventDetails?.getBlogPostsResultsOrdered.length < 1">
 		<p class="ion-padding">
 			Blog posts could not be retrieved. <br />Please check your internet connection and pull down on this page to
 			try again!
 		</p>
 	</div> -->
 
-	<!--TODO: need to make it scrollable-->
+	<!-- <!--TODO: need to make it scrollable -->
 
 	<div *ngIf="eventDetails?.eventHTML">
 		<div style="overflow: scroll; max-height: 400px; margin-bottom: 20px" class="ion-padding">
@@ -17,7 +17,7 @@
 
 	<ion-item>
 		<ion-label position="stacked">Parent Congress</ion-label>
-		<ion-input readonly placeholder="Parent Congress" [value]="eventDetails?.parentCongress"></ion-input>
+		<ion-input readonly placeholder="Parent Congress" [value]="parentEvent?.eventName"></ion-input>
 	</ion-item>
 
 	<ion-item>
@@ -50,20 +50,20 @@
 
 	<ion-item>
 		<ion-label position="stacked">Contact name</ion-label>
-		<ion-input readonly placeholder="Contact name" [value]="eventDetails?.contactName"></ion-input>
+		<ion-input readonly placeholder="Contact name" [value]="eventContact?.fname"></ion-input>
 	</ion-item>
 
 	<ion-item>
 		<ion-label position="stacked">Contact number</ion-label>
-		<ion-input readonly placeholder="Contact number" [value]="eventDetails?.contactNumber"></ion-input>
+		<ion-input readonly placeholder="Contact number" [value]="eventContact?.mobileNo"></ion-input>
 
 		<ion-button
-			*ngIf="eventDetails?.contactNumber"
+			*ngIf="eventContact?.mobileNo"
 			tabindex="-1"
 			fill="clear"
-			[disabled]="!eventDetails?.contactNumber"
+			[disabled]="!eventContact?.mobileNo"
 			slot="end"
-			href="tel:{{ eventDetails?.contactNumber }}"
+			href="tel:{{ eventContact?.mobileNo }}"
 		>
 			<ion-icon name="call-outline"></ion-icon>
 		</ion-button>
@@ -92,7 +92,7 @@
 		<ion-input
 			readonly
 			placeholder="Lekker"
-			[value]="eventDetails?.RSVPclosingDate | date: 'd MMMM y, HH:mm'"
+			[value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"
 		></ion-input>
 	</ion-item>
 
