@@ -37,42 +37,40 @@ export class EventDetailComponent implements OnInit {
 
 	ngOnInit() {}
 
-	
-
 	async ionViewWillEnter() {
-		// get passed id
-		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
-		
-		this.logger.log('get event contact:',this.eventContact);
-		let passedData: any = this.location.getState();
-		this.logger.log('Mark 01', passedData);
-		this.logger.log('Mark 02', this.globals.configData.tokenKey);
-		this.eventDetails= await this.eventService.getEventDetails(passedData.id)
-		this.logger.log('event details:',this.eventDetails);
-		if(this.eventDetails.parentEventId){
+		// get passed event id
+		let eventId = (this.location.getState() as any)?.eventId;
+
+		if (!eventId) {
+			this.logger.log('new event selected');
+			eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
+			this.logger.log('the new id is ' + eventId);
+		}
+
+		this.eventDetails = await this.eventService.getEventDetails(eventId);
+		this.logger.log('event details:', this.eventDetails);
+		if (this.eventDetails.parentEventId) {
 			this.parentEvent = await this.eventService.getEventDetails(this.eventDetails.parentEventId);
 		}
-		if(this.eventDetails.parentEventId){
+		if (eventId) {
 			let contactList = await this.eventService.getContactList();
 			this.logger.log('Mark Event Details: ', contactList);
-			this.logger.log('here1', contactList.find((a) => this.eventDetails.userId === a.id), this.eventDetails);
-			this.eventContact = contactList.find((a) => this.eventDetails.userId === a.id)
+			this.logger.log(
+				'here1',
+				contactList.find((a) => this.eventDetails.userId === a.id),
+				this.eventDetails
+			);
+			this.eventContact = contactList.find((a) => this.eventDetails.userId === a.id);
 		}
 		this.logger.log('Mark Event Details: ', this.eventDetails);
-		// checks if the page needs to load a previous post or start a new one
-		if (passedData.loadPage === true) {
-			this.logger.log('Mark 02', passedData);
-			// await this.reloadPage();
-		} else {
-		}
 	}
 
-	getRSVPStatus(){
-		return this.eventDetails.currentUserRegistered? "RSVP" : "Attending";
+	getRSVPStatus() {
+		return this.eventDetails.currentUserRegistered ? 'RSVP' : 'Attending';
 	}
-	
+
 	async onAvatar(userIndex: any) {
-		let userBio: any = await this.apiService.getUserBio(userIndex);
+		let userBio: any = await this.apiService.getBio(userIndex);
 		this.logger.log('userBio', userBio);
 
 		const popover = await this.popoverController.create({
@@ -98,7 +96,10 @@ export class EventDetailComponent implements OnInit {
 			this.logger.log('Attempt pop up' + confirm);
 
 			if (confirm) {
-				let result = await this.eventService.rsvpUser(this.eventDetails.id, this.globalsService.configData.userId);
+				let result = await this.eventService.rsvpUser(
+					this.eventDetails.id,
+					this.globalsService.configData.userId
+				);
 				this.eventDetails.currentUserRegistered = result;
 			}
 		}

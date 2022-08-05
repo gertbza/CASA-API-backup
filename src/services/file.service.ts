@@ -246,7 +246,7 @@ export class FileService {
 								// this checks if the file is an accepted file type before tying to upload the file
 								if (
 									this.allowedFileTypes.some((e) => e.fileExt === fileExtension) &&
-									this.allowedFileTypes.some((e) => e.fileType === fileType)
+									this.allowedFileTypes.some((e) => e.fileType === fileType?.toLocaleLowerCase())
 								) {
 									let tempURLString = this.urlStringCreatorForFileAPI(
 										sectionType,

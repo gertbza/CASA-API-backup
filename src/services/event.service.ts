@@ -83,6 +83,7 @@ export interface eventInfo {
 	currentUserRegistered: boolean;
 	currentUserSignedIn: boolean;
 	currentUserSignedOut: boolean;
+	bulkUpload: boolean;
 	eventQuestions: [
 		{
 			id: number;

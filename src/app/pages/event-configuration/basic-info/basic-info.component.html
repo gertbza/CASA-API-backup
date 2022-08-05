@@ -217,9 +217,13 @@
 				type="button"
 				expand="block"
 				(click)="this.bulkUpload()"
-				[disabled]="this.basicInfoForm.value.id == null"
+				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
 			>
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
+				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload"
+					><br />
+					(Already uploaded)
+				</ng-container>
 			</ion-button>
 		</ion-col>
 		<ion-col>

@@ -83,7 +83,7 @@ export class CpdComponent implements OnInit {
 
 	ngOnInit() {
 		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id) {
+			if (eventDetails?.id && this.reloadPageData) {
 				this.onPageLoad();
 			}
 		});

@@ -134,6 +134,7 @@ export class EventsPage implements OnInit {
 	toEventDetail(event: any) {
 		this.router.navigate(['/app/tabs/events/event-detail'], {
 			state: event,
+			queryParams: { eventId: event.id },
 		});
 	}
 

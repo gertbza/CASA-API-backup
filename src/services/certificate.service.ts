@@ -94,7 +94,7 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(eventDetails?.cpdRefNo.toString(), 105, 165, { align: 'center' });
+		// doc.text(eventDetails?.cpdRefNo, 105, 165, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
@@ -102,10 +102,13 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`${eventDetails.cpdPoints} Clinical`, 105, 180, { align: 'center' });
+		doc.text(`${eventDetails?.cpdPoints} Clinical`, 105, 180, { align: 'center' });
 
+		// get image aspect ration
+		let aspectRatio = await this.getImageDetails(this.signature);
+		// signature
 		doc.setFontSize(8);
-		doc.addImage(this.signature, 'PNG', 87, 185, 40, 40);
+		doc.addImage(this.signature, 'PNG', 105 - (40 * aspectRatio) / 2, 185, 40 * aspectRatio, 40);
 
 		doc.setDrawColor(226, 226, 226);
 		doc.line(65, 225, 150, 225);
@@ -124,5 +127,13 @@ export class CertificateService {
 		// //!For local testing only (only display pdf in browser, does not work for iPhones)
 
 		doc.save('Certificate.pdf');
+	}
+
+	async getImageDetails(src) {
+		let image = new Image();
+		image.src = src;
+		await image.decode();
+
+		return image.width / image.height;
 	}
 }
