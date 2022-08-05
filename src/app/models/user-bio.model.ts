@@ -20,3 +20,13 @@ export class UserBio {
 
     constructor() {}
   };
+
+//   export interface usersInterface {
+// 	id: number;
+// 	title: string;
+// 	fname: string;
+// 	lname: string;
+// 	councilRegistrationNo: string;
+// 	email: string;
+// 	mobileNo: string;
+// }
