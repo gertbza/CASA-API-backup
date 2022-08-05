@@ -1,17 +1,17 @@
 <app-toolbar [showBackButton]="true"></app-toolbar>
 <ion-content>
-	<div *ngIf="!eventDetails?.getBlogPostsResultsOrdered || eventDetails?.getBlogPostsResultsOrdered.length < 1">
+	<!-- <div *ngIf="!eventDetails?.getBlogPostsResultsOrdered || eventDetails?.getBlogPostsResultsOrdered.length < 1">
 		<p class="ion-padding">
 			Blog posts could not be retrieved. <br />Please check your internet connection and pull down on this page to
 			try again!
 		</p>
 	</div> -->
 
-	<!-- <!--TODO: need to make it scrollable -->
+	<!--TODO: need to make it scrollable -->
 
-	<div *ngIf="eventDetails?.eventHTML">
+	<div *ngIf="eventDetails?.eventDescriptionHtmlSafe">
 		<div style="overflow: scroll; max-height: 400px; margin-bottom: 20px" class="ion-padding">
-			<span [innerHTML]="eventDetails?.eventHTML"></span>
+			<span [innerHTML]="eventDetails?.eventDescriptionHtmlSafe"></span>
 		</div>
 	</div>
 
@@ -99,15 +99,28 @@
 	<div *ngIf="eventDetails" style="padding: 20px; text-align: center">
 		<ion-row>
 			<ion-col size="6">
-				<ion-button (click)="this.messagesHelper.newMessage()" expand="block"> Message </ion-button>
+				<ion-button (click)="onAvatar(eventDetails?.userId)" expand="block"> Message </ion-button>
 			</ion-col>
-			<ion-col size="6">
-				<ion-button *ngIf="!eventDetails.RSVPstatus" expand="block"> RSVP </ion-button>
-			</ion-col>
-		</ion-row>
 
-		<h4 *ngIf="eventDetails.RSVPstatus" style="text-align: center; color: green">
+			<!-- RSVP Button -->
+			<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
+				<ion-button
+					 *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
+					  expand="block"
+					  (click)="rsvpClicked()"
+					> RSVP 
+				</ion-button>
+			</ion-col>
+			<ng-template  #registeredToEvent>
+			<ion-col size="6">
+				<ion-button *ngIf="eventDetails.currentUserRegistered" style="color: lightgreen;" [disabled]="true">
+					ATTENDING
+				</ion-button>
+			</ion-col>
+			</ng-template>
+		</ion-row>
+		<!-- <h4 *ngIf="eventDetails.currentUserRegistered" style="text-align: center; color: green">
 			<strong>ATTENDING</strong>
-		</h4>
+		</h4> -->
 	</div>
 </ion-content>

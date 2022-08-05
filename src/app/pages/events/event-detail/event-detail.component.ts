@@ -8,6 +8,8 @@ import { NavigateService } from '@services/navigate.service';
 import { ApiService } from '@services/api.service';
 import { MessagesHelper } from '@utils/messages-helper';
 import { EventService } from '@services/event.service';
+import { UserBioComponent } from '@components/user-bio/user-bio.component';
+import { PopoverController } from '@ionic/angular';
 
 @Component({
 	selector: 'app-event-detail',
@@ -27,10 +29,15 @@ export class EventDetailComponent implements OnInit {
 		public navigateService: NavigateService,
 		public messagesHelper: MessagesHelper,
 		private eventService: EventService,
-		private activatedRoute: ActivatedRoute
+		private activatedRoute: ActivatedRoute,
+		private popoverController: PopoverController,
+		private apiService: ApiService,
+		private globalsService: GlobalsService
 	) {}
 
 	ngOnInit() {}
+
+	
 
 	async ionViewWillEnter() {
 		// get passed id
@@ -41,6 +48,7 @@ export class EventDetailComponent implements OnInit {
 		this.logger.log('Mark 01', passedData);
 		this.logger.log('Mark 02', this.globals.configData.tokenKey);
 		this.eventDetails= await this.eventService.getEventDetails(passedData.id)
+		this.logger.log('event details:',this.eventDetails);
 		if(this.eventDetails.parentEventId){
 			this.parentEvent = await this.eventService.getEventDetails(this.eventDetails.parentEventId);
 		}
@@ -56,6 +64,43 @@ export class EventDetailComponent implements OnInit {
 			this.logger.log('Mark 02', passedData);
 			// await this.reloadPage();
 		} else {
+		}
+	}
+
+	getRSVPStatus(){
+		return this.eventDetails.currentUserRegistered? "RSVP" : "Attending";
+	}
+	
+	async onAvatar(userIndex: any) {
+		let userBio: any = await this.apiService.getUserBio(userIndex);
+		this.logger.log('userBio', userBio);
+
+		const popover = await this.popoverController.create({
+			component: UserBioComponent,
+			componentProps: { user: userBio, buttons: { message: true, call: false, book: false } },
+			cssClass: 'popover-width-large',
+			translucent: true,
+		});
+
+		await popover.present();
+	}
+
+	async rsvpClicked() {
+		if (this.eventDetails.currentUserRegistered == true) {
+			this.popupHelper.showToast('You have registered for this event already', 'success');
+		} else {
+			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
+				'Confirm attending event',
+				'Will you attend the meeting?',
+				'Accept',
+				'Decline'
+			);
+			this.logger.log('Attempt pop up' + confirm);
+
+			if (confirm) {
+				let result = await this.eventService.rsvpUser(this.eventDetails.id, this.globalsService.configData.userId);
+				this.eventDetails.currentUserRegistered = result;
+			}
 		}
 	}
 }
