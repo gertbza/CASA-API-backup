@@ -1,3 +1,4 @@
+import { EventService } from '@services/event.service';
 import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
@@ -19,7 +20,13 @@ export class AddBulkMemberComponent implements OnInit {
 	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
-	constructor(private popCtrl: PopoverController, private fileService: FileService, private logger: LoggerService, private popupHelper: PopupHelper) {}
+	constructor(
+		private popCtrl: PopoverController,
+		private fileService: FileService,
+		private logger: LoggerService,
+		private popupHelper: PopupHelper,
+		private eventService: EventService
+	) {}
 
 	ngOnInit() {}
 
@@ -37,13 +44,25 @@ export class AddBulkMemberComponent implements OnInit {
 		for (const item of files) {
 			// save file to API
 			//TODO: Find a way to download the file and check it contains correct information
-			this.logger.log('file to be uploaded',item, 'item name', item.name,'file type', item.type, 'path?',this.fileLocation, 'event id', this.eventInfo.id);
-			let results: any = await lastValueFrom(this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id));
-			if(results.message === 'Success'){
+			this.logger.log(
+				'file to be uploaded',
+				item,
+				'item name',
+				item.name,
+				'file type',
+				item.type,
+				'path?',
+				this.fileLocation,
+				'event id',
+				this.eventInfo.id
+			);
+			let results: any = await lastValueFrom(
+				this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
+			);
+			if (results.message === 'Success') {
 				//TODO: After uploading file trigger the importation of event list
-				results = await this.fileService.processEventInvitation(this.eventInfo!.id, item.name);
-			}
-			else{
+				results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
+			} else {
 				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
 			}
 			this.closePopover();

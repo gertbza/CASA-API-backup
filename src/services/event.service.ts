@@ -40,14 +40,14 @@ export interface eventType {
 	currentUserSignedOut: boolean;
 }
 
-export interface contactListType{
-	id: number,
-	title: string,
-	fname: string,
-	lname: string,
-	councilRegistrationNo: number,
-	email: string,
-	mobileNo: number
+export interface contactListType {
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: number;
+	email: string;
+	mobileNo: number;
 }
 
 export interface eventInfo {
@@ -284,7 +284,7 @@ export class EventService {
 		try {
 			let url = this.globalsService.baseUrl + '/dyn/get-management-users';
 			this.logger.log('contact endpoint 1');
-			let { users }= await lastValueFrom(this.httpClient.get<{users: contactList[]}>(url));
+			let { users } = await lastValueFrom(this.httpClient.get<{ users: contactList[] }>(url));
 			return users;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get contacts list', 'danger');
@@ -344,33 +344,62 @@ export class EventService {
 		}
 	}
 
-	async signInUser(eventId: number, userId: number){
-		let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedIn=true`;
+	async signInUser(eventId: number, userId: number) {
+		let url =
+			this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedIn=true`;
 		let message = await this.httpClient.post<any>(url, {}).subscribe({
-			next:(message)=>{
-				if (message.registered){
+			next: (message) => {
+				if (message.registered) {
 					this.popupHelper.showToast('You have been logged for the event', 'success');
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('You could not be signed in. Please make sure you are online and try again.','danger');
+				this.popupHelper.showToast(
+					'You could not be signed in. Please make sure you are online and try again.',
+					'danger'
+				);
 				throw error.message;
-			}
+			},
 		});
 	}
 
-	async signOutUser(eventId: number, userId: number){
-		let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedOut=true`;
+	async signOutUser(eventId: number, userId: number) {
+		let url =
+			this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedOut=true`;
 		let message = await this.httpClient.post<any>(url, {}).subscribe({
-			next:(message)=>{
-				if (message.registered){
+			next: (message) => {
+				if (message.registered) {
 					this.popupHelper.showToast('You have been logged out for the event', 'success');
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('You could not be signed out. Please make sure you are online and try again.','danger');
+				this.popupHelper.showToast(
+					'You could not be signed out. Please make sure you are online and try again.',
+					'danger'
+				);
 				throw error.message;
-			}
+			},
 		});
+	}
+
+	//TODO:Trigger API to process event invitation
+	async processEventInvitation(id: number, name: string) {
+		let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
+		let data = { eventId: id, fileName: name };
+		let value = false;
+		let message = await this.httpClient.post<any>(url, data).subscribe({
+			next: (message) => {
+				this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
+				this.logger.log(message, message.message, message.message == 'Successfully uploaded invites');
+			},
+			error: (error) => {
+				this.popupHelper.showToast(
+					"Processing invite list failed, Note: you can't add a person twice",
+					'danger'
+				);
+				throw error.message;
+			},
+		});
+		return true;
 	}
 }

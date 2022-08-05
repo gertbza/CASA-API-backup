@@ -61,17 +61,20 @@ export class FileService {
 	urlStringCreatorForFileAPI(sectionType: string, passedId: number, folderName: string) {
 		let tempURLString = `?type=${sectionType}`;
 
-		if(passedId !== -1){
-			if(sectionType === 'product'){
+		if (passedId !== -1) {
+			if (sectionType === 'product') {
 				tempURLString += `&productId=${passedId}`;
 				this.logger.log('The passed id is set');
-			}
-			else if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd' || sectionType === 'eventInvite') {
+			} else if (
+				sectionType === 'eventHtml' ||
+				sectionType === 'eventUpload' ||
+				sectionType === 'eventCpd' ||
+				sectionType === 'eventInvite'
+			) {
 				// if it is for the eventHtml then add the id to the URL
 				tempURLString += `&eventId=${passedId}`;
 			}
-		}
-		else{
+		} else {
 			this.logger.log('The passed id is incorrect');
 		}
 		return tempURLString;
@@ -192,7 +195,7 @@ export class FileService {
 				let fileExtension = '';
 				let fileSize = 0;
 				let maxFileSize = this.globalsService.maxFileSizeInBytes;
-				this.logger.info('getting',fileName, sectionType, passedId, folderName)
+				this.logger.info('getting', fileName, sectionType, passedId, folderName);
 				// if the passed data is in a string format then run this
 				if (typeof fileOrImage === 'string') {
 					// get image string and get image type
@@ -336,24 +339,6 @@ export class FileService {
 				subscriber.error(error);
 			}
 		});
-	}
-
-	//TODO:Trigger API to process event invitation
-	async processEventInvitation(id: number,  name: string){
-		let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
-		let data = {eventId:id, fileName: name}
-		let value = false;
-		let message = await this.http.post<any>(url, data).subscribe({
-			next:(message)=>{
-				this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
-				this.logger.log(message, message.message, message.message =="Successfully uploaded invites");
-			},
-			error: (error) => {
-				this.popupHelper.showToast('Processing invite list failed, Note: you can\'t add a person twice','danger');
-				throw error.message;
-			}
-		});
-		return true;
 	}
 
 	// this will delete the image from the server
