@@ -383,4 +383,25 @@ export class EventService {
 			},
 		});
 	}
+
+	//TODO:Trigger API to process event invitation
+	async processEventInvitation(id: number, name: string) {
+		let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
+		let data = { eventId: id, fileName: name };
+		let value = false;
+		let message = await this.httpClient.post<any>(url, data).subscribe({
+			next: (message) => {
+				this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
+				this.logger.log(message, message.message, message.message == 'Successfully uploaded invites');
+			},
+			error: (error) => {
+				this.popupHelper.showToast(
+					"Processing invite list failed, Note: you can't add a person twice",
+					'danger'
+				);
+				throw error.message;
+			},
+		});
+		return true;
+	}
 }

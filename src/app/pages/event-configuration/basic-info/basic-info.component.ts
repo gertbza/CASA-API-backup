@@ -141,7 +141,7 @@ export class BasicInfoComponent implements OnInit {
 			//map userId to contacts
 			for (const item of this.contactList) {
 				if (item.id == this.basicInfoForm.value.userId) {
-					this.basicInfoForm.controls.contactNumber.setValue(item.mobileNo);
+					this.basicInfoForm.controls.contactNumber.setValue(item?.mobileNo);
 				}
 			}
 		}
@@ -154,7 +154,7 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	contactChange(ev: any) {
-		this.contactNumber = this.contactList.find((a) => ev === a.id).mobileNo;
+		this.contactNumber = this.contactList.find((a) => ev === a.id)?.mobileNo;
 	}
 
 	updateAddress(ev) {

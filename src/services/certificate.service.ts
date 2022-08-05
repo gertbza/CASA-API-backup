@@ -9,7 +9,6 @@ import { ProfileService } from './profile.service';
 	providedIn: 'root',
 })
 export class CertificateService {
-	eventId = 1;
 	filetype = 'eventCpd';
 	eventLogo: string;
 	signature: string;
@@ -21,25 +20,25 @@ export class CertificateService {
 		private logger: LoggerService
 	) {}
 
-	async generateCertificate(download: Boolean) {
+	async generateCertificate(eventId: number) {
 		// get file List
-		let fileList = await this.fileService.getFileList(this.filetype, this.eventId);
+		let fileList = await this.fileService.getFileList(this.filetype, eventId);
 		// get logo
 		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
 		if (matchedImageNames.length !== 0) {
-			this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+			this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
 		}
 		// get signature
 		matchedImageNames = fileList.filter((item) => item.includes('signature') === true);
 		if (matchedImageNames.length !== 0) {
-			this.signature = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+			this.signature = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
 		}
 		//Download a pdf preview of the info
 
 		//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
 
 		let myUser = await this.profileService.getMyProfileInfo().then();
-		let eventDetails = await this.eventService.getEventDetails(this.eventId).then();
+		let eventDetails = await this.eventService.getEventDetails(eventId).then();
 		this.logger.log('my User', myUser);
 		this.logger.log('event details to download', eventDetails);
 
@@ -83,7 +82,7 @@ export class CertificateService {
 
 		doc.setFontSize(14);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(<string>eventDetails.eventName, 105, 115, { align: 'center' });
+		doc.text(eventDetails.eventName, 105, 115, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'normal');
@@ -95,7 +94,7 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(<string>eventDetails.cpdRefNo, 105, 165, { align: 'center' });
+		doc.text(eventDetails?.cpdRefNo.toString(), 105, 165, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
@@ -106,7 +105,7 @@ export class CertificateService {
 		doc.text(`${eventDetails.cpdPoints} Clinical`, 105, 180, { align: 'center' });
 
 		doc.setFontSize(8);
-		doc.addImage(this.signature, 'PNG', 95, 185, 50, 30);
+		doc.addImage(this.signature, 'PNG', 87, 185, 40, 40);
 
 		doc.setDrawColor(226, 226, 226);
 		doc.line(65, 225, 150, 225);
@@ -123,10 +122,7 @@ export class CertificateService {
 		//doc.save('Quote from Conveyancing Calculator.pdf');
 
 		// //!For local testing only (only display pdf in browser, does not work for iPhones)
-		if (download === false) {
-			doc.output('dataurlnewwindow');
-		} else {
-			doc.save('Certificate.pdf');
-		}
+
+		doc.save('Certificate.pdf');
 	}
 }

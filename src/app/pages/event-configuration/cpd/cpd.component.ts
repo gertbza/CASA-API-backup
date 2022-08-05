@@ -219,7 +219,7 @@ export class CpdComponent implements OnInit {
 	// ============================================PDF Download=====================================================
 
 	async downloadPreview() {
-		await this.certificateService.generateCertificate(false);
+		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
 	}
 
 	async saveInfo() {

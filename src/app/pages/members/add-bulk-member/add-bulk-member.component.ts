@@ -1,4 +1,5 @@
 import { GlobalsService } from '@services/globals.service';
+import { EventService } from '@services/event.service';
 import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
@@ -24,7 +25,8 @@ export class AddBulkMemberComponent implements OnInit {
 		private fileService: FileService,
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private eventService: EventService
 	) {}
 
 	ngOnInit() {}
@@ -59,7 +61,7 @@ export class AddBulkMemberComponent implements OnInit {
 			);
 			if (results.message === 'Success') {
 				//TODO: After uploading file trigger the importation of event list
-				results = await this.fileService.processEventInvitation(this.eventInfo!.id, item.name);
+				results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
 			} else {
 				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
 			}
