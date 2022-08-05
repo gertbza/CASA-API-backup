@@ -81,6 +81,8 @@ export interface eventInfo {
 		html_colour: string;
 	};
 	currentUserRegistered: boolean;
+	currentUserSignedIn: boolean;
+	currentUserSignedOut: boolean;
 	eventQuestions: [
 		{
 			id: number;

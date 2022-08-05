@@ -1,3 +1,4 @@
+import { GlobalsService } from '@services/globals.service';
 import { EventService } from '@services/event.service';
 import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
@@ -17,7 +18,6 @@ export class AddBulkMemberComponent implements OnInit {
 	context: string = 'members';
 	eventInfo = null;
 
-	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
 	constructor(
@@ -25,6 +25,7 @@ export class AddBulkMemberComponent implements OnInit {
 		private fileService: FileService,
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
+		private globalsService: GlobalsService,
 		private eventService: EventService
 	) {}
 
@@ -36,7 +37,8 @@ export class AddBulkMemberComponent implements OnInit {
 
 	async downloadTemplateFile() {
 		// this will start a download of the file
-		fileDownloader(this.fileLocation, 'bulkUpload');
+		// Note in the future this library can be replaced with https://web.dev/file-system-access/
+		fileDownloader(this.globalsService.azureDirectImageURL + '/commonfiles/bulkUpload.xlsm', 'bulkUpload');
 	}
 
 	async saveFile(ev) {
@@ -51,8 +53,6 @@ export class AddBulkMemberComponent implements OnInit {
 				item.name,
 				'file type',
 				item.type,
-				'path?',
-				this.fileLocation,
 				'event id',
 				this.eventInfo.id
 			);
