@@ -219,14 +219,14 @@
 				(click)="this.bulkUpload()"
 				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
 			>
-				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
+				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
 				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload"
 					><br />
-					(Already uploaded)
+					&nbsp;&nbsp;&nbsp;(Already uploaded)
 				</ng-container>
 			</ion-button>
-		</ion-col>
-		<ion-col>
+		<!-- </ion-col>
+		<ion-col> -->
 			<ion-button
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
 				expand="block"
@@ -234,11 +234,11 @@
 			>
 				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
 			</ion-button>
-		</ion-col>
+		<!-- </ion-col>
 	</ion-row>
 
 	<ion-row>
-		<ion-col>
+		<ion-col> -->
 			<ion-button
 				[disabled]="
 					!this.basicInfoForm.valid ||
