@@ -1,3 +1,5 @@
+import { GlobalsService } from '@services/globals.service';
+import { EventService } from '@services/event.service';
 import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
@@ -16,10 +18,16 @@ export class AddBulkMemberComponent implements OnInit {
 	context: string = 'members';
 	eventInfo = null;
 
-	fileLocation: string = '../../../assets/files/bulkUpload.xlsx';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
-	constructor(private popCtrl: PopoverController, private fileService: FileService, private logger: LoggerService, private popupHelper: PopupHelper) {}
+	constructor(
+		private popCtrl: PopoverController,
+		private fileService: FileService,
+		private logger: LoggerService,
+		private popupHelper: PopupHelper,
+		private globalsService: GlobalsService,
+		private eventService: EventService
+	) {}
 
 	ngOnInit() {}
 
@@ -29,7 +37,8 @@ export class AddBulkMemberComponent implements OnInit {
 
 	async downloadTemplateFile() {
 		// this will start a download of the file
-		fileDownloader(this.fileLocation, 'bulkUpload');
+		// Note in the future this library can be replaced with https://web.dev/file-system-access/
+		fileDownloader(this.globalsService.azureDirectImageURL + '/commonfiles/bulkUpload.xlsm', 'bulkUpload');
 	}
 
 	async saveFile(ev) {
@@ -37,17 +46,26 @@ export class AddBulkMemberComponent implements OnInit {
 		for (const item of files) {
 			// save file to API
 			//TODO: Find a way to download the file and check it contains correct information
-			this.logger.log('file to be uploaded',item, 'item name', item.name,'file type', item.type, 'path?',this.fileLocation, 'event id', this.eventInfo.id);
-			let results: any = await lastValueFrom(this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id));
-			if(results.message === 'Success'){
-				this.logger.log('The file has been uploaded');
-				this.popupHelper.showToast(`Successfully imported uploaded`, 'success');
-				this.closePopover();
-			}
-			else{
+			this.logger.log(
+				'file to be uploaded',
+				item,
+				'item name',
+				item.name,
+				'file type',
+				item.type,
+				'event id',
+				this.eventInfo.id
+			);
+			let results: any = await lastValueFrom(
+				this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
+			);
+			if (results.message === 'Success') {
+				//TODO: After uploading file trigger the importation of event list
+				results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
+			} else {
 				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
 			}
-			
+			this.closePopover();
 		}
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;

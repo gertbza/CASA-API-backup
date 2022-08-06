@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
@@ -36,12 +37,13 @@ export class UploadsComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private pictureSketchHelper: PictureSketchHelper,
 		private popoverController: PopoverController,
-		public eventService: EventService
+		public eventService: EventService,
+		private location: Location
 	) {}
 
 	ngOnInit() {
 		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id) {
+			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
 				this.eventId = eventDetails?.id;
 				this.onPageLoad();
 			}

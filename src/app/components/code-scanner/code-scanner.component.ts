@@ -7,6 +7,7 @@ import { PopoverController } from '@ionic/angular';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Html5QrcodeSupportedFormats, Html5Qrcode } from 'html5-qrcode';
 import { BarcodeScannerLivestreamComponent } from 'ngx-barcode-scanner';
+import { qrCodeObjType } from '@pages/event-configuration/qr-downloader/qr-downloader.component';
 
 type selectorType = 'SIGN IN' | 'SIGN OUT';
 
@@ -124,24 +125,40 @@ export class CodeScannerComponent implements OnInit {
 
 			try {
 				// decode JSON object
-				let tempObj = JSON.parse(decodedText);
+				let tempObj: qrCodeObjType = JSON.parse(decodedText);
 				this.logger.log('scanner data', tempObj);
 
 				// confirm the variable are available
-				if (tempObj.eventStartOrEnd && tempObj.eventId && tempObj.meetingId) {
+				if (tempObj.eventId && (tempObj.meetingIdSignIn || tempObj.meetingIdSignOut)) {
+					let type: selectorType = null;
+					let meetingId: string = null;
+
+					if (tempObj?.meetingIdSignIn) {
+						type = 'SIGN IN';
+						meetingId = tempObj?.meetingIdSignIn;
+					} else {
+						type = 'SIGN OUT';
+						meetingId = tempObj?.meetingIdSignOut;
+					}
+
 					if (tempObj.eventId === this.eventId) {
 						// validate event information
-						if (await this.validateMeetingIdAndUser(tempObj.meetingId, tempObj.eventStartOrEnd)) {
+						if (await this.validateMeetingIdAndUser(meetingId, type)) {
 							this.verified = true;
 							// close if the event information is valid
-							this.closePopover(true, tempObj.eventStartOrEnd);
+							this.closePopover(true, type);
 						}
 					} else {
 						this.logger.log('failed incorrect qr');
 						this.popupHelper.showToast('Incorrect event QR Code', 'danger');
 					}
 				} else {
-					this.logger.log('failed to validate', tempObj.eventStartOrEnd, tempObj.eventId, tempObj.meetingId);
+					this.logger.log(
+						'failed to validate',
+						tempObj.eventId,
+						tempObj.meetingIdSignIn,
+						tempObj.meetingIdSignOut
+					);
 
 					this.popupHelper.showToast('Failed to validate the QR code.', 'danger');
 				}
@@ -173,14 +190,18 @@ export class CodeScannerComponent implements OnInit {
 					return false;
 				}
 			} else {
-				if (event.meetingIdSignOut === meetingId) return true;
-				else {
-					this.popupHelper.showToast('Incorrect QR code for event', 'danger');
-					return false;
+				if (event.currentUserSignedIn) {
+					if (event.meetingIdSignOut === meetingId) return true;
+					else {
+						this.popupHelper.showToast('Incorrect QR code for event', 'danger');
+						return false;
+					}
+				} else {
+					this.popupHelper.showToast('Please sign into the event before trying signing out.', 'danger');
 				}
 			}
 		} else {
-			this.popupHelper.showToast("User isn't register for event", 'danger');
+			this.popupHelper.showToast("You aren't register for event", 'danger');
 			return false;
 		}
 	}

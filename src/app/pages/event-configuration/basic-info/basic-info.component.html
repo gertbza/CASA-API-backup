@@ -18,7 +18,7 @@
 
 	<!-- event name -->
 	<ion-item>
-		<ion-label position="stacked">Event name</ion-label>
+		<ion-label position="stacked">Event name&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-input
 			formControlName="eventName"
 			type="text"
@@ -35,7 +35,7 @@
 
 	<!-- start date time -->
 	<ion-item>
-		<ion-label position="stacked">Start date/time</ion-label>
+		<ion-label position="stacked">Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="startDate"
 			display-format="DD MMMM YYYY, HH:mm"
@@ -47,7 +47,7 @@
 
 	<!-- end date time -->
 	<ion-item>
-		<ion-label position="stacked">End date/time</ion-label>
+		<ion-label position="stacked">End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="endDate"
 			display-format="DD MMMM YYYY, HH:mm"
@@ -59,7 +59,7 @@
 
 	<!-- number of attendees -->
 	<ion-item>
-		<ion-label position="stacked">Maximum attendees</ion-label>
+		<ion-label position="stacked">Maximum attendees&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-input
 			formControlName="maxAttendees"
 			type="number"
@@ -127,7 +127,7 @@
 
 	<!-- venue address -->
 	<ion-item class="ion-item-with-button">
-		<ion-label position="stacked">Registered address</ion-label>
+		<ion-label position="stacked">Registered address&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 
 		<GooglePlacesSearchComponent
 			class="input-padding"
@@ -217,9 +217,13 @@
 				type="button"
 				expand="block"
 				(click)="this.bulkUpload()"
-				[disabled]="this.basicInfoForm.value.id == null"
+				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
 			>
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
+				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload"
+					><br />
+					(Already uploaded)
+				</ng-container>
 			</ion-button>
 		</ion-col>
 		<ion-col>
@@ -236,7 +240,15 @@
 	<ion-row>
 		<ion-col>
 			<ion-button
-				[disabled]="!this.basicInfoForm.valid || !this.basicInfoForm.value.id"
+				[disabled]="
+					!this.basicInfoForm.valid ||
+					!this.basicInfoForm.value.id ||
+					!this.eventService.eventDetails.value.meetingIdSignIn ||
+					!this.eventService.eventDetails.value.meetingIdSignOut ||
+					!this.basicInfoForm.value.venueAddress ||
+					!this.basicInfoForm.value.startDate ||
+					!this.basicInfoForm.value.eventName
+				"
 				(click)="downloadQRCode(null)"
 				expand="block"
 			>

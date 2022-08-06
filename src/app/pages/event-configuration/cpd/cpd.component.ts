@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { eventQuestions, EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
@@ -42,7 +43,8 @@ export class CpdComponent implements OnInit {
 		public eventService: EventService,
 		public pictureSketchHelper: PictureSketchHelper,
 		public profileService: ProfileService,
-		public certificateService: CertificateService
+		public certificateService: CertificateService,
+		private location: Location
 	) {
 		this.CPDform = this.formBuilder.group({
 			event_name: ['', []],
@@ -83,7 +85,7 @@ export class CpdComponent implements OnInit {
 
 	ngOnInit() {
 		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id) {
+			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
 				this.onPageLoad();
 			}
 		});
@@ -219,7 +221,7 @@ export class CpdComponent implements OnInit {
 	// ============================================PDF Download=====================================================
 
 	async downloadPreview() {
-		await this.certificateService.generateCertificate(false);
+		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
 	}
 
 	async saveInfo() {

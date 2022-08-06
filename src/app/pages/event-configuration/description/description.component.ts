@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { GlobalsService } from '@services/globals.service';
 import { ModalController } from '@ionic/angular';
 import { PopupHelper } from '@utils/popup-helper';
@@ -26,12 +27,13 @@ export class DescriptionComponent implements OnInit {
 		private modalController: ModalController,
 		public logger: LoggerService,
 		public eventService: EventService,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private location: Location
 	) {}
 
 	ngOnInit() {
 		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id) {
+			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
 				this.onPageLoad();
 			}
 		});

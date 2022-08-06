@@ -13,87 +13,39 @@
 		<strong>{{ user?.fname }} {{ user?.lname }}</strong>
 	</p>
 
-	<!-- <ion-grid>
-    <ion-row>
-
-      <ion-col style="text-align: center" size="4"> -->
 	<ion-button *ngIf="buttons.message" extend="block" color="primary" size="small" (click)="sendMessage(user?.id)">
 		<ion-icon name="mail"></ion-icon>&nbsp;Message
 	</ion-button>
-	<!-- </ion-col> -->
 
-	<!-- <ion-col style="text-align: center" size="4"> -->
-	<!-- <ion-button extend="block" color="primary" size="small" href="tel:{{tel}}> -->
 	<ion-button *ngIf="buttons.call" extend="block" color="success" size="small">
 		<ion-icon name="call"></ion-icon>&nbsp;Call
 	</ion-button>
-	<!-- </ion-col> -->
 
-	<!-- <ion-col style="text-align: center" size="4"> -->
-	<!-- <ion-button extend="block" color="success" href="tel:{{tel}}">
-          <ion-icon name="call"></ion-icon>&nbsp;&nbsp;<ion-label>Call</ion-label></ion-button
-        > -->
 	<ion-button *ngIf="buttons.book" size="small" color="secondary">
 		<ion-icon name="book"></ion-icon>&nbsp;Book
 	</ion-button>
-	<!-- </ion-col>
 
-    </ion-row>
-  </ion-grid> -->
-
-	<!-- <ion-button color="tertiary" primary expand="block" size="small" (click)="navigate();">
-    <ion-icon name="navigate"></ion-icon>&nbsp;&nbsp;
-    <ion-label> Navigate To User</ion-label>
-  </ion-button> -->
-
-	<ion-item>
+	<ion-item class="ion-item-with-button">
 		<ion-label position="stacked">Mobile Number</ion-label>
-		<ion-input readonly>{{ user?.mobile_no || '0953322044' | decodeHtmlString }}</ion-input>
+		<ion-text>{{ user?.mobileNo }}</ion-text>
 		<ion-button
 			tabindex="-1"
 			type="button"
 			slot="end"
 			fill="none"
-			[disabled]="!user?.mobile_no"
-			href="tel:{{ user.mobile_no }}"
-			><ion-icon name="call-outline"></ion-icon
-		></ion-button>
+			[disabled]="!user?.mobileNo"
+			href="tel:{{ user.mobileNo }}"
+		>
+			<ion-icon name="call-outline"></ion-icon>
+		</ion-button>
 	</ion-item>
 
-	<ion-item>
-		<ion-label position="stacked">Office Number</ion-label>
-		<ion-input readonly>{{ user?.office_no || '0856799021' | decodeHtmlString }}</ion-input>
-		<ion-button
-			tabindex="-1"
-			type="button"
-			slot="end"
-			fill="none"
-			[disabled]="!user?.office_no"
-			href="tel:{{ user.office_no }}"
-			><ion-icon name="call-outline"></ion-icon
-		></ion-button>
-	</ion-item>
+	<ion-item class="ion-item-with-button">
+		<ion-label position="stacked">Email Address</ion-label>
+		<ion-text>{{ user?.email | decodeHtmlString }}</ion-text>
 
-	<ion-item>
-		<ion-label position="stacked">Mobile Number</ion-label>
-		<ion-input readonly>{{ user?.address || '123 ABC Road, Ridgeland, 0123' | decodeHtmlString }}</ion-input>
-
-		<ion-button
-			[disabled]="!user.address"
-			slot="end"
-			(click)="this.navigateService.navigate(user.address)"
-			fill="clear"
-			><ion-icon class="agm-info-window-icons" name="navigate-outline"></ion-icon
-		></ion-button>
+		<ion-button [disabled]="!user.email" slot="end" href="mailto:{{ user.email }}" fill="clear">
+			<ion-icon name="mail-outline"></ion-icon>
+		</ion-button>
 	</ion-item>
-	<!-- 
-	<ion-item>
-		<ion-label position="stacked">Tagline</ion-label>
-		<ion-textarea readonly>{{ user?.tagline || '' | decodeHtmlString }}</ion-textarea>
-	</ion-item>
-
-	<ion-item>
-		<ion-label position="stacked">Bio</ion-label>
-		<ion-textarea readonly>{{ user?.bio || '' | decodeHtmlString }}</ion-textarea>
-	</ion-item> -->
 </div>

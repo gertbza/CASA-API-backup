@@ -79,10 +79,11 @@ export class BasicInfoComponent implements OnInit {
 
 	constructor(
 		private formBuilder: FormBuilder,
-		private eventService: EventService,
+		public eventService: EventService,
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
-		private logger: LoggerService
+		private logger: LoggerService,
+		public _cdr: ChangeDetectorRef
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
@@ -92,11 +93,15 @@ export class BasicInfoComponent implements OnInit {
 
 			startDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			endDate: ['', [Validators.maxLength(50)]],
+			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
 			maxAttendees: [
 				null,
-				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(50)],
+				[
+					Validators.required,
+					Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER),
+					Validators.maxLength(50),
+				],
 			],
 			userId: [null, [Validators.maxLength(50)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
@@ -137,7 +142,7 @@ export class BasicInfoComponent implements OnInit {
 			//map userId to contacts
 			for (const item of this.contactList) {
 				if (item.id == this.basicInfoForm.value.userId) {
-					this.basicInfoForm.controls.contactNumber.setValue(item.mobileNo);
+					this.basicInfoForm.controls.contactNumber.setValue(item?.mobileNo);
 				}
 			}
 		}
@@ -150,11 +155,12 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	contactChange(ev: any) {
-		this.contactNumber = this.contactList.find((a) => ev === a.id).mobileNo;
+		this.contactNumber = this.contactList.find((a) => ev === a.id)?.mobileNo;
 	}
 
 	updateAddress(ev) {
 		this.basicInfoForm.controls.venueAddress.setValue(ev?.formatted_address);
+		this._cdr.detectChanges();
 	}
 
 	async saveFormData() {
