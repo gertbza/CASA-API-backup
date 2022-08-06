@@ -24,6 +24,8 @@ export class EventConfigurationPage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
+		// reset any previous data
+		this.eventService.eventDetails.next(null);
 		// get passed event id
 		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
 		if (!eventId) {

@@ -53,7 +53,7 @@
 		<ion-input readonly placeholder="Contact name" [value]="eventContact?.fname"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item class="ion-item-with-button">
 		<ion-label position="stacked">Contact number</ion-label>
 		<ion-input readonly placeholder="Contact number" [value]="eventContact?.mobileNo"></ion-input>
 
@@ -69,7 +69,7 @@
 		</ion-button>
 	</ion-item>
 
-	<ion-item>
+	<ion-item class="ion-item-with-button">
 		<ion-label position="stacked">Venue address</ion-label>
 		<ion-input readonly placeholder="Lekker" [value]="eventDetails?.venueAddress"></ion-input>
 
@@ -89,11 +89,7 @@
 
 	<ion-item>
 		<ion-label position="stacked">Closing date and time</ion-label>
-		<ion-input
-			readonly
-			placeholder="Lekker"
-			[value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"
-		></ion-input>
+		<ion-input readonly placeholder="Lekker" [value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"></ion-input>
 	</ion-item>
 
 	<div *ngIf="eventDetails" style="padding: 20px; text-align: center">
@@ -105,18 +101,19 @@
 			<!-- RSVP Button -->
 			<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
 				<ion-button
-					 *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
-					  expand="block"
-					  (click)="rsvpClicked()"
-					> RSVP 
+					*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
+					expand="block"
+					(click)="rsvpClicked()"
+				>
+					RSVP
 				</ion-button>
 			</ion-col>
-			<ng-template  #registeredToEvent>
-			<ion-col size="6">
-				<ion-button *ngIf="eventDetails.currentUserRegistered" style="color: lightgreen;" [disabled]="true">
-					ATTENDING
-				</ion-button>
-			</ion-col>
+			<ng-template #registeredToEvent>
+				<ion-col size="6" style="display: flex; align-items: center; justify-content: center">
+					<h6 *ngIf="eventDetails.currentUserRegistered" style="margin: auto; color: lightgreen">
+						ATTENDING
+					</h6>
+				</ion-col>
 			</ng-template>
 		</ion-row>
 		<!-- <h4 *ngIf="eventDetails.currentUserRegistered" style="text-align: center; color: green">

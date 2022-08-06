@@ -82,7 +82,8 @@ export class BasicInfoComponent implements OnInit {
 		public eventService: EventService,
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
-		private logger: LoggerService
+		private logger: LoggerService,
+		public _cdr: ChangeDetectorRef
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
@@ -159,6 +160,7 @@ export class BasicInfoComponent implements OnInit {
 
 	updateAddress(ev) {
 		this.basicInfoForm.controls.venueAddress.setValue(ev?.formatted_address);
+		this._cdr.detectChanges();
 	}
 
 	async saveFormData() {
