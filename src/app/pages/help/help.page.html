@@ -75,7 +75,7 @@
 			<hr class="solid" />
 			<div [ngClass]="in ? 'fade-in' : 'fade-out'">
 				Please select an appropriate link for your device to get instruction on how to update camera
-				permissions:<br><br>
+				permissions:<br /><br />
 
 				<p style="margin-top: 0px">
 					<a
@@ -117,9 +117,62 @@
 				</p>
 
 				<p style="margin-top: 0px">
-					Note - Safari on iPhone should ask for camera permission every time you need to use the
-					camera as there is no way to give permanent permission.
+					Note - Safari on iPhone should ask for camera permission every time you need to use the camera as
+					there is no way to give permanent permission.
 				</p>
+			</div>
+		</div>
+
+		<p (click)="answer(3)" class="question">App doesn't have notification permissions?</p>
+		<div *ngIf="res == 3">
+			<hr class="solid" />
+			<div [ngClass]="in ? 'fade-in' : 'fade-out'">
+				Please select an appropriate link for your device to get instruction on how to update notification
+				permissions:<br /><br />
+
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.google.com/chrome/answer/3220216?hl=en&co=GENIE.Platform%3DDesktop"
+						target="_blank"
+						rel="noopener"
+					>
+						Chrome (PC)</a
+					>
+				</p>
+
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.google.com/chrome/answer/3220216?hl=en&co=GENIE.Platform%3DAndroid"
+						target="_blank"
+						rel="noopener"
+					>
+						Chrome (Mobile)</a
+					>
+				</p>
+
+				<!-- maybe? https://support.apple.com/en-za/guide/safari/sfri40734/mac -->
+				<p style="margin-top: 0px">Safari (Mac & iPhone): Not Supported</p>
+
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.mozilla.org/en-US/kb/push-notifications-firefox"
+						target="_blank"
+						rel="noopener"
+					>
+						Firefox (PC)</a
+					>
+				</p>
+				<p style="margin-top: 0px">
+					<a
+						href="https://support.mozilla.org/en-US/kb/manage-notifications-firefox-android"
+						target="_blank"
+						rel="noopener"
+					>
+						Firefox (Mobile)</a
+					>
+				</p>
+
+				<p style="margin-top: 0px">Note - Web notification aren't supported by iPhone.</p>
 			</div>
 		</div>
 
