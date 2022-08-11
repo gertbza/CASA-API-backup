@@ -89,7 +89,7 @@
 
 	<ion-item>
 		<ion-label position="stacked">Closing date and time</ion-label>
-		<ion-input readonly placeholder="Lekker" [value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"></ion-input>
+		<ion-input readonly placeholder="No date set yet" [value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"></ion-input>
 	</ion-item>
 
 	<div *ngIf="eventDetails" style="padding: 20px; text-align: center">
