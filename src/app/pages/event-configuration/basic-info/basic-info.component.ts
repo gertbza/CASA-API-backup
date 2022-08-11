@@ -48,7 +48,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 		contactNumber: AbstractControl;
 		meetingLink: AbstractControl;
 		venueAddress: AbstractControl;
-		RSVPClosingDateTime: AbstractControl;
+		rsvpDate: AbstractControl;
 		costForMember: AbstractControl;
 		costForNonMember: AbstractControl;
 		costForStudent: AbstractControl;
@@ -107,7 +107,7 @@ export class BasicInfoComponent implements OnInit {
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.required, Validators.maxLength(150)]],
-			RSVPClosingDateTime: ['', [Validators.maxLength(50)]],
+			rsvpDate: ['', [Validators.maxLength(50)]],
 			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForStudents: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
