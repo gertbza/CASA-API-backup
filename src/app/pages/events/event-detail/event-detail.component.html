@@ -15,17 +15,17 @@
 		</div>
 	</div>
 
-	<ion-item>
+	<ion-item *ngIf="parentEvent?.eventName">
 		<ion-label position="stacked">Parent Congress</ion-label>
 		<ion-input readonly placeholder="Parent Congress" [value]="parentEvent?.eventName"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventDetails?.eventName">
 		<ion-label position="stacked">Event name</ion-label>
 		<ion-input readonly placeholder="Event name" [value]="eventDetails?.eventName"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventDetails?.startDate">
 		<ion-label position="stacked">Start date/time</ion-label>
 		<ion-input
 			readonly
@@ -34,7 +34,7 @@
 		></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventDetails?.endDate">
 		<ion-label position="stacked">End date/time</ion-label>
 		<ion-input
 			readonly
@@ -48,12 +48,12 @@
 		<ion-input readonly placeholder="Maximum attendees" [value]="eventDetails?.maxAttendees"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventContact?.fname">
 		<ion-label position="stacked">Contact name</ion-label>
 		<ion-input readonly placeholder="Contact name" [value]="eventContact?.fname"></ion-input>
 	</ion-item>
 
-	<ion-item class="ion-item-with-button">
+	<ion-item class="ion-item-with-button" *ngIf="eventContact?.fname">
 		<ion-label position="stacked">Contact number</ion-label>
 		<ion-input readonly placeholder="Contact number" [value]="eventContact?.mobileNo"></ion-input>
 
