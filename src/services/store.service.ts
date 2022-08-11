@@ -55,6 +55,7 @@ export interface cartItemsType extends shopListType {
 	quantity: number;
 }
 
+
 export interface categoriesType {
 	id: number;
 	name: string;
@@ -115,11 +116,18 @@ export class StoreService {
 	async getStoreListWithSearch(
 		addNewDataToList: boolean,
 		searchString: string = '',
+		selectedCategory: number =0,
 		page: number = 0,
 		rows: number = 20
 	) {
 		try {
+
 			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
+			//if we selected a category
+			if(selectedCategory != 0){
+				url += `&categoryId=${selectedCategory}`;
+			}
+			this.logger.log('The request url', url);
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url));
 			// this.logger.log('length error', result.length);
 			if (result?.length == 0) {
@@ -148,21 +156,21 @@ export class StoreService {
 					}
 
 					//get alternate images
-					matchedImageNames = fileList.filter((item1) => item1.includes('other') === true);
+					// matchedImageNames = fileList.filter((item1) => item1.includes('other') === true);
 					item.itemAlternativeImages = [];
-					if (matchedImageNames.length !== 0) {
-						for (let i = 0; i < matchedImageNames.length; i++) {
-							item.itemAlternativeImages.push(
-								await this.fileServices.getFile(true, matchedImageNames[i], 'product', item.id)
-							);
-							this.logger.log('Image', item.itemAlternativeImages[i]);
-						}
-					} else {
+					// if (matchedImageNames.length !== 0) {
+					// 	for (let i = 0; i < matchedImageNames.length; i++) {
+					// 		item.itemAlternativeImages.push(
+					// 			await this.fileServices.getFile(true, matchedImageNames[i], 'product', item.id)
+					// 		);
+					// 		this.logger.log('Image', item.itemAlternativeImages[i]);
+					// 	}
+					// } else {
 						item.itemAlternativeImages.push(
 							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
 						);
-						this.logger.log('Image', item.itemAlternativeImages[0]);
-					}
+					// 	this.logger.log('Image', item.itemAlternativeImages[0]);
+					// }
 
 					//(item.itemAlternativeImages = [
 					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
@@ -198,35 +206,21 @@ export class StoreService {
 
 	async getCategories() {
 		try {
-			// let results = await lastValueFrom(
-			// 	this.httpClient.get<{results:shopListType[]}>(
-			// 		this.globalsService.baseUrl + `/products?page=${page}&rows=${rows}&search=${searchString}`
-			// 	)
-			// );
-
-			let results: categoriesType[] = [
-				{
-					id: 1,
-					name: 'clothing',
-				},
-				{
-					id: 2,
-					name: 'Banners',
-				},
-				{
-					id: 3,
-					name: 'Adverts',
-				},
-				{
-					id: 4,
-					name: 'Accessories',
-				},
-				{
-					id: 5,
-					name: 'Bags',
-				},
-			];
-			return results;
+			let list: Array<categoriesType> = [];
+			list.push({
+				id: 0,
+				name: 'all'
+			});
+			let {result} = await lastValueFrom(
+				this.httpClient.get<{result:categoriesType[]}>(
+					this.globalsService.baseUrl + `/dyn/product-categories`
+				)
+			);
+			for(const category of result){
+				list.push(category);
+			}
+			this.logger.log("the product categories", list);
+			return list;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get stock list', 'danger');
 			throw error;

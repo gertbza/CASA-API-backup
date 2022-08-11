@@ -103,7 +103,7 @@ export class StorePage implements OnInit {
 	}
 
 	async getStockList(addNewDataToList: boolean = false) {
-		await this.storeService.getStoreListWithSearch(addNewDataToList, this.searchText, this.currentPage);
+		await this.storeService.getStoreListWithSearch(addNewDataToList, this.searchText, this.selectedCategoryId, this.currentPage);
 	}
 
 	searchStock() {
@@ -250,19 +250,14 @@ export class StorePage implements OnInit {
 		viewer.show();
 	}
 
-	filterList(): stockType[] {
-		if (this.selectedCategoryId !== 0) {
-			// return this.storeService.shopList;
-			return this.storeService.shopList.filter((item) => item?.product_category?.id === this.selectedCategoryId);
-		} else {
-			return this.storeService.shopList;
-		}
-	}
-
 	// ====================slider=====================
-	public filterData(categoryId: categoriesType): void {
+	public async filterData(categoryId: categoriesType) {
 		// Handle what to do when a category is selected
+		this.storeService.shopList = [];
+		this.currentPage = 0;
 		this.selectedCategoryId = categoryId.id;
+		await this.getStockList();
+		return this.storeService.shopList;
 	}
 
 	// Method executed when the slides are changed
