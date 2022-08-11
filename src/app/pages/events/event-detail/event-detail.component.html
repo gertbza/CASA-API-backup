@@ -60,7 +60,7 @@
 		<ion-button
 			*ngIf="eventContact?.mobileNo"
 			tabindex="-1"
-			fill="clear"
+			fill="none"
 			[disabled]="!eventContact?.mobileNo"
 			slot="end"
 			href="tel:{{ eventContact?.mobileNo }}"
@@ -78,7 +78,7 @@
 			tabindex="-1"
 			type="button"
 			slot="end"
-			fill="clear"
+			fill="none"
 			(click)="this.navigateService.navigate(this.eventDetails.venueAddress)"
 		>
 			<ion-icon name="navigate-outline"></ion-icon>
