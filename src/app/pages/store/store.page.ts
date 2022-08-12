@@ -103,7 +103,7 @@ export class StorePage implements OnInit {
 	}
 
 	async getStockList(addNewDataToList: boolean = false) {
-		await this.storeService.getStoreListWithSearch(addNewDataToList, this.searchText, this.selectedCategoryId, this.currentPage);
+		await this.storeService.getStoreListWithSearch(this.searchText, this.selectedCategoryId, this.currentPage);
 	}
 
 	searchStock() {
@@ -133,7 +133,12 @@ export class StorePage implements OnInit {
 	// loads this function every time the user has scrolled bellow 75% of the page
 	async loadDataOnScroll(ev) {
 		this.currentPage += 1;
+		let listLength = this.storeService.shopList?.length;
 		await this.getStockList(true);
+		if (listLength === this.storeService.shopList?.length) {
+			this.currentPage -= 1;
+		}
+
 		ev.target.complete();
 	}
 

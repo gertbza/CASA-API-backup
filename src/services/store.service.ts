@@ -55,7 +55,6 @@ export interface cartItemsType extends shopListType {
 	quantity: number;
 }
 
-
 export interface categoriesType {
 	id: number;
 	name: string;
@@ -114,17 +113,15 @@ export class StoreService {
 	}
 
 	async getStoreListWithSearch(
-		addNewDataToList: boolean,
 		searchString: string = '',
-		selectedCategory: number =0,
+		selectedCategory: number = 0,
 		page: number = 0,
-		rows: number = 20
+		rows: number = 4
 	) {
 		try {
-
 			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
 			//if we selected a category
-			if(selectedCategory != 0){
+			if (selectedCategory != 0) {
 				url += `&categoryId=${selectedCategory}`;
 			}
 			this.logger.log('The request url', url);
@@ -132,28 +129,35 @@ export class StoreService {
 			// this.logger.log('length error', result.length);
 			if (result?.length == 0) {
 				this.logger.log('empty list', result.length);
-				this.popupHelper.showToast('The are no more products available', 'warning');
+				// clear shopping list if search return nothing
+				if (searchString) {
+					this.shopList = [];
+				}
+
+				if (page > 0) {
+					this.popupHelper.showToast('All products loaded', 'success');
+				} else {
+					this.popupHelper.showToast('No products available', 'warning');
+				}
 			} else {
-				// this.logger.log('length error', result.length);
 				if (page == 0) {
 					this.shopList = [];
 				}
 				// TODO: This should be changed when api returns image files
 				for (let item of result) {
-					let fileList = await this.fileServices.getFileList('product', item.id);
-					// get main image
-					let matchedImageNames = fileList.filter((item1) => item1.includes('main') === true);
-					if (matchedImageNames.length !== 0) {
-						item.itemImageLink = await this.fileServices.getFile(
-							true,
-							matchedImageNames[0],
-							'product',
-							item.id
-						);
-					} else {
-						item.itemImageLink =
-							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif';
-					}
+					// let fileList = await this.fileServices.getFileList('product', item.id);
+					// // get main image
+					// let matchedImageNames = fileList.filter((item1) => item1.includes('main') === true);
+					// if (matchedImageNames.length !== 0) {
+					// 	item.itemImageLink = await this.fileServices.getFile(
+					// 		true,
+					// 		matchedImageNames[0],
+					// 		'product',
+					// 		item.id
+					// 	);
+					// } else {
+					item.itemImageLink = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif';
+					// }
 
 					//get alternate images
 					// matchedImageNames = fileList.filter((item1) => item1.includes('other') === true);
@@ -166,9 +170,9 @@ export class StoreService {
 					// 		this.logger.log('Image', item.itemAlternativeImages[i]);
 					// 	}
 					// } else {
-						item.itemAlternativeImages.push(
-							'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
-						);
+					item.itemAlternativeImages.push(
+						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
+					);
 					// 	this.logger.log('Image', item.itemAlternativeImages[0]);
 					// }
 
@@ -209,17 +213,17 @@ export class StoreService {
 			let list: Array<categoriesType> = [];
 			list.push({
 				id: 0,
-				name: 'all'
+				name: 'all',
 			});
-			let {result} = await lastValueFrom(
-				this.httpClient.get<{result:categoriesType[]}>(
+			let { result } = await lastValueFrom(
+				this.httpClient.get<{ result: categoriesType[] }>(
 					this.globalsService.baseUrl + `/dyn/product-categories`
 				)
 			);
-			for(const category of result){
+			for (const category of result) {
 				list.push(category);
 			}
-			this.logger.log("the product categories", list);
+			this.logger.log('the product categories', list);
 			return list;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get stock list', 'danger');

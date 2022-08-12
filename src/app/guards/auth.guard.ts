@@ -1,3 +1,4 @@
+import { GlobalsService } from './../../services/globals.service';
 import { AuthService } from '@services/auth.service';
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
@@ -14,7 +15,8 @@ export class AuthGuard implements CanActivate {
 		private router: Router,
 		private auth: AuthService,
 		private alertCtrl: AlertController,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private globalsService: GlobalsService
 	) {}
 
 	async canActivate(route: ActivatedRouteSnapshot) {
@@ -33,26 +35,35 @@ export class AuthGuard implements CanActivate {
 
 	// Check if a component/section/node can be displayed
 	canDisplay(index: string | Array<string>): boolean {
-		return true;
+		let returnResult = false;
+		// check if nothing is sent
+		if (!index) {
+			return false;
+		}
+
+		if (typeof index === 'string') {
+			returnResult = this.checkRights(index);
+		} else {
+			for (const item of index) {
+				returnResult = this.checkRights(item);
+				if (returnResult) {
+					break;
+				}
+			}
+		}
+		return returnResult;
 	}
 
-	// canActivate(route: ActivatedRouteSnapshot): Observable<boolean> {
-	//   return this.auth.user.pipe(
-	//     take(1),
-	//     map(user => {
-	//       if (!user) {
-	//         this.alertCtrl.create({
-	//           header: 'Unauthorized',
-	//           message: 'You are not allowed to access that page.',
-	//           buttons: ['OK']
-	//         }).then(alert => alert.present());
+	checkRights(index: string) {
+		// Find user rights from index and userRights array
+		const rights: any = this.globalsService.configData.userRights.find((item) => item.index === index);
 
-	//         this.router.navigateByUrl('/');
-	//         return false;
-	//       } else {
-	//         return true;
-	//       }
-	//     })
-	//   )
-	// }
+		if (rights) {
+			// this.logger.debug('canDisplay - authorized for index ', index);
+			return true;
+		} else {
+			// this.logger.debug('canDisplay - no rights found for index ', index);
+			return false;
+		}
+	}
 }
