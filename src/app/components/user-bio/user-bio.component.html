@@ -14,7 +14,7 @@
 	</p>
 
 	<ion-button *ngIf="buttons.message" extend="block" color="primary" size="small" (click)="sendMessage(user?.id)">
-		<ion-icon name="mail"></ion-icon>&nbsp;Message
+		<ion-icon name="mail"></ion-icon>&nbsp;Contact
 	</ion-button>
 
 	<ion-button *ngIf="buttons.call" extend="block" color="success" size="small">
@@ -44,7 +44,7 @@
 		<ion-label position="stacked">Email Address</ion-label>
 		<ion-text>{{ user?.email | decodeHtmlString }}</ion-text>
 
-		<ion-button [disabled]="!user.email" slot="end" href="mailto:{{ user.email }}" fill="clear">
+		<ion-button [disabled]="!user.email" slot="end" href="mailto:{{ user.email }}" fill="none">
 			<ion-icon name="mail-outline"></ion-icon>
 		</ion-button>
 	</ion-item>

@@ -14,25 +14,17 @@
 }
 
 .filters {
+	background-color: var(--ion-item-background, var(--ion-background-color, #fff));
 	ion-col {
 		text-align: center;
 		font-size: 1.6rem;
 		line-height: 1.6rem;
+		padding: 0px;
 
 		&.col-with-arrow {
 			display: flex;
 			justify-content: center;
 			align-items: center;
 		}
-	}
-
-	p {
-		margin: 0;
-		// font-size: 1.6rem;
-		// line-height: 1.6rem;
-	}
-
-	.selected {
-		font-weight: 700;
 	}
 }

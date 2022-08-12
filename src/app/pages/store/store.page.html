@@ -10,11 +10,10 @@
 			</ion-col>
 			<ion-col size="10">
 				<ion-slides #Slides (ionSlideDidChange)="slideChanged($event)" [options]="{ slidesPerView: 3}">
-					<ion-slide (click)="filterData(category)" *ngFor="let category of categories">
-						<div [ngSwitch]="selectedCategoryId">
-							<p class="selected" *ngSwitchCase="category.id"><u>{{ category.name }}</u></p>
-							<p *ngSwitchDefault>{{ category.name }}</p>
-						</div>
+					<ion-slide (click)="filterData(category);" *ngFor="let category of categories">
+						<super-tab-button [ngStyle]="{'border-bottom': (category.id==selectedCategoryId) ? 'var(--ion-color-light-contrast) solid 2px' : 'var(--ion-color-light-contrast) solid 0px'}">
+							<ion-label>{{ category.name }}</ion-label>
+						</super-tab-button>
 					</ion-slide>
 				</ion-slides>
 			</ion-col>

@@ -150,8 +150,12 @@ export class CpdComponent implements OnInit {
 	}
 
 	async getSignature() {
-		this.signature = await this.pictureSketchHelper.getSignature();
-		this.saveFile(this.signature, 'signature');
+		let sketch = await this.pictureSketchHelper.getSignature();
+		if(sketch != null){
+			this.signature = sketch;
+			this.saveFile(this.signature, 'signature');
+		}
+		
 	}
 
 	checkboxChange(questionIndex: number, answerIndex: number) {
@@ -173,10 +177,16 @@ export class CpdComponent implements OnInit {
 			tempImage = image;
 		}
 
+		//if selection of image was cancelled
+		if(tempImage == null){
+			return false;
+		}
+
 		// selector for variables
 		if (selector === 'logo') {
 			this.eventLogo = tempImage;
 		} else if (selector === 'signature') {
+			this.logger.log("We still arrived here", tempImage);
 			this.signature = tempImage;
 		}
 

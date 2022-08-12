@@ -48,7 +48,7 @@ export class MessagesComponentComponent implements OnInit {
 
 		const popover = await this.popoverController.create({
 			component: UserBioComponent,
-			componentProps: { user: userBio.user, buttons: { message: true, call: false, book: false } },
+			componentProps: { user: userBio, buttons: { message: true, call: false, book: false } },
 			cssClass: 'popover-width-large',
 			translucent: true,
 		});
