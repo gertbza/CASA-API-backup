@@ -7,7 +7,7 @@ import { GlobalsService } from '@services/globals.service';
 import { NavigateService } from '@services/navigate.service';
 import { ApiService } from '@services/api.service';
 import { MessagesHelper } from '@utils/messages-helper';
-import { EventService } from '@services/event.service';
+import { eventInfo, EventService } from '@services/event.service';
 import { UserBioComponent } from '@components/user-bio/user-bio.component';
 import { PopoverController } from '@ionic/angular';
 
@@ -17,7 +17,7 @@ import { PopoverController } from '@ionic/angular';
 	styleUrls: ['./event-detail.component.scss'],
 })
 export class EventDetailComponent implements OnInit {
-	public eventDetails: any;
+	public eventDetails: eventInfo;
 	public eventContact: any;
 	public parentEvent: any;
 	constructor(

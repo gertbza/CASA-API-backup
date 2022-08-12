@@ -294,7 +294,7 @@ export class EventService {
 		}
 	}
 
-	async rsvpUser(eventId: string, userId: number) {
+	async rsvpUser(eventId: number, userId: number) {
 		try {
 			let url =
 				this.globalsService.baseUrl +

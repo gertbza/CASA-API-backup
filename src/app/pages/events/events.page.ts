@@ -238,7 +238,7 @@ export class EventsPage implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async rsvpUser(eventId: string, userId: number) {
+	async rsvpUser(eventId: number, userId: number) {
 		//call the rsvpUser from event service
 		let registered = await this.eventService.rsvpUser(eventId, userId);
 		return registered;
