@@ -17,6 +17,7 @@ import { Device } from '@capacitor/device';
 import { SwUpdate } from '@angular/service-worker';
 import { GlobalsService } from '@services/globals.service';
 import { NotificationsService } from '@services/notifications.service';
+import { AuthGuard } from '@guards/auth.guard';
 
 declare var gtag; // Google Analytics
 
@@ -41,7 +42,8 @@ export class AppComponent {
 		private logger: LoggerService, // private notificationsService: NotificationsService
 		private swUpdate: SwUpdate,
 		private popupHelper: PopupHelper,
-		private notificationsService: NotificationsService
+		private notificationsService: NotificationsService,
+		public authGuard: AuthGuard
 	) {
 		this.showMenu = false;
 
@@ -49,6 +51,8 @@ export class AppComponent {
 			if (this.globalsService.configData.authenticated) this.showMenu = true;
 			else this.showMenu = false;
 		});
+
+		
 
 		this.router.events.subscribe((e) => {
 			if (e instanceof NavigationEnd) {
@@ -86,6 +90,38 @@ export class AppComponent {
 		// this.authService.loginStillValid();
 
 		this.initializeApp();
+	}
+	
+	checkMenuItem(visible:boolean, url: any){
+		this.logger.log('profile checking', visible, url);
+		if(visible != false){
+			if(url.includes("profile")){
+				this.logger.log('profile url..................', url);
+				let a = this.authGuard.canDisplay("5");
+				return a;
+			}
+			else if(url.includes("message")){
+				this.logger.log('profile url..................', url);
+				let a = this.authGuard.canDisplay("1");
+				return a;
+			}
+			else if(url.includes("event")){
+				this.logger.log('profile url..................', url);
+				let a = this.authGuard.canDisplay("2");
+				return a;
+			}
+			else if(url.includes("store")){
+				this.logger.log('profile url..................', url);
+				let a = this.authGuard.canDisplay("3");
+				return a;
+			}
+			else if(url.includes("member")){
+				this.logger.log('profile url..................', url);
+				let a = this.authGuard.canDisplay("4");
+				return a;
+			}
+			return false;
+		}
 	}
 
 	async initializeApp() {

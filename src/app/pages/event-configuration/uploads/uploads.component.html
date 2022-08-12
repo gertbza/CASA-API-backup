@@ -58,7 +58,10 @@
 						</ion-col>
 						<!-- download button -->
 						<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
-							<ion-button (click)="downloadFile(item)" fill="none">
+							<ion-button 
+								(click)="downloadFile(item)"
+								fill="none"
+								[disabled]="!authGuard.canDisplay('2e')">
 								<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 							</ion-button>
 						</ion-col>

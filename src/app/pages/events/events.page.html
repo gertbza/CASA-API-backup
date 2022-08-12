@@ -109,6 +109,10 @@
 										{
 											id:'Authenticator',
 											disable: 'true'
+										},
+										{
+											id: 'materialDownload',
+											disable: !authGuard.canDisplay('2e')
 										}
 
 									]"
@@ -216,11 +220,15 @@
 									[
 										{
 											id:'RSVP',
-											disable:event.currentUserRegistered
+											disable:event.currentUserRegistered || !authGuard.canDisplay('2c')
 										},
 										{
 											id:'Authenticator',
-											disable:event.currentUserSignedIn && event.currentUserSignedOut
+											disable:event.currentUserSignedIn && event.currentUserSignedOut || !authGuard.canDisplay('2d')
+										},
+										{
+											id: 'materialDownload',
+											disable: !authGuard.canDisplay('2e')
 										}
 									]"
 								></app-button-row>
@@ -242,7 +250,7 @@
 	</super-tabs>
 
 	<!-- FAB button to add a new event -->
-	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed" *ngIf="authGuard.canDisplay('2a')">
 		<ion-fab-button color="primary" routerLink="/app/tabs/event-configuration">
 			<ion-icon name="add"></ion-icon>
 		</ion-fab-button>

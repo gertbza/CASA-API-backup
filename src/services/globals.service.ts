@@ -58,7 +58,7 @@ export class GlobalsService {
 			title: 'Messages',
 			url: 'app/tabs/messages',
 			icon: 'mail-outline',
-			index: 3,
+			index: '1',
 			visible: true,
 			// allowed: false,
 			// safePage: true,
@@ -71,7 +71,7 @@ export class GlobalsService {
 			url: 'app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
-			index: 200,
+			index: '2',
 			allowed: true,
 		},
 		{
@@ -88,7 +88,7 @@ export class GlobalsService {
 			url: 'app/tabs/event-configuration',
 			icon: 'calendar-outline',
 			visible: false,
-			index: 200,
+			index: "2a",
 			allowed: true,
 		},
 		{
@@ -96,7 +96,7 @@ export class GlobalsService {
 			url: 'app/tabs/store',
 			icon: 'cart-outline',
 			visible: true,
-			index: 200,
+			index: '3',
 			allowed: true,
 		},
 		{
@@ -120,7 +120,7 @@ export class GlobalsService {
 			url: 'app/tabs/members',
 			icon: 'people-outline',
 			visible: true,
-			index: 200,
+			index: '4',
 			allowed: true,
 		},
 		{
@@ -203,7 +203,7 @@ export class GlobalsService {
 			title: 'Profile',
 			url: 'app/tabs/profile',
 			icon: 'person-outline',
-			index: 200,
+			index: '5',
 			allowed: true,
 		},
 		{
@@ -244,27 +244,27 @@ export class GlobalsService {
 			title: 'Messages',
 			url: 'messages',
 			icon: 'mail-outline',
-			index: 2,
+			index: '1',
 		},
 		{
 			title: 'Events',
 			url: 'events',
 			icon: 'calendar-outline',
-			index: 3,
+			index: '2',
 		},
 
 		{
 			title: 'Store',
 			url: 'store',
 			icon: 'cart-outline',
-			index: 4,
+			index: '3',
 			allowed: true,
 		},
 		{
 			title: 'Members',
 			url: 'members',
 			icon: 'people-outline',
-			index: 5,
+			index: '4',
 			allowed: true,
 		},
 	];

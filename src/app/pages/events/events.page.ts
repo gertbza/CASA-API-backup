@@ -13,6 +13,8 @@ import { CertificateService } from '@services/certificate.service';
 import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 import { GlobalsService } from '@services/globals.service';
+import { AuthGuard } from '@guards/auth.guard';
+
 
 @Component({
 	selector: 'app-events',
@@ -75,7 +77,8 @@ export class EventsPage implements OnInit {
 		private eventService: EventService,
 		private certificateService: CertificateService,
 		private popoverController: PopoverController,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {}
