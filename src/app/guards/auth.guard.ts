@@ -56,7 +56,7 @@ export class AuthGuard implements CanActivate {
 
 	checkRights(index: string) {
 		// Find user rights from index and userRights array
-		const rights: any = this.globalsService.configData.userRights.find((item) => item.index === index);
+		const rights: any = this.globalsService.configData.userRights.some((item) => item.index === index);
 
 		if (rights) {
 			// this.logger.debug('canDisplay - authorized for index ', index);
