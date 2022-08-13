@@ -210,7 +210,7 @@
 			[max]="maxDate"
 		></ion-datetime>
 	</ion-item>
-	<app-info-blurb text="To upoad the invite list, save the event first"></app-info-blurb>
+	<app-info-blurb *ngIf="authGuard.canDisplay('4a')" text="To upoad the invite list, save the event first"></app-info-blurb>
 	<ion-row>
 		<ion-col>
 			<ion-button
@@ -218,9 +218,11 @@
 				expand="block"
 				(click)="this.bulkUpload()"
 				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
+				*ngIf="authGuard.canDisplay('4a')"
+
 			>
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
-				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload"
+				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload && authGuard.canDisplay('4a')"
 					><br />
 					&nbsp;&nbsp;&nbsp;(Already uploaded)
 				</ng-container>

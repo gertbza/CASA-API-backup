@@ -93,34 +93,28 @@ export class AppComponent {
 	}
 	
 	checkMenuItem(visible:boolean, url: any){
-		this.logger.log('profile checking', visible, url);
 		if(visible != false){
 			if(url.includes("profile")){
-				this.logger.log('profile url..................', url);
 				let a = this.authGuard.canDisplay("5");
 				return a;
 			}
 			else if(url.includes("message")){
-				this.logger.log('profile url..................', url);
 				let a = this.authGuard.canDisplay("1");
 				return a;
 			}
 			else if(url.includes("event")){
-				this.logger.log('profile url..................', url);
 				let a = this.authGuard.canDisplay("2");
 				return a;
 			}
 			else if(url.includes("store")){
-				this.logger.log('profile url..................', url);
 				let a = this.authGuard.canDisplay("3");
 				return a;
 			}
 			else if(url.includes("member")){
-				this.logger.log('profile url..................', url);
 				let a = this.authGuard.canDisplay("4");
 				return a;
 			}
-			return false;
+			return true;
 		}
 	}
 

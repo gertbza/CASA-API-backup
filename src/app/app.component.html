@@ -92,7 +92,7 @@
 							<ion-label><h1>Other Menu</h1></ion-label>
 						</ion-list-header>
 						<ion-menu-toggle autoHide="false" *ngFor="let p of globalsService.userMenu; let i = index">
-							<ng-container *ngIf="p.visible != false">
+							<ng-container *ngIf="checkMenuItem(p.visible, p.url)">
 								<ion-item [routerLink]="p.url">
 									<ion-icon slot="start" [name]="p.icon"></ion-icon>
 									<ion-label>

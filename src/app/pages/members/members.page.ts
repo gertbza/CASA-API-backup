@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthGuard } from '@guards/auth.guard';
 import { PopoverController } from '@ionic/angular';
 import { AddBulkMemberComponent } from './add-bulk-member/add-bulk-member.component';
 import { AddMemberComponent } from './add-member/add-member.component';
@@ -19,7 +20,11 @@ export class MembersPage implements OnInit {
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
 
-	constructor(private router: Router, private popoverController: PopoverController) {
+	constructor(
+		private router: Router,
+		private popoverController: PopoverController,
+		public authGuard: AuthGuard
+		) {
 		this.searchField = new FormControl('');
 	}
 

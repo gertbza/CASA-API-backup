@@ -87,6 +87,7 @@
 					[buttonArray]="buttonArray"
 					[index]="i"
 					(iconClick)="buttonRowClick($event,product)"
+
 				></app-button-row>
 			</ion-grid>
 		</ion-item>
@@ -102,7 +103,7 @@
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
 		<ion-button
-			*ngIf="this.editingRights"
+			*ngIf="this.editingRights && authGuard.canDisplay('3e')"
 			(click)="showCategories()"
 			style="max-height: 30px"
 			expand="block"
@@ -111,7 +112,7 @@
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Category
 		</ion-button>
 		<ion-button
-			*ngIf="this.editingRights"
+			*ngIf="this.editingRights && authGuard.canDisplay('3b')"
 			routerLink="/app/tabs/store/edit-item"
 			[state]=" { productDetails: null, loadPage:true } "
 			style="max-height: 30px"

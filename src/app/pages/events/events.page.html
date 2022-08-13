@@ -109,12 +109,7 @@
 										{
 											id:'Authenticator',
 											disable: 'true'
-										},
-										{
-											id: 'materialDownload',
-											disable: !authGuard.canDisplay('2e')
 										}
-
 									]"
 								></app-button-row>
 							</ion-grid>
@@ -157,8 +152,10 @@
 							</div>
 
 							<ion-grid>
+								<!-- TODO: need to check for 2b -->
 								<div
 									class="listGridWithIcons"
+									(click) ="eventDetailOrConfiguration(event)"
 									routerLink="/app/tabs/event-configuration"
 									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
@@ -220,15 +217,11 @@
 									[
 										{
 											id:'RSVP',
-											disable:event.currentUserRegistered || !authGuard.canDisplay('2c')
+											disable:event.currentUserRegistered
 										},
 										{
 											id:'Authenticator',
-											disable:event.currentUserSignedIn && event.currentUserSignedOut || !authGuard.canDisplay('2d')
-										},
-										{
-											id: 'materialDownload',
-											disable: !authGuard.canDisplay('2e')
+											disable:event.currentUserSignedIn && event.currentUserSignedOut
 										}
 									]"
 								></app-button-row>

@@ -37,7 +37,9 @@
 			shape="round">
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'add member'|uppercase}}
 		</ion-button>
-		<ion-button (click)="bulkUpload()"
+		<ion-button
+			(click)="bulkUpload()"
+			*ngIf="authGuard.canDisplay('4a')"
 			style="max-height: 30px"
 			expand="block"
 			shape="round">

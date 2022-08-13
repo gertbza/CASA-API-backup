@@ -115,7 +115,7 @@ export class AuthService {
 					"id": 2,
 					"index": "2",
 					"name": "menuEvents"
-				},
+				},	
 				{
 					"id": 3,
 					"index": "3",
@@ -186,11 +186,11 @@ export class AuthService {
 					"index": "3e",
 					"name": "performCreateCategory"
 				},
-				{
-					"id": 17,
-					"index": "4a",
-					"name": "performBulkMemberUpload"
-				}
+				// {
+				// 	"id": 17,
+				// 	"index": "4a",
+				// 	"name": "performBulkMemberUpload"
+				// }
 			]
 			this.globals.configData.userRights = results;
 			// this.logger.log('User Rights', this.globals.configData.userRights);
