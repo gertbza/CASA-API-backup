@@ -9,6 +9,7 @@ import { GlobalsService } from '@services/globals.service';
 import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-member.component';
 import { LoggerService } from '@services/logger.service';
 import { AuthGuard } from '@guards/auth.guard';
+import { FileService } from '@services/file.service';
 
 interface fileType {
 	file?: File;
@@ -85,7 +86,9 @@ export class BasicInfoComponent implements OnInit {
 		private popoverController: PopoverController,
 		private logger: LoggerService,
 		public _cdr: ChangeDetectorRef,
-		public authGuard: AuthGuard
+		public authGuard: AuthGuard,
+		public fileService: FileService,
+
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
@@ -208,5 +211,11 @@ export class BasicInfoComponent implements OnInit {
 		});
 
 		await popover.present();
+	}
+	//TODO: to be called by ticket 3492 buttons
+	async downloadFile(eventId: number) {
+		// let tempFile = await this.fileService.getFile(false, 'bulkUpload.xlsx', 'eventInvite', eventId);
+		// // this will start a download of the file
+		// fileDownloader(tempFile, 'bulkUpload.xlsx');
 	}
 }

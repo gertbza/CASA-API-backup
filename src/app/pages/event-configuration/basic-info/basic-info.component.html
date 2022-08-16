@@ -214,6 +214,13 @@
 	<ion-row>
 		<ion-col>
 			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				expand="block"
+				type="submit"
+			>
+				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
+			</ion-button>
+			<ion-button
 				type="button"
 				expand="block"
 				(click)="this.bulkUpload()"
@@ -227,20 +234,7 @@
 					&nbsp;&nbsp;&nbsp;(Already uploaded)
 				</ng-container>
 			</ion-button>
-		<!-- </ion-col>
-		<ion-col> -->
-			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
-				expand="block"
-				type="submit"
-			>
-				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
-			</ion-button>
-		<!-- </ion-col>
-	</ion-row>
 
-	<ion-row>
-		<ion-col> -->
 			<ion-button
 				[disabled]="
 					!this.basicInfoForm.valid ||
@@ -255,6 +249,20 @@
 				expand="block"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code
+			</ion-button>
+
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				expand="block"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
+			</ion-button>
+
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				expand="block"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Attandance Register
 			</ion-button>
 		</ion-col>
 	</ion-row>
