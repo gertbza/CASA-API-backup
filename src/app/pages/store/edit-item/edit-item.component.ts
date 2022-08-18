@@ -3,12 +3,13 @@ import { LoggerService } from '@services/logger.service';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
-import { ActionSheetController } from '@ionic/angular';
+import { ActionSheetController, PopoverController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
-import { lastValueFrom } from 'rxjs';
+import { from, lastValueFrom } from 'rxjs';
+import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
 
 export interface basicInfoFormType {
 	id: number;
@@ -34,6 +35,7 @@ export class EditItemComponent implements OnInit {
 	@ViewChild('imageChooserOther') fileInputOther: ElementRef<HTMLInputElement>;
 	itemForm: FormGroup;
 	mainImage: string = '';
+	tempImage: string = '';
 	otherImages: imageObj[] = [];
 	defaultCategory: number = 1;
 	newEvent: boolean = false;
@@ -52,7 +54,8 @@ export class EditItemComponent implements OnInit {
 		private formBuilder: FormBuilder,
 		private storeService: StoreService,
 		private logger: LoggerService,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private popoverController: PopoverController
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
@@ -150,17 +153,54 @@ export class EditItemComponent implements OnInit {
 				},
 			],
 		});
+
 		await actionSheet.present().then((data) => {});
 		actionSheet.onDidDismiss().then((data) => {});
 	}
 
+	async showCropper(type: string, image: any) {
+		this.logger.log('cropper.....The showCropper has started');
+		const popover = await this.popoverController.create({
+			component: ImageCropperComponent,
+			componentProps: {
+				name: type,
+				cropImageInput: image
+			},
+			cssClass: 'popover-width-large',
+			translucent: true,
+		});
+		await popover.present();
+		await popover.onDidDismiss().then((data) => {
+			if(type == 'main'){
+				this.assignImage(data.data.result, 'main');
+				this.logger.log('cropper.......the image result', this.mainImage)
+			}
+			else{
+				//TODO: crop and find new id of the new other image
+				this.tempImage = data.data.result
+			}
+			
+		});
+	}
+
+	checkImageName(name: string): boolean{
+		for(const item of this.otherImages){
+			if(item.name == name){
+                return false;
+            }
+		}
+		return true;
+	}
 	async assignImage(image: any, selector: string) {
 		this.mainImage = image;
 	}
+
+	
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
 	async saveImage(image, selector: string) {
-		this.logger.log('The image info is here', this.passedProductData?.id);
-		const file = image;
+		this.logger.log('cropper.....opening save image function')
+		this.logger.log('The image info is here', this.passedProductData?.id);		
+		let file = image;
 
 		if (!(file.type === 'image/jpeg' || file.type === 'image/png')) {
 			this.popupHelper.showToast('Invalid file type', 'danger');
@@ -171,12 +211,32 @@ export class EditItemComponent implements OnInit {
 
 		if (selector === 'main') {
 			this.mainImage = await this.fileService.blobToBase64(file);
+			this.logger.log('cropper.....attempting');
+			await this.showCropper('main', this.mainImage)
+			file = this.mainImage;
+			this.mainImage = await this.fileService.blobToBase64(this.mainImage);
+
 		} else {
 			if (this.newId > -1) {
 				this.otherImages = [];
 			}
-			this.logger.log(this.otherImages);
-			this.otherImages.push(new imageObj(await this.fileService.blobToBase64(file)));
+			this.logger.log('cropper.....',this.otherImages);
+			let seq: number = 0;
+			for(let i:number = 0; i< this.otherImages.length; i++){
+				if(this.checkImageName('other' + i)){
+					this.logger.log('cropper.....attempting');
+					await this.showCropper('other' + i.toString(), await this.fileService.blobToBase64(file))
+					this.logger.log('cropper.......the new id of the image is','other' + i.toString() )
+					selector = 'other' + i.toString();
+					break;
+				}
+			}
+			this.logger.log('cropper..... does it even arrive here?');
+			file = this.tempImage;
+			let newAdditionalImages = new imageObj(await this.fileService.blobToBase64(file));
+			newAdditionalImages.name = selector;
+			newAdditionalImages.id = parseInt(selector.substring(selector.indexOf('other') + 1));
+			this.otherImages.push(newAdditionalImages);
 		}
 		// upload image
 		this.logger.log('got here');
@@ -203,7 +263,11 @@ export class EditItemComponent implements OnInit {
 		} else {
 			console.error('Passed Id is null');
 		}
+		this.logger.log('clearing the image')
+		this.fileInputMain.nativeElement.value = null;
+		this.fileInputOther.nativeElement.value = null;
 	}
+
 
 	// this is user for uploading pictures take with the camera
 	async takePicture(selector: string) {

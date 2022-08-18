@@ -123,6 +123,7 @@ export class FileService {
 
 	// this return the image list from the server if there is ss specific error of no director then it will return true so the image downloads can be skipped in the survey-tab component
 	async getFileList(sectionType: string, passedId: number = -1, folderName: string = '') {
+		this.logger.log('cropper....additional',passedId)
 		let tempURLString = this.urlStringCreatorForFileAPI(sectionType, passedId, folderName);
 
 		try {
