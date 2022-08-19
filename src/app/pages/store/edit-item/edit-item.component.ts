@@ -216,19 +216,21 @@ export class EditItemComponent implements OnInit {
 
 	
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
-	async saveImage(image, selector: string) {
+	async saveImage(image, selector: string, source: string = 'files') {
 		this.logger.log('The image info is here', this.passedProductData?.id);		
 		let file = image;
 
-		if (!(file.type === 'image/jpeg' || file.type === 'image/png')) {
-			this.popupHelper.showToast('Invalid file type', 'danger');
+		if (!(file.type === 'image/jpeg' || file.type === 'image/png' || source == 'camera')) {
+			this.popupHelper.showToast('Invalid file type' +file.type, 'danger');
 			return;
 		}
 
 		// let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(file);
 
 		if (selector === 'main') {
-			this.mainImage = await this.fileService.blobToBase64(file);
+			if(source !== 'camera'){
+				this.mainImage = await this.fileService.blobToBase64(file);
+			}
 			await this.showCropper('main', this.mainImage)
 			file = this.mainImage;
 			this.mainImage = await this.fileService.blobToBase64(this.mainImage);
@@ -289,8 +291,10 @@ export class EditItemComponent implements OnInit {
 		let tempImage = new imageObj(await this.pictureSketchHelper.takePicture());
 		if (selector === 'main') {
 			this.mainImage = tempImage.image;
+			this.saveImage(this.mainImage, 'main', 'camera')
 		} else {
 			this.otherImages.push(tempImage);
+			this.saveImage(tempImage, 'other', 'camera')
 		}
 
 		// // show a temporary file with upload progress

@@ -145,7 +145,7 @@ export class StoreService {
 				}
 				// add product image
 				for (let item of result) {
-					item.itemImageLink = this.globalsService.azureDirectImageURL+`/product/product-${item.id}/main.jpg`
+					item.itemImageLink = this.globalsService.azureDirectImageURL+`/product/product-${item.id}/main.jpg?rand=`+ Math.floor(Math.random() * 100);
 					this.logger.info('eventImages.......', item.itemImageLink),
 					item.itemAlternativeImages = [];
 				}
