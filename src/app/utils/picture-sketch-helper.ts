@@ -223,7 +223,6 @@ export class PictureSketchHelper {
 	//when uploading an image, crop using this
 	async showCropper(type: string, image: any) {
 		let result;
-		this.logger.log('cropper.....The showCropper has started');
 		const popover = await this.popoverController.create({
 			component: ImageCropperComponent,
 			componentProps: {

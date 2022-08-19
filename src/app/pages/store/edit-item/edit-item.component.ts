@@ -10,6 +10,7 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
 import { from, lastValueFrom } from 'rxjs';
 import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
+import { GlobalsService } from '@services/globals.service';
 
 export interface basicInfoFormType {
 	id: number;
@@ -37,6 +38,7 @@ export class EditItemComponent implements OnInit {
 	mainImage: string = '';
 	tempImage: string = '';
 	otherImages: imageObj[] = [];
+	otherImages2: string[] = [];
 	defaultCategory: number = 1;
 	newEvent: boolean = false;
 	passedProductData: stockType = null;
@@ -55,7 +57,8 @@ export class EditItemComponent implements OnInit {
 		private storeService: StoreService,
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
-		private popoverController: PopoverController
+		private popoverController: PopoverController,
+		private globalsService: GlobalsService,
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
@@ -93,9 +96,27 @@ export class EditItemComponent implements OnInit {
 		}
 
 		//Set the images
-		this.mainImage = this.passedProductData.itemImageLink;
+		let fileList = await this.fileService.getFileList('product', this.passedProductData.id)
+		this.logger.log('is main in list?....',this.mainImage, fileList.includes('main.jpg'))
+		if(fileList.includes('main.jpg')){
+			this.mainImage = this.passedProductData.itemImageLink;
+			this.logger.log('is main in list?....',this.mainImage, fileList.includes('main.jpg'))
+		}
+		else{
+			this.mainImage = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
+		}
 		this.otherImages = this.passedProductData.itemAlternativeImagesObj;
-
+		for(const item of fileList){
+			this.logger.log('......', item, item.includes('other'))
+			if(item.includes('other')){
+				this.logger.log('got existing image', item)
+				this.passedProductData.itemAlternativeImagesObj.push(new imageObj(this.globalsService.azureDirectImageURL+`/product/product-${this.passedProductData.id}/${item}`));
+				// this.passedProductData.itemAlternativeImages.push(this.globalsService.azureDirectImageURL+`/product/product-${this.passedProductData.id}/other${i}.jpg`);
+			}
+		}
+		if(this.otherImages.length == 0){
+			this.passedProductData.itemAlternativeImagesObj.push(new imageObj('https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'));
+		}
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
 
@@ -159,7 +180,6 @@ export class EditItemComponent implements OnInit {
 	}
 
 	async showCropper(type: string, image: any) {
-		this.logger.log('cropper.....The showCropper has started');
 		const popover = await this.popoverController.create({
 			component: ImageCropperComponent,
 			componentProps: {
@@ -173,7 +193,6 @@ export class EditItemComponent implements OnInit {
 		await popover.onDidDismiss().then((data) => {
 			if(type == 'main'){
 				this.assignImage(data.data.result, 'main');
-				this.logger.log('cropper.......the image result', this.mainImage)
 			}
 			else{
 				//TODO: crop and find new id of the new other image
@@ -198,7 +217,6 @@ export class EditItemComponent implements OnInit {
 	
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
 	async saveImage(image, selector: string) {
-		this.logger.log('cropper.....opening save image function')
 		this.logger.log('The image info is here', this.passedProductData?.id);		
 		let file = image;
 
@@ -211,7 +229,6 @@ export class EditItemComponent implements OnInit {
 
 		if (selector === 'main') {
 			this.mainImage = await this.fileService.blobToBase64(file);
-			this.logger.log('cropper.....attempting');
 			await this.showCropper('main', this.mainImage)
 			file = this.mainImage;
 			this.mainImage = await this.fileService.blobToBase64(this.mainImage);
@@ -224,14 +241,12 @@ export class EditItemComponent implements OnInit {
 			let seq: number = 0;
 			for(let i:number = 0; i< this.otherImages.length; i++){
 				if(this.checkImageName('other' + i)){
-					this.logger.log('cropper.....attempting');
 					await this.showCropper('other' + i.toString(), await this.fileService.blobToBase64(file))
 					this.logger.log('cropper.......the new id of the image is','other' + i.toString() )
 					selector = 'other' + i.toString();
 					break;
 				}
 			}
-			this.logger.log('cropper..... does it even arrive here?');
 			file = this.tempImage;
 			let newAdditionalImages = new imageObj(await this.fileService.blobToBase64(file));
 			newAdditionalImages.name = selector;
