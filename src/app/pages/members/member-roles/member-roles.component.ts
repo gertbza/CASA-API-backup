@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { NavParams, PopoverController } from '@ionic/angular';
 import { LoggerService } from '@services/logger.service';
-import { MemberService, roleType } from '@services/memeber.service';
-import { memberObjects } from '../members.page';
+import { memberObjects, MemberService, roleType } from '@services/memeber.service';
 
 @Component({
 	selector: 'app-member-roles',
@@ -15,6 +14,9 @@ export class MemberRolesComponent implements OnInit {
 	memberData: memberObjects;
 	roles: any[] = [];
 	selectedRoles: Array<any> = [];
+	userRoles: any = [];
+	oldData: any = [];
+	checked: boolean[] = [];
 	constructor(
 		private popCtrl: PopoverController, 
 		public navParams: NavParams,
@@ -26,40 +28,67 @@ export class MemberRolesComponent implements OnInit {
 	}
 
 	async getRoles(){
-		this.roles = await this.memberService.getRoles()
-		// for(const role of roleList){
-		// 	this.roles.push(role)
-		// }
+		this.roles = await this.memberService.getRoles();
 	}
-	
-	ngOnInit() {
-		this.getRoles();
-		this.logger.log('roles here',this.roles)
-		for (let index = 0; index < this.memberData.roles.length; index++) {
+
+	async ngOnInit() {
+		await this.getRoles();
+		this.userRoles = await this.memberService.getUserRolesById(this.memberData.id);
+		this.oldData = [];
+		for(const item of this.userRoles){
+
+		}
+		for (let index = 0; index < this.userRoles.length; index++) {
 			for (let j = 0; j < this.roles.length; j++) {
-				if (this.memberData.roles[index].id === this.roles[j].id) {
+				if (this.userRoles[index].id === this.roles[j].id) {
 					this.roles[j].checked = true;
 				}
 			}
 		}
+		for(const item of this.roles){
+			if(this.userRoles.some(e=>e.id == item.id)){
+				this.checked.push(true)
+			}
+			else{
+				this.checked.push(false)
+			}
+		}
+		for(let i:number=0;i<this.checked.length; i++){
+			if(this.checked[i]){
+                this.oldData[i] = 1
+            }
+			else{
+				this.oldData[i] = 0
+			}
+
+		}
 	}
 
-	roleChange(evt) { 
-		if(!this.memberData.roles.some(e=> e.name == evt.name)){
-			this.memberData.roles.push(evt);
-			this.logger.log('roles......', this.memberData.roles[0]);
-		}
-		else{
-			this.logger.log('role...........already assigned')
-		}
-    	
-		
+	roleChange(evt, index) { 
+		this.checked[index] = !this.checked[index];
 	}
 	closePopover() {
 		this.popCtrl.dismiss({ updatedStatus: false });
 	}
 
 	save(sendSave) {
+
+		if(sendSave) {
+			// delete unselected roles
+			for(let i:number = 0; i< this.roles.length; i++){
+				if(this.checked[i] ==true && this.oldData[i] == 1){
+					this.memberService.deleteUserRole(this.memberData.id, this.roles[i].id);
+				}
+			}
+			//add the new roles
+			for(let i:number = 0; i< this.roles.length; i++){
+				if(this.checked[i] ==true && this.oldData[i] == 0){
+					this.memberService.addUserRole(this.memberData.id, this.roles[i].id);
+				}
+			}
+			// assign to avoid apii call
+			this.getRoles();
+		}
 		this.popCtrl.dismiss({ updatedStatus: sendSave, popResult: this.memberData });
 	}
 }

@@ -13,6 +13,29 @@ export interface roleType {
     description: string;
 }
 
+export interface memberObjects {
+	id: number,
+	title: string,
+	fname: string,
+	lname: string,
+	councilRegistrationNo: string,
+	email: string,
+	mobileNo: string
+}
+
+
+export interface userRoles {
+	"id": 2,
+	"name": "CASA Management",
+	"description": "Unrestricted access to Vikela functions",
+	"user_roles": {
+		"createdAt": "2022-08-19 15:26:31",
+		"updatedAt": "2022-08-19 15:26:31",
+		"roleId": 2,
+		"userId": 12
+	}
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -26,27 +49,6 @@ export class MemberService {
 		private globalsService: GlobalsService,
 	) {}
 
-	//Post request: save new item
-	// async postItem(product) {
-	// 	let url = this.globalsService.baseUrl + `/dyn/product`;
-
-	// 	try {
-	// 		let { result } = await lastValueFrom(this.httpClient.post<{ result: productType }>(url, product));
-	// 		if (result) {
-	// 			this.popupHelper.showToast('Item Successfully Added ', 'success');
-	// 			return result;
-	// 		} else {
-	// 			this.popupHelper.showToast('failed to Add Item', 'danger');
-	// 			return false;
-	// 		}
-	// 	} catch (error) {
-	// 		this.logger.error('event service - PostItem - error', error);
-	// 		this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
-	// 		throw error;
-	// 	}
-	// }
-
-	//get stock list (products stored in DB)
 	async getRoles() {
 		let url = this.globalsService.baseUrl + `/auth/get-roles`;
 		try {
@@ -62,7 +64,7 @@ export class MemberService {
 	}
 
 	async deleteUserRole(userId: number, roleId: number){
-		let url = this.globalsService.baseUrl + `/dyn/insert-user-role?userId=${userId}&roleId=${roleId}`;
+		let url = this.globalsService.baseUrl + `/dyn/user-roles?userId=${userId}&roleId=${roleId}`;
 		try {
 			let {result} = await lastValueFrom(this.httpClient.delete<any>(url));
 			if (result == 1) {
@@ -81,7 +83,7 @@ export class MemberService {
 	}
 
 	async addUserRole(userId: number, roleId: number){
-		let url = this.globalsService.baseUrl + `/dyn/user-roles?userId=${userId}&roleId=${roleId}`;
+		let url = this.globalsService.baseUrl + `/dyn/insert-user-role?userId=${userId}&roleId=${roleId}`;
 
 		try {
 			let { result } = await lastValueFrom(this.httpClient.post<any>(url,{}));
@@ -97,6 +99,34 @@ export class MemberService {
 		} catch (error) {
 			this.logger.error('event service - PostItem - error', error);
 			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+			throw error;
+		}
+	}
+
+
+	async getAllMembers(){
+		let url = this.globalsService.baseUrl + `/dyn/users`;
+		try {
+			let { users } = await lastValueFrom(this.httpClient.get<{users: memberObjects[]}>(url));
+			this.logger.log('all users', users)
+			return users;
+		} catch (error) {
+			this.logger.error('event service - getStockList - error', error);
+			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
+			throw error;
+		}
+	}
+
+
+	async getUserRolesById(userId : number){
+		let url = this.globalsService.baseUrl + `/dyn/roles?userId=${userId}`;
+		try {
+			let {results} = await lastValueFrom(this.httpClient.get<any>(url));
+			this.logger.log('all users',  results.roles)
+			return results.roles;
+		} catch (error) {
+			this.logger.error('event service - getStockList - error', error);
+			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
 			throw error;
 		}
 	}
