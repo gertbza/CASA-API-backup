@@ -3,10 +3,21 @@ import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthGuard } from '@guards/auth.guard';
 import { PopoverController } from '@ionic/angular';
+import { LoggerService } from '@services/logger.service';
+import { MemberService, roleType } from '@services/memeber.service';
 import { AddBulkMemberComponent } from './add-bulk-member/add-bulk-member.component';
 import { AddMemberComponent } from './add-member/add-member.component';
 import { MemberRolesComponent } from './member-roles/member-roles.component';
 
+
+
+export interface memberObjects {
+	id: number;
+	name: string,
+	surname: string,
+	status:any[],
+	roles: roleType[]
+}
 @Component({
 	selector: 'app-members',
 	templateUrl: './members.page.html',
@@ -15,7 +26,7 @@ import { MemberRolesComponent } from './member-roles/member-roles.component';
 export class MembersPage implements OnInit {
 	memberRoles: Array<any> = [];
 	memberStatus: Array<any> = [];
-	memberList: Array<any> = [];
+	memberList: Array<memberObjects> = [];
 	filterMemberList: Array<any> = [];
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
@@ -23,7 +34,9 @@ export class MembersPage implements OnInit {
 	constructor(
 		private router: Router,
 		private popoverController: PopoverController,
-		public authGuard: AuthGuard
+		public authGuard: AuthGuard,
+		public logger: LoggerService,
+		private memberService: MemberService
 		) {
 		this.searchField = new FormControl('');
 	}
@@ -82,63 +95,14 @@ export class MembersPage implements OnInit {
 	}
 
 	getMemberList() {
-		let members = [
+		let members: memberObjects[] = [
 			{
 				name: 'Brielle',
 				surname: 'Rodrigues',
 				status: this.memberStatus,
-				memberID: 1,
-				roles: [
-					{
-						roleId: 0,
-						role: 'Manager',
-					},
-				],
-			},
-
-			{
-				name: 'Tritston',
-				surname: 'Obby',
-				status: [	{
-					id: 0,
-					status: 'Verified',
-					isChecked: false,
-				},
-				{
-					id: 1,
-					status: 'Suspended',
-					isChecked: true,
-				},],
-				memberID: 111,
-				roles: [
-					{
-						roleId: 0,
-						role: 'Engineer',
-					},
-				],
-			},
-
-			{
-				name: 'Marius',
-				surname: 'Steyn',
-				status: [	{
-					id: 0,
-					status: 'Verified',
-					isChecked: false,
-				},
-				{
-					id: 1,
-					status: 'Suspended',
-					isChecked: true,
-				},],
-				memberID:45,
-				roles: [
-					{
-						roleId: 0,
-						role: 'Human Capital Lead',
-					},
-				],
-			},
+				id: 4,
+				roles: []
+			}
 		];
 		return members;
 	}
@@ -173,14 +137,15 @@ export class MembersPage implements OnInit {
 
 		const data: any = await popover.onDidDismiss();
 		this.memberList.push({
-			councilRegNum: data.data.member.councilRegNum,
-			email: data.data.member.email,
+			// councilRegNum: data.data.member.councilRegNum,
+			// email: data.data.member.email,
 			name: data.data.member.fname,
-			mobileNum: data.data.member.mobileNum,
+			// mobileNum: data.data.member.mobileNum,
 			surname: data.data.member.surname,
-			title: data.data.member.title,
+			// title: data.data.member.title,
 			status: this.memberStatus,
-			memberID: Math.floor(Math.random() * 100)
+			id: Math.floor(Math.random() * 100),
+			roles: []
 		});
 	}
 
@@ -196,6 +161,8 @@ export class MembersPage implements OnInit {
 	}
 
 	async assignRoles(member, idx) {
+		const tempVar = this.memberList[idx].roles;
+		this.logger.log('roles.....returned object 1',tempVar)
 		const popover = await this.popoverController.create({
 			component: MemberRolesComponent,
 			translucent: true,
@@ -208,7 +175,21 @@ export class MembersPage implements OnInit {
 
 		const data: any = await popover.onDidDismiss(); 
 		if (data.data.updatedStatus) {
-			this.memberList[idx] = data.data.member; 
+			this.logger.log('roles.....returned object', this.memberList[idx], data.data.popResult, tempVar)
+			//delete unselected roles
+			for(const role of this.memberList[idx].roles){
+				if(!data.data.popResult.roles.some(e=> e.name == role.name)){
+					this.memberService.deleteUserRole(this.memberList[idx].id, role.id)
+				}
+			}
+			//add the new roles
+			for(const role of data.data.popResult.roles){
+				if(!this.memberList[idx].roles.some(e=> e.name == role.name)){
+					this.memberService.addUserRole(this.memberList[idx].id, role.id)
+				}
+            }
+			//assign to avoid apii call
+			// this.memberList[idx] = data.data.member; 
 		}
 	}
 }
@@ -228,6 +209,6 @@ export interface IMemberStatus {
 }
 
 export interface IMemberRole {
-	roleId: any;
-	role: string;
+	id: any;
+	name: string;
 }
