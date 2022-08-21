@@ -5,7 +5,8 @@ import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
-import { FileService } from './file.service';
+import * as XLSX from "xlsx";
+
 
 export interface roleType {
 	id: number;
@@ -22,8 +23,6 @@ export interface memberObjects {
 	email: string,
 	mobileNo: string
 }
-
-
 export interface userRoles {
 	"id": 2,
 	"name": "CASA Management",
@@ -36,6 +35,17 @@ export interface userRoles {
 	}
 }
 
+export interface UsersFullExport {
+	id: number,
+	title: string,
+	fname: string,
+	lname: string,
+	councilRegistrationNo: string,
+	email: string,
+	mobileNo: string,
+	idPassport: string,
+	active: boolean
+}
 @Injectable({
 	providedIn: 'root',
 })
@@ -129,6 +139,39 @@ export class MemberService {
 			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
 			throw error;
 		}
+	}
+
+	async getAllUsersFullExport(){
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/users?fullExport=true`;
+			let { users } = await lastValueFrom(this.httpClient.get<{ users: UsersFullExport[] }>(url));
+			return users;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+		}
+	}
+
+	async convertUsersToExcel(){
+		let list = await this.getAllUsersFullExport()
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo,
+				'Passport Number': item.idPassport,
+				'Active': item.active
+			})
+		}
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
+		const workbook = XLSX.utils.book_new();
+		XLSX.utils.book_append_sheet(workbook, sheet, `bulkUpload`);
+		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
+		XLSX.write(workbook,{bookType:'xlsx', type:'binary'})
+		XLSX.writeFile(workbook, `bulkUpload.xlsx`);
 	}
 
 }
