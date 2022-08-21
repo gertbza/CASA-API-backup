@@ -430,8 +430,20 @@ export class EventService {
 	}
 
 	async convertRSVPToExcel(eventId: number){
-		// const XLSX = require('xlsx');
-		const sheet = XLSX.utils.json_to_sheet(await this.getAllRSVPdUsers(eventId));
+		let list = await this.getAllRSVPdUsers(eventId)
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo
+			})
+		}
+		this.logger.log(excelFile, list)
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `RSVP-${eventId}-${this.getDate()}`);
 		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
@@ -440,8 +452,19 @@ export class EventService {
 	}
 	
 	async convertAttendeesToExcel(eventId: number){
-		// const XLSX = require('xlsx');
-		const sheet = XLSX.utils.json_to_sheet(await this.getAllEventAttendees(eventId));
+		let list = await this.getAllEventAttendees(eventId)
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo
+			})
+		}
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
 		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
