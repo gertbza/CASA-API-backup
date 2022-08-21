@@ -212,10 +212,16 @@ export class BasicInfoComponent implements OnInit {
 
 		await popover.present();
 	}
-	//TODO: to be called by ticket 3492 buttons
-	async downloadFile(eventId: number) {
-		// let tempFile = await this.fileService.getFile(false, 'bulkUpload.xlsx', 'eventInvite', eventId);
-		// // this will start a download of the file
-		// fileDownloader(tempFile, 'bulkUpload.xlsx');
+	
+	async downloadRSVPExcel(eventId: number) {
+		await this.eventService.getDate();
+		this.logger.log(eventId, 'to be downloaded soon')
+		await this.eventService.convertRSVPToExcel(eventId);
+	}
+
+	async downloadAttendeesExcel(eventId: number) {
+		await this.eventService.getDate();
+		this.logger.log(eventId, 'to be downloaded soon')
+		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 }
