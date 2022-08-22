@@ -59,14 +59,14 @@ export class GlobalsService {
 			url: '/app/tabs/home',
 			icon: 'home-outline',
 			visible: true,
-			index: '1',
+			index: 'allowed',
 			homePage: true, // this is for setting which directory is the home page (only one can be set at a time)
 		},
 		{
 			title: 'Messages',
 			url: '/app/tabs/messages',
 			icon: 'mail-outline',
-			index: '2',
+			index: '1',
 			visible: true,
 		},
 
@@ -75,14 +75,14 @@ export class GlobalsService {
 			url: '/app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
-			index: '3',
+			index: '2',
 		},
 		{
 			title: 'Event Detail',
 			url: '/app/tabs/events/event-detail',
 			icon: 'calendar-outline',
 			visible: false,
-			index: '3',
+			index: '2',
 		},
 
 		{
