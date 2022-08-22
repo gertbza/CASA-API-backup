@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import imageCompression from 'browser-image-compression';
-import { ImageCropperComponent } from 'ngx-image-cropper';
+import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
 
 @Injectable({
 	providedIn: 'root',
@@ -40,7 +40,6 @@ export class PictureSketchHelper {
 
 		// check if image need to be compressed then return
 		return await this.checkIfImageNeedsCompressBase64(image.dataUrl, maxSize);
-		// }
 	}
 
 	async checkForCameraPermissions() {
@@ -221,21 +220,20 @@ export class PictureSketchHelper {
 	}
 
 	//when uploading an image, crop using this
-	async showCropper(type: string, image: any) {
-		let result;
+	async showCropper(image: string) {
+		let result = null;
 		const popover = await this.popoverController.create({
 			component: ImageCropperComponent,
 			componentProps: {
-				name: type,
-				cropImageInput: image
+				cropImageInput: image,
 			},
 			cssClass: 'popover-width-large',
 			translucent: true,
 		});
 		await popover.present();
 		await popover.onDidDismiss().then((data) => {
-			result = data.data.result
+			result = data.data?.result;
 		});
-		return result
+		return result;
 	}
 }

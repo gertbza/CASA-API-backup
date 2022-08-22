@@ -1,28 +1,27 @@
 <app-popover-modal-toolbar headerTitle="Crop Image" (closeButton)="closeModalDoNothing()"></app-popover-modal-toolbar>
+<ion-content style="text-align: center">
+	<div class="ion-padding">
+		<ion-grid>
+			<div style="padding: 5px; height: 60vh">
+				<image-cropper
+					[imageBase64]="cropImageInput"
+					[imageQuality]="85"
+					format="jpeg"
+					(imageCropped)="imageCropped($event)"
+					style="padding: 0"
+					[maintainAspectRatio]="false"
+				>
+				</image-cropper>
+			</div>
 
-<div style="text-align: center" class="ion-padding">
-	<ion-grid>
-		<div #cropContainer style="display: block; width: 200px; margin: 0 auto">
-			<image-cropper
-				[imageBase64]="cropImageInput"
-				[resizeToWidth]="5000"
-				[imageQuality]="85"
-				format="jpeg"
-				(imageCropped)="imageCropped($event)"
-			>
-			</image-cropper>
-		</div>
-		<ion-row>
-			<ion-col>
-				<ion-button (click)="CancelCrop()" color="danger">
-					CANCEL
-				</ion-button>
-			</ion-col>
-			<ion-col class="ion-text-right">
-				<ion-button (click)="SaveCrop()" color="success">
-					SAVE
-				</ion-button>
-			</ion-col>
-		</ion-row>
-	</ion-grid>
-</div>
+			<ion-row>
+				<ion-col>
+					<ion-button expand="block" (click)="CancelCrop()" color="danger"> CANCEL </ion-button>
+				</ion-col>
+				<ion-col class="ion-text-right">
+					<ion-button expand="block" (click)="SaveCrop()" color="success"> SAVE </ion-button>
+				</ion-col>
+			</ion-row>
+		</ion-grid>
+	</div>
+</ion-content>

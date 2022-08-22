@@ -15,41 +15,18 @@ import { PopupHelper } from '@utils/popup-helper';
 	styleUrls: ['./image-cropper.scss'],
 })
 export class ImageCropperComponent implements OnInit {
-	@Input() user: any;
-	@Input() buttons?: {
-		message: boolean;
-		call: boolean;
-		book: boolean;
-	};
-
 	cropImageInput: any;
 	cropImageOutput: any;
-	name: string = '';
-	chosenPic: any;
-	customFileUploads: CustomFileUploads = new CustomFileUploads();
-	userId: number;
-	
+
 	constructor(
-		private router: Router,
 		private popoverController: PopoverController,
 		public navigateService: NavigateService,
 		private logger: LoggerService,
-		private globalsService: GlobalsService,
 		public authGuard: AuthGuard,
 		public popupHelper: PopupHelper
 	) {}
 
-	ngOnInit() {
-		this.logger.debug('user-bio.component ', this.user);
-
-		if (this.user.id === this.globalsService.configData.userId) {
-			this.buttons = {
-				message: false,
-				call: false,
-				book: false,
-			};
-		}
-	}
+	ngOnInit() {}
 
 	imageCropped(event: ImageCroppedEvent) {
 		this.cropImageOutput = event.base64;
@@ -60,14 +37,8 @@ export class ImageCropperComponent implements OnInit {
 	}
 
 	async SaveCrop() {
-
-		this.chosenPic = await { type: 'file', data: this.cropImageOutput, name: this.name + '.jpg', ext: 'image/jpg' };
-		await this.customFileUploads.base64UrltoFile(this.chosenPic.data, this.name+'.jpg').then((file) => {
-			this.chosenPic.data = file;
-		});
 		this.closePopover();
 	}
-	async navigate() {}
 
 	closeModalDoNothing() {
 		this.popoverController.dismiss();
@@ -75,7 +46,7 @@ export class ImageCropperComponent implements OnInit {
 
 	closePopover() {
 		this.popoverController.dismiss({
-			result: this.chosenPic.data
+			result: this.cropImageOutput,
 		});
 	}
 }
