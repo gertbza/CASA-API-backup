@@ -21,7 +21,7 @@ export class TabBarPopoverComponent implements OnInit {
 
 	goTo(path) {
 		//Check to see if path is full path or just the end
-		if (path.includes("app/tabs")) path = path.slice(9, path.length)
+		if (path.includes('/app/tabs')) path = path.slice(9, path.length);
 
 		this.router.navigate(['app/tabs/' + path]);
 		this.popCtrl.dismiss();

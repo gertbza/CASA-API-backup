@@ -22,6 +22,13 @@ const helper = new JwtHelperService();
 const TOKEN_KEY = 'jwt-token';
 const USER_KEY = 'user';
 
+interface permissionsType {
+	id: number;
+	index: string;
+	name: string;
+	description: string;
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -100,100 +107,10 @@ export class AuthService {
 
 	async getUserPermissions() {
 		try {
-			const sendUrl = this.globals.baseUrl + '/auth/user-rights';
-			let tmp: any = await lastValueFrom(
-				this.http.get(sendUrl)
-			);
-			
-			let results = [
-				{
-					"id": 1,
-					"index": "1",
-					"name": "menuMessages"
-				},
-				{
-					"id": 2,
-					"index": "2",
-					"name": "menuEvents"
-				},	
-				{
-					"id": 3,
-					"index": "3",
-					"name": "menuStore"
-				},
-				{
-					"id": 4,
-					"index": "4",
-					"name": "menuMembers"
-				},
-				{
-					"id": 5,
-					"index": "5",
-					"name": "menuProfile"
-				},
-				{
-					"id": 6,
-					"index": "2a",
-					"name": "performCreateEvent"
-				},
-				{
-					"id": 7,
-					"index": "2b",
-					"name": "performCreateEvent"
-				},
-				{
-					"id": 8,
-					"index": "2c",
-					"name": "performRegisterRsvp"
-				},
-				{
-					"id": 9,
-					"index": "2d",
-					"name": "performAttendance"
-				},
-				{
-					"id": 10,
-					"index": "2e",
-					"name": "performMaterialDownload"
-				},
-				{
-					"id": 11,
-					"index": "2f",
-					"name": "performCpdCertificate"
-				},
-				{
-					"id": 12,
-					"index": "3a",
-					"name": "performItemDelete"
-				},
-				{
-					"id": 13,
-					"index": "3b",
-					"name": "performItemAdd"
-				},
-				{
-					"id": 14,
-					"index": "3c",
-					"name": "performItemEdit"
-				},
-				{
-					"id": 15,
-					"index": "3d",
-					"name": "performItemCopy"
-				},
-				{
-					"id": 16,
-					"index": "3e",
-					"name": "performCreateCategory"
-				},
-				{
-					"id": 17,
-					"index": "4a",
-					"name": "performBulkMemberUpload"
-				}
-			]
+			const sendUrl = this.globals.baseUrl + '/dyn/permissions';
+			let { results } = await lastValueFrom(this.http.get<{ results: permissionsType[] }>(sendUrl));
+
 			this.globals.configData.userRights = results;
-			// this.logger.log('User Rights', this.globals.configData.userRights);
 			this.globals.updateGlobals(this.globals);
 		} catch (e) {
 			this.logger.debug('getUserPermissions error', e);

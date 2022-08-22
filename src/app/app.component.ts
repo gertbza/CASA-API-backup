@@ -52,12 +52,11 @@ export class AppComponent {
 			else this.showMenu = false;
 		});
 
-		
-
 		this.router.events.subscribe((e) => {
 			if (e instanceof NavigationEnd) {
 				// TODO - this snippet is copied from toolbar. Make it DRY
-				var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
+				// var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
+				var menuSearchString = this.router.url;
 
 				if (menuSearchString.includes('?'))
 					//checks if the path has additional params the removes them
@@ -90,32 +89,6 @@ export class AppComponent {
 		// this.authService.loginStillValid();
 
 		this.initializeApp();
-	}
-	
-	checkMenuItem(visible:boolean, url: any){
-		if(visible != false){
-			if(url.includes("profile")){
-				let a = this.authGuard.canDisplay("5");
-				return a;
-			}
-			else if(url.includes("message")){
-				let a = this.authGuard.canDisplay("1");
-				return a;
-			}
-			else if(url.includes("event")){
-				let a = this.authGuard.canDisplay("2");
-				return a;
-			}
-			else if(url.includes("store")){
-				let a = this.authGuard.canDisplay("3");
-				return a;
-			}
-			else if(url.includes("member")){
-				let a = this.authGuard.canDisplay("4");
-				return a;
-			}
-			return true;
-		}
 	}
 
 	async initializeApp() {

@@ -38,10 +38,7 @@ export class EventDetailComponent implements OnInit {
 	) {}
 
 	ngOnInit() {}
-	
-	negateAuth(){
-		return !this.authGuard.canDisplay('2c');
-	}
+
 	async ionViewWillEnter() {
 		// get passed event id
 		let eventId = (this.location.getState() as any)?.eventId;

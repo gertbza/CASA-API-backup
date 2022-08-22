@@ -15,7 +15,6 @@ import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.com
 import { GlobalsService } from '@services/globals.service';
 import { AuthGuard } from '@guards/auth.guard';
 
-
 @Component({
 	selector: 'app-events',
 	templateUrl: './events.page.html',
@@ -36,9 +35,38 @@ export class EventsPage implements OnInit {
 	receivedAllEventsPast = false;
 	receivedAllEventsPresent = false;
 
+	buttonArray: Array<buttonRowObj> = [
+		{
+			id: 'RSVP',
+			icon: 'reader-outline',
+			name: 'Register <br />/RSVP',
+			authIndex: '2c',
+			excludedStatues: [],
+		},
+		{
+			id: 'Authenticator',
+			icon: 'barcode-outline',
+			name: 'Attendance',
+			authIndex: '2d',
+			routerLink: '',
+			excludedStatues: [],
+		},
+		{
+			id: 'materialDownload',
+			icon: 'download-outline',
+			name: 'Material <br />Download',
+			authIndex: '2e',
+			excludedStatues: [],
+		},
 
-	
-	buttonArray: Array<buttonRowObj> = [];
+		{
+			id: 'Certificate',
+			icon: 'folder-outline',
+			name: 'CPD<br />Certificate',
+			authIndex: '2f',
+			excludedStatues: [],
+		},
+	];
 
 	constructor(
 		private router: Router,
@@ -52,55 +80,7 @@ export class EventsPage implements OnInit {
 		public authGuard: AuthGuard
 	) {}
 
-	ngOnInit() {
-		this.addButtonsBasedOnRights()
-	}
-	
-	addButtonsBasedOnRights(){
-		if(this.authGuard.canDisplay('2c') ){
-			this.buttonArray.push(
-			{
-				id: 'RSVP',
-				icon: 'reader-outline',
-				name: 'Register <br />/RSVP',
-				authIndex: '',
-				excludedStatues: [],
-			})
-		}
-		if(this.authGuard.canDisplay('2d')){
-			this.buttonArray.push(
-			{
-				id: 'Authenticator',
-				icon: 'barcode-outline',
-				name: 'Attendance',
-				authIndex: '',
-				routerLink: '',
-				excludedStatues: [],
-			})
-		}
-
-		if(this.authGuard.canDisplay('2e')){
-			this.buttonArray.push(
-			{
-				id: 'materialDownload',
-				icon: 'download-outline',
-				name: 'Material <br />Download',
-				authIndex: '',
-				excludedStatues: [],
-			})
-		}
-
-		if(this.authGuard.canDisplay('2f')){
-			this.buttonArray.push(
-			{
-				id: 'Certificate',
-				icon: 'folder-outline',
-				name: 'CPD<br />Certificate',
-				authIndex: '',
-				excludedStatues: [],
-			})
-		}
-	}
+	ngOnInit() {}
 
 	ionViewWillEnter() {
 		this.doRefresh(null);
@@ -161,11 +141,10 @@ export class EventsPage implements OnInit {
 	}
 
 	//If the user does not have right to configure the event the should be redirected to event view
-	eventDetailOrConfiguration(event:any){
-		if(this.authGuard.canDisplay('2b')){
-			return '/app/tabs/event-configuration'
-		}
-		else{
+	eventDetailOrConfiguration(event: any) {
+		if (this.authGuard.canDisplay('2b')) {
+			return '/app/tabs/event-configuration';
+		} else {
 			this.toEventDetail(event);
 		}
 	}

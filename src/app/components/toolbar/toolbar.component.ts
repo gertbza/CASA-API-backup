@@ -66,7 +66,8 @@ export class ToolbarComponent implements OnInit {
 	async ngOnInit() {
 		this.globals = this.globalsService;
 
-		var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
+		// var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
+		var menuSearchString = this.router.url;
 
 		if (menuSearchString.includes('?'))
 			//checks if the path has additional params the removes them

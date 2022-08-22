@@ -143,19 +143,15 @@ export class StoreService {
 				if (page == 0) {
 					this.shopList = [];
 				}
-				// add product image
-				for (let item of result) {
-					item.itemImageLink = this.globalsService.azureDirectImageURL+`/product/product-${item.id}/main.jpg?rand=`+ Math.floor(Math.random() * 100);
-					this.logger.info('eventImages.......', item.itemImageLink),
-					item.itemAlternativeImages = [];
-				}
-				// sorts Array alphabetically by itemName
-				// result.sort((a, b) => a.name.localeCompare(b.name));
-				//make shopList empty before assigning
+
 				for (let item of result) {
 					if (item.description != null) {
-						item.itemDescriptionLimitedLength = item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+						item.itemDescriptionLimitedLength =
+							item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
 					}
+					item.itemImageLink =
+						this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpg`;
+					item.itemAlternativeImages = [];
 					item.itemAlternativeImagesObj = [];
 					this.shopList.push(item);
 				}

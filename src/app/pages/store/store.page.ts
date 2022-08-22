@@ -42,9 +42,29 @@ export class StorePage implements OnInit {
 			authIndex: ['9a3', '9a6'],
 			excludedStatues: [1],
 		},
+		{
+			id: 'Delete',
+			icon: 'trash-outline',
+			name: 'Delete',
+			authIndex: '3a',
+			excludedStatues: [],
+		},
+		{
+			id: 'Edit',
+			icon: 'pencil-outline',
+			name: 'Edit',
+			authIndex: '3b',
+			excludedStatues: [],
+			routerLink: '/app/tabs/store/edit-item',
+		},
+		{
+			id: 'Copy',
+			icon: 'copy-outline',
+			name: 'Copy',
+			authIndex: '3d',
+			excludedStatues: [],
+		},
 	];
-
-	editingRights: boolean = true;
 
 	constructor(
 		private router: Router,
@@ -59,47 +79,8 @@ export class StorePage implements OnInit {
 	) {}
 
 	ngOnInit() {}
-	
-	addButtonsBasedOnRights(){
-		if(this.editingRights){
-			if(this.authGuard.canDisplay('3a') ){
-				this.buttonArray.push(
-					{
-					id: 'Delete',
-					icon: 'trash-outline',
-					name: 'Delete',
-					authIndex: '',
-					excludedStatues: [],
-				})
-			}
-			if(this.authGuard.canDisplay('3b')){
-				this.buttonArray.push(
-				{
-					id: 'Edit',
-					icon: 'pencil-outline',
-					name: 'Edit',
-					authIndex: '',
-					excludedStatues: [],
-					routerLink: '/app/tabs/store/edit-item',
-				})
-			}
-	
-			if(this.authGuard.canDisplay('3d')){
-				this.buttonArray.push(
-				{
-					id: 'Copy',
-					icon: 'copy-outline',
-					name: 'Copy',
-					authIndex: '',
-					excludedStatues: [],
-				})
-			}
-		}
-	}
-	async ionViewWillEnter() {
-		// Get user rights
-		this.addButtonsBasedOnRights();
 
+	async ionViewWillEnter() {
 		let passedProductData = <any>this.location.getState();
 		if (passedProductData?.addToCart) {
 			this.addToCart(passedProductData?.productDetails);

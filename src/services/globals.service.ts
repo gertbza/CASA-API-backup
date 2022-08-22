@@ -11,6 +11,15 @@ export interface UserRights {
 	rights: number;
 }
 
+interface menuType {
+	title: string;
+	url: string;
+	icon: string;
+	visible: boolean;
+	index: string | string[];
+	homePage?: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GlobalsService {
 	globalsChanged = new Subject<{}>();
@@ -23,7 +32,7 @@ export class GlobalsService {
 
 	PwaPushToken = new BehaviorSubject<{}>(null);
 
-	defaultUrl: string = 'app/tabs/home';
+	defaultUrl: string = '/app/tabs/home';
 	// Set base URL for API access
 	baseUrl: string = environment.baseUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
@@ -43,214 +52,197 @@ export class GlobalsService {
 
 	public autoRefreshMessages: boolean = false;
 	public mapsAPIKey: string = 'AIzaSyAljeRYn74ohN2X7IVgLeT7WC4ZIe07VS4';
-	public menu = [
+	public menu: menuType[] = [
 		// TODO - We have to do a better split for public and member access
 		{
 			title: 'Home',
-			url: 'app/tabs/home',
+			url: '/app/tabs/home',
 			icon: 'home-outline',
 			visible: true,
-			index: 2,
-			allowed: true,
+			index: 'allowed',
 			homePage: true, // this is for setting which directory is the home page (only one can be set at a time)
 		},
 		{
 			title: 'Messages',
-			url: 'app/tabs/messages',
+			url: '/app/tabs/messages',
 			icon: 'mail-outline',
 			index: '1',
 			visible: true,
-			// allowed: false,
-			// safePage: true,
-			// tabMenu: { enable: true, priority: 1 },
-			// homePage: false,
 		},
 
 		{
 			title: 'Events',
-			url: 'app/tabs/events',
+			url: '/app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
 			index: '2',
-			allowed: true,
 		},
 		{
 			title: 'Event Detail',
-			url: 'app/tabs/events/event-detail',
+			url: '/app/tabs/events/event-detail',
 			icon: 'calendar-outline',
 			visible: false,
-			index: 200,
-			allowed: true,
+			index: '2',
 		},
 
 		{
 			title: 'Event configuration',
-			url: 'app/tabs/event-configuration',
+			url: '/app/tabs/event-configuration',
 			icon: 'calendar-outline',
 			visible: false,
-			index: "2a",
-			allowed: true,
+			index: ['2a', '2b'],
 		},
 		{
 			title: 'Store',
-			url: 'app/tabs/store',
+			url: '/app/tabs/store',
 			icon: 'cart-outline',
 			visible: true,
 			index: '3',
-			allowed: true,
 		},
 		{
 			title: 'Item details',
-			url: 'app/tabs/store/detailed',
+			url: '/app/tabs/store/detailed',
 			icon: 'cart-outline',
 			visible: false,
-			index: 200,
-			allowed: true,
+			index: '200',
 		},
 		{
 			title: 'Add/Edit item',
-			url: 'app/tabs/store/edit-item',
+			url: '/app/tabs/store/edit-item',
 			icon: 'cart-outline',
 			visible: false,
-			index: 200,
-			allowed: true,
+			index: ['3b', '3c'],
 		},
 		{
 			title: 'Members',
-			url: 'app/tabs/members',
+			url: '/app/tabs/members',
 			icon: 'people-outline',
 			visible: true,
 			index: '4',
-			allowed: true,
 		},
 		{
 			title: 'Login',
 			url: 'login',
 			icon: 'book-outline',
 			visible: false,
-			index: 1,
-			allowed: true,
+			index: 'allowed',
 		},
 		{
 			title: 'Register',
 			url: 'register',
 			icon: 'book-outline',
 			visible: false,
-			index: 24,
-			allowed: true,
+			index: 'allowed',
 		},
 		{
 			title: 'Reset Password',
 			url: 'reset-password',
 			icon: 'book-outline',
 			visible: false,
-			index: 25,
-			allowed: true,
+			index: 'allowed',
 		},
 		{
 			title: 'Payment',
-			url: 'app/tabs/payment',
+			url: '/app/tabs/payment',
 			icon: 'book-outline',
 			visible: false,
-			index: 200,
-			allowed: true,
+			index: '200',
 		},
 
 		{
 			title: 'Payment Status',
-			url: 'app/tabs/payment/payment-status',
+			url: '/app/tabs/payment/payment-status',
 			icon: 'book-outline',
 			visible: false,
-			index: 200,
-			allowed: true,
+			index: '200',
 		},
 	];
 
-	public generalMenu = [
+	public generalMenu: menuType[] = [
 		{
 			title: 'About',
-			url: 'app/tabs/about',
+			url: '/app/tabs/about',
 			icon: 'information-circle-outline',
 			visible: true,
-			index: 15,
-			allowed: true,
+			index: 'allowed',
 		},
 		{
 			title: 'Terms & Conditions',
-			url: 'app/tabs/terms',
+			url: '/app/tabs/terms',
 			icon: 'folder-outline',
-			index: 16,
-			allowed: true,
+			index: 'allowed',
+			visible: true,
 		},
 		{
 			title: 'Privacy policy',
-			url: 'app/tabs/privacy',
+			url: '/app/tabs/privacy',
 			icon: 'albums-outline',
-			index: 17,
-			allowed: true,
+			index: 'allowed',
+			visible: true,
 		},
 		{
 			title: 'Help/FAQ',
-			url: 'app/tabs/help',
+			url: '/app/tabs/help',
 			icon: 'help-circle-outline',
-			index: 18,
-			allowed: true,
+			index: 'allowed',
+			visible: true,
 		},
 	];
 
-	public userMenu = [
+	public userMenu: menuType[] = [
 		{
 			title: 'Profile',
-			url: 'app/tabs/profile',
+			url: '/app/tabs/profile',
 			icon: 'person-outline',
 			index: '5',
-			allowed: true,
+			visible: true,
 		},
 		{
 			title: 'Settings',
-			url: 'app/tabs/settings',
+			url: '/app/tabs/settings',
 			icon: 'settings-outline',
-			index: 20,
-			allowed: true,
+			index: 'allowed',
+			visible: true,
 		},
 		{
 			title: 'Support',
-			url: 'app/tabs/support',
+			url: '/app/tabs/support',
 			icon: 'medal-outline',
 			visible: true,
-			index: 21,
-			allowed: true,
+			index: 'allowed',
 		},
 		{
 			title: 'Sign Out',
-			url: 'app/tabs/signout',
+			url: '/app/tabs/signout',
 			icon: 'log-out-outline',
-			index: 22,
-			allowed: true,
+			index: 'allowed',
+			visible: true,
 		},
 	];
 
-	public allMenuItems = [].concat(this.menu, this.generalMenu, this.userMenu);
+	public allMenuItems: menuType[] = [].concat(this.menu, this.generalMenu, this.userMenu);
 
-	public tabMenu = [
+	public tabMenu: menuType[] = [
 		{
 			title: 'Home',
 			url: 'home',
 			icon: 'home-outline',
-			index: 1,
-			allowed: true,
+			index: 'allowed',
+			visible: true,
 		},
 		{
 			title: 'Messages',
 			url: 'messages',
 			icon: 'mail-outline',
 			index: '1',
+			visible: true,
 		},
 		{
 			title: 'Events',
 			url: 'events',
 			icon: 'calendar-outline',
 			index: '2',
+			visible: true,
 		},
 
 		{
@@ -258,14 +250,14 @@ export class GlobalsService {
 			url: 'store',
 			icon: 'cart-outline',
 			index: '3',
-			allowed: true,
+			visible: true,
 		},
 		{
 			title: 'Members',
 			url: 'members',
 			icon: 'people-outline',
 			index: '4',
-			allowed: true,
+			visible: true,
 		},
 	];
 
@@ -275,28 +267,7 @@ export class GlobalsService {
 		surname: '',
 		userId: 0,
 		userRoles: [],
-		userRights: [
-			// {
-			// 	index: '1',
-			// 	rights: '1,1,1,1',
-			// },
-			// {
-			// 	index: '1a',
-			// 	rights: '1,1,1,1',
-			// },
-			// {
-			// 	index: '1b',
-			// 	rights: '1,0,1,1',
-			// },
-			// {
-			// 	index: '2',
-			// 	rights: '1,1,1,1',
-			// },
-			// {
-			// 	index: '9',
-			// 	rights: '1,1,1,1',
-			// },
-		],
+		userRights: [],
 		authenticated: false,
 		appInitialized: false,
 

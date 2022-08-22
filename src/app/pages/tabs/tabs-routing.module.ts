@@ -11,19 +11,22 @@ const routes: Routes = [
 		children: [
 			{
 				path: 'home',
-				//canActivate: [AuthGuard], // TODO - remove for launch
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../home/home.module').then((m) => m.HomePageModule),
 			},
 			{
 				path: 'messages',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../messages/messages.module').then((m) => m.MessagesPageModule),
 			},
 			{
 				path: 'events',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../events/events.module').then((m) => m.EventsPageModule),
 			},
 			{
 				path: 'event-configuration',
+				canActivate: [AuthGuard],
 				loadChildren: () =>
 					import('../event-configuration/event-configuration.module').then(
 						(m) => m.EventConfigurationPageModule
@@ -31,47 +34,59 @@ const routes: Routes = [
 			},
 			{
 				path: 'store',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../store/store.module').then((m) => m.StorePageModule),
 			},
 			{
 				path: 'members',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../members/members.module').then((m) => m.MembersPageModule),
 			},
 
 			{
 				path: 'support',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../support/support.module').then((m) => m.SupportPageModule),
 			},
 			{
 				path: 'profile',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../profile/profile.module').then((m) => m.ProfilePageModule),
 			},
 			{
 				path: 'settings',
+				canActivate: [AuthGuard],
+
 				loadChildren: () => import('../settings/settings.module').then((m) => m.SettingsPageModule),
 			},
 			{
 				path: 'about',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../about/about.module').then((m) => m.AboutPageModule),
 			},
 			{
 				path: 'terms',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../terms/terms.module').then((m) => m.TermsPageModule),
 			},
 			{
 				path: 'privacy',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../privacy/privacy.module').then((m) => m.PrivacyPageModule),
 			},
 			{
 				path: 'help',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../help/help.module').then((m) => m.HelpPageModule),
 			},
 			{
 				path: 'signout',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../signout/signout.module').then((m) => m.SignoutPageModule),
 			},
 			{
 				path: 'payment',
+				canActivate: [AuthGuard],
 				loadChildren: () => import('../payment/payment.module').then((m) => m.PaymentPageModule),
 			},
 		],
