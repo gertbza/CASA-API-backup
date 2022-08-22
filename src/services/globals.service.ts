@@ -59,14 +59,14 @@ export class GlobalsService {
 			url: '/app/tabs/home',
 			icon: 'home-outline',
 			visible: true,
-			index: 'allowed',
+			index: '1',
 			homePage: true, // this is for setting which directory is the home page (only one can be set at a time)
 		},
 		{
 			title: 'Messages',
 			url: '/app/tabs/messages',
 			icon: 'mail-outline',
-			index: '1',
+			index: '2',
 			visible: true,
 		},
 
@@ -75,14 +75,14 @@ export class GlobalsService {
 			url: '/app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
-			index: '2',
+			index: '3',
 		},
 		{
 			title: 'Event Detail',
 			url: '/app/tabs/events/event-detail',
 			icon: 'calendar-outline',
 			visible: false,
-			index: '2',
+			index: '3',
 		},
 
 		{
@@ -278,8 +278,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.0.11',
-		versionDate: '2022-08-06',
+		appVersion: '0.0.12',
+		versionDate: '2022-08-24',
 
 		// Copyright information
 		companyName: 'SmartMob',
