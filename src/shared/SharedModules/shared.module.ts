@@ -17,6 +17,7 @@ import { GetPinComponent } from '@components/get-pin/get-pin.component';
 import { CodeInputModule } from 'angular-code-input';
 import { AgmCoreModule } from '@agm/core';
 import { UserBioComponent } from '@components/user-bio/user-bio.component';
+import {ImageCropperComponent} from '@components/image-cropper/image-cropper.component'
 import { SendMessageComponent } from '@components/send-message/send-message.component';
 import { HelpComponent } from '@components/help/help.component';
 import { PublicProfileComponent } from '@pages/profile-edit/public-profile/public-profile.component';
@@ -51,6 +52,7 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		PublicProfileComponent,
 		GetPinComponent,
 		UserBioComponent,
+		ImageCropperComponent,
 		SendMessageComponent,
 		HelpComponent,
 		DecodeHtmlStringPipe,
@@ -110,6 +112,7 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 	entryComponents: [
 		GetPinComponent,
 		UserBioComponent,
+		ImageCropperComponent,
 		SendMessageComponent,
 		HelpComponent,
 		TabBarPopoverComponent,

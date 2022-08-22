@@ -3,41 +3,36 @@
 <ion-content class="ion-padding">
 
 	<ion-searchbar [formControl]="searchField" debounce="500" placeholder="Search member"></ion-searchbar>
-	<div *ngFor="let member of filterMemberList; let idx = index">
-		<h6> <strong>{{member.name}} &nbsp; {{member.surname}}</strong> </h6>
-		<ion-list>
-			<ion-item *ngFor="let entry of member.status">
-				<ion-checkbox slot="start" [(ngModel)]="entry.isChecked"></ion-checkbox>
-				<ion-label>{{entry.status}}</ion-label>
-			</ion-item>
-		</ion-list>
-
-		<ion-grid (click)="assignRoles(member,idx)">
+	<div *ngFor="let member of filterMemberList; let idx = index" overflow-y="auto">
 			<ion-row>
-				<ion-col style="text-align:center">
+				<ion-col>
+					<h6><ion-icon name="person"></ion-icon>&nbsp;&nbsp;<strong>{{member.fname}} &nbsp; {{member.lname}}</strong> </h6>
+					<h6><ion-icon name="information-circle">councilRegistrationNo</ion-icon>&nbsp;&nbsp;{{member.councilRegistrationNo}}</h6>
+					<h6><ion-icon name="mail"></ion-icon>&nbsp;&nbsp;{{member.email}}</h6>
+					<h6><ion-icon name="call"></ion-icon>&nbsp;&nbsp;{{member.mobileNo}}</h6>
+				</ion-col>
+				<ion-col (click)="assignRoles(member,idx)">
+					<h6>
 					<ion-icon name="create"></ion-icon>
+					<span>&nbsp;Assign Roles</span>
+					</h6>
 				</ion-col>
 			</ion-row>
-			<ion-row>
-				<ion-col style="text-align:center">
-					<span>Assign Roles</span>
-				</ion-col>
-			</ion-row>
-		</ion-grid>
-
 		<hr>
 	</div>
 
 	<span *ngIf="noSearchRes">No results returned</span>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-		<ion-button (click)="addMember()"
+		<!-- <ion-button (click)="addMember()"
 			style="max-height: 30px"
 			expand="block"
 			shape="round">
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'add member'|uppercase}}
-		</ion-button>
-		<ion-button (click)="bulkUpload()"
+		</ion-button> -->
+		<ion-button
+			(click)="bulkUpload()"
+			*ngIf="authGuard.canDisplay('4a')"
 			style="max-height: 30px"
 			expand="block"
 			shape="round">

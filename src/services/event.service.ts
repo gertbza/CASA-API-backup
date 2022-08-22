@@ -7,6 +7,7 @@ import { LoggerService } from '@services/logger.service';
 import { lastValueFrom, BehaviorSubject } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import DOMPurify from 'dompurify';
+import * as XLSX from "xlsx";
 
 export interface BasicInfoType {
 	id: number;
@@ -404,5 +405,91 @@ export class EventService {
 			},
 		});
 		return true;
+	}
+
+	//get all the users who rsvp'd for an event
+	async getAllRSVPdUsers(eventId: number){
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/rsvp-users-event?eventId=${eventId}`;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+		}
+	}
+
+	//get all the users who attended an event
+	async getAllEventAttendees(eventId: number){
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/attended-users-event?eventId=${eventId}`;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+		}
+	}
+
+	async convertRSVPToExcel(eventId: number){
+		let list = await this.getAllRSVPdUsers(eventId)
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo
+			})
+		}
+		this.logger.log(excelFile, list)
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
+		const workbook = XLSX.utils.book_new();
+		XLSX.utils.book_append_sheet(workbook, sheet, `RSVP-${eventId}-${this.getDate()}`);
+		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
+		XLSX.write(workbook,{bookType:'xlsx', type:'binary'})
+		XLSX.writeFile(workbook, `RSVP-${eventId}-${this.getDate()}.xlsx`);
+	}
+	
+	async convertAttendeesToExcel(eventId: number){
+		let list = await this.getAllEventAttendees(eventId)
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo
+			})
+		}
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
+		const workbook = XLSX.utils.book_new();
+		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
+		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
+		XLSX.write(workbook,{bookType:'xlsx', type:'binary'})
+		XLSX.writeFile(workbook, `attendance-register-${eventId}-${this.getDate()}.xlsx`);
+	}
+
+	getDate(){
+		let date = new Date();
+		let dateString = date.getFullYear().toString();
+		if((date.getMonth() + 1)<10){
+			dateString += `0${(date.getMonth() + 1).toString() }`
+		}
+		else{
+			dateString += `0${date.getMonth() + 1}`
+
+		}
+		if(date.getDate()<10){
+			dateString += `0${date.getDate()}`
+
+		}
+		else{
+			dateString += `${date.getDate()}`
+		}
+		this.logger.log(dateString, 'uhm');
+        return dateString;
 	}
 }

@@ -143,58 +143,20 @@ export class StoreService {
 				if (page == 0) {
 					this.shopList = [];
 				}
-				// TODO: This should be changed when api returns image files
+				// add product image
 				for (let item of result) {
-					// let fileList = await this.fileServices.getFileList('product', item.id);
-					// // get main image
-					// let matchedImageNames = fileList.filter((item1) => item1.includes('main') === true);
-					// if (matchedImageNames.length !== 0) {
-					// 	item.itemImageLink = await this.fileServices.getFile(
-					// 		true,
-					// 		matchedImageNames[0],
-					// 		'product',
-					// 		item.id
-					// 	);
-					// } else {
-					item.itemImageLink = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif';
-					// }
-
-					//get alternate images
-					// matchedImageNames = fileList.filter((item1) => item1.includes('other') === true);
+					item.itemImageLink = this.globalsService.azureDirectImageURL+`/product/product-${item.id}/main.jpg?rand=`+ Math.floor(Math.random() * 100);
+					this.logger.info('eventImages.......', item.itemImageLink),
 					item.itemAlternativeImages = [];
-					// if (matchedImageNames.length !== 0) {
-					// 	for (let i = 0; i < matchedImageNames.length; i++) {
-					// 		item.itemAlternativeImages.push(
-					// 			await this.fileServices.getFile(true, matchedImageNames[i], 'product', item.id)
-					// 		);
-					// 		this.logger.log('Image', item.itemAlternativeImages[i]);
-					// 	}
-					// } else {
-					item.itemAlternativeImages.push(
-						'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
-					);
-					// 	this.logger.log('Image', item.itemAlternativeImages[0]);
-					// }
-
-					//(item.itemAlternativeImages = [
-					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					//	'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif',
-					//]);
-					//(item.itemImageLink ='https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif');
 				}
 				// sorts Array alphabetically by itemName
 				// result.sort((a, b) => a.name.localeCompare(b.name));
 				//make shopList empty before assigning
 				for (let item of result) {
 					if (item.description != null) {
-						item.itemDescriptionLimitedLength =
-							item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+						item.itemDescriptionLimitedLength = item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
 					}
 					item.itemAlternativeImagesObj = [];
-					for (const image of item.itemAlternativeImages) {
-						item.itemAlternativeImagesObj.push(new imageObj(image));
-					}
 					this.shopList.push(item);
 				}
 			}

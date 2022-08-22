@@ -108,6 +108,7 @@
 					*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
 					expand="block"
 					(click)="rsvpClicked()"
+					[disabled]= "negateAuth()"	
 				>
 					RSVP
 				</ion-button>

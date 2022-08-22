@@ -6,6 +6,7 @@ import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { NavigateService } from '@services/navigate.service';
 import { SendMessageComponent } from '@components/send-message/send-message.component';
+import { AuthGuard } from '@guards/auth.guard';
 
 @Component({
 	selector: 'app-user-bio',
@@ -25,7 +26,8 @@ export class UserBioComponent implements OnInit {
 		private popoverController: PopoverController,
 		public navigateService: NavigateService,
 		private logger: LoggerService,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {

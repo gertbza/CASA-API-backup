@@ -35,6 +35,7 @@ export class AuthGuard implements CanActivate {
 
 	// Check if a component/section/node can be displayed
 	canDisplay(index: string | Array<string>): boolean {
+
 		let returnResult = false;
 		// check if nothing is sent
 		if (!index) {
@@ -56,6 +57,7 @@ export class AuthGuard implements CanActivate {
 
 	checkRights(index: string) {
 		// Find user rights from index and userRights array
+		// return true;
 		const rights: any = this.globalsService.configData.userRights.some((item) => item.index === index);
 
 		if (rights) {

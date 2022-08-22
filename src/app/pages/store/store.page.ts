@@ -12,6 +12,7 @@ import { cartItemsType, categoriesType, shopListType, stockType, StoreService } 
 import Viewer from 'viewerjs';
 import { Location } from '@angular/common';
 import { FileService } from '@services/file.service';
+import { AuthGuard } from '@guards/auth.guard';
 
 @Component({
 	selector: 'app-store',
@@ -53,23 +54,26 @@ export class StorePage implements OnInit {
 		public storeService: StoreService,
 		private httpErrorInterceptor: HttpErrorInterceptor,
 		private location: Location,
-		private fileServices: FileService
+		private fileServices: FileService,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {}
-
-	async ionViewWillEnter() {
-		// Get user rights
-		// check if the user has edit rights
-		if (this.editingRights) {
-			this.buttonArray = [
-				{
+	
+	addButtonsBasedOnRights(){
+		if(this.editingRights){
+			if(this.authGuard.canDisplay('3a') ){
+				this.buttonArray.push(
+					{
 					id: 'Delete',
 					icon: 'trash-outline',
 					name: 'Delete',
 					authIndex: '',
 					excludedStatues: [],
-				},
+				})
+			}
+			if(this.authGuard.canDisplay('3b')){
+				this.buttonArray.push(
 				{
 					id: 'Edit',
 					icon: 'pencil-outline',
@@ -77,16 +81,24 @@ export class StorePage implements OnInit {
 					authIndex: '',
 					excludedStatues: [],
 					routerLink: '/app/tabs/store/edit-item',
-				},
+				})
+			}
+	
+			if(this.authGuard.canDisplay('3d')){
+				this.buttonArray.push(
 				{
 					id: 'Copy',
 					icon: 'copy-outline',
 					name: 'Copy',
 					authIndex: '',
 					excludedStatues: [],
-				},
-			];
+				})
+			}
 		}
+	}
+	async ionViewWillEnter() {
+		// Get user rights
+		this.addButtonsBasedOnRights();
 
 		let passedProductData = <any>this.location.getState();
 		if (passedProductData?.addToCart) {

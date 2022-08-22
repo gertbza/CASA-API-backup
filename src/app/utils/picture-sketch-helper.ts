@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import imageCompression from 'browser-image-compression';
+import { ImageCropperComponent } from 'ngx-image-cropper';
 
 @Injectable({
 	providedIn: 'root',
@@ -217,5 +218,24 @@ export class PictureSketchHelper {
 			this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
 			this.logger.log('File compression error', error);
 		}
+	}
+
+	//when uploading an image, crop using this
+	async showCropper(type: string, image: any) {
+		let result;
+		const popover = await this.popoverController.create({
+			component: ImageCropperComponent,
+			componentProps: {
+				name: type,
+				cropImageInput: image
+			},
+			cssClass: 'popover-width-large',
+			translucent: true,
+		});
+		await popover.present();
+		await popover.onDidDismiss().then((data) => {
+			result = data.data.result
+		});
+		return result
 	}
 }

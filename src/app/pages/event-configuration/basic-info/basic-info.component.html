@@ -210,23 +210,9 @@
 			[max]="maxDate"
 		></ion-datetime>
 	</ion-item>
-	<app-info-blurb text="To upoad the invite list, save the event first"></app-info-blurb>
+	<app-info-blurb *ngIf="authGuard.canDisplay('4a')" text="To upoad the invite list, save the event first"></app-info-blurb>
 	<ion-row>
 		<ion-col>
-			<ion-button
-				type="button"
-				expand="block"
-				(click)="this.bulkUpload()"
-				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
-			>
-				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
-				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload"
-					><br />
-					&nbsp;&nbsp;&nbsp;(Already uploaded)
-				</ng-container>
-			</ion-button>
-		<!-- </ion-col>
-		<ion-col> -->
 			<ion-button
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
 				expand="block"
@@ -234,11 +220,21 @@
 			>
 				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
 			</ion-button>
-		<!-- </ion-col>
-	</ion-row>
+			<ion-button
+				type="button"
+				expand="block"
+				(click)="this.bulkUpload()"
+				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
+				*ngIf="authGuard.canDisplay('4a')"
 
-	<ion-row>
-		<ion-col> -->
+			>
+				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
+				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload && authGuard.canDisplay('4a')"
+					><br />
+					&nbsp;&nbsp;&nbsp;(Already uploaded)
+				</ng-container>
+			</ion-button>
+
 			<ion-button
 				[disabled]="
 					!this.basicInfoForm.valid ||
@@ -253,6 +249,23 @@
 				expand="block"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code
+			</ion-button>
+
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				expand="block"
+				(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
+			</ion-button>
+
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
+				expand="block"
+				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
+
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Attandance Register
 			</ion-button>
 		</ion-col>
 	</ion-row>

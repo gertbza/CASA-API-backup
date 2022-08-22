@@ -7,6 +7,7 @@ import { saveAs as fileDownloader } from 'file-saver';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
+import { MemberService } from '@services/memeber.service';
 
 @Component({
 	selector: 'app-add-bulk-member',
@@ -26,7 +27,8 @@ export class AddBulkMemberComponent implements OnInit {
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private globalsService: GlobalsService,
-		private eventService: EventService
+		private eventService: EventService,
+		private memberService: MemberService
 	) {}
 
 	ngOnInit() {}
@@ -36,9 +38,7 @@ export class AddBulkMemberComponent implements OnInit {
 	}
 
 	async downloadTemplateFile() {
-		// this will start a download of the file
-		// Note in the future this library can be replaced with https://web.dev/file-system-access/
-		fileDownloader(this.globalsService.azureDirectImageURL + '/commonfiles/bulkUpload.xlsm', 'bulkUpload');
+		this.memberService.convertUsersToExcel();
 	}
 
 	async saveFile(ev) {
@@ -67,6 +67,7 @@ export class AddBulkMemberComponent implements OnInit {
 			}
 			this.closePopover();
 		}
+		//TODO: Thabo - trigger the api call to import the users
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
 	}

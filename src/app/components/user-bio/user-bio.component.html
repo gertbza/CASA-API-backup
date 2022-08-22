@@ -33,7 +33,7 @@
 			type="button"
 			slot="end"
 			fill="none"
-			[disabled]="!user?.mobileNo"
+			[disabled]="!user?.mobileNo || authGuard.canDisplay('1')"
 			href="tel:{{ user.mobileNo }}"
 		>
 			<ion-icon name="call-outline"></ion-icon>

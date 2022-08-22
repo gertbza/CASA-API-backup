@@ -8,6 +8,8 @@ import { saveAs as fileDownloader } from 'file-saver';
 import { GlobalsService } from '@services/globals.service';
 import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-member.component';
 import { LoggerService } from '@services/logger.service';
+import { AuthGuard } from '@guards/auth.guard';
+import { FileService } from '@services/file.service';
 
 interface fileType {
 	file?: File;
@@ -83,7 +85,10 @@ export class BasicInfoComponent implements OnInit {
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
 		private logger: LoggerService,
-		public _cdr: ChangeDetectorRef
+		public _cdr: ChangeDetectorRef,
+		public authGuard: AuthGuard,
+		public fileService: FileService,
+
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
@@ -206,5 +211,17 @@ export class BasicInfoComponent implements OnInit {
 		});
 
 		await popover.present();
+	}
+	
+	async downloadRSVPExcel(eventId: number) {
+		await this.eventService.getDate();
+		this.logger.log(eventId, 'to be downloaded soon')
+		await this.eventService.convertRSVPToExcel(eventId);
+	}
+
+	async downloadAttendeesExcel(eventId: number) {
+		await this.eventService.getDate();
+		this.logger.log(eventId, 'to be downloaded soon')
+		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 }

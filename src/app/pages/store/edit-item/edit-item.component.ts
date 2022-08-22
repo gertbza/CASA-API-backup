@@ -3,12 +3,14 @@ import { LoggerService } from '@services/logger.service';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
-import { ActionSheetController } from '@ionic/angular';
+import { ActionSheetController, PopoverController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
-import { lastValueFrom } from 'rxjs';
+import { from, lastValueFrom } from 'rxjs';
+import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
+import { GlobalsService } from '@services/globals.service';
 
 export interface basicInfoFormType {
 	id: number;
@@ -34,7 +36,9 @@ export class EditItemComponent implements OnInit {
 	@ViewChild('imageChooserOther') fileInputOther: ElementRef<HTMLInputElement>;
 	itemForm: FormGroup;
 	mainImage: string = '';
+	tempImage: string = '';
 	otherImages: imageObj[] = [];
+	otherImages2: string[] = [];
 	defaultCategory: number = 1;
 	newEvent: boolean = false;
 	passedProductData: stockType = null;
@@ -52,7 +56,9 @@ export class EditItemComponent implements OnInit {
 		private formBuilder: FormBuilder,
 		private storeService: StoreService,
 		private logger: LoggerService,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private popoverController: PopoverController,
+		private globalsService: GlobalsService,
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null],
@@ -90,9 +96,27 @@ export class EditItemComponent implements OnInit {
 		}
 
 		//Set the images
-		this.mainImage = this.passedProductData.itemImageLink;
+		let fileList = await this.fileService.getFileList('product', this.passedProductData.id)
+		this.logger.log('is main in list?....',this.mainImage, fileList.includes('main.jpg'))
+		if(fileList.includes('main.jpg')){
+			this.mainImage = this.passedProductData.itemImageLink;
+			this.logger.log('is main in list?....',this.mainImage, fileList.includes('main.jpg'))
+		}
+		else{
+			this.mainImage = 'https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'
+		}
 		this.otherImages = this.passedProductData.itemAlternativeImagesObj;
-
+		for(const item of fileList){
+			this.logger.log('......', item, item.includes('other'))
+			if(item.includes('other')){
+				this.logger.log('got existing image', item)
+				this.passedProductData.itemAlternativeImagesObj.push(new imageObj(this.globalsService.azureDirectImageURL+`/product/product-${this.passedProductData.id}/${item}`));
+				// this.passedProductData.itemAlternativeImages.push(this.globalsService.azureDirectImageURL+`/product/product-${this.passedProductData.id}/other${i}.jpg`);
+			}
+		}
+		if(this.otherImages.length == 0){
+			this.passedProductData.itemAlternativeImagesObj.push(new imageObj('https://chiropractic.co.za/wp-content/uploads/2018/11/logo-small-blue.gif'));
+		}
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
 
@@ -150,33 +174,86 @@ export class EditItemComponent implements OnInit {
 				},
 			],
 		});
+
 		await actionSheet.present().then((data) => {});
 		actionSheet.onDidDismiss().then((data) => {});
 	}
 
+	async showCropper(type: string, image: any) {
+		const popover = await this.popoverController.create({
+			component: ImageCropperComponent,
+			componentProps: {
+				name: type,
+				cropImageInput: image
+			},
+			cssClass: 'popover-width-large',
+			translucent: true,
+		});
+		await popover.present();
+		await popover.onDidDismiss().then((data) => {
+			if(type == 'main'){
+				this.assignImage(data.data.result, 'main');
+			}
+			else{
+				//TODO: crop and find new id of the new other image
+				this.tempImage = data.data.result
+			}
+			
+		});
+	}
+
+	checkImageName(name: string): boolean{
+		for(const item of this.otherImages){
+			if(item.name == name){
+                return false;
+            }
+		}
+		return true;
+	}
 	async assignImage(image: any, selector: string) {
 		this.mainImage = image;
 	}
-	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
-	async saveImage(image, selector: string) {
-		this.logger.log('The image info is here', this.passedProductData?.id);
-		const file = image;
 
-		if (!(file.type === 'image/jpeg' || file.type === 'image/png')) {
-			this.popupHelper.showToast('Invalid file type', 'danger');
+	
+	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
+	async saveImage(image, selector: string, source: string = 'files') {
+		this.logger.log('The image info is here', this.passedProductData?.id);		
+		let file = image;
+
+		if (!(file.type === 'image/jpeg' || file.type === 'image/png' || source == 'camera')) {
+			this.popupHelper.showToast('Invalid file type' +file.type, 'danger');
 			return;
 		}
 
 		// let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(file);
 
 		if (selector === 'main') {
-			this.mainImage = await this.fileService.blobToBase64(file);
+			if(source !== 'camera'){
+				this.mainImage = await this.fileService.blobToBase64(file);
+			}
+			await this.showCropper('main', this.mainImage)
+			file = this.mainImage;
+			this.mainImage = await this.fileService.blobToBase64(this.mainImage);
+
 		} else {
 			if (this.newId > -1) {
 				this.otherImages = [];
 			}
-			this.logger.log(this.otherImages);
-			this.otherImages.push(new imageObj(await this.fileService.blobToBase64(file)));
+			this.logger.log('cropper.....',this.otherImages);
+			let seq: number = 0;
+			for(let i:number = 0; i< this.otherImages.length; i++){
+				if(this.checkImageName('other' + i)){
+					await this.showCropper('other' + i.toString(), await this.fileService.blobToBase64(file))
+					this.logger.log('cropper.......the new id of the image is','other' + i.toString() )
+					selector = 'other' + i.toString();
+					break;
+				}
+			}
+			file = this.tempImage;
+			let newAdditionalImages = new imageObj(await this.fileService.blobToBase64(file));
+			newAdditionalImages.name = selector;
+			newAdditionalImages.id = parseInt(selector.substring(selector.indexOf('other') + 1));
+			this.otherImages.push(newAdditionalImages);
 		}
 		// upload image
 		this.logger.log('got here');
@@ -203,15 +280,21 @@ export class EditItemComponent implements OnInit {
 		} else {
 			console.error('Passed Id is null');
 		}
+		this.logger.log('clearing the image')
+		this.fileInputMain.nativeElement.value = null;
+		this.fileInputOther.nativeElement.value = null;
 	}
+
 
 	// this is user for uploading pictures take with the camera
 	async takePicture(selector: string) {
 		let tempImage = new imageObj(await this.pictureSketchHelper.takePicture());
 		if (selector === 'main') {
 			this.mainImage = tempImage.image;
+			this.saveImage(this.mainImage, 'main', 'camera')
 		} else {
 			this.otherImages.push(tempImage);
+			this.saveImage(tempImage, 'other', 'camera')
 		}
 
 		// // show a temporary file with upload progress

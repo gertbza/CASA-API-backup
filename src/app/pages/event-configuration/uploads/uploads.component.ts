@@ -7,6 +7,7 @@ import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '
 import { FileService, uploadEventType } from '@services/file.service';
 import { saveAs as fileDownloader } from 'file-saver';
 import { PopoverController } from '@ionic/angular';
+import { AuthGuard } from '@guards/auth.guard';
 
 interface fileType {
 	file?: File;
@@ -38,7 +39,8 @@ export class UploadsComponent implements OnInit {
 		private pictureSketchHelper: PictureSketchHelper,
 		private popoverController: PopoverController,
 		public eventService: EventService,
-		private location: Location
+		private location: Location,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {

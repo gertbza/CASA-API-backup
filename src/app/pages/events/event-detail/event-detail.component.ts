@@ -10,6 +10,7 @@ import { MessagesHelper } from '@utils/messages-helper';
 import { eventInfo, EventService } from '@services/event.service';
 import { UserBioComponent } from '@components/user-bio/user-bio.component';
 import { PopoverController } from '@ionic/angular';
+import { AuthGuard } from '@guards/auth.guard';
 
 @Component({
 	selector: 'app-event-detail',
@@ -32,11 +33,15 @@ export class EventDetailComponent implements OnInit {
 		private activatedRoute: ActivatedRoute,
 		private popoverController: PopoverController,
 		private apiService: ApiService,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {}
-
+	
+	negateAuth(){
+		return !this.authGuard.canDisplay('2c');
+	}
 	async ionViewWillEnter() {
 		// get passed event id
 		let eventId = (this.location.getState() as any)?.eventId;
