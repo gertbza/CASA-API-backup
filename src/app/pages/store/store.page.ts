@@ -53,7 +53,7 @@ export class StorePage implements OnInit {
 			id: 'Edit',
 			icon: 'pencil-outline',
 			name: 'Edit',
-			authIndex: '3b',
+			authIndex: '3c',
 			excludedStatues: [],
 			routerLink: '/app/tabs/store/edit-item',
 		},

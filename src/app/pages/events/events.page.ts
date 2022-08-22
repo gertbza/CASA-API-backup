@@ -145,7 +145,7 @@ export class EventsPage implements OnInit {
 		if (this.authGuard.canDisplay('2b')) {
 			return '/app/tabs/event-configuration';
 		} else {
-			this.toEventDetail(event);
+			return '/app/tabs/events/event-detail';
 		}
 	}
 

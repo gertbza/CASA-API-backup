@@ -31,7 +31,6 @@
 								*ngIf="event?.event_status?.status"
 								class="corner-ribbon"
 								(click)="toEventDetail(event)"
-								
 							>
 								<p
 									[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
@@ -42,7 +41,7 @@
 							<ion-grid>
 								<div
 									class="listGridWithIcons"
-									routerLink="/app/tabs/event-configuration"
+									[routerLink]="eventDetailOrConfiguration(event)"
 									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
 								>
@@ -155,8 +154,7 @@
 								<!-- TODO: need to check for 2b -->
 								<div
 									class="listGridWithIcons"
-									(click) ="eventDetailOrConfiguration(event)"
-									routerLink="/app/tabs/event-configuration"
+									[routerLink]="eventDetailOrConfiguration(event)"
 									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
 								>

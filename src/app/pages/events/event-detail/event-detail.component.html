@@ -103,23 +103,24 @@
 			</ion-col>
 
 			<!-- RSVP Button -->
-			<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
-				<ion-button
-					*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
-					expand="block"
-					(click)="rsvpClicked()"
-					[disabled]="!this.authGuard.canDisplay('2c')"
-				>
-					RSVP
-				</ion-button>
-			</ion-col>
-			<ng-template #registeredToEvent>
-				<ion-col size="6" style="display: flex; align-items: center; justify-content: center">
-					<h6 *ngIf="eventDetails.currentUserRegistered" style="margin: auto; color: lightgreen">
-						ATTENDING
-					</h6>
+			<ng-container *ngIf="this.authGuard.canDisplay('2c')">
+				<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
+					<ion-button
+						*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
+						expand="block"
+						(click)="rsvpClicked()"
+					>
+						RSVP
+					</ion-button>
 				</ion-col>
-			</ng-template>
+				<ng-template #registeredToEvent>
+					<ion-col size="6" style="display: flex; align-items: center; justify-content: center">
+						<h6 *ngIf="eventDetails.currentUserRegistered" style="margin: auto; color: lightgreen">
+							ATTENDING
+						</h6>
+					</ion-col>
+				</ng-template>
+			</ng-container>
 		</ion-row>
 		<!-- <h4 *ngIf="eventDetails.currentUserRegistered" style="text-align: center; color: green">
 			<strong>ATTENDING</strong>
