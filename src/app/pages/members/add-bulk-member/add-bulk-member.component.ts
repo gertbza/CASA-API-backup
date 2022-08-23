@@ -18,7 +18,8 @@ export class AddBulkMemberComponent implements OnInit {
 	// context for different applications
 	context: string = 'members';
 	eventInfo = null;
-
+	type: string = ''
+	fileLocation: string = '../../assets/files/bulkUpload.xlsm';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
 	constructor(
@@ -38,7 +39,12 @@ export class AddBulkMemberComponent implements OnInit {
 	}
 
 	async downloadTemplateFile() {
-		this.memberService.convertUsersToExcel();
+		if(this.context == 'invitations'){
+			fileDownloader(this.fileLocation, 'bulkUpload.xlsm')
+		}
+		else if(this.context == 'members'){
+			this.memberService.convertUsersToExcel();
+		}
 	}
 
 	async saveFile(ev) {
