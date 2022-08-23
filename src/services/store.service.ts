@@ -188,4 +188,31 @@ export class StoreService {
 			throw error;
 		}
 	}
+
+	async deleteCategories(category: categoriesType){
+		try{
+			let url = this.globalsService.baseUrl + `/dyn/product-categories?id=${category.id}`;
+			let {result} = await lastValueFrom(this.httpClient.delete<any>(url));
+			this.popupHelper.showToast(category.name +' deleted.', 'success');
+			return result
+		}
+		catch (error) {
+			this.popupHelper.showToast('Failed to delete category. please try again.', 'danger');
+			throw error;
+		}
+	}
+
+	async addCategories(category: categoriesType){
+		try{
+			this.logger.log('the category', category);
+            let url = this.globalsService.baseUrl + `/dyn/product-categories`;
+            let {result} = await lastValueFrom(this.httpClient.post<{result: categoriesType}>(url, category));
+			this.popupHelper.showToast(category.name +' uploaded.', 'success');
+			return result
+		}
+		catch (error) {
+			this.popupHelper.showToast('Failed to upload ' + category.name, 'danger');
+			throw error;
+		}
+	}
 }
