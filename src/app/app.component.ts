@@ -17,6 +17,7 @@ import { Device } from '@capacitor/device';
 import { SwUpdate } from '@angular/service-worker';
 import { GlobalsService } from '@services/globals.service';
 import { NotificationsService } from '@services/notifications.service';
+import { AuthGuard } from '@guards/auth.guard';
 
 declare var gtag; // Google Analytics
 
@@ -41,7 +42,8 @@ export class AppComponent {
 		private logger: LoggerService, // private notificationsService: NotificationsService
 		private swUpdate: SwUpdate,
 		private popupHelper: PopupHelper,
-		private notificationsService: NotificationsService
+		private notificationsService: NotificationsService,
+		public authGuard: AuthGuard
 	) {
 		this.showMenu = false;
 
@@ -53,7 +55,8 @@ export class AppComponent {
 		this.router.events.subscribe((e) => {
 			if (e instanceof NavigationEnd) {
 				// TODO - this snippet is copied from toolbar. Make it DRY
-				var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
+				// var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
+				var menuSearchString = this.router.url;
 
 				if (menuSearchString.includes('?'))
 					//checks if the path has additional params the removes them

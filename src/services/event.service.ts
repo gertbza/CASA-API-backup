@@ -7,6 +7,7 @@ import { LoggerService } from '@services/logger.service';
 import { lastValueFrom, BehaviorSubject } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import DOMPurify from 'dompurify';
+import * as XLSX from "xlsx";
 
 export interface BasicInfoType {
 	id: number;
@@ -40,14 +41,14 @@ export interface eventType {
 	currentUserSignedOut: boolean;
 }
 
-export interface contactListType{
-	id: number,
-	title: string,
-	fname: string,
-	lname: string,
-	councilRegistrationNo: number,
-	email: string,
-	mobileNo: number
+export interface contactListType {
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: number;
+	email: string;
+	mobileNo: number;
 }
 
 export interface eventInfo {
@@ -81,6 +82,9 @@ export interface eventInfo {
 		html_colour: string;
 	};
 	currentUserRegistered: boolean;
+	currentUserSignedIn: boolean;
+	currentUserSignedOut: boolean;
+	bulkUpload: boolean;
 	eventQuestions: [
 		{
 			id: number;
@@ -284,14 +288,14 @@ export class EventService {
 		try {
 			let url = this.globalsService.baseUrl + '/dyn/get-management-users';
 			this.logger.log('contact endpoint 1');
-			let { users }= await lastValueFrom(this.httpClient.get<{users: contactList[]}>(url));
+			let { users } = await lastValueFrom(this.httpClient.get<{ users: contactList[] }>(url));
 			return users;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get contacts list', 'danger');
 		}
 	}
 
-	async rsvpUser(eventId: string, userId: number) {
+	async rsvpUser(eventId: number, userId: number) {
 		try {
 			let url =
 				this.globalsService.baseUrl +
@@ -344,33 +348,148 @@ export class EventService {
 		}
 	}
 
-	async signInUser(eventId: number, userId: number){
-		let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedIn=true`;
+	async signInUser(eventId: number, userId: number) {
+		let url =
+			this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedIn=true`;
 		let message = await this.httpClient.post<any>(url, {}).subscribe({
-			next:(message)=>{
-				if (message.registered){
+			next: (message) => {
+				if (message.registered) {
 					this.popupHelper.showToast('You have been logged for the event', 'success');
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('You could not be signed in. Please make sure you are online and try again.','danger');
+				this.popupHelper.showToast(
+					'You could not be signed in. Please make sure you are online and try again.',
+					'danger'
+				);
 				throw error.message;
-			}
+			},
 		});
 	}
 
-	async signOutUser(eventId: number, userId: number){
-		let url = this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedOut=true`;
+	async signOutUser(eventId: number, userId: number) {
+		let url =
+			this.globalsService.baseUrl + `/dyn/link-event-user?eventId=${eventId}&userId=${userId}&signedOut=true`;
 		let message = await this.httpClient.post<any>(url, {}).subscribe({
-			next:(message)=>{
-				if (message.registered){
+			next: (message) => {
+				if (message.registered) {
 					this.popupHelper.showToast('You have been logged out for the event', 'success');
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('You could not be signed out. Please make sure you are online and try again.','danger');
+				this.popupHelper.showToast(
+					'You could not be signed out. Please make sure you are online and try again.',
+					'danger'
+				);
 				throw error.message;
-			}
+			},
 		});
+	}
+
+	//TODO:Trigger API to process event invitation
+	async processEventInvitation(id: number, name: string) {
+		let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
+		let data = { eventId: id, fileName: name };
+		let value = false;
+		let message = await this.httpClient.post<any>(url, data).subscribe({
+			next: (message) => {
+				this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
+				this.logger.log(message, message.message, message.message == 'Successfully uploaded invites');
+			},
+			error: (error) => {
+				this.popupHelper.showToast(
+					"Processing invite list failed, Note: you can't add a person twice",
+					'danger'
+				);
+				throw error.message;
+			},
+		});
+		return true;
+	}
+
+	//get all the users who rsvp'd for an event
+	async getAllRSVPdUsers(eventId: number){
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/rsvp-users-event?eventId=${eventId}`;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+		}
+	}
+
+	//get all the users who attended an event
+	async getAllEventAttendees(eventId: number){
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/attended-users-event?eventId=${eventId}`;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+		}
+	}
+
+	async convertRSVPToExcel(eventId: number){
+		let list = await this.getAllRSVPdUsers(eventId)
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo
+			})
+		}
+		this.logger.log(excelFile, list)
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
+		const workbook = XLSX.utils.book_new();
+		XLSX.utils.book_append_sheet(workbook, sheet, `RSVP-${eventId}-${this.getDate()}`);
+		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
+		XLSX.write(workbook,{bookType:'xlsx', type:'binary'})
+		XLSX.writeFile(workbook, `RSVP-${eventId}-${this.getDate()}.xlsx`);
+	}
+	
+	async convertAttendeesToExcel(eventId: number){
+		let list = await this.getAllEventAttendees(eventId)
+		let excelFile: any[]= []
+		for(const item of list){
+			excelFile.push({
+				'Title': item.title,
+				'First Name': item.fname,
+				'Last Name': item.lname,
+				'Council Registration Number': item.councilRegistrationNo,
+				'Email': item.email,
+				'Mobile Number': item.mobileNo
+			})
+		}
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
+		const workbook = XLSX.utils.book_new();
+		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
+		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
+		XLSX.write(workbook,{bookType:'xlsx', type:'binary'})
+		XLSX.writeFile(workbook, `attendance-register-${eventId}-${this.getDate()}.xlsx`);
+	}
+
+	getDate(){
+		let date = new Date();
+		let dateString = date.getFullYear().toString();
+		if((date.getMonth() + 1)<10){
+			dateString += `0${(date.getMonth() + 1).toString() }`
+		}
+		else{
+			dateString += `0${date.getMonth() + 1}`
+
+		}
+		if(date.getDate()<10){
+			dateString += `0${date.getDate()}`
+
+		}
+		else{
+			dateString += `${date.getDate()}`
+		}
+		this.logger.log(dateString, 'uhm');
+        return dateString;
 	}
 }

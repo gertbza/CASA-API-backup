@@ -1,8 +1,8 @@
+import { LoggerService } from '@services/logger.service';
+import { GlobalsService } from './../../services/globals.service';
 import { AuthService } from '@services/auth.service';
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
-import { Observable } from 'rxjs';
-import { take, map } from 'rxjs/operators';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { PopupHelper } from '@utils/popup-helper';
 
@@ -12,47 +12,114 @@ import { PopupHelper } from '@utils/popup-helper';
 export class AuthGuard implements CanActivate {
 	constructor(
 		private router: Router,
-		private auth: AuthService,
+		private authService: AuthService,
 		private alertCtrl: AlertController,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private globalsService: GlobalsService,
+		private logger: LoggerService
 	) {}
 
-	async canActivate(route: ActivatedRouteSnapshot) {
-		// TODO remove once done testing
-		return true;
-		let user = await this.auth.userData.getValue();
+	async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean | UrlTree> {
+		return new Promise(async (resolve, reject) => {
+			// resolve(true);; //uncomment for debugging testing
+			try {
+				// if user isn't authenticated then go to login page
+				if (!this.globalsService.configData.authenticated && this.globalsService.configData.appInitialized) {
+					this.popupHelper.showToast('You are not logged in', 'warning');
+					this.authService.logout();
+				}
 
-		if (!user) {
-			this.popupHelper.showAlert('Unauthorized', 'You are not allowed to access that page.');
-			this.router.navigateByUrl('/');
-			return false;
-		} else {
-			return true;
-		}
+				let matchedMenuObj = this.globalsService.allMenuItems.find(
+					(obj) => obj.url === state.url.split('?')[0]
+				);
+				if (matchedMenuObj) {
+					// if it is a safePage then allow navigation
+					if (matchedMenuObj.index === 'allowed') {
+						this.logger.debug('canActivate - safe page -', state.url);
+						resolve(true);
+					}
+
+					// get permissions if they aren't available
+					if (this.globalsService.configData.userRights?.length < 1) {
+						resolve(this.router.createUrlTree([state.url]));
+						return;
+						// await this.authService.getUserPermissions();
+					}
+
+					// if the page is allowed then allow navigation
+					if (this.canDisplay(matchedMenuObj.index)) {
+						this.logger.debug('canActivate - menu item allowed - ', state.url);
+						resolve(true);
+					} else {
+						// if the page is loaded on an non allowed then go to home page
+						if (this.router.url === '/') {
+							this.popupHelper.showToast(
+								"Restricted - Please don't manually enter the URL in the navigation bar",
+								'warning'
+							);
+							resolve(this.router.createUrlTree([this.authService.returnHomeURL()]));
+						}
+						// if directed to an unauthorized page the throw warning stay on the current page
+						else {
+							this.popupHelper.showToast(
+								'Restricted - Please check with admin if you should have access.',
+								'warning'
+							);
+							this.logger.debug('canActivate - not allowed -', state.url);
+							resolve(true);
+						}
+					}
+				}
+				// if URL doesn't match in global menu object
+				else {
+					this.popupHelper.showToast("Entered URL doesn't exist", 'warning');
+					this.logger.debug('canActivate - url does not exist -', state.url);
+					return this.router.createUrlTree([this.authService.returnHomeURL()]);
+				}
+			} catch (error) {
+				this.logger.error('auth.guard - failed to authorize the navigation to the page');
+				reject(error);
+			}
+		});
 	}
 
 	// Check if a component/section/node can be displayed
 	canDisplay(index: string | Array<string>): boolean {
-		return true;
+		let returnResult = false;
+		// check if nothing is sent
+		if (!index) {
+			return false;
+		}
+
+		// check for generic allowed term
+		if (index === 'allowed') {
+			return true;
+		}
+
+		if (typeof index === 'string') {
+			returnResult = this.checkRights(index);
+		} else {
+			for (const item of index) {
+				returnResult = this.checkRights(item);
+				if (returnResult) {
+					break;
+				}
+			}
+		}
+		return returnResult;
 	}
 
-	// canActivate(route: ActivatedRouteSnapshot): Observable<boolean> {
-	//   return this.auth.user.pipe(
-	//     take(1),
-	//     map(user => {
-	//       if (!user) {
-	//         this.alertCtrl.create({
-	//           header: 'Unauthorized',
-	//           message: 'You are not allowed to access that page.',
-	//           buttons: ['OK']
-	//         }).then(alert => alert.present());
+	checkRights(index: string) {
+		// Find user rights from index and userRights array
+		// return true;
+		const rights: any = this.globalsService.configData.userRights.some((item) => item.index === index);
 
-	//         this.router.navigateByUrl('/');
-	//         return false;
-	//       } else {
-	//         return true;
-	//       }
-	//     })
-	//   )
-	// }
+		if (rights) {
+			// this.logger.debug('canDisplay - authorized for index ', index);
+			return true;
+		} else {
+			// this.logger.debug('canDisplay - no rights found for index ', index);
+			return false;
+		}
+	}
 }

@@ -1,6 +1,6 @@
 import { eventPeriodOptions, eventType } from '@services/event.service';
 import { EventService } from '@services/event.service';
-import { ScannerHelper} from '@utils/scanner-helper';
+import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
@@ -13,6 +13,7 @@ import { CertificateService } from '@services/certificate.service';
 import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 import { GlobalsService } from '@services/globals.service';
+import { AuthGuard } from '@guards/auth.guard';
 
 @Component({
 	selector: 'app-events',
@@ -39,14 +40,14 @@ export class EventsPage implements OnInit {
 			id: 'RSVP',
 			icon: 'reader-outline',
 			name: 'Register <br />/RSVP',
-			authIndex: '',
+			authIndex: '2c',
 			excludedStatues: [],
 		},
 		{
 			id: 'Authenticator',
 			icon: 'barcode-outline',
 			name: 'Attendance',
-			authIndex: '',
+			authIndex: '2d',
 			routerLink: '',
 			excludedStatues: [],
 		},
@@ -54,7 +55,7 @@ export class EventsPage implements OnInit {
 			id: 'materialDownload',
 			icon: 'download-outline',
 			name: 'Material <br />Download',
-			authIndex: '',
+			authIndex: '2e',
 			excludedStatues: [],
 		},
 
@@ -62,7 +63,7 @@ export class EventsPage implements OnInit {
 			id: 'Certificate',
 			icon: 'folder-outline',
 			name: 'CPD<br />Certificate',
-			authIndex: '',
+			authIndex: '2f',
 			excludedStatues: [],
 		},
 	];
@@ -75,7 +76,8 @@ export class EventsPage implements OnInit {
 		private eventService: EventService,
 		private certificateService: CertificateService,
 		private popoverController: PopoverController,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {}
@@ -107,16 +109,16 @@ export class EventsPage implements OnInit {
 		if (ev.clickedButtonData.id === 'Authenticator') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 
-			let scanResult:any= await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
+			let scanResult: any = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
 			this.logger.info('result', scanResult, scanResult.success, scanResult.type);
-			if(scanResult.success == true){
-				this.logger.log('we updating the event')
+			if (scanResult.success == true) {
+				this.logger.log('we updating the event');
 				this.scannedQRCode(eventData, scanResult);
 			}
 		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
-			this.certificateService.generateCertificate(true);
+			this.certificateService.generateCertificate(eventData.id);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			this.logger.log('user clicked the rsvp button');
 			this.logger.log('is the user registered? ' + eventData.currentUserRegistered);
@@ -131,33 +133,39 @@ export class EventsPage implements OnInit {
 		}
 	}
 
-	toEventDetail(event: any){
+	toEventDetail(event: any) {
 		this.router.navigate(['/app/tabs/events/event-detail'], {
 			state: event,
+			queryParams: { eventId: event.id },
 		});
 	}
 
-	//after scanning the qr code for the event
-	async scannedQRCode(event: any, scanResult: any){
-		if(event.currentUserRegistered){
-			if( scanResult.type == 'SIGN OUT' && event.currentUserSignedOut){
-				this.popupHelper.showToast('You have been signed out already', 'warning');
-			}
-			else if(scanResult.type == 'SIGN IN' && event.currentUserSignedIn){
-				this.popupHelper.showToast('You have been signed in already', 'warning');
-			}
-			else{
-				if( scanResult.type == 'SIGN IN'){
-					this.eventService.signInUser(event.id, this.globalsService.configData.userId);
-					this.popupHelper.showToast('You have signed in successfully','success')
-				}
-				else{
-					this.eventService.signOutUser(event.id, this.globalsService.configData.userId);
-					this.popupHelper.showToast('You have signed out successfully','success')
-				}
-			}
+	//If the user does not have right to configure the event the should be redirected to event view
+	eventDetailOrConfiguration(event: any) {
+		if (this.authGuard.canDisplay('2b')) {
+			return '/app/tabs/event-configuration';
+		} else {
+			return '/app/tabs/events/event-detail';
 		}
-		else{
+	}
+
+	//after scanning the qr code for the event
+	async scannedQRCode(event: any, scanResult: any) {
+		if (event.currentUserRegistered) {
+			if (scanResult.type == 'SIGN OUT' && event.currentUserSignedOut) {
+				this.popupHelper.showToast('You have been signed out already', 'warning');
+			} else if (scanResult.type == 'SIGN IN' && event.currentUserSignedIn) {
+				this.popupHelper.showToast('You have been signed in already', 'warning');
+			} else {
+				if (scanResult.type == 'SIGN IN') {
+					this.eventService.signInUser(event.id, this.globalsService.configData.userId);
+					this.popupHelper.showToast('You have signed in successfully', 'success');
+				} else {
+					this.eventService.signOutUser(event.id, this.globalsService.configData.userId);
+					this.popupHelper.showToast('You have signed out successfully', 'success');
+				}
+			}
+		} else {
 			this.popupHelper.showToast('You have not been registered for the event. Please register first.', 'warning');
 		}
 	}
@@ -241,7 +249,7 @@ export class EventsPage implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async rsvpUser(eventId: string, userId: number) {
+	async rsvpUser(eventId: number, userId: number) {
 		//call the rsvpUser from event service
 		let registered = await this.eventService.rsvpUser(eventId, userId);
 		return registered;

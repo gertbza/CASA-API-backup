@@ -1,46 +1,32 @@
 <app-toolbar></app-toolbar>
 
 <ion-content class="ion-padding">
-
 	<ion-searchbar [formControl]="searchField" debounce="500" placeholder="Search member"></ion-searchbar>
-	<div *ngFor="let member of filterMemberList; let idx = index">
-		<h6> <strong>{{member.name}} &nbsp; {{member.surname}}</strong> </h6>
-		<ion-list>
-			<ion-item *ngFor="let entry of member.status">
-				<ion-checkbox slot="start" [(ngModel)]="entry.isChecked"></ion-checkbox>
-				<ion-label>{{entry.status}}</ion-label>
-			</ion-item>
-		</ion-list>
+	<ion-item *ngFor="let member of filterMemberList; let idx = index" overflow-y="auto">
+		<ion-label position="stacked">
+			<ion-icon name="person"></ion-icon>
+			&nbsp;&nbsp;<b>{{member.fname}} {{member.lname}}</b>
+		</ion-label>
 
-		<ion-grid (click)="assignRoles(member,idx)">
-			<ion-row>
-				<ion-col style="text-align:center">
-					<ion-icon name="create"></ion-icon>
-				</ion-col>
-			</ion-row>
-			<ion-row>
-				<ion-col style="text-align:center">
-					<span>Assign Roles</span>
-				</ion-col>
-			</ion-row>
-		</ion-grid>
-
-		<hr>
-	</div>
+		<ion-button (click)="assignRoles(member,idx)" expand="block" fill="none"> Assign Roles </ion-button>
+	</ion-item>
 
 	<span *ngIf="noSearchRes">No results returned</span>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-		<ion-button (click)="addMember()"
+		<!-- <ion-button (click)="addMember()"
 			style="max-height: 30px"
 			expand="block"
 			shape="round">
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'add member'|uppercase}}
-		</ion-button>
-		<ion-button (click)="bulkUpload()"
+		</ion-button> -->
+		<ion-button
+			(click)="bulkUpload()"
+			*ngIf="authGuard.canDisplay('4a')"
 			style="max-height: 30px"
 			expand="block"
-			shape="round">
+			shape="round"
+		>
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'bulk upload'|uppercase}}
 		</ion-button>
 	</ion-fab>

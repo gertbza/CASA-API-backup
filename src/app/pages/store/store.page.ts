@@ -12,6 +12,7 @@ import { cartItemsType, categoriesType, shopListType, stockType, StoreService } 
 import Viewer from 'viewerjs';
 import { Location } from '@angular/common';
 import { FileService } from '@services/file.service';
+import { AuthGuard } from '@guards/auth.guard';
 
 @Component({
 	selector: 'app-store',
@@ -41,9 +42,29 @@ export class StorePage implements OnInit {
 			authIndex: ['9a3', '9a6'],
 			excludedStatues: [1],
 		},
+		{
+			id: 'Delete',
+			icon: 'trash-outline',
+			name: 'Delete',
+			authIndex: '3a',
+			excludedStatues: [],
+		},
+		{
+			id: 'Edit',
+			icon: 'pencil-outline',
+			name: 'Edit',
+			authIndex: '3c',
+			excludedStatues: [],
+			routerLink: '/app/tabs/store/edit-item',
+		},
+		{
+			id: 'Copy',
+			icon: 'copy-outline',
+			name: 'Copy',
+			authIndex: '3d',
+			excludedStatues: [],
+		},
 	];
-
-	editingRights: boolean = true;
 
 	constructor(
 		private router: Router,
@@ -53,41 +74,13 @@ export class StorePage implements OnInit {
 		public storeService: StoreService,
 		private httpErrorInterceptor: HttpErrorInterceptor,
 		private location: Location,
-		private fileServices: FileService
+		private fileServices: FileService,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		// Get user rights
-		// check if the user has edit rights
-		if (this.editingRights) {
-			this.buttonArray = [
-				{
-					id: 'Delete',
-					icon: 'trash-outline',
-					name: 'Delete',
-					authIndex: '',
-					excludedStatues: [],
-				},
-				{
-					id: 'Edit',
-					icon: 'pencil-outline',
-					name: 'Edit',
-					authIndex: '',
-					excludedStatues: [],
-					routerLink: '/app/tabs/store/edit-item',
-				},
-				{
-					id: 'Copy',
-					icon: 'copy-outline',
-					name: 'Copy',
-					authIndex: '',
-					excludedStatues: [],
-				},
-			];
-		}
-
 		let passedProductData = <any>this.location.getState();
 		if (passedProductData?.addToCart) {
 			this.addToCart(passedProductData?.productDetails);
@@ -103,7 +96,7 @@ export class StorePage implements OnInit {
 	}
 
 	async getStockList(addNewDataToList: boolean = false) {
-		await this.storeService.getStoreListWithSearch(addNewDataToList, this.searchText, this.currentPage);
+		await this.storeService.getStoreListWithSearch(this.searchText, this.selectedCategoryId, this.currentPage);
 	}
 
 	searchStock() {
@@ -133,7 +126,12 @@ export class StorePage implements OnInit {
 	// loads this function every time the user has scrolled bellow 75% of the page
 	async loadDataOnScroll(ev) {
 		this.currentPage += 1;
+		let listLength = this.storeService.shopList?.length;
 		await this.getStockList(true);
+		if (listLength === this.storeService.shopList?.length) {
+			this.currentPage -= 1;
+		}
+
 		ev.target.complete();
 	}
 
@@ -250,19 +248,14 @@ export class StorePage implements OnInit {
 		viewer.show();
 	}
 
-	filterList(): stockType[] {
-		if (this.selectedCategoryId !== 0) {
-			// return this.storeService.shopList;
-			return this.storeService.shopList.filter((item) => item?.product_category?.id === this.selectedCategoryId);
-		} else {
-			return this.storeService.shopList;
-		}
-	}
-
 	// ====================slider=====================
-	public filterData(categoryId: categoriesType): void {
+	public async filterData(categoryId: categoriesType) {
 		// Handle what to do when a category is selected
+		this.storeService.shopList = [];
+		this.currentPage = 0;
 		this.selectedCategoryId = categoryId.id;
+		await this.getStockList();
+		return this.storeService.shopList;
 	}
 
 	// Method executed when the slides are changed

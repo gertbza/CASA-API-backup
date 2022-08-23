@@ -10,11 +10,12 @@
 			</ion-col>
 			<ion-col size="10">
 				<ion-slides #Slides (ionSlideDidChange)="slideChanged($event)" [options]="{ slidesPerView: 3}">
-					<ion-slide (click)="filterData(category)" *ngFor="let category of categories">
-						<div [ngSwitch]="selectedCategoryId">
-							<p class="selected" *ngSwitchCase="category.id"><u>{{ category.name }}</u></p>
-							<p *ngSwitchDefault>{{ category.name }}</p>
-						</div>
+					<ion-slide (click)="filterData(category);" *ngFor="let category of categories">
+						<super-tab-button
+							[ngStyle]="{'border-bottom': (category.id==selectedCategoryId) ? 'var(--ion-color-light-contrast) solid 2px' : 'var(--ion-color-light-contrast) solid 0px'}"
+						>
+							<ion-label>{{ category.name }}</ion-label>
+						</super-tab-button>
 					</ion-slide>
 				</ion-slides>
 			</ion-col>
@@ -79,6 +80,8 @@
 								*ngIf="product?.itemImageLink"
 								[attr.data-fullImage]="product.itemImageLink"
 								[src]="product.itemImageLink"
+								alt="Image not found"
+								onerror="this.onerror=null;this.src='/assets/noImage.jpg'"
 							/>
 						</div>
 					</ion-col>
@@ -103,7 +106,7 @@
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
 		<ion-button
-			*ngIf="this.editingRights"
+			*ngIf="authGuard.canDisplay('3e')"
 			(click)="showCategories()"
 			style="max-height: 30px"
 			expand="block"
@@ -112,7 +115,7 @@
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Category
 		</ion-button>
 		<ion-button
-			*ngIf="this.editingRights"
+			*ngIf=" authGuard.canDisplay('3b')"
 			routerLink="/app/tabs/store/edit-item"
 			[state]=" { productDetails: null, loadPage:true } "
 			style="max-height: 30px"

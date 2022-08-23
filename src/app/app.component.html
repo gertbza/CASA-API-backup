@@ -40,7 +40,7 @@
 							<ion-label><h1>Menu</h1></ion-label>
 						</ion-list-header>
 						<ion-menu-toggle autoHide="false" *ngFor="let p of globalsService.menu; let i = index">
-							<ng-container *ngIf="p?.visible != false">
+							<ng-container *ngIf="p?.visible && this.authGuard.canDisplay(p.index)">
 								<ion-item [routerLink]="p.url">
 									<ion-icon slot="start" [name]="p.icon"></ion-icon>
 									<ion-label>
@@ -76,7 +76,7 @@
 							<ion-label><h1>General Menu</h1></ion-label>
 						</ion-list-header>
 						<ion-menu-toggle autoHide="false" *ngFor="let p of globalsService.generalMenu; let i = index">
-							<ng-container *ngIf="p.visible != false">
+							<ng-container *ngIf="p.visible && this.authGuard.canDisplay(p.index)">
 								<ion-item [routerLink]="p.url">
 									<ion-icon slot="start" [name]="p.icon"></ion-icon>
 									<ion-label>
@@ -92,7 +92,7 @@
 							<ion-label><h1>Other Menu</h1></ion-label>
 						</ion-list-header>
 						<ion-menu-toggle autoHide="false" *ngFor="let p of globalsService.userMenu; let i = index">
-							<ng-container *ngIf="p.visible != false">
+							<ng-container *ngIf="p.visible && this.authGuard.canDisplay(p.index)">
 								<ion-item [routerLink]="p.url">
 									<ion-icon slot="start" [name]="p.icon"></ion-icon>
 									<ion-label>

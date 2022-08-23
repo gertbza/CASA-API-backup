@@ -1,7 +1,7 @@
 import { Platform, MenuController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
 // import { BehaviorSubject, Observable, from, of } from 'rxjs';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, lastValueFrom, Observable } from 'rxjs';
 // import { take, map, switchMap, tap, catchError } from 'rxjs/operators';
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { HttpClient } from '@angular/common/http';
@@ -21,6 +21,13 @@ import { Location } from '@angular/common';
 const helper = new JwtHelperService();
 const TOKEN_KEY = 'jwt-token';
 const USER_KEY = 'user';
+
+interface permissionsType {
+	id: number;
+	index: string;
+	name: string;
+	description: string;
+}
 
 @Injectable({
 	providedIn: 'root',
@@ -58,7 +65,8 @@ export class AuthService {
 					this.globals.updateGlobals(this.globals);
 					this.logger.debug('auth.service loginStillValid globals.configData', this.globals.configData);
 
-					// this.getUserRights();
+					// get the user rights and set the menu and tab options
+					await this.getUserPermissions();
 					// this.setMenuRights();
 
 					// // if the page is reloaded on the login in page for example and the login token is still valid then it will route to the home page
@@ -97,17 +105,17 @@ export class AuthService {
 		}
 	}
 
-	// async getUserRights() {
-	// 	try {
-	// 		const sendUrl = this.globals.baseUrl + '/auth/user-rights';
-	// 		let tmp: any = await this.http.get(sendUrl).toPromise();
-	// 		this.globals.configData.userRights = tmp.userRights;
-	// 		// let tmp = await this.http.get(sendUrl).toPromise();
-	// 		this.globals.updateGlobals(this.globals);
-	// 	} catch (e) {
-	// 		this.logger.debug('GetUserRights error', e);
-	// 	}
-	// }
+	async getUserPermissions() {
+		try {
+			const sendUrl = this.globals.baseUrl + '/dyn/permissions';
+			let { results } = await lastValueFrom(this.http.get<{ results: permissionsType[] }>(sendUrl));
+
+			this.globals.configData.userRights = results;
+			this.globals.updateGlobals(this.globals);
+		} catch (e) {
+			this.logger.debug('getUserPermissions error', e);
+		}
+	}
 
 	// setMenuRights() {
 	// 	if (this.globals.configData.userRights && this.userData) {
@@ -236,7 +244,8 @@ export class AuthService {
 				// PWA Push - request permission from user
 				// await this.notificationsService.requestPermission();
 
-				// this.getUserRights();
+				// get the user rights and set the menu and tab options
+				// await this.getUserPermissions();
 				// this.setMenuRights();
 
 				this.router.navigateByUrl(this.returnHomeURL());

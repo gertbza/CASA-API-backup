@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { AuthGuard } from '@guards/auth.guard';
 import { EventDetailComponent } from '@pages/events/event-detail/event-detail.component';
 import { EventsPage } from './events.page';
 

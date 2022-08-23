@@ -2,11 +2,11 @@
 
 <ion-content *ngIf="this.dataReady" class="ion-padding">
 	<!-- item image -->
-	<div class="ion-text-center" style="width: 100%; padding-top: 18px">
-		<img style="min-width: 70%; min-height: 30vh" [src]="this.mainImage" alt="" />
+	<div class="ion-text-center" style="padding-top: 18px">
+		<img style="max-height: 30vh" [src]="this.mainImage" alt="" />
 	</div>
 
-	<!-- upload buttom -->
+	<!-- upload button -->
 	<div class="ion-text-center" style="margin: 15px 15px">
 		<ion-button type="button" (click)="fileOrImageSelector('main')" [disabled]="this.passedProductData.id == null">
 			<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload cover photo
@@ -15,9 +15,7 @@
 
 	<ng-container *ngIf="this.passedProductData.id == null">
 		<!-- information point -->
-		<app-info-blurb
-			text="Please fill in product information and save to add images."
-		></app-info-blurb>
+		<app-info-blurb text="Please fill in product information and save to add images."></app-info-blurb>
 	</ng-container>
 
 	<!-- file input -->
@@ -96,15 +94,15 @@
 		<h6>Additional photos</h6>
 
 		<!-- image display -->
-		<app-image-display
-			[disableProgressBar]="true"
-			[imageArray]="this.otherImages"
-			(deleteImage)="deleteImage($event)"
-		></app-image-display>
+		<app-image-display [imageArray]="this.otherImages" (deleteImage)="deleteImage($event)"></app-image-display>
 
 		<!-- upload button -->
 		<div class="ion-text-center" style="margin: 15px 15px">
-			<ion-button type="button" (click)="fileOrImageSelector('other')" [disabled]="this.passedProductData.id == null">
+			<ion-button
+				type="button"
+				(click)="fileOrImageSelector('other')"
+				[disabled]="this.passedProductData.id == null"
+			>
 				<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload additional photo
 			</ion-button>
 		</div>

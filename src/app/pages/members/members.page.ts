@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthGuard } from '@guards/auth.guard';
 import { PopoverController } from '@ionic/angular';
+import { LoggerService } from '@services/logger.service';
+import { memberObjects, MemberService, roleType } from '@services/memeber.service';
 import { AddBulkMemberComponent } from './add-bulk-member/add-bulk-member.component';
 import { AddMemberComponent } from './add-member/add-member.component';
 import { MemberRolesComponent } from './member-roles/member-roles.component';
@@ -14,30 +17,36 @@ import { MemberRolesComponent } from './member-roles/member-roles.component';
 export class MembersPage implements OnInit {
 	memberRoles: Array<any> = [];
 	memberStatus: Array<any> = [];
-	memberList: Array<any> = [];
-	filterMemberList: Array<any> = [];
+	memberList: memberObjects[] = [];
+	filterMemberList: memberObjects[] = [];
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
 
-	constructor(private router: Router, private popoverController: PopoverController) {
+	constructor(
+		private router: Router,
+		private popoverController: PopoverController,
+		public authGuard: AuthGuard,
+		public logger: LoggerService,
+		private memberService: MemberService
+		) {
 		this.searchField = new FormControl('');
 	}
 
-	ngOnInit() {
+	async ngOnInit() {
 		this.memberStatus = this.getMemberStatus();
-		this.memberList = this.getMemberList();
+		await this.getMemberList();
 		let searchTerm$ = this.searchField.valueChanges;
 		this.filterMemberList = this.memberList;
 		searchTerm$.subscribe((res) => {
 			this.searchMember(res); 
 		});
+		this.searchMember('')
 	}
 
 	searchMember(term: string) {
 		let query = term.toLowerCase();
 		this.filterMemberList = this.memberList.filter(
-			  (mem) => mem.name.toLowerCase().indexOf(query) >= 0 || mem.surname.toLowerCase().indexOf(query) >= 0 ||
-			this.searchWithMemberStatus(mem).status.toLowerCase().indexOf(query) >= 0 || this.searchWithMemberRole(mem).role.toLowerCase().indexOf(query) >= 0
+			(mem) => mem.fname.toLowerCase().indexOf(query) >= 0 || mem.lname.toLowerCase().indexOf(query) >= 0
 		);
 		if (term.length < 1) {
 			this.filterMemberList = this.memberList;
@@ -76,69 +85,12 @@ export class MembersPage implements OnInit {
 		return availableRole;
 	}
 
-	getMemberList() {
-		let members = [
-			{
-				name: 'Brielle',
-				surname: 'Rodrigues',
-				status: this.memberStatus,
-				memberID: 1,
-				roles: [
-					{
-						roleId: 0,
-						role: 'Manager',
-					},
-				],
-			},
-
-			{
-				name: 'Tritston',
-				surname: 'Obby',
-				status: [	{
-					id: 0,
-					status: 'Verified',
-					isChecked: false,
-				},
-				{
-					id: 1,
-					status: 'Suspended',
-					isChecked: true,
-				},],
-				memberID: 111,
-				roles: [
-					{
-						roleId: 0,
-						role: 'Engineer',
-					},
-				],
-			},
-
-			{
-				name: 'Marius',
-				surname: 'Steyn',
-				status: [	{
-					id: 0,
-					status: 'Verified',
-					isChecked: false,
-				},
-				{
-					id: 1,
-					status: 'Suspended',
-					isChecked: true,
-				},],
-				memberID:45,
-				roles: [
-					{
-						roleId: 0,
-						role: 'Human Capital Lead',
-					},
-				],
-			},
-		];
-		return members;
+	async getMemberList() {
+		this.memberList = await this.memberService.getAllMembers();
 	}
 
 	getMemberRoles() {}
+
 	getMemberStatus() {
 		let status = [
 			{
@@ -161,21 +113,20 @@ export class MembersPage implements OnInit {
 			component: AddMemberComponent,
 			translucent: true,
 			backdropDismiss: false,
-			cssClass: 'popover-width-large',
+			cssClass: 'popover-width-large-with-transform',
 		});
 
 		await popover.present();
 
 		const data: any = await popover.onDidDismiss();
 		this.memberList.push({
-			councilRegNum: data.data.member.councilRegNum,
+			councilRegistrationNo: data.data.member.councilRegNum,
 			email: data.data.member.email,
-			name: data.data.member.fname,
-			mobileNum: data.data.member.mobileNum,
-			surname: data.data.member.surname,
+			fname: data.data.member.fname,
+			mobileNo: data.data.member.mobileNum,
+			lname: data.data.member.surname,
 			title: data.data.member.title,
-			status: this.memberStatus,
-			memberID: Math.floor(Math.random() * 100)
+			id: Math.floor(Math.random() * 100),
 		});
 	}
 
@@ -184,7 +135,7 @@ export class MembersPage implements OnInit {
 			component: AddBulkMemberComponent,
 			translucent: true,
 			backdropDismiss: false,
-			cssClass: 'popover-width-large',
+			cssClass: 'popover-width-large-with-transform',
 		});
 
 		await popover.present();
@@ -202,9 +153,6 @@ export class MembersPage implements OnInit {
 		await popover.present();
 
 		const data: any = await popover.onDidDismiss(); 
-		if (data.data.updatedStatus) {
-			this.memberList[idx] = data.data.member; 
-		}
 	}
 }
 
@@ -223,6 +171,6 @@ export interface IMemberStatus {
 }
 
 export interface IMemberRole {
-	roleId: any;
-	role: string;
+	id: any;
+	name: string;
 }

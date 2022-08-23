@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, lastValueFrom } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LoggerService } from '@services/logger.service';
 // import { StorageService } from 'app/core/services/storage.service';
@@ -100,26 +100,8 @@ export class ApiService {
 
 	async getBio(userId: number) {
 		let url = this.globals.baseUrl + `/dyn/public/bio/${userId}`;
-		const options = {
-			headers: {
-				'Content-Type': 'application/json',
-				'x-access-token': this.globals.configData.tokenKey,
-			},
-		};
-		return await this.http.get(url, options).toPromise();
-	}
-
-	async getUserBio(userId){
-		let url = this.globals.baseUrl + `/dyn/users/${userId}`;
-		const options = {
-			headers: {
-				'Content-Type': 'application/json',
-				'x-access-token': this.globals.configData.tokenKey,
-			},
-		};
-		let user = await this.http.get<any>(url, options).toPromise();
-		this.logger.info('userBio', user.users);
-		return user.users;
+		let { user } = await lastValueFrom(this.http.get<any>(url));
+		return user;
 	}
 
 	async postBio(userId: number, payload: any) {

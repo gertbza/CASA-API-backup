@@ -1,5 +1,7 @@
+import { Message } from '@angular/compiler/src/i18n/i18n_ast';
 import { Component, OnInit } from '@angular/core';
 import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
+import { AuthGuard } from '@guards/auth.guard';
 import { PopoverController } from '@ionic/angular';
 import { LoggerService } from '@services/logger.service';
 
@@ -11,22 +13,21 @@ import { GlobalsService } from '../../../services/globals.service';
 	styleUrls: ['./tabs.page.scss'],
 })
 export class TabsPage implements OnInit {
-	globals: GlobalsService;
-
-	public tabMenu = this.globService.tabMenu;
+	public tabMenu: any;
 	public firstFive: any;
 	public lastMenu: any;
 	public popover: any;
 
 	constructor(
-		private globService: GlobalsService,
+		public globalsService: GlobalsService,
 		private logger: LoggerService,
-		private popoverController: PopoverController
-	) {
-		this.globals = this.globService;
-	}
+		private popoverController: PopoverController,
+		public authGuard: AuthGuard
+	) {}
 
 	ngOnInit() {
+		// remove tab options if they aren't allowed
+		this.tabMenu = this.globalsService.tabMenu.filter((obj) => this.authGuard.canDisplay(obj.index));
 		this.limitFiveTabs();
 	}
 

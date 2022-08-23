@@ -1,5 +1,5 @@
 <app-toolbar [showBackButton]="true"></app-toolbar>
-<ion-content>
+<ion-content *ngIf="eventDetails">
 	<!-- <div *ngIf="!eventDetails?.getBlogPostsResultsOrdered || eventDetails?.getBlogPostsResultsOrdered.length < 1">
 		<p class="ion-padding">
 			Blog posts could not be retrieved. <br />Please check your internet connection and pull down on this page to
@@ -9,23 +9,23 @@
 
 	<!--TODO: need to make it scrollable -->
 
-	<div *ngIf="eventDetails?.eventDescriptionHtmlSafe">
-		<div style="overflow: scroll; max-height: 400px; margin-bottom: 20px" class="ion-padding">
-			<span [innerHTML]="eventDetails?.eventDescriptionHtmlSafe"></span>
+	<div *ngIf="eventDetails?.eventDescriptionHtmlSafe?.changingThisBreaksApplicationSecurity">
+		<div style="overflow: auto; max-height: 400px; margin-bottom: 20px" class="ion-padding">
+			<div [innerHTML]="eventDetails?.eventDescriptionHtmlSafe"></div>
 		</div>
 	</div>
 
-	<ion-item>
+	<ion-item *ngIf="parentEvent?.eventName">
 		<ion-label position="stacked">Parent Congress</ion-label>
 		<ion-input readonly placeholder="Parent Congress" [value]="parentEvent?.eventName"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventDetails?.eventName">
 		<ion-label position="stacked">Event name</ion-label>
 		<ion-input readonly placeholder="Event name" [value]="eventDetails?.eventName"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventDetails?.startDate">
 		<ion-label position="stacked">Start date/time</ion-label>
 		<ion-input
 			readonly
@@ -34,7 +34,7 @@
 		></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventDetails?.endDate">
 		<ion-label position="stacked">End date/time</ion-label>
 		<ion-input
 			readonly
@@ -48,19 +48,19 @@
 		<ion-input readonly placeholder="Maximum attendees" [value]="eventDetails?.maxAttendees"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item *ngIf="eventContact?.fname">
 		<ion-label position="stacked">Contact name</ion-label>
 		<ion-input readonly placeholder="Contact name" [value]="eventContact?.fname"></ion-input>
 	</ion-item>
 
-	<ion-item>
+	<ion-item class="ion-item-with-button" *ngIf="eventContact?.mobileNo">
 		<ion-label position="stacked">Contact number</ion-label>
 		<ion-input readonly placeholder="Contact number" [value]="eventContact?.mobileNo"></ion-input>
 
 		<ion-button
 			*ngIf="eventContact?.mobileNo"
 			tabindex="-1"
-			fill="clear"
+			fill="none"
 			[disabled]="!eventContact?.mobileNo"
 			slot="end"
 			href="tel:{{ eventContact?.mobileNo }}"
@@ -69,7 +69,7 @@
 		</ion-button>
 	</ion-item>
 
-	<ion-item>
+	<ion-item class="ion-item-with-button">
 		<ion-label position="stacked">Venue address</ion-label>
 		<ion-input readonly placeholder="Lekker" [value]="eventDetails?.venueAddress"></ion-input>
 
@@ -78,7 +78,7 @@
 			tabindex="-1"
 			type="button"
 			slot="end"
-			fill="clear"
+			fill="none"
 			(click)="this.navigateService.navigate(this.eventDetails.venueAddress)"
 		>
 			<ion-icon name="navigate-outline"></ion-icon>
@@ -91,33 +91,36 @@
 		<ion-label position="stacked">Closing date and time</ion-label>
 		<ion-input
 			readonly
-			placeholder="Lekker"
+			placeholder="No date set yet"
 			[value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"
 		></ion-input>
 	</ion-item>
 
-	<div *ngIf="eventDetails" style="padding: 20px; text-align: center">
+	<div style="padding: 20px; text-align: center">
 		<ion-row>
 			<ion-col size="6">
-				<ion-button (click)="onAvatar(eventDetails?.userId)" expand="block"> Message </ion-button>
+				<ion-button (click)="onAvatar(eventDetails?.userId)" expand="block"> Contact </ion-button>
 			</ion-col>
 
 			<!-- RSVP Button -->
-			<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
-				<ion-button
-					 *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
-					  expand="block"
-					  (click)="rsvpClicked()"
-					> RSVP 
-				</ion-button>
-			</ion-col>
-			<ng-template  #registeredToEvent>
-			<ion-col size="6">
-				<ion-button *ngIf="eventDetails.currentUserRegistered" style="color: lightgreen;" [disabled]="true">
-					ATTENDING
-				</ion-button>
-			</ion-col>
-			</ng-template>
+			<ng-container *ngIf="this.authGuard.canDisplay('2c')">
+				<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
+					<ion-button
+						*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
+						expand="block"
+						(click)="rsvpClicked()"
+					>
+						RSVP
+					</ion-button>
+				</ion-col>
+				<ng-template #registeredToEvent>
+					<ion-col size="6" style="display: flex; align-items: center; justify-content: center">
+						<h6 *ngIf="eventDetails.currentUserRegistered" style="margin: auto; color: lightgreen">
+							ATTENDING
+						</h6>
+					</ion-col>
+				</ng-template>
+			</ng-container>
 		</ion-row>
 		<!-- <h4 *ngIf="eventDetails.currentUserRegistered" style="text-align: center; color: green">
 			<strong>ATTENDING</strong>

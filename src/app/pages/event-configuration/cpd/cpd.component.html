@@ -41,17 +41,21 @@
 		</ion-item>
 
 		<ion-item>
-			<ion-label position="stacked">CPA/CEU Reference Number</ion-label>
+			<ion-label position="stacked"
+				>CPA/CEU Reference Number&nbsp; <span class="requiredAsterisk">*</span></ion-label
+			>
 			<ion-input placeholder="Enter CPA/CEU Reference Number" formControlName="event_number"></ion-input>
 		</ion-item>
 
 		<ion-item>
-			<ion-label position="stacked">CPD points</ion-label>
+			<ion-label position="stacked">CPD points&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 			<ion-input placeholder="Enter CPD points" formControlName="cpd_points"></ion-input>
 		</ion-item>
 
 		<ion-item class="ion-item-with-button">
-			<ion-label class="wrapText"> Record Signature for CPD certificate points </ion-label>
+			<ion-label class="wrapText">
+				Record Signature for CPD certificate points&nbsp; <span class="requiredAsterisk">*</span></ion-label
+			>
 			<div slot="end">
 				<ion-button type="button" fill="none" (click)="signatureInput.click()">
 					<ion-icon style="color: var(--ion-color-dark)" name="share-outline"></ion-icon>

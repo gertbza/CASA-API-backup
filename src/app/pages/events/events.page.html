@@ -31,7 +31,6 @@
 								*ngIf="event?.event_status?.status"
 								class="corner-ribbon"
 								(click)="toEventDetail(event)"
-								
 							>
 								<p
 									[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
@@ -42,7 +41,7 @@
 							<ion-grid>
 								<div
 									class="listGridWithIcons"
-									routerLink="/app/tabs/event-configuration"
+									[routerLink]="eventDetailOrConfiguration(event)"
 									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
 								>
@@ -110,7 +109,6 @@
 											id:'Authenticator',
 											disable: 'true'
 										}
-
 									]"
 								></app-button-row>
 							</ion-grid>
@@ -153,9 +151,10 @@
 							</div>
 
 							<ion-grid>
+								<!-- TODO: need to check for 2b -->
 								<div
 									class="listGridWithIcons"
-									routerLink="/app/tabs/event-configuration"
+									[routerLink]="eventDetailOrConfiguration(event)"
 									[queryParams]="{ eventId: event.id }"
 									[state]="{ eventId: event.id }"
 								>
@@ -242,7 +241,7 @@
 	</super-tabs>
 
 	<!-- FAB button to add a new event -->
-	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed" *ngIf="authGuard.canDisplay('2a')">
 		<ion-fab-button color="primary" routerLink="/app/tabs/event-configuration">
 			<ion-icon name="add"></ion-icon>
 		</ion-fab-button>

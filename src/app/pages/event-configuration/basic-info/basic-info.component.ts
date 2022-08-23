@@ -8,6 +8,8 @@ import { saveAs as fileDownloader } from 'file-saver';
 import { GlobalsService } from '@services/globals.service';
 import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-member.component';
 import { LoggerService } from '@services/logger.service';
+import { AuthGuard } from '@guards/auth.guard';
+import { FileService } from '@services/file.service';
 
 interface fileType {
 	file?: File;
@@ -48,7 +50,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 		contactNumber: AbstractControl;
 		meetingLink: AbstractControl;
 		venueAddress: AbstractControl;
-		RSVPClosingDateTime: AbstractControl;
+		rsvpDate: AbstractControl;
 		costForMember: AbstractControl;
 		costForNonMember: AbstractControl;
 		costForStudent: AbstractControl;
@@ -79,10 +81,14 @@ export class BasicInfoComponent implements OnInit {
 
 	constructor(
 		private formBuilder: FormBuilder,
-		private eventService: EventService,
+		public eventService: EventService,
 		private validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
-		private logger: LoggerService
+		private logger: LoggerService,
+		public _cdr: ChangeDetectorRef,
+		public authGuard: AuthGuard,
+		public fileService: FileService,
+
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
@@ -92,17 +98,21 @@ export class BasicInfoComponent implements OnInit {
 
 			startDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			endDate: ['', [Validators.maxLength(50)]],
+			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
 			maxAttendees: [
 				null,
-				[Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER), Validators.maxLength(50)],
+				[
+					Validators.required,
+					Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER),
+					Validators.maxLength(50),
+				],
 			],
 			userId: [null, [Validators.maxLength(50)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.required, Validators.maxLength(150)]],
-			RSVPClosingDateTime: ['', [Validators.maxLength(50)]],
+			rsvpDate: ['', [Validators.maxLength(50)]],
 			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForStudents: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
@@ -137,7 +147,7 @@ export class BasicInfoComponent implements OnInit {
 			//map userId to contacts
 			for (const item of this.contactList) {
 				if (item.id == this.basicInfoForm.value.userId) {
-					this.basicInfoForm.controls.contactNumber.setValue(item.mobileNo);
+					this.basicInfoForm.controls.contactNumber.setValue(item?.mobileNo);
 				}
 			}
 		}
@@ -150,11 +160,12 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	contactChange(ev: any) {
-		this.contactNumber = this.contactList.find((a) => ev === a.id).mobileNo;
+		this.contactNumber = this.contactList.find((a) => ev === a.id)?.mobileNo;
 	}
 
 	updateAddress(ev) {
 		this.basicInfoForm.controls.venueAddress.setValue(ev?.formatted_address);
+		this._cdr.detectChanges();
 	}
 
 	async saveFormData() {
@@ -200,5 +211,17 @@ export class BasicInfoComponent implements OnInit {
 		});
 
 		await popover.present();
+	}
+	
+	async downloadRSVPExcel(eventId: number) {
+		await this.eventService.getDate();
+		this.logger.log(eventId, 'to be downloaded soon')
+		await this.eventService.convertRSVPToExcel(eventId);
+	}
+
+	async downloadAttendeesExcel(eventId: number) {
+		await this.eventService.getDate();
+		this.logger.log(eventId, 'to be downloaded soon')
+		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 }

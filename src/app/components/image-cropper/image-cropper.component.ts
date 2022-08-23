@@ -1,0 +1,52 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { PopoverController } from '@ionic/angular';
+import { GlobalsService } from '@services/globals.service';
+import { LoggerService } from '@services/logger.service';
+import { NavigateService } from '@services/navigate.service';
+import { AuthGuard } from '@guards/auth.guard';
+import { ImageCroppedEvent } from 'ngx-image-cropper';
+import { CustomFileUploads } from '@utils/fileUploads';
+import { PopupHelper } from '@utils/popup-helper';
+
+@Component({
+	selector: 'app-image-cropper',
+	templateUrl: './image-cropper.html',
+	styleUrls: ['./image-cropper.scss'],
+})
+export class ImageCropperComponent implements OnInit {
+	cropImageInput: any;
+	cropImageOutput: any;
+
+	constructor(
+		private popoverController: PopoverController,
+		public navigateService: NavigateService,
+		private logger: LoggerService,
+		public authGuard: AuthGuard,
+		public popupHelper: PopupHelper
+	) {}
+
+	ngOnInit() {}
+
+	imageCropped(event: ImageCroppedEvent) {
+		this.cropImageOutput = event.base64;
+	}
+
+	CancelCrop() {
+		this.closeModalDoNothing();
+	}
+
+	async SaveCrop() {
+		this.closePopover();
+	}
+
+	closeModalDoNothing() {
+		this.popoverController.dismiss();
+	}
+
+	closePopover() {
+		this.popoverController.dismiss({
+			result: this.cropImageOutput,
+		});
+	}
+}

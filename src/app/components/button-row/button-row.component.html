@@ -1,6 +1,6 @@
 <ion-row style="padding-bottom: 8px; padding-top: 8px; margin: auto" class="ion-text-center">
 	<ng-container *ngFor="let item of buttonArray; let i = index">
-		<ion-col *ngIf="authGuard.canDisplay(item.authIndex) && i < 4">
+		<ion-col *ngIf="(authGuard.canDisplay(item.authIndex) || !item.authIndex) && i < 4">
 			<ion-button
 				*ngIf="buttonArray.length <= 4 || (i < 3 && buttonArray.length > 4)"
 				[disabled]="

@@ -261,6 +261,7 @@ super-tab {
 	// --inner-padding-end: 0px;
 	pointer-events: auto; // this was add so buttons in items are clickable when form is disabled
 	ion-button {
+		margin: auto;
 		height: auto;
 		ion-icon {
 			font-size: 32px !important;
@@ -313,6 +314,6 @@ super-tab {
 .wrapText {
 	white-space: normal !important;
 }
-.ion-button{
+.ion-button {
 	color: primary;
 }

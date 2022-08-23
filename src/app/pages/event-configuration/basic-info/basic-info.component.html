@@ -18,7 +18,7 @@
 
 	<!-- event name -->
 	<ion-item>
-		<ion-label position="stacked">Event name</ion-label>
+		<ion-label position="stacked">Event name&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-input
 			formControlName="eventName"
 			type="text"
@@ -35,7 +35,7 @@
 
 	<!-- start date time -->
 	<ion-item>
-		<ion-label position="stacked">Start date/time</ion-label>
+		<ion-label position="stacked">Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="startDate"
 			display-format="DD MMMM YYYY, HH:mm"
@@ -47,7 +47,7 @@
 
 	<!-- end date time -->
 	<ion-item>
-		<ion-label position="stacked">End date/time</ion-label>
+		<ion-label position="stacked">End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="endDate"
 			display-format="DD MMMM YYYY, HH:mm"
@@ -59,7 +59,7 @@
 
 	<!-- number of attendees -->
 	<ion-item>
-		<ion-label position="stacked">Maximum attendees</ion-label>
+		<ion-label position="stacked">Maximum attendees&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-input
 			formControlName="maxAttendees"
 			type="number"
@@ -127,7 +127,7 @@
 
 	<!-- venue address -->
 	<ion-item class="ion-item-with-button">
-		<ion-label position="stacked">Registered address</ion-label>
+		<ion-label position="stacked">Registered address&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 
 		<GooglePlacesSearchComponent
 			class="input-padding"
@@ -203,25 +203,18 @@
 	<ion-item>
 		<ion-label position="stacked">Closing date and time</ion-label>
 		<ion-datetime
-			formControlName="RSVPClosingDateTime"
+			formControlName="rsvpDate"
 			display-format="DD MMMM YYYY, HH:mm"
 			placeholder="Select RSVP closing date and time"
 			[min]="minDate"
 			[max]="maxDate"
 		></ion-datetime>
 	</ion-item>
-	<app-info-blurb text="To upoad the invite list, save the event first"></app-info-blurb>
+	<app-info-blurb
+		*ngIf="authGuard.canDisplay('4a')"
+		text="To upload the invite list, save the event first"
+	></app-info-blurb>
 	<ion-row>
-		<ion-col>
-			<ion-button
-				type="button"
-				expand="block"
-				(click)="this.bulkUpload()"
-				[disabled]="this.basicInfoForm.value.id == null"
-			>
-				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Invite List
-			</ion-button>
-		</ion-col>
 		<ion-col>
 			<ion-button
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
@@ -230,17 +223,50 @@
 			>
 				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
 			</ion-button>
-		</ion-col>
-	</ion-row>
-
-	<ion-row>
-		<ion-col>
 			<ion-button
-				[disabled]="!this.basicInfoForm.valid || !this.basicInfoForm.value.id"
+				type="button"
+				expand="block"
+				(click)="this.bulkUpload()"
+				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
+				*ngIf="authGuard.canDisplay('4a')"
+			>
+				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
+				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload && authGuard.canDisplay('4a')"
+					><br />
+					&nbsp;&nbsp;&nbsp;(Already uploaded)
+				</ng-container>
+			</ion-button>
+
+			<ion-button
+				[disabled]="
+					!this.basicInfoForm.valid ||
+					!this.basicInfoForm.value.id ||
+					!this.eventService.eventDetails.value.meetingIdSignIn ||
+					!this.eventService.eventDetails.value.meetingIdSignOut ||
+					!this.basicInfoForm.value.venueAddress ||
+					!this.basicInfoForm.value.startDate ||
+					!this.basicInfoForm.value.eventName
+				"
 				(click)="downloadQRCode(null)"
 				expand="block"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code
+			</ion-button>
+
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				expand="block"
+				(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
+			</ion-button>
+
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
+				expand="block"
+				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Attandance Register
 			</ion-button>
 		</ion-col>
 	</ion-row>

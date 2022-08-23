@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { EventService } from '@services/event.service';
 import { lastValueFrom } from 'rxjs';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
@@ -6,6 +7,7 @@ import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '
 import { FileService, uploadEventType } from '@services/file.service';
 import { saveAs as fileDownloader } from 'file-saver';
 import { PopoverController } from '@ionic/angular';
+import { AuthGuard } from '@guards/auth.guard';
 
 interface fileType {
 	file?: File;
@@ -36,12 +38,14 @@ export class UploadsComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private pictureSketchHelper: PictureSketchHelper,
 		private popoverController: PopoverController,
-		public eventService: EventService
+		public eventService: EventService,
+		private location: Location,
+		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {
 		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id) {
+			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
 				this.eventId = eventDetails?.id;
 				this.onPageLoad();
 			}
