@@ -65,9 +65,8 @@ export class AuthService {
 					this.globals.updateGlobals(this.globals);
 					this.logger.debug('auth.service loginStillValid globals.configData', this.globals.configData);
 
-					// get the user rights and set the menu and tab options
+					// get the user permissions
 					await this.getUserPermissions();
-					// this.setMenuRights();
 
 					// // if the page is reloaded on the login in page for example and the login token is still valid then it will route to the home page
 					this.logger.info(
@@ -107,52 +106,15 @@ export class AuthService {
 
 	async getUserPermissions() {
 		try {
-			const sendUrl = this.globals.baseUrl + '/dyn/permissions';
+			const sendUrl = this.globals.baseUrl + '/dyn/user-permissions';
 			let { results } = await lastValueFrom(this.http.get<{ results: permissionsType[] }>(sendUrl));
 
-			this.globals.configData.userRights = results;
-			this.globals.updateGlobals(this.globals);
+			this.globals.userPermissions.next(results);
+			this.storageService.set('userPermissions', results);
 		} catch (e) {
 			this.logger.debug('getUserPermissions error', e);
 		}
 	}
-
-	// setMenuRights() {
-	// 	if (this.globals.configData.userRights && this.userData) {
-	// 		this.globals.userMenu.forEach((menuItem) => {
-	// 			// Find user rights from index and userRights array
-	// 			const rights: any = this.globals.configData.userRights.find((el) => el.index == menuItem.index);
-	// 			const user: any = this.userData.getValue();
-
-	// 			menuItem.allowed = false;
-
-	// 			if (rights) {
-	// 				// Check if user role allows access to this page
-	// 				let userRights = rights.rights.split(',');
-
-	// 				for (let i = 0; i < user.roles.length; i++) {
-	// 					if (userRights[user.roles[i].id - 1] == 1) {
-	// 						menuItem.allowed = true;
-	// 						return true;
-	// 					}
-	// 				}
-	// 			}
-	// 			this.logger.debug('auth.service.setMenuRights menu', menuItem);
-	// 		});
-	// 		this.logger.debug('auth.service.setMenuRights userMenu', this.globals.userMenu);
-	// 	}
-	// 	this.globals.updateGlobals(this.globals);
-	// }
-
-	// setMenu() {
-	// 	this.globals.userMenu.forEach(menu => {
-
-	// 	})
-	// }
-
-	// setTab() {
-
-	// }
 
 	async loadStoredToken() {
 		try {
@@ -220,7 +182,7 @@ export class AuthService {
 				this.logger.log('User retrieved from local storageService');
 				this.logger.debug('User retrieved from local storageService');
 
-				this.getUserFromStorageService();
+				await this.getUserFromStorageService();
 
 				// used to submit extra user and device information to the logger DB
 				let body = {
@@ -244,9 +206,8 @@ export class AuthService {
 				// PWA Push - request permission from user
 				// await this.notificationsService.requestPermission();
 
-				// get the user rights and set the menu and tab options
-				// await this.getUserPermissions();
-				// this.setMenuRights();
+				// get the user permissions
+				await this.getUserPermissions();
 
 				this.router.navigateByUrl(this.returnHomeURL());
 

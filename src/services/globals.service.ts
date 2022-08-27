@@ -20,6 +20,13 @@ interface menuType {
 	homePage?: boolean;
 }
 
+interface permissionsType {
+	id: number;
+	index: string;
+	name: string;
+	description: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GlobalsService {
 	globalsChanged = new Subject<{}>();
@@ -122,21 +129,21 @@ export class GlobalsService {
 		},
 		{
 			title: 'Login',
-			url: 'login',
+			url: '/login',
 			icon: 'book-outline',
 			visible: false,
 			index: 'allowed',
 		},
 		{
 			title: 'Register',
-			url: 'register',
+			url: '/register',
 			icon: 'book-outline',
 			visible: false,
 			index: 'allowed',
 		},
 		{
 			title: 'Reset Password',
-			url: 'reset-password',
+			url: '/reset-password',
 			icon: 'book-outline',
 			visible: false,
 			index: 'allowed',
@@ -261,13 +268,14 @@ export class GlobalsService {
 		},
 	];
 
+	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
+
 	configData = {
 		// User temp information
 		userName: '',
 		surname: '',
 		userId: 0,
 		userRoles: [],
-		userRights: [],
 		authenticated: false,
 		appInitialized: false,
 
