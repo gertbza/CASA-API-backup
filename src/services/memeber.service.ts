@@ -21,7 +21,8 @@ export interface memberObjects {
 	lname: string,
 	councilRegistrationNo: string,
 	email: string,
-	mobileNo: string
+	mobileNo: string,
+	roles: number[]
 }
 export interface userRoles {
 	"id": 2,
@@ -94,7 +95,6 @@ export class MemberService {
 
 	async addUserRole(userId: number, roleId: number){
 		let url = this.globalsService.baseUrl + `/dyn/insert-user-role?userId=${userId}&roleId=${roleId}`;
-
 		try {
 			let { result } = await lastValueFrom(this.httpClient.post<any>(url,{}));
 			if (result) {

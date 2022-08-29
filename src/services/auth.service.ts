@@ -206,8 +206,9 @@ export class AuthService {
 				// PWA Push - request permission from user
 				// await this.notificationsService.requestPermission();
 
-				// get the user permissions
+				// get the user rights and set the menu and tab options
 				await this.getUserPermissions();
+				// this.setMenuRights();
 
 				this.router.navigateByUrl(this.returnHomeURL());
 

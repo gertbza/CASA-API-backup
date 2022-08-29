@@ -7,8 +7,22 @@
 			<ion-icon name="person"></ion-icon>
 			&nbsp;&nbsp;<b>{{member.fname}} {{member.lname}}</b>
 		</ion-label>
+		<ion-label position="stacked">
+			<ion-icon name="mail"></ion-icon>
+			&nbsp;&nbsp;{{member.email}}
+		</ion-label>
+		<ion-label position="stacked">Select Roles: </ion-label>
+		<ion-select
+			[multiple]="true"
+			[(ngModel)]="member.roles"
+			(ionChange)="roleChange($event, idx)"
+			(click) ="userRoleChange(idx)">
 
-		<ion-button (click)="assignRoles(member,idx)" expand="block" fill="none"> Assign Roles </ion-button>
+			<ion-select-option *ngFor="let role of this.roles" [value]="role.id">
+				{{ role.name }}
+			</ion-select-option>
+		</ion-select>
+		<!-- <ion-button (click)="assignRoles(member,idx)" expand="block" fill="none"> Assign Roles </ion-button> -->
 	</ion-item>
 
 	<span *ngIf="noSearchRes">No results returned</span>
