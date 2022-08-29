@@ -72,12 +72,12 @@ export class ToolbarComponent implements OnInit {
 		if (menuSearchString.includes('?'))
 			//checks if the path has additional params the removes them
 			menuSearchString = menuSearchString.slice(0, menuSearchString.indexOf('?'));
-		var obj: any = this.globals.allMenuItems.find((o) => o.url === menuSearchString);
+		var obj = this.globals.allMenuItems.find((o) => o.url === menuSearchString);
 		this.logger.log(menuSearchString); // Find the page object
 
 		this.logger.debug('toolbar.component ngOnInit menuSearchString, obj', menuSearchString, obj);
 		this.pageTitle = obj.title; // Set title for toolbar
-		this.index = obj.index; // Set title for toolbar
+		this.index = obj.helpIndex; // Set title for toolbar
 
 		// TODO - Get from file or storage
 		// await this._api.getProfilePic().subscribe(res => {

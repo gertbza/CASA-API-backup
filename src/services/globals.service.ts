@@ -6,17 +6,13 @@ import { environment } from '../environments/environment';
 import { StorageService } from 'app/core/services/storage.service';
 import { DeviceId, DeviceInfo } from '@capacitor/device';
 
-export interface UserRights {
-	index: string;
-	rights: number;
-}
-
 interface menuType {
 	title: string;
 	url: string;
 	icon: string;
 	visible: boolean;
-	index: string | string[];
+	helpIndex?: number;
+	permissionsIndex: string | string[];
 	homePage?: boolean;
 }
 
@@ -66,15 +62,18 @@ export class GlobalsService {
 			url: '/app/tabs/home',
 			icon: 'home-outline',
 			visible: true,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			homePage: true, // this is for setting which directory is the home page (only one can be set at a time)
+			helpIndex: 2,
 		},
 		{
 			title: 'Messages',
 			url: '/app/tabs/messages',
 			icon: 'mail-outline',
-			index: '1',
+
+			permissionsIndex: '1',
 			visible: true,
+			helpIndex: 3,
 		},
 
 		{
@@ -82,14 +81,16 @@ export class GlobalsService {
 			url: '/app/tabs/events',
 			icon: 'calendar-outline',
 			visible: true,
-			index: '2',
+			permissionsIndex: '2',
+			helpIndex: 200,
 		},
 		{
 			title: 'Event Detail',
 			url: '/app/tabs/events/event-detail',
 			icon: 'calendar-outline',
 			visible: false,
-			index: '2',
+			permissionsIndex: '2',
+			helpIndex: 200,
 		},
 
 		{
@@ -97,63 +98,72 @@ export class GlobalsService {
 			url: '/app/tabs/event-configuration',
 			icon: 'calendar-outline',
 			visible: false,
-			index: ['2a', '2b'],
+			permissionsIndex: ['2a', '2b'],
+			helpIndex: 200,
 		},
 		{
 			title: 'Store',
 			url: '/app/tabs/store',
 			icon: 'cart-outline',
 			visible: true,
-			index: '3',
+			permissionsIndex: '3',
+			helpIndex: 200,
 		},
 		{
 			title: 'Item details',
 			url: '/app/tabs/store/detailed',
 			icon: 'cart-outline',
 			visible: false,
-			index: '200',
+			permissionsIndex: '3',
+			helpIndex: 200,
 		},
 		{
 			title: 'Add/Edit item',
 			url: '/app/tabs/store/edit-item',
 			icon: 'cart-outline',
 			visible: false,
-			index: ['3b', '3c'],
+			permissionsIndex: ['3b', '3c'],
+			helpIndex: 200,
 		},
 		{
 			title: 'Members',
 			url: '/app/tabs/members',
 			icon: 'people-outline',
 			visible: true,
-			index: '4',
+			permissionsIndex: '4',
+			helpIndex: 200,
 		},
 		{
 			title: 'Login',
 			url: '/login',
 			icon: 'book-outline',
 			visible: false,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
+			helpIndex: 1,
 		},
 		{
 			title: 'Register',
 			url: '/register',
 			icon: 'book-outline',
 			visible: false,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
+			helpIndex: 24,
 		},
 		{
 			title: 'Reset Password',
 			url: '/reset-password',
 			icon: 'book-outline',
 			visible: false,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
+			helpIndex: 25,
 		},
 		{
 			title: 'Payment',
 			url: '/app/tabs/payment',
 			icon: 'book-outline',
 			visible: false,
-			index: '200',
+			permissionsIndex: '200',
+			helpIndex: 200,
 		},
 
 		{
@@ -161,7 +171,8 @@ export class GlobalsService {
 			url: '/app/tabs/payment/payment-status',
 			icon: 'book-outline',
 			visible: false,
-			index: '200',
+			permissionsIndex: '200',
+			helpIndex: 200,
 		},
 	];
 
@@ -171,28 +182,32 @@ export class GlobalsService {
 			url: '/app/tabs/about',
 			icon: 'information-circle-outline',
 			visible: true,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
+			helpIndex: 15,
 		},
 		{
 			title: 'Terms & Conditions',
 			url: '/app/tabs/terms',
 			icon: 'folder-outline',
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			visible: true,
+			helpIndex: 16,
 		},
 		{
 			title: 'Privacy policy',
 			url: '/app/tabs/privacy',
 			icon: 'albums-outline',
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			visible: true,
+			helpIndex: 17,
 		},
 		{
 			title: 'Help/FAQ',
 			url: '/app/tabs/help',
 			icon: 'help-circle-outline',
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			visible: true,
+			helpIndex: 18,
 		},
 	];
 
@@ -201,29 +216,33 @@ export class GlobalsService {
 			title: 'Profile',
 			url: '/app/tabs/profile',
 			icon: 'person-outline',
-			index: '5',
+			permissionsIndex: '5',
 			visible: true,
+			helpIndex: 200,
 		},
 		{
 			title: 'Settings',
 			url: '/app/tabs/settings',
 			icon: 'settings-outline',
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			visible: true,
+			helpIndex: 20,
 		},
 		{
 			title: 'Support',
 			url: '/app/tabs/support',
 			icon: 'medal-outline',
 			visible: true,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
+			helpIndex: 21,
 		},
 		{
 			title: 'Sign Out',
 			url: '/app/tabs/signout',
 			icon: 'log-out-outline',
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			visible: true,
+			helpIndex: 22,
 		},
 	];
 
@@ -234,21 +253,21 @@ export class GlobalsService {
 			title: 'Home',
 			url: 'home',
 			icon: 'home-outline',
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 			visible: true,
 		},
 		{
 			title: 'Messages',
 			url: 'messages',
 			icon: 'mail-outline',
-			index: '1',
+			permissionsIndex: '1',
 			visible: true,
 		},
 		{
 			title: 'Events',
 			url: 'events',
 			icon: 'calendar-outline',
-			index: '2',
+			permissionsIndex: '2',
 			visible: true,
 		},
 
@@ -256,14 +275,14 @@ export class GlobalsService {
 			title: 'Store',
 			url: 'store',
 			icon: 'cart-outline',
-			index: '3',
+			permissionsIndex: '3',
 			visible: true,
 		},
 		{
 			title: 'Members',
 			url: 'members',
 			icon: 'people-outline',
-			index: '4',
+			permissionsIndex: '4',
 			visible: true,
 		},
 	];
