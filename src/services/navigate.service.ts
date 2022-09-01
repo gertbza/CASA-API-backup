@@ -19,34 +19,24 @@ export class NavigateService {
 	) {}
 
 	async navigate(address) {
-		if (!address) {
-			address = '';
-		}
-		let res = await this._api.geoCodeAddress(address).toPromise();
 
-		this.logger.debug('Contract details - navigate - res', res);
+        if (!address) {
 
-		if (
-			res.status == 'ZERO_RESULTS' ||
-			res.results.length == 0 ||
-			!res.results[0].formatted_address.includes('South Africa')
-		) {
-			this.popupHelper.showAlert(
-				'Invalid address',
-				'The location address seems to be invalid, contact your system administrator'
-			);
-			return;
-		}
+            address = '';
 
-		let destination = await [res.results[0].geometry.location.lat, res.results[0].geometry.location.lng];
+        }
 
-		if (this.platform.is('capacitor') || this.platform.is('cordova')) {
-			this.launchNavigator.navigate(destination).then(
-				(success) => console.log('Launched navigator'),
-				(error) => this.popupHelper.showError(error)
-			);
-		} else {
-			window.open('http://google.co.za/maps/place/' + destination[0] + ',' + destination[1], '_system');
-		}
-	}
+
+
+        if (this.platform.is('ios')) {
+
+            window.open('http://maps.apple.com/?address=' + address, '_system');
+
+        } else {
+
+            window.open('https://www.google.com/maps/search/?api=1&query=' + address, '_system');
+
+        }
+
+    }
 }

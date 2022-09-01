@@ -100,6 +100,13 @@ export class GlobalsService {
 			index: ['2a', '2b'],
 		},
 		{
+			title: 'Orders',
+			url: '/app/tabs/store/orders',
+			icon: 'calendar-outline',
+			visible: false,
+			index: 'allowed',
+		},
+		{
 			title: 'Store',
 			url: '/app/tabs/store',
 			icon: 'cart-outline',

@@ -199,34 +199,39 @@ export class StorePage implements OnInit {
 
 	//Popover Functions:
 	async showCart() {
-		this.popover = await this.popoverController.create({
-			component: CartPopoverComponent,
-			componentProps: {
-				cart: this.cart,
-			},
-			showBackdrop: false,
-			cssClass: 'popover-width-large',
-			backdropDismiss: false,
-			translucent: true,
-		});
-
-		this.popover.present();
-		await this.popover.onDidDismiss().then((data) => {
-			// run if item has been added to cart
-			// if (data.data?.updatedCart) {
-			this.cart = data.data.updatedCart;
-			// }
-			// clear the cart after successful checkout
-			if (data.data?.checkout) {
-				this.router.navigate(['/app/tabs/payment'], {
-					state: {
-						REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
-						AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
-					},
-				});
-				this.cart = [];
-			}
-		});
+		if(this.cart.length == 0){
+			this.router.navigate(['/app/tabs/store/orders']);
+		}
+		else{
+			this.popover = await this.popoverController.create({
+				component: CartPopoverComponent,
+				componentProps: {
+					cart: this.cart,
+				},
+				showBackdrop: false,
+				cssClass: 'popover-width-large',
+				backdropDismiss: false,
+				translucent: true,
+			});
+	
+			this.popover.present();
+			await this.popover.onDidDismiss().then((data) => {
+				// run if item has been added to cart
+				// if (data.data?.updatedCart) {
+				this.cart = data.data.updatedCart;
+				// }
+				// clear the cart after successful checkout
+				if (data.data?.checkout) {
+					this.router.navigate(['/app/tabs/payment'], {
+						state: {
+							REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
+							AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
+						},
+					});
+					this.cart = [];
+				}
+			});
+		}
 	}
 
 	calculateTotalCartPrice() {

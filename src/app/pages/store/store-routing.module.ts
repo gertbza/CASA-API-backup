@@ -4,6 +4,7 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { StorePage } from './store.page';
 import { EditItemComponent } from './edit-item/edit-item.component';
+import { OrdersComponent } from './orders/orders.component';
 
 const routes: Routes = [
 	{
@@ -17,6 +18,10 @@ const routes: Routes = [
 	{
 		path: 'edit-item',
 		component: EditItemComponent,
+	},
+	{
+		path: 'orders',
+		component: OrdersComponent,
 	},
 ];
 
