@@ -108,10 +108,10 @@ export class EditItemComponent implements OnInit {
 	async getImages() {
 		//Set the images
 		let fileList = await this.fileService.getFileList('product', this.passedProductData.id);
-		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpg'));
-		if (fileList.includes('main.jpg')) {
+		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.png'));
+		if (fileList.includes('main.png')) {
 			this.mainImage = this.passedProductData.itemImageLink;
-			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpg'));
+			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.png'));
 		}
 
 		for (const item of fileList) {

@@ -1,6 +1,7 @@
 import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
-import { categoriesType } from '@services/store.service';
+import { categoriesType, StoreService } from '@services/store.service';
+import { LoggerService } from '@services/logger.service';
 
 @Component({
 	selector: 'app-categories',
@@ -8,7 +9,11 @@ import { categoriesType } from '@services/store.service';
 	styleUrls: ['./categories.component.scss'],
 })
 export class CategoriesComponent implements OnInit {
-	constructor(private popoverController: PopoverController) {}
+	constructor(
+		private popoverController: PopoverController,
+		private storeService: StoreService,
+		private logger: LoggerService
+	) {}
 
 	categories: categoriesType[] = [];
 	addingCategory = '';
@@ -39,7 +44,23 @@ export class CategoriesComponent implements OnInit {
 		this.popoverController.dismiss();
 	}
 
-	save() {
+	async save() {
+		let categoriesOld = await this.storeService.getCategories();
+		//check for items you will add
+		for(const item of this.categories){
+			if(!categoriesOld.some(e=> e.name == item.name)){
+				this.logger.log('adding new category', item);
+                await this.storeService.addCategories(item);
+            }
+		}
+		//check for items you will remove
+		for(let item of categoriesOld){
+			if(!this.categories.some(e=> e.name == item.name)){
+				this.logger.log('removing category', item);
+				item = await this.storeService.deleteCategories(item);
+			}
+		}
+		
 		this.popoverController.dismiss({ updatedCategories: this.categories });
 	}
 }

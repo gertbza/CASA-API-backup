@@ -51,10 +51,10 @@ export class UserBioComponent implements OnInit {
 				animated: false,
 				componentProps: { 
 					toUser: userId
-				}
+				},
+				cssClass: 'popover-width-large'
 			});
 			await popover.present();
-	
 			await popover.onDidDismiss().then((data) => {});
 	}
 

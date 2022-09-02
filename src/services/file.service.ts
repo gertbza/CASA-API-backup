@@ -242,23 +242,30 @@ export class FileService {
 						sendFile.set('', res, fileName + '.' + fileExtension);
 
 						// this checks if the allowed files array is empty and if it is empty then run the function to populate the accepted type
-						this.getAcceptedFileTypesAndSize()
-							.then((res) => {
+						this.getAcceptedFileTypesAndSize().then((res) => {
 								// this checks if the file is an accepted file type before tying to upload the file
-								if (
-									this.allowedFileTypes.some((e) => e.fileExt === fileExtension) &&
-									this.allowedFileTypes.some((e) => e.fileType === fileType?.toLocaleLowerCase())
-								) {
-									let tempURLString = this.urlStringCreatorForFileAPI(
-										sectionType,
-										passedId,
-										folderName
-									);
-
-									this.http
-										.post<any>(
-											this.globalsService.baseUrl + `/stat/file-upload${tempURLString}`,
-											sendFile,
+								if (this.allowedFileTypes.some((e) => e.fileExt === fileExtension) && this.allowedFileTypes.some((e) => e.fileType === fileType?.toLocaleLowerCase())) {
+									let tempURLString = this.urlStringCreatorForFileAPI(sectionType,passedId,folderName);
+									//check we will be using the member bulkUpload or the normal upload
+									if(sectionType === 'member'){
+										this.logger.log('uploading member bulk upload');
+										let memberUrl = this.globalsService.baseUrl + `/dyn/import-members`;
+										this.http.post<any>(memberUrl, sendFile).subscribe({
+											next: (results:any) => {
+												if (results?.message === 'Successfully uploaded members') {
+													this.popupHelper.showToast('File uploaded successfully', 'success');
+												} 
+												else {
+													this.popupHelper.showToast('Failed to upload file', 'danger');
+												}
+											},
+											error: (error) => {
+												this.popupHelper.showToast('Failed to upload file', 'danger');
+											},
+										});
+									}
+									else{
+										this.http.post<any>(this.globalsService.baseUrl + `/stat/file-upload${tempURLString}`, sendFile,
 											{
 												reportProgress: true,
 												observe: 'events',
@@ -273,13 +280,10 @@ export class FileService {
 													});
 												} else if (event.type === HttpEventType.Response) {
 													if (event.body.results[0].error) {
-														this.popupHelper.showToast(
-															event.body.results[0].error,
-															'danger'
+														this.popupHelper.showToast(event.body.results[0].error,'danger'
 														);
 														subscriber.error(event.body.results[0].error);
 													}
-
 													// if success then return results
 													subscriber.next({
 														type: uploadEventType.fileUploadComplete,
@@ -294,6 +298,8 @@ export class FileService {
 												subscriber.error(error);
 											},
 										});
+									}
+									
 								} else if (fileSize > maxFileSize) {
 									this.popupHelper.showToast(
 										'Failed upload file (' +

@@ -3,7 +3,7 @@
 <!-- main image -->
 <ion-content *ngIf="this.dataReady" class="ion-padding">
 	<div class="ion-text-center">
-		<img style="max-height: 30vh" [src]="this.passedProductData?.itemImageLink" alt="" />
+		<img style="max-height: 30vh" [src]="this.mainImage" alt="" />
 	</div>
 
 	<!-- name -->
@@ -32,8 +32,7 @@
 	<app-image-display
 		[disableProgressBar]="true"
 		[disableDeleteButton]="true"
-		[imageArray]="this.passedProductData?.itemAlternativeImagesObj"
-	></app-image-display>
+		[imageArray]="this.otherImages"	></app-image-display>
 
 	<!-- add to cart button -->
 	<div class="ion-text-center">

@@ -1,0 +1,162 @@
+import { eventPeriodOptions, eventType } from '@services/event.service';
+import { EventService } from '@services/event.service';
+import { ScannerHelper } from '@utils/scanner-helper';
+import { Component, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { buttonRowObj } from '@components/button-row/button-row.component';
+import { Router } from '@angular/router';
+import { LoggerService } from '@services/logger.service';
+import { PopupHelper } from '@utils/popup-helper';
+import { ProfileService } from '@services/profile.service';
+import { PictureSketchHelper } from '@utils/picture-sketch-helper';
+import { CertificateService } from '@services/certificate.service';
+import { PopoverController } from '@ionic/angular';
+import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
+import { GlobalsService } from '@services/globals.service';
+import { AuthGuard } from '@guards/auth.guard';
+import { cartItemsType, shopListType } from '@services/store.service';
+import { NavigateService } from '@services/navigate.service';
+
+@Component({
+  selector: 'app-orders',
+  templateUrl: './orders.component.html',
+  styleUrls: ['./orders.component.scss'],
+})
+export class OrdersComponent implements OnInit {
+  cart: orderType[] = [];
+  orders: any[] = [];
+  paidOrders: any[] = [];
+  completedOrders: any[] = [];
+  paidSearchString: string = '';
+  completedSearchString: string = '';
+  
+  constructor(
+    public authGuard: AuthGuard,
+    private logger: LoggerService,
+    public navigateService: NavigateService
+  ) { }
+
+  ngOnInit() {
+    this.orders.push(
+      {
+        userName: 'Gert',
+        products: [
+          {
+            productName: 'Product 1',
+            quantity: 2
+          },
+          {
+            productName: 'Produc 2',
+            quantity: 3
+          }],
+        address: 'Pretoria',
+        email: 'user1@gmail.com',
+        mobileNo: '0618046327',
+        paid: false,
+        completed: false
+      },
+      {
+        userName: 'Abdel',
+        products: [
+          {
+            productName: 'Product 1',
+            quantity: 2
+          },
+          {
+            productName: 'Produc 2',
+            quantity: 1
+          }],
+        address: 'Pretoria',
+        email: 'user1@gmail.com',
+        mobileNo: '0618046327',
+        paid: false,
+        completed: true
+      },
+      {
+        userName: 'Thabo',
+        products: [
+          // {
+          //   productName: 'trust me 1',
+          //   quantity: 2
+          // },
+          {
+            productName: 'trust me 2',
+            quantity: 1
+          }],
+        address: 'Pretoria',
+        email: 'user1@gmail.com',
+        mobileNo: '0618046327',
+        paid: true,
+        completed: false
+      },
+      {
+        userName: 'Guy',
+        products: [
+          {
+            productName: 'product 1',
+            quantity: 2
+          },
+          {
+            productName: 'product 2',
+            quantity: 1
+          }],
+        address: 'Pretoria',
+        email: 'user2@gmail.com',
+        mobileNo: '0618046327',
+        paid: true,
+        completed: true
+      });
+      this.logger.log('view all the orders', this.orders);
+      this.completedOrders = this.orders.filter(order => order.completed== true);
+      this.paidOrders = this.orders.filter(order => order.paid == true);
+      this.logger.log('view all paidOrders', this.orders);
+      this.logger.log('view all completedOrders', this.completedOrders);
+
+  }
+
+  searchOrder(event, tab){
+    this.logger.log('we searched', event, tab);
+    if(event.detail.value == ''){
+      if(tab == 'paid'){
+        return this.paidOrders = this.orders.filter(order => order.paid == true);
+      }else{
+        return this.completedOrders = this.orders.filter(order => order.completed == true);
+      }
+    }
+    if(tab == 'paid'){
+      return this.paidOrders = this.orders.filter(order => order.paid == true 
+        && (
+          order.userName.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.email.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.address.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.products.filter(product => product.productName.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
+    }
+    else if(tab == 'completed'){
+      return this.completedOrders = this.orders.filter(order => order.completed == true
+        && (
+          order.userName.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.email.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.address.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.products.filter(product => product.productName.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
+    }
+  }
+
+	async doRefresh(ev) {
+    this.logger.log('does nothing for now');
+  }
+
+}
+
+export interface orderType {
+  userId: number,
+	products: shopListType[];
+	name: string;
+	description: string;
+	price: number;
+	categoryId: number;
+  completed: boolean,
+  paid: boolean,
+  deliveryAddress: string,
+}

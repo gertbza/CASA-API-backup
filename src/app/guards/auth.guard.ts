@@ -1,3 +1,4 @@
+import { StorageService } from 'app/core/services/storage.service';
 import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from './../../services/globals.service';
 import { AuthService } from '@services/auth.service';
@@ -13,10 +14,10 @@ export class AuthGuard implements CanActivate {
 	constructor(
 		private router: Router,
 		private authService: AuthService,
-		private alertCtrl: AlertController,
 		private popupHelper: PopupHelper,
 		private globalsService: GlobalsService,
-		private logger: LoggerService
+		private logger: LoggerService,
+		private storageService: StorageService
 	) {}
 
 	async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean | UrlTree> {
@@ -40,10 +41,13 @@ export class AuthGuard implements CanActivate {
 					}
 
 					// get permissions if they aren't available
-					if (this.globalsService.configData.userRights?.length < 1) {
-						resolve(this.router.createUrlTree([state.url]));
-						return;
-						// await this.authService.getUserPermissions();
+					if (this.globalsService.userPermissions.value?.length < 1) {
+						this.globalsService.userPermissions.next(await this.storageService.get('userPermissions'));
+						// if there are still no permissions then return to login
+						if (this.globalsService.userPermissions.value?.length < 1) {
+							resolve(this.router.createUrlTree(['login']));
+							return;
+						}
 					}
 
 					// if the page is allowed then allow navigation
@@ -112,13 +116,13 @@ export class AuthGuard implements CanActivate {
 	checkRights(index: string) {
 		// Find user rights from index and userRights array
 		// return true;
-		const rights: any = this.globalsService.configData.userRights.some((item) => item.index === index);
+		const rights: any = this.globalsService.userPermissions.value?.some((item) => item.index === index);
 
 		if (rights) {
-			// this.logger.debug('canDisplay - authorized for index ', index);
+			this.logger.debug('canDisplay - authorized for index ', index);
 			return true;
 		} else {
-			// this.logger.debug('canDisplay - no rights found for index ', index);
+			this.logger.debug('canDisplay - no rights found for index ', index);
 			return false;
 		}
 	}

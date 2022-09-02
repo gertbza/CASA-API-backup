@@ -21,6 +21,11 @@ export class MembersPage implements OnInit {
 	filterMemberList: memberObjects[] = [];
 	public searchField: FormControl;
 	noSearchRes: boolean = false;
+	roles: any[] = [];
+	userRoles: any = [];
+	originalData: any[] = [];
+	rolesIds: any[] = [];
+
 
 	constructor(
 		private router: Router,
@@ -41,6 +46,97 @@ export class MembersPage implements OnInit {
 			this.searchMember(res); 
 		});
 		this.searchMember('')
+
+		//deal with getting the roles
+		await this.getRoles();
+		// this.userRoles = await this.memberService.getUserRolesById(this.memberData.id);
+		// this.oldData = [];
+		// for(const item of this.userRoles){
+
+		// }
+		// for (let index = 0; index < this.userRoles.length; index++) {
+		// 	for (let j = 0; j < this.roles.length; j++) {
+		// 		if (this.userRoles[index].id === this.roles[j].id) {
+		// 			this.roles[j].checked = true;
+		// 		}
+		// 	}
+		// }
+		// for(const item of this.roles){
+		// 	if(this.userRoles.some(e=>e.id == item.id)){
+		// 		this.checked.push(true)
+		// 	}
+		// 	else{
+		// 		this.checked.push(false)
+		// 	}
+		// }
+		// for(let i:number=0;i<this.checked.length; i++){
+		// 	if(this.checked[i]){
+        //         this.oldData[i] = 1
+        //     }
+		// 	else{
+		// 		this.oldData[i] = 0
+		// 	}
+
+		// }
+	}
+
+	async getRoles(){
+		this.roles = await this.memberService.getRoles();
+	}
+
+	userRoleChange(index) {
+		this.logger.log('we back on roles..hmmm again...', index);
+	}
+
+	async roleChange(evt, index) { 
+		// this.logger.log('we back on roles..hmmm again...', evt.detail.value,',', this.originalData., this.memberList[index].id);
+		let origionalData1;
+		for(let item of this.originalData){
+			this.logger.log('getting old roles',item);
+			if(item.user == this.memberList[index].id){
+				this.logger.log('got old roles',item);
+				origionalData1 = item;
+				break;
+			}
+		}
+		this.logger.log('we back on roles..hmmm again...', evt.detail.value,',', origionalData1, this.memberList[index].id);
+
+		this.logger.log('old roles', origionalData1);
+		this.logger.log('roles', origionalData1.roles.length == 0, origionalData1.roles.length)
+		if(origionalData1.roles.length == 0){
+			//its just empty add new roles
+			for(const item of evt.detail.value){
+				this.logger.log('adding new roles on empty list', item);
+				let result = this.memberService.addUserRole(this.memberList[index].id,item);
+			}
+		}
+		else{
+			// delete unselected roles
+			for(const item of origionalData1.roles){
+				this.logger.log('deleting role', item.id, origionalData1, !evt.detail.value.some(e=> e == item.id));
+				if(!evt.detail.value.some(e=> e == item.id)){
+					await this.memberService.deleteUserRole(this.memberList[index].id,item.id);
+				}
+			}
+
+			//add new seleccted roles
+			for(const item of evt.detail.value){
+				if(!origionalData1.roles.some(e=> e.id == item)){
+					this.logger.log('adding role', item);
+					await this.memberService.addUserRole(this.memberList[index].id,item);
+				}
+			}
+		}
+		await this.getMemberList();
+	}
+
+	async getUserRoles(index){
+		let list = await this.memberService.getUserRolesById(this.memberList[index].id);
+
+		//to be selected
+		for(const item of list){
+			this.rolesIds[index].push(item.id)
+		}
 	}
 
 	searchMember(term: string) {
@@ -87,9 +183,31 @@ export class MembersPage implements OnInit {
 
 	async getMemberList() {
 		this.memberList = await this.memberService.getAllMembers();
+		this.originalData = [];
+		for(let item of this.memberList){
+			let list = await this.memberService.getUserRolesById(item.id);
+			this.originalData.push({
+				user: item.id,
+				roles : list
+			})
+			item.roles = [];
+			this.logger.log('adding role for', item.roles);
+			for(let item2  of list){
+				item.roles.push(item2.id);
+			}
+			this.logger.log('role added', item);
+		}
+		this.logger.log('original role data', this.originalData)
 	}
 
-	getMemberRoles() {}
+	// getMemberRolesAsString(index) {
+	// 	let roles = '';
+	// 	for(const item of this.memberList[index].roles){
+	// 		roles += item+ ', ';
+	// 	}
+	// 	this.logger.log('roles here......',this.memberList[index].id, roles);
+	// 	return roles; 
+	// }
 
 	getMemberStatus() {
 		let status = [
@@ -104,10 +222,9 @@ export class MembersPage implements OnInit {
 				isChecked: false,
 			},
 		];
-
 		return status;
 	}
-
+	
 	async addMember() {
 		const popover = await this.popoverController.create({
 			component: AddMemberComponent,
@@ -127,6 +244,7 @@ export class MembersPage implements OnInit {
 			lname: data.data.member.surname,
 			title: data.data.member.title,
 			id: Math.floor(Math.random() * 100),
+			roles: []
 		});
 	}
 

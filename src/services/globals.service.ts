@@ -20,6 +20,13 @@ interface menuType {
 	homePage?: boolean;
 }
 
+interface permissionsType {
+	id: number;
+	index: string;
+	name: string;
+	description: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GlobalsService {
 	globalsChanged = new Subject<{}>();
@@ -91,6 +98,13 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: false,
 			index: ['2a', '2b'],
+		},
+		{
+			title: 'Orders',
+			url: '/app/tabs/store/orders',
+			icon: 'calendar-outline',
+			visible: false,
+			index: 'allowed',
 		},
 		{
 			title: 'Store',
@@ -261,13 +275,14 @@ export class GlobalsService {
 		},
 	];
 
+	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
+
 	configData = {
 		// User temp information
 		userName: '',
 		surname: '',
 		userId: 0,
 		userRoles: [],
-		userRights: [],
 		authenticated: false,
 		appInitialized: false,
 

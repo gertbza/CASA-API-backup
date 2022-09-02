@@ -18,7 +18,8 @@ export class AddBulkMemberComponent implements OnInit {
 	// context for different applications
 	context: string = 'members';
 	eventInfo = null;
-
+	type: string = ''
+	fileLocation: string = '../../assets/files/bulkUpload.xlsm';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
 	constructor(
@@ -38,7 +39,12 @@ export class AddBulkMemberComponent implements OnInit {
 	}
 
 	async downloadTemplateFile() {
-		this.memberService.convertUsersToExcel();
+		if(this.context == 'invitations'){
+			fileDownloader(this.fileLocation, 'bulkUpload.xlsm')
+		}
+		else if(this.context == 'members'){
+			this.memberService.convertUsersToExcel();
+		}
 	}
 
 	async saveFile(ev) {
@@ -46,28 +52,35 @@ export class AddBulkMemberComponent implements OnInit {
 		for (const item of files) {
 			// save file to API
 			//TODO: Find a way to download the file and check it contains correct information
-			this.logger.log(
-				'file to be uploaded',
-				item,
-				'item name',
-				item.name,
-				'file type',
-				item.type,
-				'event id',
-				this.eventInfo.id
-			);
-			let results: any = await lastValueFrom(
-				this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
-			);
-			if (results.message === 'Success') {
-				//TODO: After uploading file trigger the importation of event list
-				results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
-			} else {
-				this.popupHelper.showToast(`import failed. Please try again`, 'danger');
+			// this.logger.log(
+			// 	'file to be uploaded',
+			// 	item,
+			// 	'item name',
+			// 	item.name,
+			// 	'file type',
+			// 	item.type,
+			// 	'event id',
+			// 	this.eventInfo.id
+			// );
+			if(this.context == 'invitations'){
+				let results: any = await lastValueFrom(
+					this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
+				);
+				if (results.message === 'Success') {
+					//TODO: After uploading file trigger the importation of event list
+					results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
+				} else {
+					this.popupHelper.showToast(`import failed. Please try again`, 'danger');
+				}
+			}
+			else if(this.context == 'members'){
+				this.logger.log('members1');
+				let results: any = await lastValueFrom( this.fileService.postFile(item, item.name, 'member', 0));
+				this.logger.log('members1 done');
+
 			}
 			this.closePopover();
 		}
-		//TODO: Thabo - trigger the api call to import the users
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
 	}

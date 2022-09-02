@@ -65,7 +65,7 @@ export class AuthService {
 					this.globals.updateGlobals(this.globals);
 					this.logger.debug('auth.service loginStillValid globals.configData', this.globals.configData);
 
-					// get the user rights and set the menu and tab options
+					// get the user permissions
 					await this.getUserPermissions();
 
 					// // if the page is reloaded on the login in page for example and the login token is still valid then it will route to the home page
@@ -109,8 +109,8 @@ export class AuthService {
 			const sendUrl = this.globals.baseUrl + '/dyn/user-permissions';
 			let { results } = await lastValueFrom(this.http.get<{ results: permissionsType[] }>(sendUrl));
 
-			this.globals.configData.userRights = results;
-			this.globals.updateGlobals(this.globals);
+			this.globals.userPermissions.next(results);
+			this.storageService.set('userPermissions', results);
 		} catch (e) {
 			this.logger.debug('getUserPermissions error', e);
 		}
@@ -208,6 +208,7 @@ export class AuthService {
 
 				// get the user rights and set the menu and tab options
 				await this.getUserPermissions();
+				// this.setMenuRights();
 
 				this.router.navigateByUrl(this.returnHomeURL());
 
