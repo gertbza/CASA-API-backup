@@ -119,10 +119,10 @@ export class AuthGuard implements CanActivate {
 		const rights: any = this.globalsService.userPermissions.value?.some((item) => item.index === index);
 
 		if (rights) {
-			this.logger.debug('canDisplay - authorized for index ', index);
+			// this.logger.debug('canDisplay - authorized for index ', index);
 			return true;
 		} else {
-			this.logger.debug('canDisplay - no rights found for index ', index);
+			// this.logger.debug('canDisplay - no rights found for index ', index);
 			return false;
 		}
 	}
