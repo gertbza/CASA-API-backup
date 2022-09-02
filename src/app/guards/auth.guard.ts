@@ -35,7 +35,7 @@ export class AuthGuard implements CanActivate {
 				);
 				if (matchedMenuObj) {
 					// if it is a safePage then allow navigation
-					if (matchedMenuObj.index === 'allowed') {
+					if (matchedMenuObj.permissionsIndex === 'allowed') {
 						this.logger.debug('canActivate - safe page -', state.url);
 						resolve(true);
 					}
@@ -51,7 +51,7 @@ export class AuthGuard implements CanActivate {
 					}
 
 					// if the page is allowed then allow navigation
-					if (this.canDisplay(matchedMenuObj.index)) {
+					if (this.canDisplay(matchedMenuObj.permissionsIndex)) {
 						this.logger.debug('canActivate - menu item allowed - ', state.url);
 						resolve(true);
 					} else {
@@ -119,10 +119,10 @@ export class AuthGuard implements CanActivate {
 		const rights: any = this.globalsService.userPermissions.value?.some((item) => item.index === index);
 
 		if (rights) {
-			this.logger.debug('canDisplay - authorized for index ', index);
+			// this.logger.debug('canDisplay - authorized for index ', index);
 			return true;
 		} else {
-			this.logger.debug('canDisplay - no rights found for index ', index);
+			// this.logger.debug('canDisplay - no rights found for index ', index);
 			return false;
 		}
 	}

@@ -31,7 +31,7 @@ export class TabsPage implements OnInit {
 
 	limitFiveTabs() {
 		// remove tab options if they aren't allowed
-		this.tabMenu = this.globalsService.tabMenu.filter((obj) => this.authGuard.canDisplay(obj.index));
+		this.tabMenu = this.globalsService.tabMenu.filter((obj) => this.authGuard.canDisplay(obj.permissionsIndex));
 		if (this.tabMenu.length > 4) {
 			this.tabMenu.push(this.tabMenu[this.tabMenu.length]);
 			for (var i = this.tabMenu.length - 1; i >= 4; i--) {
