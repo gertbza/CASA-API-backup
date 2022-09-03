@@ -97,7 +97,9 @@ export class EditItemComponent implements OnInit {
 		}
 
 		// get images
-		this.getImages();
+		if (!this.newEvent) {
+			this.getImages();
+		}
 
 		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
@@ -230,7 +232,7 @@ export class EditItemComponent implements OnInit {
 			if (croppedImage) {
 				let imageObject = new imageObj(croppedImage);
 				this.otherImages.push(imageObject);
-				this.imageUpload(croppedImage, 'other-' + (this.largestPictureIndex + 1));
+				this.imageUpload(croppedImage, 'other-' + (this.largestPictureIndex + 1), 'other');
 			}
 		}
 		this.logger.log('clearing the image');
@@ -245,15 +247,24 @@ export class EditItemComponent implements OnInit {
 		let postFile = this.fileService.postFile(file, name, 'product', this.passedProductData?.id).subscribe({
 			next: (results) => {
 				if (results.type === uploadEventType.fileUploadProgress) {
+					console.log('test point', selector, results.progress);
 					if (selector === 'other') {
 						this.otherImages[this.otherImages.length - 1].uploadProgress = results.progress;
 					}
 				} else if (results.type === uploadEventType.fileUploadComplete) {
-					if (results?.message === 'Success') {
-						this.otherImages[this.otherImages.length - 1].name = results.file;
-						this.otherImages[this.otherImages.length - 1].uploaded = true;
+					if (results?.response?.results[0]?.message === 'Success') {
+						if (selector === 'other') {
+							this.otherImages[this.otherImages.length - 1].name = results?.response?.results[0]?.file;
+							this.otherImages[this.otherImages.length - 1].uploaded = true;
+						}
 					} else {
-						this.otherImages.pop();
+						this.popupHelper.showToast('Failed to import image.', 'danger');
+						if (selector === 'other') {
+							this.otherImages.pop();
+						}
+						if (selector === 'main') {
+							this.mainImage = null;
+						}
 					}
 
 					if (selector === 'other') {
@@ -265,7 +276,13 @@ export class EditItemComponent implements OnInit {
 				}
 			},
 			error: (error) => {
-				this.otherImages.pop();
+				this.popupHelper.showToast('Failed to import image.', 'danger');
+				if (selector === 'other') {
+					this.otherImages.pop();
+				}
+				if (selector === 'main') {
+					this.mainImage = null;
+				}
 			},
 		});
 		// );

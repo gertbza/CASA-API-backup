@@ -153,14 +153,15 @@ export class ImageLibraryComponent implements OnInit {
 					object.uploadProgress = results.progress;
 				} else if (results.type === uploadEventType.fileUploadComplete) {
 					// unsubscribe from the variable
-					if (results?.message === 'Success') {
+					if (results?.response?.results[0]?.message === 'Success') {
 						// add to the index on each upload
 						this.largestPictureIndex += 1;
 						// update object information
-						object.name = results.file;
+						object.name = results?.response?.results[0]?.file;
 						object.uploaded = true;
 						return true;
 					} else {
+						this.popupHelper.showToast('Failed to import image.', 'danger');
 						object.uploaded = false;
 						object.uploadError = true;
 						object.uploadProgress = 0;
@@ -168,6 +169,7 @@ export class ImageLibraryComponent implements OnInit {
 				}
 			},
 			error: (error) => {
+				this.popupHelper.showToast('Failed to import image.', 'danger');
 				object.uploaded = false;
 				object.uploadError = true;
 				object.uploadProgress = 0;

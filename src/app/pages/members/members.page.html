@@ -13,14 +13,12 @@
 		</ion-label>
 		<ion-label position="stacked">Select Roles: </ion-label>
 		<ion-select
+			placeholder="Please select a role"
 			[multiple]="true"
 			[(ngModel)]="member.roles"
 			(ionChange)="roleChange($event, idx)"
-			(click) ="userRoleChange(idx)">
-
-			<ion-select-option *ngFor="let role of this.roles" [value]="role.id">
-				{{ role.name }}
-			</ion-select-option>
+		>
+			<ion-select-option *ngFor="let role of this.roles" [value]="role.id"> {{ role.name }} </ion-select-option>
 		</ion-select>
 		<!-- <ion-button (click)="assignRoles(member,idx)" expand="block" fill="none"> Assign Roles </ion-button> -->
 	</ion-item>
@@ -28,12 +26,6 @@
 	<span *ngIf="noSearchRes">No results returned</span>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-		<!-- <ion-button (click)="addMember()"
-			style="max-height: 30px"
-			expand="block"
-			shape="round">
-			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; {{'add member'|uppercase}}
-		</ion-button> -->
 		<ion-button
 			(click)="bulkUpload()"
 			*ngIf="authGuard.canDisplay('4a')"

@@ -106,7 +106,7 @@ export class GlobalsService {
 			url: '/app/tabs/store/orders',
 			icon: 'calendar-outline',
 			visible: false,
-			index: 'allowed',
+			permissionsIndex: 'allowed',
 		},
 		{
 			title: 'Store',

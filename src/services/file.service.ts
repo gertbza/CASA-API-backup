@@ -123,7 +123,6 @@ export class FileService {
 
 	// this return the image list from the server if there is ss specific error of no director then it will return true so the image downloads can be skipped in the survey-tab component
 	async getFileList(sectionType: string, passedId: number = -1, folderName: string = '') {
-		this.logger.log('cropper....additional',passedId)
 		let tempURLString = this.urlStringCreatorForFileAPI(sectionType, passedId, folderName);
 
 		try {
@@ -186,7 +185,8 @@ export class FileService {
 		fileName: string,
 		sectionType: string,
 		passedId: number = -1,
-		folderName: string = ''
+		folderName: string = '',
+		customURL: string = ''
 	): Observable<any> {
 		return new Observable((subscriber) => {
 			try {
@@ -242,35 +242,27 @@ export class FileService {
 						sendFile.set('', res, fileName + '.' + fileExtension);
 
 						// this checks if the allowed files array is empty and if it is empty then run the function to populate the accepted type
-						this.getAcceptedFileTypesAndSize().then((res) => {
+						this.getAcceptedFileTypesAndSize()
+							.then((res) => {
 								// this checks if the file is an accepted file type before tying to upload the file
-								if (this.allowedFileTypes.some((e) => e.fileExt === fileExtension) && this.allowedFileTypes.some((e) => e.fileType === fileType?.toLocaleLowerCase())) {
-									let tempURLString = this.urlStringCreatorForFileAPI(sectionType,passedId,folderName);
-									//check we will be using the member bulkUpload or the normal upload
-									if(sectionType === 'member'){
-										this.logger.log('uploading member bulk upload');
-										let memberUrl = this.globalsService.baseUrl + `/dyn/import-members`;
-										this.http.post<any>(memberUrl, sendFile).subscribe({
-											next: (results:any) => {
-												if (results?.message === 'Successfully uploaded members') {
-													this.popupHelper.showToast('File uploaded successfully', 'success');
-												} 
-												else {
-													this.popupHelper.showToast('Failed to upload file', 'danger');
-												}
-											},
-											error: (error) => {
-												this.popupHelper.showToast('Failed to upload file', 'danger');
-											},
-										});
+								if (
+									this.allowedFileTypes.some((e) => e.fileExt === fileExtension) &&
+									this.allowedFileTypes.some((e) => e.fileType === fileType?.toLocaleLowerCase())
+								) {
+									let URL = this.globalsService.baseUrl;
+									if (customURL) {
+										URL += customURL;
+									} else {
+										URL +=
+											'/stat/file-upload' +
+											this.urlStringCreatorForFileAPI(sectionType, passedId, folderName);
 									}
-									else{
-										this.http.post<any>(this.globalsService.baseUrl + `/stat/file-upload${tempURLString}`, sendFile,
-											{
-												reportProgress: true,
-												observe: 'events',
-											}
-										)
+
+									this.http
+										.post<any>(URL, sendFile, {
+											reportProgress: true,
+											observe: 'events',
+										})
 										.subscribe({
 											next: (event: any) => {
 												if (event.type === HttpEventType.UploadProgress) {
@@ -279,15 +271,10 @@ export class FileService {
 														progress: event.loaded / event.total,
 													});
 												} else if (event.type === HttpEventType.Response) {
-													if (event.body.results[0].error) {
-														this.popupHelper.showToast(event.body.results[0].error,'danger'
-														);
-														subscriber.error(event.body.results[0].error);
-													}
-													// if success then return results
+													//  return results
 													subscriber.next({
 														type: uploadEventType.fileUploadComplete,
-														...event.body.results[0],
+														response: event.body,
 														fileOrImage,
 													});
 													subscriber.complete();
@@ -298,8 +285,6 @@ export class FileService {
 												subscriber.error(error);
 											},
 										});
-									}
-									
 								} else if (fileSize > maxFileSize) {
 									this.popupHelper.showToast(
 										'Failed upload file (' +

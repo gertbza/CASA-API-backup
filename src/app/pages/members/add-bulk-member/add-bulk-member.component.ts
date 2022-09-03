@@ -18,8 +18,7 @@ export class AddBulkMemberComponent implements OnInit {
 	// context for different applications
 	context: string = 'members';
 	eventInfo = null;
-	type: string = ''
-	fileLocation: string = '../../assets/files/bulkUpload.xlsm';
+	type: string = '';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
 	constructor(
@@ -39,10 +38,11 @@ export class AddBulkMemberComponent implements OnInit {
 	}
 
 	async downloadTemplateFile() {
-		if(this.context == 'invitations'){
-			fileDownloader(this.fileLocation, 'bulkUpload.xlsm')
-		}
-		else if(this.context == 'members'){
+		if (this.context == 'invitations') {
+			// this will start a download of the file
+			// Note in the future this library can be replaced with https://web.dev/file-system-access/
+			fileDownloader(this.globalsService.azureDirectImageURL + '/commonfiles/bulkUpload.xlsm', 'bulkUpload');
+		} else if (this.context == 'members') {
 			this.memberService.convertUsersToExcel();
 		}
 	}
@@ -52,37 +52,39 @@ export class AddBulkMemberComponent implements OnInit {
 		for (const item of files) {
 			// save file to API
 			//TODO: Find a way to download the file and check it contains correct information
-			// this.logger.log(
-			// 	'file to be uploaded',
-			// 	item,
-			// 	'item name',
-			// 	item.name,
-			// 	'file type',
-			// 	item.type,
-			// 	'event id',
-			// 	this.eventInfo.id
-			// );
-			if(this.context == 'invitations'){
+
+			if (this.context == 'invitations') {
 				let results: any = await lastValueFrom(
-					this.fileService.postFile(item, item.name.replace(/\.[^/.]+$/, ''), 'eventInvite', this.eventInfo!.id)
+					this.fileService.postFile(
+						item,
+						item.name.replace(/\.[^/.]+$/, ''),
+						'eventInvite',
+						this.eventInfo!.id
+					)
 				);
-				if (results.message === 'Success') {
+				if (results?.response?.results[0]?.message === 'Success') {
 					//TODO: After uploading file trigger the importation of event list
 					results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
 				} else {
 					this.popupHelper.showToast(`import failed. Please try again`, 'danger');
 				}
-			}
-			else if(this.context == 'members'){
+			} else if (this.context == 'members') {
 				this.logger.log('members1');
-				let results: any = await lastValueFrom( this.fileService.postFile(item, item.name, 'member', 0));
+				let results: any = await lastValueFrom(
+					this.fileService.postFile(item, item.name, '', -1, '', '/dyn/import-members')
+				).catch((error) => {
+					this.popupHelper.showToast('Failed to import file.', 'danger');
+					this.logger.error('add-bulk-member.component - upload file - error', error);
+					this.fileInput.nativeElement.value = null;
+					throw error;
+				});
+				this.popupHelper.showToast('File uploaded successfully', 'success');
 				this.logger.log('members1 done');
-
 			}
-			this.closePopover();
 		}
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
+		this.closePopover();
 	}
 }
 

@@ -123,15 +123,17 @@ export class UploadsComponent implements OnInit {
 					this.fileList[this.fileList.length - 1].uploadProgress = results.progress;
 				} else if (results.type === uploadEventType.fileUploadComplete) {
 					// unsubscribe from the variable
-					if (results?.message === 'Success') {
-						this.fileList[this.fileList.length - 1].name = results.file;
+					if (results?.response?.results[0]?.message === 'Success') {
+						this.fileList[this.fileList.length - 1].name = results?.response?.results[0]?.file;
 						this.fileList[this.fileList.length - 1].uploaded = true;
 					} else {
+						this.popupHelper.showToast('Failed to import file.', 'danger');
 						this.fileList.pop();
 					}
 				}
 			},
 			error: (error) => {
+				this.popupHelper.showToast('Failed to import file.', 'danger');
 				this.fileList.pop();
 			},
 		});
