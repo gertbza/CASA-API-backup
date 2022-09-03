@@ -29,6 +29,15 @@ export class OrdersComponent implements OnInit {
   completedOrders: any[] = [];
   paidSearchString: string = '';
   completedSearchString: string = '';
+  buttonArray: Array<buttonRowObj> = [
+		{
+			id: 'Complete',
+			icon: 'checkmark-circle-outline',
+			name: 'Completed <br />',
+      authIndex: 'allowed',
+			excludedStatues: [],
+		}
+  ];
   
   constructor(
     public authGuard: AuthGuard,
@@ -36,7 +45,16 @@ export class OrdersComponent implements OnInit {
     public navigateService: NavigateService
   ) { }
 
-  ngOnInit() {
+  async ngOnInit() {
+    await this.getOrders();
+  }
+
+  getOrders(){
+    this.paidOrders= [];
+    this.completedOrders = [];
+    this.paidSearchString = '';
+    this.completedSearchString = '';
+    this.orders = [];
     this.orders.push(
       {
         userName: 'Gert',
@@ -53,7 +71,8 @@ export class OrdersComponent implements OnInit {
         email: 'user1@gmail.com',
         mobileNo: '0618046327',
         paid: false,
-        completed: false
+        completed: false,
+        datePlaced: '1 Sptember 2020'
       },
       {
         userName: 'Abdel',
@@ -70,15 +89,12 @@ export class OrdersComponent implements OnInit {
         email: 'user1@gmail.com',
         mobileNo: '0618046327',
         paid: false,
-        completed: true
+        completed: true,
+        datePlaced: '7 April 2000'
       },
       {
         userName: 'Thabo',
         products: [
-          // {
-          //   productName: 'trust me 1',
-          //   quantity: 2
-          // },
           {
             productName: 'trust me 2',
             quantity: 1
@@ -87,7 +103,8 @@ export class OrdersComponent implements OnInit {
         email: 'user1@gmail.com',
         mobileNo: '0618046327',
         paid: true,
-        completed: false
+        completed: false,
+        datePlaced: '01 January 2000'
       },
       {
         userName: 'Guy',
@@ -104,14 +121,14 @@ export class OrdersComponent implements OnInit {
         email: 'user2@gmail.com',
         mobileNo: '0618046327',
         paid: true,
-        completed: true
+        completed: true,
+        datePlaced: '11 April 2000'
       });
       this.logger.log('view all the orders', this.orders);
       this.completedOrders = this.orders.filter(order => order.completed== true);
       this.paidOrders = this.orders.filter(order => order.paid == true);
       this.logger.log('view all paidOrders', this.orders);
       this.logger.log('view all completedOrders', this.completedOrders);
-
   }
 
   searchOrder(event, tab){
@@ -145,6 +162,8 @@ export class OrdersComponent implements OnInit {
 
 	async doRefresh(ev) {
     this.logger.log('does nothing for now');
+    await this.getOrders();
+    ev.target.complete();
   }
 
 }
@@ -159,4 +178,5 @@ export interface orderType {
   completed: boolean,
   paid: boolean,
   deliveryAddress: string,
+  datePlaced: string
 }
