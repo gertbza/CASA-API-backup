@@ -16,6 +16,7 @@ import { GlobalsService } from '@services/globals.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { cartItemsType, shopListType } from '@services/store.service';
 import { NavigateService } from '@services/navigate.service';
+import { OrdersService } from '@services/orders.service';
 
 @Component({
   selector: 'app-orders',
@@ -42,7 +43,8 @@ export class OrdersComponent implements OnInit {
   constructor(
     public authGuard: AuthGuard,
     private logger: LoggerService,
-    public navigateService: NavigateService
+    public navigateService: NavigateService,
+    private ordersService: OrdersService,
   ) { }
 
   async ngOnInit() {
@@ -164,6 +166,10 @@ export class OrdersComponent implements OnInit {
     this.logger.log('does nothing for now');
     await this.getOrders();
     ev.target.complete();
+  }
+
+  exportOrdersToExcel(){
+    this.ordersService.convertOrdersToExcel(this.orders);
   }
 
 }

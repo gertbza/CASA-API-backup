@@ -187,7 +187,7 @@
 
 	<!-- FAB button to add a new event -->
 	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
-		<ion-button style="max-height: 30px" expand="block" shape="round">
+		<ion-button style="max-height: 30px" expand="block" shape="round" (click)="exportOrdersToExcel()">
 			<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
 		</ion-button>
 	</ion-fab>
