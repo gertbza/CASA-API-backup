@@ -151,11 +151,10 @@ export class CpdComponent implements OnInit {
 
 	async getSignature() {
 		let sketch = await this.pictureSketchHelper.getSignature();
-		if(sketch != null){
+		if (sketch != null) {
 			this.signature = sketch;
 			this.saveFile(this.signature, 'signature');
 		}
-		
 	}
 
 	checkboxChange(questionIndex: number, answerIndex: number) {
@@ -178,7 +177,7 @@ export class CpdComponent implements OnInit {
 		}
 
 		//if selection of image was cancelled
-		if(tempImage == null){
+		if (tempImage == null) {
 			return false;
 		}
 
@@ -186,7 +185,7 @@ export class CpdComponent implements OnInit {
 		if (selector === 'logo') {
 			this.eventLogo = tempImage;
 		} else if (selector === 'signature') {
-			this.logger.log("We still arrived here", tempImage);
+			this.logger.log('We still arrived here', tempImage);
 			this.signature = tempImage;
 		}
 
@@ -195,7 +194,7 @@ export class CpdComponent implements OnInit {
 			this.fileService.postFile(tempImage, selector, this.filetype, this.eventService.eventDetails.value.id)
 		);
 
-		if (results?.message === 'Success') {
+		if (results?.response?.results[0]?.message === 'Success') {
 			// selector for variables
 			if (selector === 'logo') {
 				this.eventLogo = results.fileOrImage;
@@ -212,7 +211,7 @@ export class CpdComponent implements OnInit {
 			);
 			const matchedImageNames = deleteFileList.filter((item) => item.includes(selector) === true);
 			for (const item of matchedImageNames) {
-				if (results.file !== item) {
+				if (results?.response?.results[0]?.file !== item) {
 					this.fileService.deleteFile(item, this.filetype, this.eventService.eventDetails.value.id);
 				}
 			}
