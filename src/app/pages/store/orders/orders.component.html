@@ -1,5 +1,5 @@
 <app-toolbar></app-toolbar>
-<ion-content>
+<ion-content *ngIf="isManager()">
 	<super-tabs [activeTabIndex]="0">
 		<super-tabs-toolbar slot="top" color="light">
 			<super-tab-button>
@@ -191,4 +191,98 @@
 			<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
 		</ion-button>
 	</ion-fab>
+</ion-content>
+
+<ion-content *ngIf="!isManager()">
+	<ion-searchbar [(ngModel)]="paidSearchString" (ionChange)="searchOrder($event,'paid')"></ion-searchbar>
+
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div *ngFor="let order of paidOrders ;let i = index">
+		<ion-item>
+			<!-- ribbon -->
+			<div class="corner-ribbon">
+				<p [ngStyle]="{background: getRibbonBackgroudColor(order.completed)}"
+				>
+					{{getRibbonText(order.completed)}}
+				</p>
+			</div>
+			<ion-grid>
+
+					
+				<div class="listGridWithIcons">
+					<ion-row>
+						<ion-col style="padding: 0px" size="8">
+							<h3 [innerHTML]="order.datePlaced + ' - R' + order.orderAmount"></h3>
+						</ion-col>
+						<!-- <ion-col style="padding-right: 0px; margin-right: 0px;">
+							<p>{{order.datePlaced}}</p>
+						</ion-col> -->
+					</ion-row>
+
+					<ion-item *ngFor="let product of order.products" lines="none">
+						<p>
+								{{product.productName}}<br />
+								Qty: {{product.quantity}}
+						</p>
+					</ion-item>
+
+					<!-- alternative -->
+					<!-- <ion-item *ngFor="let product of order.products" lines="none">
+								<ion-label position="stacked">{{product.productName}}</ion-label>
+								<ion-text>quantity: {{product.quantity}}</ion-text>
+					</ion-item> -->
+						<ion-item class="ion-item-with-button" lines="none">
+							<ion-label position="stacked">Email Address:</ion-label>
+							<ion-text>{{ order?.email | decodeHtmlString }}</ion-text>
+					
+							<ion-button [disabled]="!order.email" slot="end" href="mailto:{{ order.email }}" fill="none" size="1">
+								<ion-icon name="mail-outline" size="1"></ion-icon>
+							</ion-button>
+						</ion-item>
+
+						<ion-item class="ion-item-with-button" lines="none">
+							<ion-label position="stacked">Delivery Address:</ion-label>
+							<ion-text>{{ order?.address | decodeHtmlString }}</ion-text>
+					
+							<ion-button [disabled]="!order.address" slot="end" (click)="navigateService.navigate(order.address)" fill="none" size="1">
+								<ion-icon name="navigate-outline" size="1"></ion-icon>
+							</ion-button>
+						</ion-item>
+
+						<ion-item class="ion-item-with-button" lines="none">
+							<ion-label position="stacked">Mobile Number:</ion-label>
+							<ion-text>{{ order?.mobileNo | decodeHtmlString }}</ion-text>
+					
+							<ion-button [disabled]="!order.mobileNo" slot="end" href="tel:{{ order.mobileNo }}" fill="none" size="1">
+								<ion-icon name="call-outline" size="1"></ion-icon>
+							</ion-button>
+						</ion-item>
+
+						<!-- <div class="middle"  *ngIf="order.completed">
+							<div>
+								<p>Completed</p>
+							</div>
+							<div>
+								<ion-icon name="checkmark-circle-outline" size="1" color="success" style="width: 50px; height: 50px;"></ion-icon>
+							</div>	
+						</div> -->
+						
+				</div>
+
+			</ion-grid>
+		</ion-item>
+	</div>
+
+	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+	<!-- <ion-infinite-scroll
+		[disabled]="this.receivedAllEventsPast"
+		threshold="25%"
+		(ionInfinite)="loadDataOnScroll($event,'past')"
+	>
+		<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+		</ion-infinite-scroll-content>
+	</ion-infinite-scroll> -->
 </ion-content>

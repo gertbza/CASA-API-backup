@@ -45,9 +45,11 @@ export class OrdersComponent implements OnInit {
     private logger: LoggerService,
     public navigateService: NavigateService,
     private ordersService: OrdersService,
+    public globalsService: GlobalsService,
   ) { }
 
   async ngOnInit() {
+    this
     await this.getOrders();
   }
 
@@ -74,7 +76,8 @@ export class OrdersComponent implements OnInit {
         mobileNo: '0618046327',
         paid: false,
         completed: false,
-        datePlaced: '1 Sptember 2020'
+        datePlaced: '1 Sptember 2020',
+        orderAmount: 100
       },
       {
         userName: 'Abdel',
@@ -92,7 +95,8 @@ export class OrdersComponent implements OnInit {
         mobileNo: '0618046327',
         paid: false,
         completed: true,
-        datePlaced: '7 April 2000'
+        datePlaced: '7 April 2000',
+        orderAmount: 100
       },
       {
         userName: 'Thabo',
@@ -106,7 +110,8 @@ export class OrdersComponent implements OnInit {
         mobileNo: '0618046327',
         paid: true,
         completed: false,
-        datePlaced: '01 January 2000'
+        datePlaced: '01 January 2000',
+        orderAmount: 100
       },
       {
         userName: 'Guy',
@@ -124,13 +129,32 @@ export class OrdersComponent implements OnInit {
         mobileNo: '0618046327',
         paid: true,
         completed: true,
-        datePlaced: '11 April 2000'
+        datePlaced: '11 April 2000',
+        orderAmount: 100
       });
       this.logger.log('view all the orders', this.orders);
       this.completedOrders = this.orders.filter(order => order.completed== true);
       this.paidOrders = this.orders.filter(order => order.paid == true);
       this.logger.log('view all paidOrders', this.orders);
       this.logger.log('view all completedOrders', this.completedOrders);
+  }
+
+  isManager(){
+    return this.globalsService.configData.userRoles.some(e=>e.id == 5)
+  }
+
+  getRibbonBackgroudColor(theBool: boolean){
+    if(theBool){
+      return 'green';
+    }
+    return 'blue';
+  }
+
+  getRibbonText(theBool: boolean){
+    if(theBool){
+      return 'Completed';
+    }
+    return 'Ordered';
   }
 
   searchOrder(event, tab){
