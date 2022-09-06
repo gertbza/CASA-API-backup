@@ -64,7 +64,7 @@ export class GlobalsService {
 			visible: true,
 			permissionsIndex: 'allowed',
 			homePage: true, // this is for setting which directory is the home page (only one can be set at a time)
-			helpIndex: 2,
+			helpIndex: 1,
 		},
 		{
 			title: 'Messages',
@@ -73,7 +73,7 @@ export class GlobalsService {
 
 			permissionsIndex: '1',
 			visible: true,
-			helpIndex: 3,
+			helpIndex: 2,
 		},
 
 		{
@@ -82,7 +82,7 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: true,
 			permissionsIndex: '2',
-			helpIndex: 200,
+			helpIndex: 3,
 		},
 		{
 			title: 'Event Detail',
@@ -99,7 +99,7 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: false,
 			permissionsIndex: ['2a', '2b'],
-			helpIndex: 200,
+			helpIndex: 4,
 		},
 		{
 			title: 'Orders',
@@ -114,7 +114,7 @@ export class GlobalsService {
 			icon: 'cart-outline',
 			visible: true,
 			permissionsIndex: '3',
-			helpIndex: 200,
+			helpIndex: 5,
 		},
 		{
 			title: 'Item details',
@@ -122,7 +122,7 @@ export class GlobalsService {
 			icon: 'cart-outline',
 			visible: false,
 			permissionsIndex: '3',
-			helpIndex: 200,
+			helpIndex: 6,
 		},
 		{
 			title: 'Add/Edit item',
@@ -130,7 +130,7 @@ export class GlobalsService {
 			icon: 'cart-outline',
 			visible: false,
 			permissionsIndex: ['3b', '3c'],
-			helpIndex: 200,
+			helpIndex: 7,
 		},
 		{
 			title: 'Members',
@@ -138,7 +138,7 @@ export class GlobalsService {
 			icon: 'people-outline',
 			visible: true,
 			permissionsIndex: '4',
-			helpIndex: 200,
+			helpIndex: 8,
 		},
 		{
 			title: 'Login',
@@ -146,7 +146,7 @@ export class GlobalsService {
 			icon: 'book-outline',
 			visible: false,
 			permissionsIndex: 'allowed',
-			helpIndex: 1,
+			helpIndex: 16,
 		},
 		{
 			title: 'Register',
@@ -154,7 +154,7 @@ export class GlobalsService {
 			icon: 'book-outline',
 			visible: false,
 			permissionsIndex: 'allowed',
-			helpIndex: 24,
+			helpIndex: 17,
 		},
 		{
 			title: 'Reset Password',
@@ -162,7 +162,7 @@ export class GlobalsService {
 			icon: 'book-outline',
 			visible: false,
 			permissionsIndex: 'allowed',
-			helpIndex: 25,
+			helpIndex: 18,
 		},
 		{
 			title: 'Payment',
@@ -170,7 +170,7 @@ export class GlobalsService {
 			icon: 'book-outline',
 			visible: false,
 			permissionsIndex: '200',
-			helpIndex: 200,
+			helpIndex: 19,
 		},
 
 		{
@@ -179,7 +179,7 @@ export class GlobalsService {
 			icon: 'book-outline',
 			visible: false,
 			permissionsIndex: '200',
-			helpIndex: 200,
+			helpIndex: 20,
 		},
 	];
 
@@ -190,7 +190,7 @@ export class GlobalsService {
 			icon: 'information-circle-outline',
 			visible: true,
 			permissionsIndex: 'allowed',
-			helpIndex: 15,
+			helpIndex: 9,
 		},
 		{
 			title: 'Terms & Conditions',
@@ -198,7 +198,7 @@ export class GlobalsService {
 			icon: 'folder-outline',
 			permissionsIndex: 'allowed',
 			visible: true,
-			helpIndex: 16,
+			helpIndex: 10,
 		},
 		{
 			title: 'Privacy policy',
@@ -206,7 +206,7 @@ export class GlobalsService {
 			icon: 'albums-outline',
 			permissionsIndex: 'allowed',
 			visible: true,
-			helpIndex: 17,
+			helpIndex: 11,
 		},
 		{
 			title: 'Help/FAQ',
@@ -214,7 +214,7 @@ export class GlobalsService {
 			icon: 'help-circle-outline',
 			permissionsIndex: 'allowed',
 			visible: true,
-			helpIndex: 18,
+			helpIndex: 12,
 		},
 	];
 
@@ -225,7 +225,7 @@ export class GlobalsService {
 			icon: 'person-outline',
 			permissionsIndex: '5',
 			visible: true,
-			helpIndex: 200,
+			helpIndex: 13,
 		},
 		{
 			title: 'Settings',
@@ -233,7 +233,7 @@ export class GlobalsService {
 			icon: 'settings-outline',
 			permissionsIndex: 'allowed',
 			visible: true,
-			helpIndex: 20,
+			helpIndex: 14,
 		},
 		{
 			title: 'Support',
@@ -241,7 +241,7 @@ export class GlobalsService {
 			icon: 'medal-outline',
 			visible: true,
 			permissionsIndex: 'allowed',
-			helpIndex: 21,
+			helpIndex: 15,
 		},
 		{
 			title: 'Sign Out',
@@ -249,7 +249,7 @@ export class GlobalsService {
 			icon: 'log-out-outline',
 			permissionsIndex: 'allowed',
 			visible: true,
-			helpIndex: 22,
+			helpIndex: 21,
 		},
 	];
 
@@ -312,8 +312,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.0.12',
-		versionDate: '2022-08-24',
+		appVersion: '0.0.13',
+		versionDate: '2022-09-07',
 
 		// Copyright information
 		companyName: 'SmartMob',
