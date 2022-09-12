@@ -218,7 +218,7 @@ export class AuthService {
 			this.logger.debug('auth.service login error', err);
 			//   await this.popup.dismissLoading();
 			this.logger.log(err);
-			await this.popup.showError(err.message);
+			await this.popup.showError(err.error.message);
 			return false;
 		}
 	}
@@ -241,7 +241,7 @@ export class AuthService {
 			this.logger.debug('auth.service signup error', err);
 
 			//   await this.popup.dismissLoading();
-			await this.popup.showError(err.message);
+			await this.popup.showError(err.error.message);
 		}
 	}
 
@@ -266,7 +266,7 @@ export class AuthService {
 				} else throw result.message;
 			}
 		} catch (err) {
-			this.popup.showError(err.message);
+			this.popup.showError(err.error.message);
 			this.router.navigate(['login']);
 			// TODO - Interim, not very elegant solution. Allow re-entry of PIN. Fix before launch when registrations are allowed.
 			// TODO - Also allow to request a new PIN
