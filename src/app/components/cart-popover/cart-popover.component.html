@@ -66,7 +66,7 @@
 			</div>
 
 			<div class="ion-text-center">
-				<ion-button [disabled]="this.cart?.length < 1 || !this.deliveryAddress" (click)="checkOut(this.cart)">
+				<ion-button [disabled]="this.cart?.length < 1 || !this.deliveryAddress" (click)="checkOut(this.cart)" style="margin: 20px;">
 					<ion-icon name="cart-outline"></ion-icon>
 					&nbsp;&nbsp; Checkout
 				</ion-button>
