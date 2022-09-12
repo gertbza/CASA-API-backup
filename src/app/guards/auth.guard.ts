@@ -70,7 +70,7 @@ export class AuthGuard implements CanActivate {
 								'warning'
 							);
 							this.logger.debug('canActivate - not allowed -', state.url);
-							resolve(true);
+							resolve(false);
 						}
 					}
 				}
@@ -78,7 +78,7 @@ export class AuthGuard implements CanActivate {
 				else {
 					this.popupHelper.showToast("Entered URL doesn't exist", 'warning');
 					this.logger.debug('canActivate - url does not exist -', state.url);
-					return this.router.createUrlTree([this.authService.returnHomeURL()]);
+					resolve(this.router.createUrlTree([this.authService.returnHomeURL()]));
 				}
 			} catch (error) {
 				this.logger.error('auth.guard - failed to authorize the navigation to the page');
