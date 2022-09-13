@@ -6,10 +6,13 @@
 				<image-cropper
 					[imageBase64]="cropImageInput"
 					[imageQuality]="85"
-					format="png"
+					format="jpeg"
+					[aspectRatio]="	1/1"
+					[maintainAspectRatio]="true"
 					(imageCropped)="imageCropped($event)"
 					style="padding: 0"
-					[maintainAspectRatio]="false"
+					[cropperMaxWidth]="250"
+					[cropperMaxHeight]="250"
 				>
 				</image-cropper>
 			</div>

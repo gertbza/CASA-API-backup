@@ -196,7 +196,7 @@ export class FileService {
 				let fileExtension = '';
 				let fileSize = 0;
 				let maxFileSize = this.globalsService.maxFileSizeInBytes;
-				this.logger.info('getting', fileName, sectionType, passedId, folderName);
+				this.logger.info('getting',fileOrImage, fileName, sectionType, passedId, folderName);
 				// if the passed data is in a string format then run this
 				if (typeof fileOrImage === 'string') {
 					// get image string and get image type
@@ -221,7 +221,6 @@ export class FileService {
 						fileExtension = res.name.split('.').pop();
 						fileType = res.type;
 						fileSize = res.size;
-
 						this.logger.info(
 							'File service - post files - File Information',
 							res,
@@ -237,7 +236,9 @@ export class FileService {
 							fileExtension,
 							fileSize,
 						});
-
+						if (fileExtension === 'jpeg') {
+							fileExtension = 'jpg';
+						}
 						// add the file to the FromDate
 						sendFile.set('', res, fileName + '.' + fileExtension);
 

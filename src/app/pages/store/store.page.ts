@@ -152,10 +152,9 @@ export class StorePage implements OnInit {
 
 	// remove item from from list
 	removeItem(product: shopListType) {
-		let index = this.storeService.shopList.findIndex((obj) => obj.id === product.id);
-		if (index > -1) {
-			this.storeService.shopList.splice(index, 1);
-		}
+		this.storeService.deleteProduct(product.id).then((res) => {
+			this.doRefresh(null);
+		});
 	}
 
 	copyItem(ev, product: shopListType) {
