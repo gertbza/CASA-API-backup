@@ -169,7 +169,7 @@ export class GlobalsService {
 			url: '/app/tabs/payment',
 			icon: 'book-outline',
 			visible: false,
-			permissionsIndex: '200',
+			permissionsIndex: 'allowed',
 			helpIndex: 19,
 		},
 
@@ -178,7 +178,7 @@ export class GlobalsService {
 			url: '/app/tabs/payment/payment-status',
 			icon: 'book-outline',
 			visible: false,
-			permissionsIndex: '200',
+			permissionsIndex: 'allowed',
 			helpIndex: 20,
 		},
 	];

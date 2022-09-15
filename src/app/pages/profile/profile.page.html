@@ -5,14 +5,15 @@
 		<!--avatar-->
 		<div style="text-align: center">
 			<img
-				src="https://gravatar.com/avatar/dba6bae8c566f9d4041fb9cd9ada7741?d=identicon&f=y"
+				[src]="this.profileImage"
 				style="padding: 15px 15px; border-radius: 50%"
 				width="150px"
 				height="150px"
 				alt="profile Image"
+				onerror="this.onerror=null;this.src='/assets/noImage.jpg'"
 			/>
 			<br />
-			<ion-button (click)="onAvatarUpload()">
+			<ion-button (click)="onAvatarUpload('profile')">
 				<ion-icon name="image-outline"></ion-icon>&nbsp; {{'upload photo' | uppercase}}
 			</ion-button>
 		</div>
@@ -61,6 +62,14 @@
 			></ion-input>
 		</ion-item>
 	</form>
+
+	<input
+			type="file"
+			#imageChooserProfile
+			accept="image/png,image/jpeg"
+			(change)="saveImage($any($event).target.files[0], 'user')"
+			[hidden]="true"
+		/>
 
 	<!-- Info: Contact Support blurb-->
 	<ion-item>

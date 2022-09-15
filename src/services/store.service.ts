@@ -149,8 +149,7 @@ export class StoreService {
 						item.itemDescriptionLimitedLength =
 							item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
 					}
-					item.itemImageLink =
-						this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.png`;
+					item.itemImageLink = this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpg`;
 					item.itemAlternativeImages = [];
 					item.itemAlternativeImagesObj = [];
 					this.shopList.push(item);
@@ -210,6 +209,18 @@ export class StoreService {
 			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to upload ' + category.name, 'danger');
+			throw error;
+		}
+	}
+
+	async deleteProduct(productId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/product?id=${productId}`;
+			let { result } = await lastValueFrom(this.httpClient.delete<any>(url));
+			this.popupHelper.showToast(`Removed product from stock`, 'success');
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to delete product. please try again.', 'danger');
 			throw error;
 		}
 	}
