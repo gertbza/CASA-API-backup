@@ -84,6 +84,13 @@ export class SendMessageComponent implements OnInit {
 
 		// TODO - Find a more elegant solution for this
 	}
+	
+	checkKey(event) {
+		this.logger.log(event)
+		if (event.key === 'Enter' && event.ctrlKey) {
+			this.sendMessage();
+		}
+	}
 
 	closePopover() {
 		this.popoverController.dismiss(false);

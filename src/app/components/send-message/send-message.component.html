@@ -1,4 +1,4 @@
-<app-popover-modal-toolbar headerTitle="Message" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+<app-popover-modal-toolbar headerTitle="New Message" (closeButton)="closePopover()"></app-popover-modal-toolbar>
 
 <div *ngIf="!users">
   <ion-item>
@@ -24,7 +24,7 @@
     <ion-item>
       <ion-label><strong>To:</strong></ion-label>
       <!-- <ion-select #i interface="popover" style="text-align: left;" name="to" [(ngModel)]="toUser" value="toUser" (ionChange)="onSelect(i)"> -->
-      <ion-select #i interface="popover" style="text-align: left;" name="to" [value]="toUser" (ionChange)="onSelect(i)">
+      <ion-select #i interface="popover" style="text-align: left;" name="to" [value]="toUser" (ionChange)="onSelect(i)" placeholder="Please Select Contact">
         <ion-select-option *ngFor="let u of users; let i = index;" [value]="u.id">
           {{ u.fname + ' ' + u.lname }}
         </ion-select-option>
@@ -32,9 +32,12 @@
     </ion-item>
     <ion-item>
       <ion-label><strong>Message: </strong></ion-label>
-      <ion-textarea name="message" [(ngModel)]='newMessage.text'></ion-textarea>
+      <ion-textarea name="message" [(ngModel)]='newMessage.text' (keydown)="checkKey($event)"></ion-textarea>
     </ion-item>
-    <div style="text-align: center;">
+    <app-info-blurb
+		text="Use Control-Enter to send the message."
+	></app-info-blurb>
+    <div style="text-align: center; margin: 20px;">
       <ion-button type="send">Send</ion-button>
     </div>
 
