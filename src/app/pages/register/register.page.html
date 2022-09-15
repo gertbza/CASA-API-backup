@@ -10,17 +10,20 @@
 		<!-- <ion-img src='/assets/icons/logo-192x192.png' style="width:100px; height: auto; margin: auto auto;"></ion-img> -->
 
 		<form [formGroup]="registerForm">
-				<ion-grid>
+			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
+				<ion-grid style="margin: auto">
 					<ion-row>
 						<ion-col>
 							<app-info-blurb
-								text="Please enter the following information to create your account. Your ID/Passport is required for future login."
+								text="Please enter the following information to create your account. Your ID/Passport is required for future login. You will receive a one time pin (OTP) on your email linked to your ID/Passport."
 							></app-info-blurb>
 						</ion-col>
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">First name</ion-label>
+							<ion-label position="floating" class="form-label"
+								>First name&nbsp; <span class="requiredAsterisk">*</span></ion-label
+							>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -38,7 +41,9 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">Last name</ion-label>
+							<ion-label position="floating" class="form-label"
+								>Last name&nbsp; <span class="requiredAsterisk">*</span></ion-label
+							>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -56,7 +61,9 @@
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">ID or Passport number</ion-label>
+							<ion-label position="floating" class="form-label"
+								>ID or Passport number&nbsp; <span class="requiredAsterisk">*</span></ion-label
+							>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -75,7 +82,9 @@
 
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">Council registration number</ion-label>
+							<ion-label position="floating" class="form-label"
+								>Council registration number&nbsp; <span class="requiredAsterisk">*</span></ion-label
+							>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -84,39 +93,18 @@
 								(keyup.enter)="onRegister()"
 								placeholder="Enter registration number"
 							></ion-input>
-							<ng-container *ngIf="!registerForm.controls.councilRegNum.valid  && (registerForm.controls.councilRegNum.touched || submitted)">
+							<ng-container
+								*ngIf="!registerForm.controls.councilRegNum.valid  && (registerForm.controls.councilRegNum.touched || submitted)"
+							>
 								<p class="invalid">Council registration number is required</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
 					<ion-row>
 						<ion-col>
-							<app-info-blurb
-								text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
-							></app-info-blurb>
-						</ion-col>
-					</ion-row>
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label">E-mail address</ion-label>
-							<ion-input
-								class="form-input"
-								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="email"
-								type="email"
-								(keyup.enter)="onRegister()"
-								placeholder="Enter email address"
-							></ion-input>
-							<ng-container
-								*ngIf="!registerForm.controls.email.valid  && (registerForm.controls.email.touched || submitted)"
+							<ion-label position="floating" class="form-label"
+								>Mobile number&nbsp; <span class="requiredAsterisk">*</span></ion-label
 							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label">Mobile number</ion-label>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -140,7 +128,9 @@
 
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">Password</ion-label>
+							<ion-label position="floating" class="form-label"
+								>Password&nbsp; <span class="requiredAsterisk">*</span></ion-label
+							>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -162,7 +152,9 @@
 
 					<ion-row>
 						<ion-col>
-							<ion-label position="floating" class="form-label">Re-enter Password</ion-label>
+							<ion-label position="floating" class="form-label"
+								>Re-enter Password&nbsp; <span class="requiredAsterisk">*</span></ion-label
+							>
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
@@ -179,6 +171,9 @@
 									character
 								</p>
 							</ng-container>
+							<ng-container *ngIf="registerForm.value.password !==registerForm.value.password2 ">
+								<p class="invalid">Password mismatch.</p>
+							</ng-container>
 						</ion-col>
 					</ion-row>
 
@@ -187,7 +182,11 @@
 					<!-- Save button -->
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
-							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Register</ion-button>
+							<ion-button
+								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid"
+								(click)="onRegister()"
+								>Register</ion-button
+							>
 						</ion-col>
 					</ion-row>
 					<ion-row class="btns">
@@ -196,6 +195,7 @@
 						</ion-col>
 					</ion-row>
 				</ion-grid>
+			</ion-card>
 		</form>
 
 		<!-- <ion-card style="margin: 20px auto; padding: 20px 10px">

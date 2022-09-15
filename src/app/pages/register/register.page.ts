@@ -61,24 +61,7 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				]),
 			],
-			email: [
-				this.newUser.email,
-				Validators.compose([
-					Validators.maxLength(50),
-					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
-					Validators.email,
-					Validators.required,
-				]),
-			],
-			password: [
-				this.newUser.password,
-				Validators.compose([
-					Validators.maxLength(20),
-					Validators.minLength(8),
-					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
-					Validators.required,
-				]),
-			],
+
 			idPassport: [
 				this.newUser.idPassport,
 				Validators.compose([
@@ -88,6 +71,15 @@ export class RegisterPage implements OnInit {
 				]),
 			],
 			mobileNum: [this.newUser.mobileNum, Validators.compose([Validators.maxLength(13), Validators.required])],
+			password: [
+				this.newUser.password,
+				Validators.compose([
+					Validators.maxLength(20),
+					Validators.minLength(8),
+					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
+					Validators.required,
+				]),
+			],
 			password2: [
 				this.newUser.password2,
 				Validators.compose([
@@ -124,8 +116,11 @@ export class RegisterPage implements OnInit {
 
 	checkValue() {
 		this.registerForm.valueChanges.subscribe((regData) => {
-			if (regData.mobileNum.length > 9) {
+			if (regData.mobileNum?.length > 9) {
 				this.isTelValid = this.validatePhone();
+			}
+			if (regData.mobileNum?.length < 9) {
+				this.isTelValid = false;
 			}
 		});
 	}
