@@ -27,6 +27,8 @@ export interface BasicInfoType {
 
 export interface eventType {
 	id: number;
+	isChild: boolean;
+	childrenEvents: eventType[];
 	eventName: string;
 	startDate: string;
 	maxAttendees: number;
@@ -277,9 +279,22 @@ export class EventService {
 			if (index !== -1) {
 				list.splice(index, 1);
 			}
+			let list2 = [];
+			list2.push({
+				id: null,
+				eventName: 'None',
+			}
+			);
+			for(const item of list){
+				let itemDetails = await this.getEventDetails(item.id);
+				if(itemDetails.parentEventId == null){
+					list2.push(item)
+				}
+			}
+			this.logger.log('list after', list, list2);
 
 			// let results: congressList[] = [];
-			return list;
+			return list2;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}

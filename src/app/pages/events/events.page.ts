@@ -94,13 +94,49 @@ export class EventsPage implements OnInit {
 		this.receivedAllEventsPast = false;
 		this.receivedAllEventsPresent = false;
 	}
+
+	async setEventChildrenForEvent(events: eventType[]){
+		let newList = [];
+		let eventInDetails = [];
+		for(const item of events){
+			item.childrenEvents = [];
+			eventInDetails.push(await this.eventService.getEventDetails(item.id));
+		}
+		for(const item of events){
+			// let eventDetails = await this.eventService.getEventDetails(item.id);
+			let eventDetails = eventInDetails.find(x => x.id == item.id);
+			if (eventDetails.parentEventId != null) {
+				item.isChild = true;
+			}
+			else{
+				item.isChild = false;
+				for( const item2 of events){
+					// let eventDetails2 = await this.eventService.getEventDetails(item2.id);
+					let eventDetails2 = eventInDetails.find(x => x.id == item2.id);
+					if(eventDetails2.parentEventId == item.id ){
+						item.childrenEvents.push(item2);
+					}
+				}
+			}
+			if(item.isChild == false){
+				newList.push(item);
+			}
+		}
+		return newList;
+	}
+	
+
 	async doRefresh(ev) {
 		this.resetValues();
 		this.logger.info('event page - ionViewWillEnter');
-		this.eventListPast = await this.eventService.getEventList(this.pagePast, this.rowsPast, 'past');
-		this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
+		let pastEvents = await this.eventService.getEventList(this.pagePast, this.rowsPast, 'past');
+		let list = await this.setEventChildrenForEvent(pastEvents);
+		this.eventListPast =  [...list];
+		this.logger.log('past events', this.eventListPast);
+		let presentEvents = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
+		this.eventListPresent = [...await this.setEventChildrenForEvent(presentEvents)];
+		// this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast, this.eventListPresent);
-
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
 		if (ev) ev.target.complete();
 	}
@@ -181,22 +217,22 @@ export class EventsPage implements OnInit {
 		if (eventTime === 'past') {
 			this.pagePast = 0;
 			this.receivedAllEventsPast = false;
-			this.eventListPast = await this.eventService.getEventList(
-				this.pagePast,
-				this.rowsPast,
-				'past',
-				ev.detail.value
-			);
+			let pastEvents = await this.eventService.getEventList(this.pagePast,this.rowsPast,'past', ev.detail.value);
+			if(ev.detail.value == ''){
+				this.eventListPast = [...await this.setEventChildrenForEvent(pastEvents)];
+			}else{
+				this.eventListPast = [...pastEvents];
+			}
 		}
 		if (eventTime === 'present') {
 			this.pagePresent = 0;
 			this.receivedAllEventsPresent = false;
-			this.eventListPresent = await this.eventService.getEventList(
-				this.pagePresent,
-				this.rowsPresent,
-				'present',
-				ev.detail.value
-			);
+			let presentEvents = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present', ev.detail.value);
+			if(ev.detail.value == ''){
+				this.eventListPresent = [...await this.setEventChildrenForEvent(presentEvents)];
+			}else{
+				this.eventListPresent = [...presentEvents];
+			}
 		}
 	}
 
@@ -213,7 +249,8 @@ export class EventsPage implements OnInit {
 			if (tempArray.length < this.rowsPast) {
 				this.receivedAllEventsPast = true;
 			}
-			this.eventListPast.push(...tempArray);
+			let list = [...await this.setEventChildrenForEvent(tempArray)];
+			this.eventListPast.push(...list);
 		}
 		if (eventTime === 'present') {
 			this.pagePresent += 1;
@@ -226,7 +263,8 @@ export class EventsPage implements OnInit {
 			if (tempArray.length < this.rowsPresent) {
 				this.receivedAllEventsPresent = true;
 			}
-			this.eventListPresent.push(...tempArray);
+			let list = [...await this.setEventChildrenForEvent(tempArray)];
+			this.eventListPresent.push(...list);
 		}
 
 		ev.target.complete();
