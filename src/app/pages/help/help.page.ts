@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { HelpdeskService, IQuestionAndAnswer } from '@services/helpdesk.service';
 import { LoggerService } from '@services/logger.service';
 
 @Component({
@@ -9,9 +10,17 @@ import { LoggerService } from '@services/logger.service';
 export class HelpPage implements OnInit {
 	public res: number = 0;
 	public in: boolean = false;
-	constructor(private logger: LoggerService) {}
+	public questionsAndAnswers: IQuestionAndAnswer[] = [];
+	constructor(private logger: LoggerService, private helpDeskService: HelpdeskService) {}
 
-	ngOnInit() {}
+	async ngOnInit() {
+		await this.getFAQs();
+	}
+
+	async getFAQs(){
+		this.questionsAndAnswers = await this.helpDeskService.getFAQs();
+		this.logger.log('QAs', this.questionsAndAnswers );
+	}
 
 	async answer(q: number) {
 		if (this.res == q) {
