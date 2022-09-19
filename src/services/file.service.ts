@@ -65,14 +65,12 @@ export class FileService {
 			if (sectionType === 'product') {
 				tempURLString += `&productId=${passedId}`;
 				this.logger.log('The passed id is set');
-			} else if (
-				sectionType === 'eventHtml' ||
-				sectionType === 'eventUpload' ||
-				sectionType === 'eventCpd' ||
-				sectionType === 'eventInvite'
-			) {
+			} else if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd' || sectionType === 'eventInvite') {
 				// if it is for the eventHtml then add the id to the URL
 				tempURLString += `&eventId=${passedId}`;
+			}
+			else if(sectionType == 'user'){
+				tempURLString += `&userId=${passedId}`;
 			}
 		} else {
 			this.logger.log('The passed id is incorrect');
@@ -174,8 +172,10 @@ export class FileService {
 				return results.body;
 			}
 		} catch (error) {
-			this.popupHelper.showToast('Failed download image', 'danger');
-			throw error;
+			if(sectionType != 'user'){
+				this.popupHelper.showToast('Failed download image', 'danger');
+				throw error;
+			}
 		}
 	}
 
