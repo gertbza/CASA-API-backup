@@ -174,8 +174,18 @@ export class FileService {
 				return results.body;
 			}
 		} catch (error) {
-			this.popupHelper.showToast('Failed download image', 'danger');
-			throw error;
+			let errorMessage = null;
+			try {
+				// this is needed as the message was converted to type blob because of "responseType: 'blob' as 'json',"
+				errorMessage = JSON.parse(await error.error.text());
+			} catch (e) {
+				this.logger.error('file.service - getFile failed to parse error message', e);
+				throw error;
+			}
+			if (errorMessage?.message !== 'File does not exist') {
+				this.logger.error('file.service - getFile failed to get file', error);
+				throw error;
+			}
 		}
 	}
 
