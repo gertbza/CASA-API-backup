@@ -7,7 +7,7 @@
 	<!-- select congress -->
 	<ion-item>
 		<ion-label position="stacked">Select Congress (if required)</ion-label>
-		<ion-select interface="popover" formControlName="parentEventId" placeholder="Select Congress">
+		<ion-select interface="popover" formControlName="parentEventId" placeholder="Select Congress" (ngModelChange)="congressChange()">
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
 			</ion-select-option>
@@ -42,7 +42,14 @@
 			placeholder="Select event start date and time"
 			[min]="minDate"
 			[max]="maxDate"
+			(ngModelChange)="startDateChange()"
 		></ion-datetime>
+	</ion-item>
+	<ion-item
+		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.value.parentEventId != null"
+		lines="none"
+	>
+		<ion-text color="danger" class="form-error"> Please enter a valid date (Date can't be before the congress start date). </ion-text>
 	</ion-item>
 
 	<!-- end date time -->
@@ -54,7 +61,14 @@
 			placeholder="Select event end date and time"
 			[min]="minDate"
 			[max]="maxDate"
+			(ngModelChange)="endDateChange()"
 		></ion-datetime>
+	</ion-item>
+	<ion-item
+		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.value.parentEventId != null"
+		lines="none"
+	>
+		<ion-text color="danger" class="form-error"> Please enter a valid date (Date can't be after the congress end date). </ion-text>
 	</ion-item>
 
 	<!-- number of attendees -->
@@ -82,6 +96,7 @@
 			interface="popover"
 			placeholder="Select contact"
 			formControlName="userId"
+			ngDefaultControl="userId"
 		>
 			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
 				{{ contact.fname }}

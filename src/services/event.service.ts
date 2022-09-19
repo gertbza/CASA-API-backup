@@ -31,8 +31,11 @@ export interface eventType {
 	childrenEvents: eventType[];
 	eventName: string;
 	startDate: string;
+	parentEventId: number;
+	endDate: string;
 	maxAttendees: number;
 	meetingLink: string;
+	userId : number;
 	event_status: {
 		id: number;
 		status: string;
@@ -271,34 +274,17 @@ export class EventService {
 
 	async getCongressList(eventId: number) {
 		try {
-			this.logger.log('trying to get congress list');
-			let list: eventType[] = await this.getEventList(0, 10000, 'present');
-
-			// remove passed event id
-			let index = list.findIndex((obj) => obj.id === eventId);
-			if (index !== -1) {
-				list.splice(index, 1);
-			}
-			let list2 = [];
-			list2.push({
-				id: null,
-				eventName: 'None',
-			}
-			);
-			for(const item of list){
-				let itemDetails = await this.getEventDetails(item.id);
-				if(itemDetails.parentEventId == null){
-					list2.push(item)
-				}
-			}
-			this.logger.log('list after', list, list2);
-
-			// let results: congressList[] = [];
-			return list2;
+			let url = this.globalsService.baseUrl + `/dyn/events?congressList=true`;
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
+			let list = [];
+			list.push(null);
+			list.push([...events])
+			return events;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}
 	}
+
 	async getContactList() {
 		try {
 			let url = this.globalsService.baseUrl + '/dyn/get-management-users';
