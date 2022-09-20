@@ -241,7 +241,15 @@ export class AuthService {
 			this.logger.debug('auth.service signup error', err);
 
 			if (err?.error?.errors) {
-				await this.popup.showError(err.error.errors?.toString());
+				if (Array.isArray(err?.error?.errors)) {
+					let string = '';
+					for (const item of err?.error?.errors) {
+						string += item.msg + '<br />';
+					}
+					await this.popup.showError(string);
+				} else {
+					await this.popup.showError(err.error.errors?.toString());
+				}
 			} else {
 				await this.popup.showError(err.message);
 			}

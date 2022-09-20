@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import imageCompression from 'browser-image-compression';
-import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
+import { cropperOptionsType, ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
 
 @Injectable({
 	providedIn: 'root',
@@ -220,14 +220,13 @@ export class PictureSketchHelper {
 	}
 
 	//when uploading an image, crop using this
-	async showCropper(image: string, resizeImageToHeight: number = 0, resizeImageToWidth: number = 0) {
+	async showCropper(image: string, options: cropperOptionsType) {
 		let result = null;
 		const popover = await this.popoverController.create({
 			component: ImageCropperComponent,
 			componentProps: {
 				cropImageInput: image,
-				resizeToHeight: resizeImageToHeight,
-				resizeToWidth: resizeImageToWidth,
+				options: options,
 			},
 			cssClass: 'popover-width-large',
 			translucent: true,

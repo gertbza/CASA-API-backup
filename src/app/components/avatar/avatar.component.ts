@@ -79,12 +79,12 @@ export class AvatarComponent implements OnInit {
 	async getImage() {
 		if (this.globalsService.configData.settings.downloadProfilePics && this.userId > 0) {
 			try {
-				this.photoUrl = await this.fileService.getFile(true, `userAvatar-${this.userId}.jpg`, 'user', this.userId);
-				// this.logger.log('avatar image result', this.userId, 'result', result);
-				// if (result instanceof Blob) {
-					// this.createImageFromBlob(result);
-				// }
-				// return result;
+				this.photoUrl = await this.fileService.getFile(
+					true,
+					`userAvatar-${this.userId}.jpg`,
+					'user',
+					this.userId
+				);
 			} catch (e) {
 				this.logger.debug('avatar.component getImage error', e);
 			}

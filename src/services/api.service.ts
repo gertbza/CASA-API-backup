@@ -109,29 +109,4 @@ export class ApiService {
 
 		return await this.http.post(url, payload).toPromise();
 	}
-
-	async getEventDetails(eventId: number) {
-		let url = this.globals.baseUrl + `/dyn/event/${eventId}`;
-
-		// return await this.http.get(url)
-		return {
-			eventHTML: `<p style="text-align: 'center'; font-size: 30px;">HTML PREVIEW</p>
-			<p style="text-align: 'center'; font-size: 20px;">Max-height set to 400px</p>
-			<p style="text-align: 'center'; font-size: 16px;">Min height is automatically adjusted</p>
-			<p>This html is hardcoded into api.service.ts in the getEventDetails() function. Just delete the hardcode AND uncemment the line directly above it to ge the correct information from the API</p>
-			<p style="text-align: 'center'; font-size: 16px;">&nbsp;</p>
-			<p style="text-align: 'center';">For official information and updates regarding COVID-19, visit the South African Department of Health's website at</p>
-			<p style="text-align: 'center';"><a style="color: #657f59;" href="http://www.SAcoronavirus.co.za" rel="noopener">www.SACorononavirus.co.za</a></p>`,
-			parentCongress: 'Clinical Management Congress',
-			eventName: 'Clinical Management of Cervical Radiculapothy',
-			startDate: '8 September 2022, 18:00',
-			endDate: '8 September 2022, 19:00',
-			maxAttendees: 50,
-			contactName: 'Bridget Bromfield',
-			contactNumber: '0123456789',
-			venueAddress: '934 Andersen street, Arcadia, Pretoria, 0184',
-			RSVPclosingDate: '31 March 2022, 18:00',
-			RSVPstatus: false,
-		};
-	}
 }

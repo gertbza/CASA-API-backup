@@ -70,6 +70,7 @@ export class BasicInfoComponent implements OnInit {
 	@Input() reloadPageData: boolean;
 
 	congressList: eventType[] = [];
+	selectedCongress: eventType = null;
 	contactList: contactList[] = [];
 
 	filesLoaded: boolean = false;
@@ -77,7 +78,7 @@ export class BasicInfoComponent implements OnInit {
 	contactNumber: string = '';
 
 	minDate = new Date().toISOString();
-	maxDate = '2200';
+	maxDate = (new Date().getFullYear() + 10).toString();
 
 	constructor(
 		private formBuilder: FormBuilder,
@@ -87,8 +88,7 @@ export class BasicInfoComponent implements OnInit {
 		private logger: LoggerService,
 		public _cdr: ChangeDetectorRef,
 		public authGuard: AuthGuard,
-		public fileService: FileService,
-
+		public fileService: FileService
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.maxLength(50)]], //TODO change the event id
@@ -136,9 +136,18 @@ export class BasicInfoComponent implements OnInit {
 
 	async onPageLoad() {
 		this.resetVariable();
-		this.congressList = await this.eventService.getCongressList(this.eventService.eventDetails.value?.id);
+		let getCongressListFN = this.eventService
+			.getCongressList(this.eventService.eventDetails.value?.id)
+			.then((result) => {
+				this.congressList = result.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
+			});
 		this.logger.info('assigning the congress list done');
-		this.contactList = await this.eventService.getContactList();
+		let getContactListFN = this.eventService.getContactList().then((result) => {
+			this.contactList = result;
+		});
+
+		// quicker loading times to do the calls at the same time
+		await Promise.all([getCongressListFN, getContactListFN]);
 
 		//if loading prev event
 		if (this.eventService.eventDetails.value?.id) {
@@ -179,7 +188,7 @@ export class BasicInfoComponent implements OnInit {
 		// if a new event is created then an id will be returned. this can be used to reload the required data
 		if (results?.id) {
 			this.basicInfoForm.controls.id.setValue(results.id);
-			this.eventService.getEventDetails(results.id);
+			this.eventService.getEventDetails(results.id, true);
 		}
 	}
 
@@ -198,42 +207,53 @@ export class BasicInfoComponent implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async congressChange(){
+	async congressChange() {
 		this.logger.log('congress change', this.basicInfoForm.value.parentEventId, 'data', this.basicInfoForm.value);
-		if(this.basicInfoForm.value.id == null){
+		if (this.basicInfoForm.value.id == null) {
 			//the we will update the contacts and all that ish
 			// print the congress with parentEventId
 			//get parent event object
-			let parentObject = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
-			this.logger.log('the parent event is this...', this.congressList.find((a)=> this.basicInfoForm.value.parentEventId === a.id), 'contact', this.contactList );	
-			this.basicInfoForm.controls.userId.setValue(parentObject.userId);	
-			this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
-			this.basicInfoForm.controls.rsvpDate.setValue(parentObject.rsvpDate);
-			this.basicInfoForm.controls.venueAddress.setValue(parentObject.venueAddress);
-			this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
-		}
-	}
-
-	async startDateChange(){
-		this.logger.log('start date change', this.basicInfoForm.value.startDate);
-		if(this.basicInfoForm.value.id == null && this.basicInfoForm.value.parentEventId != null){
-			//check if date is within the congress dates
-			if(this.basicInfoForm.value.startDate < this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id)?.startDate){
-				this.basicInfoForm.controls.startDate.setErrors({'invalid': true});
-				this.logger.log('The start date is before the congress start date');
+			this.selectedCongress = this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id);
+			if (this.selectedCongress) {
+				this.logger.log('the parent event is this...', this.selectedCongress, 'contact', this.contactList);
+				this.basicInfoForm.controls.userId.setValue(this.selectedCongress.userId);
+				this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
+				// set dates
+				this.basicInfoForm.controls.startDate.setValue(undefined);
+				this.basicInfoForm.controls.endDate.setValue(null);
+				this.basicInfoForm.controls.rsvpDate.setValue(this.selectedCongress.rsvpDate);
+				this.basicInfoForm.controls.venueAddress.setValue(this.selectedCongress.venueAddress);
+				this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
 			}
 		}
 	}
+	startDateMax() {
+		if (this.selectedCongress?.endDate && this.basicInfoForm.value.endDate) {
+			if (new Date(this.selectedCongress?.endDate) < new Date(this.basicInfoForm.value.endDate))
+				return this.selectedCongress?.endDate;
+			else return this.basicInfoForm.value.endDate;
+		} else if (this.selectedCongress?.endDate) return this.selectedCongress?.endDate;
+		else if (this.basicInfoForm.value.endDate) return this.basicInfoForm.value.endDate;
+		else return this.maxDate;
+	}
+	endDateMin() {
+		if (this.selectedCongress?.startDate && this.basicInfoForm.value.startDate) {
+			if (new Date(this.selectedCongress?.startDate) > new Date(this.basicInfoForm.value.startDate))
+				return this.selectedCongress?.startDate;
+			else return this.basicInfoForm.value.startDate;
+		} else if (this.selectedCongress?.startDate) return this.selectedCongress?.startDate;
+		else if (this.basicInfoForm.value.startDate) return this.basicInfoForm.value.startDate;
+		else return this.minDate;
+	}
 
-	async endDateChange(){
-		this.logger.log('end date change', this.basicInfoForm.value.endDate);
-		if(this.basicInfoForm.value.id == null && this.basicInfoForm.value.parentEventId != null){
-			//check if date is within the congress dates
-			if(this.basicInfoForm.value.endDate > this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id)?.endDate){
-				this.basicInfoForm.controls.endDate.setErrors({'invalid': true});
-				this.logger.log('The end date is after the congress end date');
-			}
-		}
+	RSVPDateMax() {
+		if (this.selectedCongress?.startDate && this.basicInfoForm.value.startDate) {
+			if (new Date(this.selectedCongress?.startDate) < new Date(this.basicInfoForm.value.startDate))
+				return this.selectedCongress?.startDate;
+			else return this.basicInfoForm.value.startDate;
+		} else if (this.selectedCongress?.startDate) return this.selectedCongress?.startDate;
+		else if (this.basicInfoForm.value.startDate) return this.basicInfoForm.value.startDate;
+		else return this.minDate;
 	}
 
 	async bulkUpload() {
@@ -250,16 +270,16 @@ export class BasicInfoComponent implements OnInit {
 
 		await popover.present();
 	}
-	
+
 	async downloadRSVPExcel(eventId: number) {
 		await this.eventService.getDate();
-		this.logger.log(eventId, 'to be downloaded soon')
+		this.logger.log(eventId, 'to be downloaded soon');
 		await this.eventService.convertRSVPToExcel(eventId);
 	}
 
 	async downloadAttendeesExcel(eventId: number) {
 		await this.eventService.getDate();
-		this.logger.log(eventId, 'to be downloaded soon')
+		this.logger.log(eventId, 'to be downloaded soon');
 		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 }

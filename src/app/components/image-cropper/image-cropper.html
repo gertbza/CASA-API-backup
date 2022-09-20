@@ -5,10 +5,10 @@
 			<div style="padding: 5px; height: 60vh">
 				<image-cropper
 					[imageBase64]="cropImageInput"
-					[imageQuality]="85"
+					[imageQuality]="imageQuality"
 					format="jpeg"
-					[aspectRatio]="	1/1"
-					[maintainAspectRatio]="true"
+					[maintainAspectRatio]="enableAspectRatio"
+					[aspectRatio]="aspectRatio"
 					(imageCropped)="imageCropped($event)"
 					style="padding: 0"
 					[resizeToWidth]="resizeToWidth"

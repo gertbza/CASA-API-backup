@@ -220,7 +220,11 @@ export class EditItemComponent implements OnInit {
 			imageBase64 = image;
 		}
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 250, 250);
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, {
+			resizeImageToHeight: 250,
+			resizeImageToWidth: 250,
+			enableAspectRatio: true,
+		});
 		if (selector === 'main') {
 			if (croppedImage) {
 				this.mainImage = croppedImage;
@@ -242,7 +246,7 @@ export class EditItemComponent implements OnInit {
 	async imageUpload(file: string, name: string, selector: string = 'main') {
 		// upload image
 		// let results: any = await lastValueFrom(
-		this.logger.log('the image to be uploaded', file, name, selector)
+		this.logger.log('the image to be uploaded', file, name, selector);
 		let postFile = this.fileService.postFile(file, name, 'product', this.passedProductData?.id).subscribe({
 			next: (results) => {
 				if (results.type === uploadEventType.fileUploadProgress) {

@@ -109,7 +109,7 @@ export class RegisterPage implements OnInit {
 
 	validatePhone(): boolean {
 		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
-		if (!phoneNumber.isValid()) return false;
+		if (!phoneNumber?.isValid()) return false;
 
 		return true;
 	}

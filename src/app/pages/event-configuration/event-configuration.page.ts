@@ -36,7 +36,7 @@ export class EventConfigurationPage implements OnInit {
 		// get event information if there is an event id
 		if (eventId) {
 			this.logger.log('old event selected');
-			await this.eventService.getEventDetails(eventId);
+			await this.eventService.getEventDetails(eventId, true);
 		}
 
 		// used to refresh page in the components for the tabs

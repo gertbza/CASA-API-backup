@@ -33,7 +33,6 @@ export class ProfilePage implements OnInit {
 		private fileService: FileService,
 		private pictureSketchHelper: PictureSketchHelper,
 		private globalsService: GlobalsService
-
 	) {
 		this.userProfileForm = this.formBuilder.group({
 			id: [null],
@@ -88,7 +87,11 @@ export class ProfilePage implements OnInit {
 		// load user information on page load
 		this.logger.log('My User Info', userInfo);
 		//get profile image from server
-		this.profileImage = await this.fileService.getFile(true, `userAvatar-${this.globalsService.configData.userId}.jpg`, 'user');
+		this.profileImage = await this.fileService.getFile(
+			true,
+			`userAvatar-${this.globalsService.configData.userId}.jpg`,
+			'user'
+		);
 		// this.profileImage = this.globalsService.azureDirectImageURL + `/user/userAvatar-${this.globalsService.configData.userId}.jpeg`; //TODO: change to actual profile image
 	}
 
@@ -161,7 +164,11 @@ export class ProfilePage implements OnInit {
 		}
 
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 250, 250);
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, {
+			resizeImageToHeight: 250,
+			resizeImageToWidth: 250,
+			enableAspectRatio: true,
+		});
 
 		if (selector === 'user') {
 			if (croppedImage) {
@@ -175,8 +182,8 @@ export class ProfilePage implements OnInit {
 	}
 
 	async imageUpload(file: string, name: string, selector: string = 'user') {
-		this.logger.log('the image to be uploaded', file, name, selector)
-		let postFile =await this.fileService.postFile(file, name, 'user', this.userProfileForm.value.id).subscribe({
+		this.logger.log('the image to be uploaded', file, name, selector);
+		let postFile = await this.fileService.postFile(file, name, 'user', this.userProfileForm.value.id).subscribe({
 			next: (results) => {
 				this.logger.log('The results are here', results);
 				this.popupHelper.showToast('Image uploaded successfully', 'success');
@@ -186,6 +193,9 @@ export class ProfilePage implements OnInit {
 				this.popupHelper.showToast('Failed to import image.', 'danger');
 			},
 		});
-		this.logger.log('the file list', await this.fileService.getFileList('user', this.globalsService.configData.userId))
+		this.logger.log(
+			'the file list',
+			await this.fileService.getFileList('user', this.globalsService.configData.userId)
+		);
 	}
 }

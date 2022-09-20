@@ -13,13 +13,14 @@ export class HelpPage implements OnInit {
 	public questionsAndAnswers: IQuestionAndAnswer[] = [];
 	constructor(private logger: LoggerService, private helpDeskService: HelpdeskService) {}
 
-	async ngOnInit() {
+	ngOnInit() {}
+	async ionViewWillEnter() {
 		await this.getFAQs();
 	}
 
-	async getFAQs(){
+	async getFAQs() {
 		this.questionsAndAnswers = await this.helpDeskService.getFAQs();
-		this.logger.log('QAs', this.questionsAndAnswers );
+		this.logger.log('QAs', this.questionsAndAnswers);
 	}
 
 	async answer(q: number) {

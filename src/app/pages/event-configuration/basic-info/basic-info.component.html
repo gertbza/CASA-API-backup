@@ -7,7 +7,12 @@
 	<!-- select congress -->
 	<ion-item>
 		<ion-label position="stacked">Select Congress (if required)</ion-label>
-		<ion-select interface="popover" formControlName="parentEventId" placeholder="Select Congress" (ngModelChange)="congressChange()">
+		<ion-select
+			interface="popover"
+			formControlName="parentEventId"
+			placeholder="Select Congress"
+			(ngModelChange)="congressChange()"
+		>
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
 			</ion-select-option>
@@ -40,16 +45,15 @@
 			formControlName="startDate"
 			display-format="DD MMMM YYYY, HH:mm"
 			placeholder="Select event start date and time"
-			[min]="minDate"
-			[max]="maxDate"
-			(ngModelChange)="startDateChange()"
+			[min]="this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate"
+			[max]="startDateMax()"
 		></ion-datetime>
 	</ion-item>
 	<ion-item
-		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.value.parentEventId != null"
+		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.controls.startDate.touched"
 		lines="none"
 	>
-		<ion-text color="danger" class="form-error"> Please enter a valid date (Date can't be before the congress start date). </ion-text>
+		<ion-text color="danger" class="form-error"> Please enter a valid date. </ion-text>
 	</ion-item>
 
 	<!-- end date time -->
@@ -59,16 +63,15 @@
 			formControlName="endDate"
 			display-format="DD MMMM YYYY, HH:mm"
 			placeholder="Select event end date and time"
-			[min]="minDate"
-			[max]="maxDate"
-			(ngModelChange)="endDateChange()"
+			[min]="endDateMin()"
+			[max]="this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate"
 		></ion-datetime>
 	</ion-item>
 	<ion-item
-		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.value.parentEventId != null"
+		*ngIf="this.basicInfoForm.controls.endDate.invalid && this.basicInfoForm.controls.endDate.touched"
 		lines="none"
 	>
-		<ion-text color="danger" class="form-error"> Please enter a valid date (Date can't be after the congress end date). </ion-text>
+		<ion-text color="danger" class="form-error"> Please enter a valid date. </ion-text>
 	</ion-item>
 
 	<!-- number of attendees -->
@@ -222,7 +225,7 @@
 			display-format="DD MMMM YYYY, HH:mm"
 			placeholder="Select RSVP closing date and time"
 			[min]="minDate"
-			[max]="maxDate"
+			[max]="RSVPDateMax()"
 		></ion-datetime>
 	</ion-item>
 	<app-info-blurb
@@ -256,8 +259,8 @@
 				[disabled]="
 					!this.basicInfoForm.valid ||
 					!this.basicInfoForm.value.id ||
-					!this.eventService.eventDetails.value.meetingIdSignIn ||
-					!this.eventService.eventDetails.value.meetingIdSignOut ||
+					!this.eventService.eventDetails.value?.meetingIdSignIn ||
+					!this.eventService.eventDetails.value?.meetingIdSignOut ||
 					!this.basicInfoForm.value.venueAddress ||
 					!this.basicInfoForm.value.startDate ||
 					!this.basicInfoForm.value.eventName
@@ -281,7 +284,7 @@
 				expand="block"
 				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
 			>
-				<ion-icon name="download-outline"></ion-icon>&nbsp; Attandance Register
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
 			</ion-button>
 		</ion-col>
 	</ion-row>
