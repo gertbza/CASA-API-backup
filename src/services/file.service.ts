@@ -65,11 +65,15 @@ export class FileService {
 			if (sectionType === 'product') {
 				tempURLString += `&productId=${passedId}`;
 				this.logger.log('The passed id is set');
-			} else if (sectionType === 'eventHtml' || sectionType === 'eventUpload' || sectionType === 'eventCpd' || sectionType === 'eventInvite') {
+			} else if (
+				sectionType === 'eventHtml' ||
+				sectionType === 'eventUpload' ||
+				sectionType === 'eventCpd' ||
+				sectionType === 'eventInvite'
+			) {
 				// if it is for the eventHtml then add the id to the URL
 				tempURLString += `&eventId=${passedId}`;
-			}
-			else if(sectionType == 'user'){
+			} else if (sectionType == 'user') {
 				tempURLString += `&userId=${passedId}`;
 			}
 		} else {
@@ -172,8 +176,16 @@ export class FileService {
 				return results.body;
 			}
 		} catch (error) {
-			if(sectionType != 'user'){
-				this.popupHelper.showToast('Failed download image', 'danger');
+			let errorMessage = null;
+			try {
+				// this is needed as the message was converted to type blob because of "responseType: 'blob' as 'json',"
+				errorMessage = JSON.parse(await error.error.text());
+			} catch (e) {
+				this.logger.error('file.service - getFile failed to parse error message', e);
+				throw error;
+			}
+			if (errorMessage?.message !== 'File does not exist') {
+				this.logger.error('file.service - getFile failed to get file', error);
 				throw error;
 			}
 		}
@@ -196,7 +208,7 @@ export class FileService {
 				let fileExtension = '';
 				let fileSize = 0;
 				let maxFileSize = this.globalsService.maxFileSizeInBytes;
-				this.logger.info('getting',fileOrImage, fileName, sectionType, passedId, folderName);
+				this.logger.info('getting', fileOrImage, fileName, sectionType, passedId, folderName);
 				// if the passed data is in a string format then run this
 				if (typeof fileOrImage === 'string') {
 					// get image string and get image type

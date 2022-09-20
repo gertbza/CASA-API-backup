@@ -240,19 +240,22 @@ export class AuthService {
 		} catch (err) {
 			this.logger.debug('auth.service signup error', err);
 
-			//   await this.popup.dismissLoading();
-			await this.popup.showError(err.error.message);
+			if (err?.error?.errors) {
+				await this.popup.showError(err.error.errors?.toString());
+			} else {
+				await this.popup.showError(err.message);
+			}
 		}
 	}
 
-	async completeSignup(email: String, code: String) {
+	async completeSignup(idPassport: String, code: String) {
 		try {
 			if (code !== undefined && code.length === 6) {
 				this.logger.debug('auth.service completeSignup code entered', code);
 
 				let sendUrl = this.globals.baseUrl + '/auth/complete-signup';
 				let payload = {
-					email: email,
+					idPassport: idPassport,
 					pin: code,
 				};
 
@@ -350,8 +353,8 @@ export class AuthService {
 		const data: any = await popover.onDidDismiss();
 		this.logger.debug('auth.service getPinPopup data returned', data);
 
-		if (newUser && newUser.email) {
-			this.completeSignup(newUser.email, data.data.code);
+		if (newUser && newUser.idPassport) {
+			this.completeSignup(newUser.idPassport, data.data.code);
 		} else return data.data.code;
 	}
 
