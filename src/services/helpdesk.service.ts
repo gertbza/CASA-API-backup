@@ -4,7 +4,14 @@ import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { formatDate } from '@angular/common';
+import { lastValueFrom } from 'rxjs';
 
+export interface IQuestionAndAnswer {
+	id: number,
+    order: number,
+	question: string,
+    answer: string
+}
 @Injectable({
 	providedIn: 'root',
 })
@@ -193,6 +200,19 @@ export class HelpdeskService {
 			// this.postHelpRequestResults = results.result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to save status', 'danger');
+			throw error;
+		}
+	}
+
+	//get the FAQ questions
+	async getFAQs() {
+		try {
+			let url = this.globalsService.baseUrl + '/stat/faq';
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: IQuestionAndAnswer[] }>(url));
+			this.logger.log('FAQList', result);
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to load FAQ questions' + error, 'danger');
 			throw error;
 		}
 	}

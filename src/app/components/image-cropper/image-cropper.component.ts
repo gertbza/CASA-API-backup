@@ -17,6 +17,8 @@ import { PopupHelper } from '@utils/popup-helper';
 export class ImageCropperComponent implements OnInit {
 	cropImageInput: any;
 	cropImageOutput: any;
+	resizeToWidth: number = 0;
+	resizeToHeight: number = 0;
 
 	constructor(
 		private popoverController: PopoverController,
@@ -26,7 +28,9 @@ export class ImageCropperComponent implements OnInit {
 		public popupHelper: PopupHelper
 	) {}
 
-	ngOnInit() {}
+	ngOnInit() {
+		this.logger.log('image-cropper height',this.resizeToHeight, 'width', this.resizeToWidth);
+	}
 
 	imageCropped(event: ImageCroppedEvent) {
 		this.cropImageOutput = event.base64;

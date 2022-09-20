@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
+import { FileService } from '@services/file.service';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 
@@ -40,16 +41,16 @@ export class AvatarComponent implements OnInit {
 	constructor(
 		private globalsService: GlobalsService,
 		private apiGatewayService: ApiGatewayService,
-		private logger: LoggerService
+		private logger: LoggerService,
+		private fileService: FileService
 	) {}
 
 	async ngOnInit() {
 		this.logger.debug('avatar.component onInit', this.userId, this.firstName, this.lastName);
 
 		this.setInitials();
+		let image: any = this.getImage();
 		this.dataReady = true;
-
-		this.getImage();
 	}
 
 	setInitials() {
@@ -78,10 +79,12 @@ export class AvatarComponent implements OnInit {
 	async getImage() {
 		if (this.globalsService.configData.settings.downloadProfilePics && this.userId > 0) {
 			try {
-				let result: any = await this.apiGatewayService.getProfilePic(this.userId);
+				this.photoUrl = await this.fileService.getFile(true, `userAvatar-${this.userId}.jpg`, 'user', this.userId);
+				// this.logger.log('avatar image result', this.userId, 'result', result);
 				// if (result instanceof Blob) {
-				this.createImageFromBlob(result);
+					// this.createImageFromBlob(result);
 				// }
+				// return result;
 			} catch (e) {
 				this.logger.debug('avatar.component getImage error', e);
 			}

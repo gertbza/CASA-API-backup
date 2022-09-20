@@ -198,6 +198,44 @@ export class BasicInfoComponent implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
+	async congressChange(){
+		this.logger.log('congress change', this.basicInfoForm.value.parentEventId, 'data', this.basicInfoForm.value);
+		if(this.basicInfoForm.value.id == null){
+			//the we will update the contacts and all that ish
+			// print the congress with parentEventId
+			//get parent event object
+			let parentObject = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
+			this.logger.log('the parent event is this...', this.congressList.find((a)=> this.basicInfoForm.value.parentEventId === a.id), 'contact', this.contactList );	
+			this.basicInfoForm.controls.userId.setValue(parentObject.userId);	
+			this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
+			this.basicInfoForm.controls.rsvpDate.setValue(parentObject.rsvpDate);
+			this.basicInfoForm.controls.venueAddress.setValue(parentObject.venueAddress);
+			this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
+		}
+	}
+
+	async startDateChange(){
+		this.logger.log('start date change', this.basicInfoForm.value.startDate);
+		if(this.basicInfoForm.value.id == null && this.basicInfoForm.value.parentEventId != null){
+			//check if date is within the congress dates
+			if(this.basicInfoForm.value.startDate < this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id)?.startDate){
+				this.basicInfoForm.controls.startDate.setErrors({'invalid': true});
+				this.logger.log('The start date is before the congress start date');
+			}
+		}
+	}
+
+	async endDateChange(){
+		this.logger.log('end date change', this.basicInfoForm.value.endDate);
+		if(this.basicInfoForm.value.id == null && this.basicInfoForm.value.parentEventId != null){
+			//check if date is within the congress dates
+			if(this.basicInfoForm.value.endDate > this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id)?.endDate){
+				this.basicInfoForm.controls.endDate.setErrors({'invalid': true});
+				this.logger.log('The end date is after the congress end date');
+			}
+		}
+	}
+
 	async bulkUpload() {
 		const popover = await this.popoverController.create({
 			component: AddBulkMemberComponent,
