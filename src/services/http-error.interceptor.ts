@@ -106,10 +106,6 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 			modifyHeaders = modifyHeaders.set('x-access-token', this.globalsService.configData.tokenKey);
 		}
 
-		// if (!modifyHeaders.has('Content-Type')) {
-		// modifyHeaders = modifyHeaders.set('Content-Type', 'application/json');
-		// }
-
 		return modifyHeaders;
 	}
 
