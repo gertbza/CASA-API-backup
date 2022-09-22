@@ -1,0 +1,45 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
+	</ion-toolbar>
+</ion-header>
+<ion-content>
+	<ion-button
+		*ngIf="doesSelectedDataHaveData()"
+		style="text-transform: none; --background: var(--ion-item-background, var(--ion-background-color, #fff))"
+		fill="none"
+		expand="block"
+		(click)="clearSelectedData()"
+	>
+		Clear selection &nbsp;<ion-icon slot="end" name="close-outline"></ion-icon>
+	</ion-button>
+	<cdk-virtual-scroll-viewport itemSize="54" minBufferPx="900" maxBufferPx="1350">
+		<!-- [ngStyle]="{ height: this.viewWindowHeight + 'px' }" -->
+		<ion-list>
+			<ng-container [ngSwitch]="multiple">
+				<!-- multiple selection -->
+				<ng-container *ngSwitchCase="true">
+					<ion-item
+						*cdkVirtualFor="let item of this.dataArray | simpleFilter: searchText:this.propertyToDisplay"
+					>
+						<ion-label style="white-space: normal !important">{{ item[this.propertyToDisplay] }}</ion-label>
+						<ion-checkbox
+							(ionChange)="checkboxSelect($event)"
+							[checked]="isItemSelected(item)"
+							[value]="item"
+							slot="end"
+						></ion-checkbox>
+					</ion-item>
+				</ng-container>
+				<!-- single selection -->
+				<ng-container *ngSwitchDefault
+					><ion-radio-group [(ngModel)]="selectedData" (ionChange)="closePopover()">
+						<ion-item *ngFor="let item of this.dataArray | simpleFilter: searchText:this.propertyToDisplay">
+							<ion-label style="white-space: normal">{{ item[this.propertyToDisplay] }}</ion-label>
+							<ion-radio [value]="item"></ion-radio>
+						</ion-item> </ion-radio-group
+				></ng-container>
+			</ng-container>
+		</ion-list>
+	</cdk-virtual-scroll-viewport>
+</ion-content>
