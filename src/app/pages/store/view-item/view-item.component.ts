@@ -21,7 +21,7 @@ export class ViewItemComponent implements OnInit {
 		private location: Location,
 		private fileService: FileService,
 		private logger: LoggerService,
-		private globalsService: GlobalsService,
+		private globalsService: GlobalsService
 	) {}
 
 	ngOnInit() {}
@@ -35,10 +35,10 @@ export class ViewItemComponent implements OnInit {
 	async getImages() {
 		//Set the images
 		let fileList = await this.fileService.getFileList('product', this.passedProductData.id);
-		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.png'));
-		if (fileList.includes('main.png')) {
+		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpg'));
+		if (fileList.includes('main.jpg')) {
 			this.mainImage = this.passedProductData.itemImageLink;
-			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.png'));
+			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpg'));
 		}
 
 		for (const item of fileList) {
