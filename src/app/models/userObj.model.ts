@@ -1,4 +1,5 @@
 interface UserObj {
+  fullName: string
   id: Number,
   fname: string,
   lname: string,

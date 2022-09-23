@@ -52,9 +52,11 @@ export class SelectWithSearchComponent implements OnInit {
 		if (ev.detail.checked) {
 			this.selectedData.push(ev.detail.value);
 		} else {
+			this.logger.log('unselected', ev.detail.value, this.selectedData);
 			this.selectedData = this.selectedData.filter(
 				(item) => item[this.uniqueId] !== ev.detail.value[this.uniqueId]
 			);
+			this.logger.log('the selected data', this.selectedData);
 		}
 	}
 

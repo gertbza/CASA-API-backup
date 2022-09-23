@@ -24,20 +24,20 @@
     <ion-item>
       <ion-label><strong>To:</strong></ion-label>
       <!-- <ion-select #i interface="popover" style="text-align: left;" name="to" [(ngModel)]="toUser" value="toUser" (ionChange)="onSelect(i)"> -->
-      <ion-select #i interface="popover" style="text-align: left;" name="to" [value]="toUser" (ionChange)="onSelect(i)" placeholder="Please Select Contact">
+      <!-- <ion-select #i interface="popover" style="text-align: left;" name="to" [value]="toUser" (ionChange)="onSelect(i)" placeholder="Please Select Contact">
         <ion-select-option *ngFor="let u of users; let i = index;" [value]="u.id">
           {{ u.fname + ' ' + u.lname }}
-        </ion-select-option>
-      </ion-select>
-      <!-- <app-select-with-search-item>
+      </ion-select-option>
+      </ion-select> -->
+      <app-select-with-search-item
         label= "Message Recipients"
-        [propertyToDisplay] = "lname"
+        [propertyToDisplay] = "'fullName'"
         placeholder = "Please Select Contact"
         [dataArray] = "this.users"
-        [multiple] = true
+        [multiple] = "true"
         [selectedData] = "this.selectedUsers"
-        (updatedValues) = ""
-      </app-select-with-search-item> -->
+        (updatedValues) = "onSelect(1)">
+      </app-select-with-search-item>
     </ion-item>
     <ion-item>
       <ion-label><strong>Message: </strong></ion-label>
