@@ -1,7 +1,41 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { lastValueFrom } from 'rxjs';
 import * as XLSX from "xlsx";
+import { GlobalsService } from './globals.service';
 import { LoggerService } from './logger.service';
 
+
+export interface IOrder  {
+  id: number,
+  checkedOut: boolean,
+  paid: boolean,
+  delivered: boolean,
+  packed: boolean,
+  address: string,
+  createdAt: string,
+  updatedAt: string,
+  userId: number,
+  products: [
+      {
+          id: number,
+          name: string,
+          description: string,
+          price: number,
+          delivery: boolean,
+          collectAtEvent: boolean,
+          orderedQuantity: number
+      }
+  ],
+  user: {
+      id: number,
+      title: string,
+      fname: string,
+      lname: string,
+      email: string,
+      mobileNo: string
+  }
+}
 @Injectable({
   providedIn: 'root'
 })
@@ -9,6 +43,8 @@ export class OrdersService {
 
   constructor(
     private logger: LoggerService,
+    private globalsService: GlobalsService,
+    private httpClient: HttpClient
   ) { }
 
   async convertOrdersToExcel(orders : any[]){
@@ -56,6 +92,18 @@ export class OrdersService {
     }
     this.logger.log(dateString, 'uhm');
         return dateString;
+  }
+
+  async getOrders(page: number = 0, rows: number = 10){
+    let url = this.globalsService.baseUrl + `/dyn/orders?page=${page}&rows=${rows}`;
+    try{
+      let { result } = await lastValueFrom(this.httpClient.get<{ result: IOrder[] }>(url));
+      return result;
+    }
+    catch(error){
+      this.logger.log('error', error);
+    }
+    
   }
 }
 

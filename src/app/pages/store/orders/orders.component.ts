@@ -2,7 +2,7 @@ import { eventPeriodOptions, eventType } from '@services/event.service';
 import { EventService } from '@services/event.service';
 import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { LoggerService } from '@services/logger.service';
@@ -16,7 +16,7 @@ import { GlobalsService } from '@services/globals.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { cartItemsType, shopListType } from '@services/store.service';
 import { NavigateService } from '@services/navigate.service';
-import { OrdersService } from '@services/orders.service';
+import { IOrder, OrdersService } from '@services/orders.service';
 
 @Component({
   selector: 'app-orders',
@@ -25,11 +25,13 @@ import { OrdersService } from '@services/orders.service';
 })
 export class OrdersComponent implements OnInit {
   cart: orderType[] = [];
-  orders: any[] = [];
-  paidOrders: any[] = [];
-  completedOrders: any[] = [];
+  orders: IOrder[] = [];
+  paidOrders: IOrder[] = [];
+  completedOrders: IOrder[] = [];
   paidSearchString: string = '';
   completedSearchString: string = '';
+  page: number = 0;
+  rows: number = 25;
   buttonArray: Array<buttonRowObj> = [
 		{
 			id: 'Complete',
@@ -53,87 +55,30 @@ export class OrdersComponent implements OnInit {
     await this.getOrders();
   }
 
-  getOrders(){
+  async getOrders(){
     this.paidOrders= [];
     this.completedOrders = [];
     this.paidSearchString = '';
     this.completedSearchString = '';
-    this.orders = [];
-    this.orders.push(
-      {
-        userName: 'Gert',
-        products: [
-          {
-            productName: 'Product 1',
-            quantity: 2
-          },
-          {
-            productName: 'Produc 2',
-            quantity: 3
-          }],
-        address: 'Pretoria',
-        email: 'user1@gmail.com',
-        mobileNo: '0618046327',
-        paid: false,
-        completed: false,
-        datePlaced: '1 Sptember 2020',
-        orderAmount: 100
-      },
-      {
-        userName: 'Abdel',
-        products: [
-          {
-            productName: 'Product 1',
-            quantity: 2
-          },
-          {
-            productName: 'Produc 2',
-            quantity: 1
-          }],
-        address: 'Pretoria',
-        email: 'user1@gmail.com',
-        mobileNo: '0618046327',
-        paid: false,
-        completed: true,
-        datePlaced: '7 April 2000',
-        orderAmount: 100
-      },
-      {
-        userName: 'Thabo',
-        products: [
-          {
-            productName: 'trust me 2',
-            quantity: 1
-          }],
-        address: 'Pretoria',
-        email: 'user1@gmail.com',
-        mobileNo: '0618046327',
-        paid: true,
-        completed: false,
-        datePlaced: '01 January 2000',
-        orderAmount: 100
-      },
-      {
-        userName: 'Guy',
-        products: [
-          {
-            productName: 'product 1',
-            quantity: 2
-          },
-          {
-            productName: 'product 2',
-            quantity: 1
-          }],
-        address: 'Pretoria',
-        email: 'user2@gmail.com',
-        mobileNo: '0618046327',
-        paid: true,
-        completed: true,
-        datePlaced: '11 April 2000',
-        orderAmount: 100
-      });
+    if(this.page != 0){
+      let orderList = await this.ordersService.getOrders(this.page)
+      this.orders.push(...orderList);
+      for(let order of this.orders){
+        order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
+        order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
+        this.logger.log('order date', order.createdAt);
+      }
+    }
+    else{
+      this.orders = await this.ordersService.getOrders();
+      for(let order of this.orders){
+        order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
+        order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
+        this.logger.log('order date', order.createdAt);
+      }
+    }
       this.logger.log('view all the orders', this.orders);
-      this.completedOrders = this.orders.filter(order => order.completed== true);
+      this.completedOrders = this.orders.filter(order => order.checkedOut== true);
       this.paidOrders = this.orders.filter(order => order.paid == true);
       this.logger.log('view all paidOrders', this.orders);
       this.logger.log('view all completedOrders', this.completedOrders);
@@ -157,32 +102,43 @@ export class OrdersComponent implements OnInit {
     return 'Ordered';
   }
 
+  getOrderAmount(id: number){
+    let order = this.orders.find(order => order.id == id);
+    let totalCost = 0;
+    order.products.forEach(product => {
+      totalCost += product.orderedQuantity * product.price;
+    });
+    return totalCost;
+  }
+
   searchOrder(event, tab){
     this.logger.log('we searched', event, tab);
     if(event.detail.value == ''){
       if(tab == 'paid'){
         return this.paidOrders = this.orders.filter(order => order.paid == true);
       }else{
-        return this.completedOrders = this.orders.filter(order => order.completed == true);
+        return this.completedOrders = this.orders.filter(order => order.checkedOut == true);
       }
     }
     if(tab == 'paid'){
       return this.paidOrders = this.orders.filter(order => order.paid == true 
         && (
-          order.userName.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.email.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
+          order.user.fname.toLowerCase().includes(event.detail.value.toLowerCase())
+          ||order.user.lname.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.user.email.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.user.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
           || order.address.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.products.filter(product => product.productName.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
+          || order.products.filter(product => product.name.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
     }
     else if(tab == 'completed'){
-      return this.completedOrders = this.orders.filter(order => order.completed == true
+      return this.completedOrders = this.orders.filter(order => order.checkedOut == true
         && (
-          order.userName.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.email.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
+          order.user.fname.toLowerCase().includes(event.detail.value.toLowerCase())
+          ||order.user.lname.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.user.email.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order.user.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
           || order.address.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.products.filter(product => product.productName.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
+          || order.products.filter(product => product.name.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
     }
   }
 

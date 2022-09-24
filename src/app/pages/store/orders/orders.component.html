@@ -25,17 +25,17 @@
 								<div class="listGridWithIcons">
 									<ion-row>
 										<ion-col style="padding: 0px" size="8">
-											<h3 [innerHTML]="order?.userName"></h3>
+											<h3 [innerHTML]="order?.user.fname + ' ' + order?.user.lname"></h3>
 										</ion-col>
 										<ion-col style="padding-right: 0px; margin-right: 0px;">
-											<p>{{order.datePlaced}}</p>
+											<p>{{order.createdAt}}</p>
 										</ion-col>
 									</ion-row>
 
 									<ion-item *ngFor="let product of order.products" lines="none">
 										<p>
-												{{product.productName}}<br />
-												Qty: {{product.quantity}}
+												{{product.name}}<br />
+												Qty: {{product.orderedQuantity}}
 										</p>
 									</ion-item>
 
@@ -46,9 +46,9 @@
 									</ion-item> -->
 										<ion-item class="ion-item-with-button" lines="none">
 											<ion-label position="stacked">Email Address:</ion-label>
-											<ion-text>{{ order?.email | decodeHtmlString }}</ion-text>
+											<ion-text>{{ order?.user.email | decodeHtmlString }}</ion-text>
 									
-											<ion-button [disabled]="!order.email" slot="end" href="mailto:{{ order.email }}" fill="none" size="1">
+											<ion-button [disabled]="!order.user.email" slot="end" href="mailto:{{ order.user.email }}" fill="none" size="1">
 												<ion-icon name="mail-outline" size="1"></ion-icon>
 											</ion-button>
 										</ion-item>
@@ -64,14 +64,14 @@
 
 										<ion-item class="ion-item-with-button" lines="none">
 											<ion-label position="stacked">Mobile Number:</ion-label>
-											<ion-text>{{ order?.mobileNo | decodeHtmlString }}</ion-text>
+											<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
 									
-											<ion-button [disabled]="!order.mobileNo" slot="end" href="tel:{{ order.mobileNo }}" fill="none" size="1">
+											<ion-button [disabled]="!order.user.mobileNo" slot="end" href="tel:{{ order.user.mobileNo }}" fill="none" size="1">
 												<ion-icon name="call-outline" size="1"></ion-icon>
 											</ion-button>
 										</ion-item>
 
-										<div class="middle"  *ngIf="order.completed">
+										<div class="middle"  *ngIf="order.checkedOut">
 											<div>
 												<p>Completed</p>
 											</div>
@@ -111,17 +111,17 @@
 								<div class="listGridWithIcons">
 									<ion-row>
 										<ion-col style="padding: 0px" size="8">
-											<h3 [innerHTML]="order?.userName"></h3>
+											<h3 [innerHTML]="order?.user.fname + ' ' + order?.user.fname"></h3>
 										</ion-col>
 										<ion-col style="padding-right: 0px; margin-right: 0px;">
-											<p>{{order.datePlaced}}</p>
+											<p>{{order.createdAt}}</p>
 										</ion-col>
 									</ion-row>
 
 									<ion-item *ngFor="let product of order.products" lines="none">
 										<p>
-												{{product.productName | decodeHtmlString }}<br />
-												Qty: {{product.quantity}}
+												{{product.name | decodeHtmlString }}<br />
+												Qty: {{product.orderedQuantity}}
 										</p>
 									</ion-item>
 
@@ -132,9 +132,9 @@
 									</ion-item> -->
 										<ion-item class="ion-item-with-button" lines="none">
 											<ion-label position="stacked">Email Address:</ion-label>
-											<ion-text>{{ order?.email | decodeHtmlString }}</ion-text>
+											<ion-text>{{ order?.user.email | decodeHtmlString }}</ion-text>
 									
-											<ion-button [disabled]="!order.email" slot="end" href="mailto:{{ order.email }}" fill="none" size="1">
+											<ion-button [disabled]="!order.user.email" slot="end" href="mailto:{{ order.user.email }}" fill="none" size="1">
 												<ion-icon name="mail-outline" size="1"></ion-icon>
 											</ion-button>
 										</ion-item>
@@ -150,14 +150,14 @@
 
 										<ion-item class="ion-item-with-button" lines="none">
 											<ion-label position="stacked">Mobile Number:</ion-label>
-											<ion-text>{{ order?.mobileNo | decodeHtmlString }}</ion-text>
+											<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
 									
-											<ion-button [disabled]="!order.mobileNo" slot="end" href="tel:{{ order.mobileNo }}" fill="none" size="1">
+											<ion-button [disabled]="!order.user.mobileNo" slot="end" href="tel:{{ order.user.mobileNo }}" fill="none" size="1">
 												<ion-icon name="call-outline" size="1"></ion-icon>
 											</ion-button>
 										</ion-item>
 
-										<div class="middle"  *ngIf="order.completed">
+										<div class="middle"  *ngIf="order.checkedOut">
 											<div>
 												<p>Completed</p>
 											</div>
@@ -204,9 +204,9 @@
 		<ion-item>
 			<!-- ribbon -->
 			<div class="corner-ribbon">
-				<p [ngStyle]="{background: getRibbonBackgroudColor(order.completed)}"
+				<p [ngStyle]="{background: getRibbonBackgroudColor(order.checkedOut)}"
 				>
-					{{getRibbonText(order.completed)}}
+					{{getRibbonText(order.checkedOut)}}
 				</p>
 			</div>
 			<ion-grid>
@@ -215,7 +215,7 @@
 				<div class="listGridWithIcons">
 					<ion-row>
 						<ion-col style="padding: 0px" size="8">
-							<h3 [innerHTML]="order.datePlaced + ' - R' + order.orderAmount"></h3>
+							<h3 [innerHTML]="order.createdAt + ' - R' + getOrderAmount(order.id)"></h3>
 						</ion-col>
 						<!-- <ion-col style="padding-right: 0px; margin-right: 0px;">
 							<p>{{order.datePlaced}}</p>
@@ -224,8 +224,8 @@
 
 					<ion-item *ngFor="let product of order.products" lines="none">
 						<p>
-								{{product.productName}}<br />
-								Qty: {{product.quantity}}
+								{{product.name}}<br />
+								Qty: {{product.orderedQuantity}}
 						</p>
 					</ion-item>
 
@@ -236,9 +236,9 @@
 					</ion-item> -->
 						<ion-item class="ion-item-with-button" lines="none">
 							<ion-label position="stacked">Email Address:</ion-label>
-							<ion-text>{{ order?.email | decodeHtmlString }}</ion-text>
+							<ion-text>{{ order?.user.email | decodeHtmlString }}</ion-text>
 					
-							<ion-button [disabled]="!order.email" slot="end" href="mailto:{{ order.email }}" fill="none" size="1">
+							<ion-button [disabled]="!order.user.email" slot="end" href="mailto:{{ order.user.email }}" fill="none" size="1">
 								<ion-icon name="mail-outline" size="1"></ion-icon>
 							</ion-button>
 						</ion-item>
@@ -254,9 +254,9 @@
 
 						<ion-item class="ion-item-with-button" lines="none">
 							<ion-label position="stacked">Mobile Number:</ion-label>
-							<ion-text>{{ order?.mobileNo | decodeHtmlString }}</ion-text>
+							<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
 					
-							<ion-button [disabled]="!order.mobileNo" slot="end" href="tel:{{ order.mobileNo }}" fill="none" size="1">
+							<ion-button [disabled]="!order.user.mobileNo" slot="end" href="tel:{{ order.user.mobileNo }}" fill="none" size="1">
 								<ion-icon name="call-outline" size="1"></ion-icon>
 							</ion-button>
 						</ion-item>
