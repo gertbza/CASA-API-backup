@@ -1,5 +1,7 @@
+import { formatDate } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { PopupHelper } from '@utils/popup-helper';
 import { lastValueFrom } from 'rxjs';
 import * as XLSX from "xlsx";
 import { GlobalsService } from './globals.service';
@@ -44,23 +46,24 @@ export class OrdersService {
   constructor(
     private logger: LoggerService,
     private globalsService: GlobalsService,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+		private popupHelper: PopupHelper,
   ) { }
 
-  async convertOrdersToExcel(orders : any[]){
+  async convertOrdersToExcel(orders : IOrder[]){
     let excelFile: any[]= []
     for(const item of orders){
       for(const product of item.products){
         excelFile.push({
-          'Name': item.userName,
-          'Email': item.email,
-          'Mobile No': item.mobileNo,
+          'Name': item.user.fname + ' ' + item.user.lname,
+          'Email': item.user.email,
+          'Mobile No': item.user.mobileNo,
           'Address': item.address,
-          'Product Name': product.productName,
-          'Quantity': product.quantity,
-          'Date Placed': item.datePlaced,
+          'Product Name': product.name,
+          'Quantity': product.orderedQuantity,
+          'Date Placed': item.createdAt,
           'Paid': item.paid,
-          'Completed': item.completed
+          'Completed': item.checkedOut
         })
       }
     }
@@ -98,12 +101,42 @@ export class OrdersService {
     let url = this.globalsService.baseUrl + `/dyn/orders?page=${page}&rows=${rows}`;
     try{
       let { result } = await lastValueFrom(this.httpClient.get<{ result: IOrder[] }>(url));
+      for(let order of result){
+        order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
+        order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
+      }
       return result;
     }
     catch(error){
       this.logger.log('error', error);
     }
-    
+  }
+
+  async getExportData(type: string = 'all' ,page: number=0, rows: number=10, paid: boolean = true){
+    try{
+      let url = ''
+      if(type == 'completed'){
+        url = this.globalsService.baseUrl + `/dyn/orders?packed=true&page=${page}&rows=${rows}`;
+      }
+      else if(type == 'paid'){
+        url = this.globalsService.baseUrl + `/dyn/orders?exportData=true&page=${page}&rows=${rows}&paid=${paid}`;
+      }
+      else{
+        url = this.globalsService.baseUrl + `/dyn/orders?exportData=true&page=${page}&rows=${rows}`;
+      }
+      let { result } = await lastValueFrom(this.httpClient.get<{ result: IOrder[] }>(url));
+      for(let order of result){
+        order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
+        order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
+      }
+      //call the excel function
+      this.convertOrdersToExcel(result);
+      return result;
+    }
+    catch(error){
+      this.popupHelper.showToast('Error getting orders to export', 'danger');
+      this.logger.log('error', error);
+    }
   }
 }
 

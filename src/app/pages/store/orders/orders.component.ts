@@ -29,6 +29,7 @@ export class OrdersComponent implements OnInit {
   paidOrders: IOrder[] = [];
   completedOrders: IOrder[] = [];
   paidSearchString: string = '';
+  receivedAllEventsPast: boolean = false;
   completedSearchString: string = '';
   page: number = 0;
   rows: number = 25;
@@ -52,40 +53,31 @@ export class OrdersComponent implements OnInit {
 
   async ngOnInit() {
     this
-    await this.getOrders();
+    await this.getOrders(this.page, this.rows);
   }
 
-  async getOrders(){
+  async getOrders(pageNumber: number= 0 , amountOfRows: number= 25){
     this.paidOrders= [];
     this.completedOrders = [];
     this.paidSearchString = '';
     this.completedSearchString = '';
     if(this.page != 0){
-      let orderList = await this.ordersService.getOrders(this.page)
+      let orderList = await this.ordersService.getOrders(pageNumber, amountOfRows);
       this.orders.push(...orderList);
-      for(let order of this.orders){
-        order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
-        order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
-        this.logger.log('order date', order.createdAt);
-      }
     }
     else{
       this.orders = await this.ordersService.getOrders();
-      for(let order of this.orders){
-        order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
-        order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
-        this.logger.log('order date', order.createdAt);
-      }
     }
-      this.logger.log('view all the orders', this.orders);
-      this.completedOrders = this.orders.filter(order => order.checkedOut== true);
-      this.paidOrders = this.orders.filter(order => order.paid == true);
-      this.logger.log('view all paidOrders', this.orders);
-      this.logger.log('view all completedOrders', this.completedOrders);
+    this.logger.log('view all the orders', this.orders);
+    this.completedOrders = this.orders.filter(order => order.checkedOut== true);
+    this.paidOrders = this.orders.filter(order => order.paid == true);
+    this.logger.log('view all paidOrders', this.orders);
+    this.logger.log('view all completedOrders', this.completedOrders);
+    this.receivedAllEventsPast = true;
   }
 
   isManager(){
-    return this.globalsService.configData.userRoles.some(e=>e.id == 5)
+    return this.globalsService.configData.userRoles.some(e=>e.id == 5) == false;
   }
 
   getRibbonBackgroudColor(theBool: boolean){
@@ -144,12 +136,16 @@ export class OrdersComponent implements OnInit {
 
 	async doRefresh(ev) {
     this.logger.log('does nothing for now');
+    this.page = 0;
     await this.getOrders();
     ev.target.complete();
   }
 
-  exportOrdersToExcel(){
-    this.ordersService.convertOrdersToExcel(this.orders);
+  exportOrdersToExcel(type: string= 'all'){
+    // this.ordersService.convertOrdersToExcel(this.orders);
+    //TODO: find out what the pages are for and if paid should be false at any point?
+    this.logger.log('the selected type is', type);
+    this.ordersService.getExportData(type);
   }
 
 }

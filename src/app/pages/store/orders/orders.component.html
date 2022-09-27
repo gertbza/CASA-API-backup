@@ -86,15 +86,23 @@
 						</ion-item>
 					</div>
 
-					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-					<!-- <ion-infinite-scroll
+					
+					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+					<ion-button style="max-height: 30px" expand="block" shape="round" (click)="exportOrdersToExcel('paid')">
+						<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
+					</ion-button>
+				</ion-fab>
+
+				<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+
+				<ion-infinite-scroll
 						[disabled]="this.receivedAllEventsPast"
 						threshold="25%"
-						(ionInfinite)="loadDataOnScroll($event,'past')"
+						(ionInfinite)="getOrders(this.page= this.page + 1, this.rows)">
 					>
 						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
 						</ion-infinite-scroll-content>
-					</ion-infinite-scroll> -->
+					</ion-infinite-scroll>
 				</ion-content>
 			</super-tab>
 			<super-tab>
@@ -172,25 +180,28 @@
 						</ion-item>
 					</div>
 
-					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-					<!-- <ion-infinite-scroll
+					
+					
+					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+					<ion-button style="max-height: 30px" expand="block" shape="round" (click)="exportOrdersToExcel('completed')">
+						<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
+					</ion-button>
+				</ion-fab>
+				
+				<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+				<ion-infinite-scroll
 						[disabled]="this.receivedAllEventsPast"
 						threshold="25%"
-						(ionInfinite)="loadDataOnScroll($event,'past')"
+						(ionInfinite)="getOrders(this.page= this.page + 1, this.rows)">
 					>
 						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
 						</ion-infinite-scroll-content>
-					</ion-infinite-scroll> -->
-				</ion-content>			</super-tab>
+					</ion-infinite-scroll>
+				</ion-content>
+				
+			</super-tab>
 		</super-tabs-container>
 	</super-tabs>
-
-	<!-- FAB button to add a new event -->
-	<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
-		<ion-button style="max-height: 30px" expand="block" shape="round" (click)="exportOrdersToExcel()">
-			<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
-		</ion-button>
-	</ion-fab>
 </ion-content>
 
 <ion-content *ngIf="!isManager()">
