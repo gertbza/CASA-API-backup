@@ -77,7 +77,7 @@ export class OrdersComponent implements OnInit {
   }
 
   isManager(){
-    return this.globalsService.configData.userRoles.some(e=>e.id == 5) == false;
+    return this.globalsService.configData.userRoles.some(e=>e.id == 5);
   }
 
   getRibbonBackgroudColor(theBool: boolean){
