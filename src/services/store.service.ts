@@ -130,9 +130,9 @@ export class StoreService {
 			if (result?.length == 0) {
 				this.logger.log('empty list', result.length);
 				// clear shopping list if search return nothing
-				if (searchString) {
-					this.shopList = [];
-				}
+				// if (searchString) {
+				// 	this.shopList = [];
+				// }
 
 				if (page > 0) {
 					this.popupHelper.showToast('All products loaded', 'success');
@@ -140,7 +140,7 @@ export class StoreService {
 					this.popupHelper.showToast('No products available', 'warning');
 				}
 			} else {
-				if (page == 0) {
+				if (page == 0 && searchString == '') {
 					this.shopList = [];
 				}
 
