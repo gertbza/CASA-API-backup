@@ -22,7 +22,7 @@
   <form (ngSubmit)="sendMessage()">
 
     <ion-item>
-      <ion-label><strong>To:</strong></ion-label>
+      <ion-label  position="stacked"><strong>To:</strong></ion-label><br>
       <!-- <ion-select #i interface="popover" style="text-align: left;" name="to" [(ngModel)]="toUser" value="toUser" (ionChange)="onSelect(i)"> -->
       <!-- <ion-select #i interface="popover" style="text-align: left;" name="to" [value]="toUser" (ionChange)="onSelect(i)" placeholder="Please Select Contact">
         <ion-select-option *ngFor="let u of users; let i = index;" [value]="u.id">
@@ -32,15 +32,16 @@
       <app-select-with-search-item
         label= "Message Recipients"
         [propertyToDisplay] = "'fullName'"
-        placeholder = "Please Select Contact"
+        placeholder = "Please select contact"
         [dataArray] = "this.users"
         [multiple] = "true"
         [selectedData] = "this.selectedUsers"
-        (updatedValues) = "onSelect(1)">
+        (updatedValues) = "onSelect(1)"
+        style="width:100%">
       </app-select-with-search-item>
     </ion-item>
     <ion-item>
-      <ion-label><strong>Message: </strong></ion-label>
+      <ion-label position="stacked"><strong>Message:</strong></ion-label><br>
       <ion-textarea name="message" [(ngModel)]='newMessage.text' (keydown)="checkKey($event)"></ion-textarea>
     </ion-item>
     <app-info-blurb
