@@ -1,0 +1,17 @@
+<ion-item (click)="ionSelectWithSearch($event)" class="ion-activatable ripple-parent select">
+	<ion-label [position]="position" [innerHTML]="label"></ion-label>
+	<div>
+		<span>
+			<p *ngIf="doesSelectedDataHaveData()" class="selectedData">
+				{{ this.getSelectDataNames() }}
+			</p>
+			<p *ngIf="!doesSelectedDataHaveData()" class="noSelectedData">
+				{{ placeholder }}
+			</p>
+			<div>
+				<ion-icon name="caret-down-outline"></ion-icon>
+			</div>
+		</span>
+	</div>
+	<ion-ripple-effect></ion-ripple-effect>
+</ion-item>

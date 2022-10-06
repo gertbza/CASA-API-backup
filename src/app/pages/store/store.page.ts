@@ -85,7 +85,6 @@ export class StorePage implements OnInit {
 		if (passedProductData?.addToCart) {
 			this.addToCart(passedProductData?.productDetails);
 		}
-
 		this.doRefresh(null);
 	}
 
@@ -113,9 +112,7 @@ export class StorePage implements OnInit {
 
 	async doRefresh(ev) {
 		this.resetVariables();
-
 		this.categories = await this.storeService.getCategories();
-
 		// get stock list
 		this.getStockList();
 		if (ev?.target) {

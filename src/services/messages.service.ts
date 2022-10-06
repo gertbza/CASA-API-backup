@@ -10,10 +10,19 @@ import { MessageObj } from '@models/messageObj.model';
 import { LoggerService } from '@services/logger.service';
 import { ApiGatewayService } from './content-apis/api-gateway.service';
 import { SimpleFilterPipe } from '../app/pipes/simple-filter.pipe';
+import { lastValueFrom } from 'rxjs';
 
 const helper = new JwtHelperService();
 const TOKEN_KEY = 'jwt-token';
 
+
+export interface IMessage{
+	dateTimePosted: string,
+    text: string,
+    toId: Number[],
+    fromId: number,
+    messageTypeId: number
+}
 @Injectable({
 	providedIn: 'root',
 })
@@ -46,7 +55,8 @@ export class MessagesService {
 		private popoverController: PopoverController,
 		private logger: LoggerService,
 		private _api: ApiGatewayService,
-		private httpClient: HttpClient
+		private httpClient: HttpClient,
+		private globals: GlobalsService
 	) {}
 
 	// getMessages(credentials: { email: string; password: string }) {
@@ -216,4 +226,18 @@ export class MessagesService {
 	//   return await this.httpClient.get(url).toPromise();
 
 	// }
+
+	async sendMessage( newMessage: IMessage) {
+		try {
+			const url = this.globals.baseUrl + `/dyn/messages`;
+			const body = newMessage;
+			let response =  await lastValueFrom(this.httpClient.post(url, body));
+			if (response) {
+				this.popupHelper.showToast('Message sent ...', 'success');
+			}
+		} catch (error) {
+			this.popupHelper.showToast('Something went wrong. Message could not be sent ... ', 'danger');
+			throw error;
+		}
+	}
 }

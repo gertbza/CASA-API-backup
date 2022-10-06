@@ -431,11 +431,11 @@
 												[
 													{
 														id:'RSVP',
-														disable: 'true'
+														disable: childEvent?.currentUserRegistered
 													},
 													{
 														id:'Authenticator',
-														disable: 'true'
+														disable: childEvent?.currentUserSignedIn && childEvent?.currentUserSignedOut
 													}
 												]"
 											></app-button-row>

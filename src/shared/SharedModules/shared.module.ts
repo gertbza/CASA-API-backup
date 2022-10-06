@@ -41,12 +41,17 @@ import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component'
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component';
+import { SelectWithSearchItemComponent } from '@components/select-with-search-item/select-with-search-item.component';
+import { SelectWithSearchComponent } from '@components/select-with-search/select-with-search.component';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 
 @NgModule({
 	declarations: [
 		ToolbarComponent,
 		ExpandableComponent,
 		CameraComponent,
+		SelectWithSearchItemComponent,
+		SelectWithSearchComponent,
 		GooglePlacesSearchComponent,
 		PersonalInfoComponent,
 		PublicProfileComponent,
@@ -84,6 +89,7 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		EditorModule,
 		BarcodeScannerLivestreamModule,
 		EditorModule,
+		ScrollingModule
 	],
 	exports: [
 		ToolbarComponent,
@@ -108,6 +114,8 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 		PopoverComponent,
 		DisclaimerComponent,
 		PopoverModalToolbarComponent,
+		SelectWithSearchItemComponent,
+		SelectWithSearchComponent,
 	],
 	entryComponents: [
 		GetPinComponent,
