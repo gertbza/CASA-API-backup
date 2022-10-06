@@ -1,9 +1,10 @@
 <app-popover-modal-toolbar headerTitle="Crop Image" (closeButton)="closeModalDoNothing()"></app-popover-modal-toolbar>
-<ion-content style="text-align: center">
+<ion-content style="text-align: center" >
 	<div class="ion-padding">
 		<ion-grid>
 			<div style="padding: 5px; height: 60vh">
 				<image-cropper
+					*ngIf="this.aspectRatio == true; else noRatio"
 					[imageBase64]="cropImageInput"
 					[imageQuality]="imageQuality"
 					format="jpeg"
@@ -15,6 +16,19 @@
 					[resizeToHeight]="resizeToHeight"
 				>
 				</image-cropper>
+				<ng-template #noRatio>
+					<image-cropper
+					[imageBase64]="cropImageInput"
+					[imageQuality]="85"
+					format="jpeg"
+					[maintainAspectRatio]="false"
+					(imageCropped)="imageCropped($event)"
+					style="padding: 0"
+					[resizeToWidth]="resizeToWidth"
+					[resizeToHeight]="resizeToHeight"
+				>
+				</image-cropper>
+				</ng-template>
 			</div>
 
 			<ion-row>

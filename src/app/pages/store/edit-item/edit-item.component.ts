@@ -220,11 +220,7 @@ export class EditItemComponent implements OnInit {
 			imageBase64 = image;
 		}
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, {
-			resizeImageToHeight: 250,
-			resizeImageToWidth: 250,
-			enableAspectRatio: true,
-		});
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 250, 250, false);
 		if (selector === 'main') {
 			if (croppedImage) {
 				this.mainImage = croppedImage;

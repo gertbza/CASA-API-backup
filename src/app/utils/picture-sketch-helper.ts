@@ -220,13 +220,15 @@ export class PictureSketchHelper {
 	}
 
 	//when uploading an image, crop using this
-	async showCropper(image: string, options: cropperOptionsType) {
+	async showCropper(image: string, resizeImageToHeight: number = 0, resizeImageToWidth: number = 0, aspectRatio: boolean = true) {
 		let result = null;
 		const popover = await this.popoverController.create({
 			component: ImageCropperComponent,
 			componentProps: {
 				cropImageInput: image,
-				options: options,
+				resizeToHeight: resizeImageToHeight,
+				resizeToWidth: resizeImageToWidth,
+				aspectRatio: aspectRatio,
 			},
 			cssClass: 'popover-width-large',
 			translucent: true,

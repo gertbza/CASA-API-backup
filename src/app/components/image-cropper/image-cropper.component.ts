@@ -28,9 +28,7 @@ export class ImageCropperComponent implements OnInit {
 	options: cropperOptionsType;
 	resizeToWidth: number = 0;
 	resizeToHeight: number = 0;
-	aspectRatio: number = 1 / 1;
-	enableAspectRatio: boolean = false;
-	imageQuality: number = 65;
+	aspectRatio: boolean = true;
 
 	constructor(
 		private popoverController: PopoverController,
@@ -41,14 +39,7 @@ export class ImageCropperComponent implements OnInit {
 	) {}
 
 	ngOnInit() {
-		// set Settings
-		if (this.options?.resizeImageToWidth) this.resizeToWidth = this.options.resizeImageToWidth;
-		if (this.options?.resizeImageToWidth) this.resizeToHeight = this.options.resizeImageToWidth;
-		if (this.options?.aspectRatio) this.aspectRatio = this.options.aspectRatio;
-		if (this.options?.enableAspectRatio) this.enableAspectRatio = this.options.enableAspectRatio;
-		if (this.options?.imageQuality) this.imageQuality = this.options.imageQuality;
-
-		this.logger.log('image-cropper height', this.resizeToHeight, 'width', this.resizeToWidth);
+		this.logger.log('image-cropper height',this.resizeToHeight, 'width', this.resizeToWidth, 'aspectRatio', this.aspectRatio);
 	}
 
 	imageCropped(event: ImageCroppedEvent) {

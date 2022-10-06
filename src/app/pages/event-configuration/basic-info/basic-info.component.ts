@@ -142,13 +142,7 @@ export class BasicInfoComponent implements OnInit {
 				this.congressList = result.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
 			});
 		this.logger.info('assigning the congress list done');
-		let getContactListFN = this.eventService.getContactList().then((result) => {
-			this.contactList = result;
-		});
-
-		// quicker loading times to do the calls at the same time
-		await Promise.all([getCongressListFN, getContactListFN]);
-
+		this.contactList = await this.eventService.getContactList();
 		//if loading prev event
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
@@ -159,6 +153,29 @@ export class BasicInfoComponent implements OnInit {
 					this.basicInfoForm.controls.contactNumber.setValue(item?.mobileNo);
 				}
 			}
+		}
+		//check if event  date has passed and the current event is a child
+		if (this.basicInfoForm.value.endDate < new Date().toISOString() && this.basicInfoForm.value.parentEventId != null) {
+			let parentEvent = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
+			let mappedParent: eventType = {
+				id: parentEvent.id,
+				isChild: false,
+				childrenEvents: [],
+				eventName: parentEvent.eventName,
+				startDate: parentEvent.startDate,
+				parentEventId: null,
+				endDate: parentEvent.endDate,
+				maxAttendees: parentEvent.maxAttendees,
+				meetingLink: parentEvent.meetingLink,
+				userId : parentEvent.userId,
+				event_status: parentEvent.event_status,
+				currentUserRegistered: parentEvent.currentUserRegistered,
+				currentUserSignedIn: parentEvent.currentUserSignedIn,
+				currentUserSignedOut: parentEvent.currentUserSignedOut
+			}
+
+			this.congressList.push(mappedParent);
+			this.basicInfoForm.controls.parentEventId.setValue(parentEvent.id);
 		}
 		this.filesLoaded = true;
 	}
