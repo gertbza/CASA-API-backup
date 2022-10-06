@@ -1,9 +1,10 @@
-<ion-header>
+<!-- <ion-header>
 	<ion-toolbar color="var(--ion-color-light)">
 		<img slot="start" class="logo" src="/assets/icons/icon-50x50.png" />
 		<ion-title>Register</ion-title>
 	</ion-toolbar>
-</ion-header>
+</ion-header> -->
+<app-toolbar [showBackButton]="true"></app-toolbar>
 
 <ion-content>
 	<div style="text-align: center; align-items: center; padding: 15px 15px">
@@ -189,17 +190,10 @@
 							>
 						</ion-col>
 					</ion-row>
-					<ion-row class="btns">
-						<ion-col style="text-align: center">
-							<ion-button color="secondary" routerLink="/login">Return to login</ion-button>
-						</ion-col>
-					</ion-row>
 				</ion-grid>
 			</ion-card>
 		</form>
 
-		<!-- <ion-card style="margin: 20px auto; padding: 20px 10px">
-			<ion-button color="primary" routerLink="/login">Return to login</ion-button>
-		</ion-card> -->
+
 	</div>
 </ion-content>

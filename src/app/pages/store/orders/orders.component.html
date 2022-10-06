@@ -65,7 +65,6 @@
 										>
 											<ion-icon name="navigate-outline" size="1"></ion-icon>
 										</ion-button>
-									</ion-item>
 
 										<ion-item class="ion-item-with-button" lines="none">
 											<ion-label position="stacked">Mobile Number:</ion-label>
@@ -85,7 +84,6 @@
 												<br />
 												<p>Completed</p>
 											</div>
-										</ion-button>
 									</div>
 								</div>
 							</ion-grid>
@@ -165,7 +163,6 @@
 										>
 											<ion-icon name="navigate-outline" size="1"></ion-icon>
 										</ion-button>
-									</ion-item>
 
 										<ion-item class="ion-item-with-button" lines="none">
 											<ion-label position="stacked">Mobile Number:</ion-label>
@@ -271,7 +268,6 @@
 						>
 							<ion-icon name="navigate-outline" size="1"></ion-icon>
 						</ion-button>
-					</ion-item>
 
 						<ion-item class="ion-item-with-button" lines="none">
 							<ion-label position="stacked">Mobile Number:</ion-label>
@@ -283,24 +279,23 @@
 						</ion-item>
 
 						<ion-button
-							[disabled]="!order.email"
+							[disabled]="!order.user.email"
 							slot="end"
-							href="mailto:{{ order.email }}"
+							href="mailto:{{ order.user.email }}"
 							fill="none"
 							size="1"
 						>
 							<ion-icon name="mail-outline" size="1"></ion-icon>
 						</ion-button>
-					</ion-item>
 
 					<ion-item class="ion-item-with-button" lines="none">
 						<ion-label position="stacked">Mobile Number:</ion-label>
-						<ion-text>{{ order?.mobileNo | decodeHtmlString }}</ion-text>
+						<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
 
 						<ion-button
-							[disabled]="!order.mobileNo"
+							[disabled]="!order.user.mobileNo"
 							slot="end"
-							href="tel:{{ order.mobileNo }}"
+							href="tel:{{ order.user.mobileNo }}"
 							fill="none"
 							size="1"
 						>
