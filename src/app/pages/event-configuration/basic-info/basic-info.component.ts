@@ -171,7 +171,9 @@ export class BasicInfoComponent implements OnInit {
 				event_status: parentEvent.event_status,
 				currentUserRegistered: parentEvent.currentUserRegistered,
 				currentUserSignedIn: parentEvent.currentUserSignedIn,
-				currentUserSignedOut: parentEvent.currentUserSignedOut
+				currentUserSignedOut: parentEvent.currentUserSignedOut,
+				rsvpDate: parentEvent.rsvpDate,
+				venueAddress: parentEvent.venueAddress,
 			}
 
 			this.congressList.push(mappedParent);

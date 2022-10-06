@@ -25,10 +25,12 @@ export interface cropperOptionsType {
 export class ImageCropperComponent implements OnInit {
 	cropImageInput: any;
 	cropImageOutput: any;
+	imageQuality: number = 80;
+	enableAspectRatio: boolean = false;
 	options: cropperOptionsType;
 	resizeToWidth: number = 0;
 	resizeToHeight: number = 0;
-	aspectRatio: boolean = true;
+	aspectRatio: number = 1/1;
 
 	constructor(
 		private popoverController: PopoverController,

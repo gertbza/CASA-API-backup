@@ -164,7 +164,7 @@ export class ProfilePage implements OnInit {
 		}
 
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 250, 250, true);
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64,80, 250, 250, true, 1/1);
 
 		if (selector === 'user') {
 			if (croppedImage) {
