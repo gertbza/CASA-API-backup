@@ -82,9 +82,9 @@ export class OrdersComponent implements OnInit {
 
   getRibbonBackgroudColor(theBool: boolean){
     if(theBool){
-      return 'green';
+      return 'var(--ion-color-success)';
     }
-    return 'blue';
+    return 'var(--ion-color-warning)';
   }
 
   getRibbonText(theBool: boolean){

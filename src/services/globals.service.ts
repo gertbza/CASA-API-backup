@@ -90,7 +90,7 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: false,
 			permissionsIndex: '2',
-			helpIndex: 200,
+			helpIndex: 22,
 		},
 
 		{
@@ -107,6 +107,7 @@ export class GlobalsService {
 			icon: 'calendar-outline',
 			visible: false,
 			permissionsIndex: 'allowed',
+			helpIndex: 23,
 		},
 		{
 			title: 'Store',
