@@ -234,8 +234,9 @@ export class BasicInfoComponent implements OnInit {
 			//get parent event object
 			this.selectedCongress = this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id);
 			if (this.selectedCongress) {
-				this.logger.log('the parent event is this...', this.selectedCongress, 'contact', this.contactList);
-				this.basicInfoForm.controls.userId.setValue(this.selectedCongress.userId);
+				let parentEvent = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
+				this.logger.log(this.congressList, 'the parent event is this...', this.selectedCongress, 'contact', this.contactList);
+				this.basicInfoForm.controls.userId.setValue(parentEvent.userId);
 				this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
 				// set dates
 				this.basicInfoForm.controls.startDate.setValue(undefined);
