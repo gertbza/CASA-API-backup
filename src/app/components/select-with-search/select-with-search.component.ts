@@ -1,7 +1,6 @@
-import { map } from 'rxjs/operators';
-import { interval, Observable, of } from 'rxjs';
-import { Component, OnInit, EventEmitter } from '@angular/core';
-import { PopoverController } from '@ionic/angular';
+import { Observable, of } from 'rxjs';
+import { Component, OnInit, EventEmitter, ViewChild } from '@angular/core';
+import { IonCheckbox, PopoverController } from '@ionic/angular';
 import { LoggerService } from '@services/logger.service';
 
 @Component({
@@ -10,33 +9,37 @@ import { LoggerService } from '@services/logger.service';
 	styleUrls: ['./select-with-search.component.scss'],
 })
 export class SelectWithSearchComponent implements OnInit {
+	@ViewChild('selectAllCheckbox') selectAllCheckbox: IonCheckbox;
+	@ViewChild('clearAllCheckbox') clearAllCheckbox: IonCheckbox;
+
+	title: string;
 	searchText = '';
-	dataArray: any;
+	dataArray: any = [];
 	propertyToDisplay: string;
 	uniqueId: string;
 	selectedData: any;
 	multiple: boolean;
 	selectedDataChange: EventEmitter<any[]>;
 	updatedValues: EventEmitter<any[]>;
-	tempData: Observable<any>;
 	event: any;
-	viewWindowHeight;
+	// for cancel option
+	originalSelectedData: any[] = [];
 
-	constructor(public popoverController: PopoverController, private logger: LoggerService) {}
+	constructor(public popoverController: PopoverController, public logger: LoggerService) {}
 
 	ngOnInit() {
-		this.getPassedData();
-		// this.viewWindowHeight = this.event.view.innerHeight - this.event.clientY - 125;
+		try {
+			if (this.selectedData) {
+				this.originalSelectedData = JSON.parse(JSON.stringify(this.selectedData));
+			}
+		} catch (error) {
+			this.logger.error('select-with-search.component - failed to parse selected data');
+		}
 	}
 	ionViewDidEnter() {}
 
-	async getPassedData() {
-		this.tempData = of(this.dataArray);
-	}
-
 	async ionViewWillEnter() {
-		// emits the selected data
-		this.logger.log('the data array', this.dataArray);
+		// this is so the click background dismiss can be used that the data will still be emitted
 		(await this.popoverController.getTop()).onWillDismiss().then((data) => {
 			this.selectedDataChange.emit(this.selectedData);
 			this.updatedValues.emit(this.selectedData);
@@ -45,18 +48,23 @@ export class SelectWithSearchComponent implements OnInit {
 
 	// closes popover
 	closePopover() {
-		this.popoverController.dismiss(this.selectedData);
+		this.logger.log('closePopover', this.selectedData);
+		this.popoverController.dismiss();
 	}
 
 	checkboxSelect(ev) {
 		if (ev.detail.checked) {
-			this.selectedData.push(ev.detail.value);
+			if (!this.isItemSelected(ev.detail.value)) {
+				this.clearAllCheckbox.checked = false;
+				this.selectedData.push(ev.detail.value);
+				this.logger.log('added new item', this.selectedData);
+			}
 		} else {
-			this.logger.log('unselected', ev.detail.value, this.selectedData);
-			this.selectedData = this.selectedData.filter(
+			this.selectAllCheckbox.checked = false;
+			this.selectedData = this.selectedData?.filter(
 				(item) => item[this.uniqueId] !== ev.detail.value[this.uniqueId]
 			);
-			this.logger.log('the selected data', this.selectedData);
+			this.logger.log('removed item', this.selectedData);
 		}
 	}
 
@@ -81,5 +89,27 @@ export class SelectWithSearchComponent implements OnInit {
 			this.selectedData = null;
 			this.closePopover();
 		}
+	}
+
+	selectAll() {
+		if (this.selectedData?.length < this.dataArray?.length) {
+			this.clearAllCheckbox.checked = false;
+			this.selectedData = this.dataArray;
+		}
+		this.logger.log('the check', this.selectedData?.length < this.dataArray?.length, ' SelectAll', this.selectedData, this.dataArray);
+	}
+
+	clearAll() {
+		if (this.selectedData?.length > 0) {
+			this.selectAllCheckbox.checked = false;
+			this.selectedData = [];
+		}
+		this.logger.log('the check',this.selectedData?.length < this.dataArray?.length, ' ClearAll', this.selectedData);
+	}
+
+	cancelChanges() {
+		// this is needed otherwise the ordinal selected data will change due to is using the same memory storage locations
+		this.selectedData = this.originalSelectedData;
+		this.closePopover();
 	}
 }

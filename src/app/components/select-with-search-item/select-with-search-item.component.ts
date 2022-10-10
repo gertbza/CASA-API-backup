@@ -9,6 +9,7 @@ import { PopoverController } from '@ionic/angular';
 	styleUrls: ['./select-with-search-item.component.scss'],
 })
 export class SelectWithSearchItemComponent implements OnInit {
+	@Input() title: string;
 	@Input() selectedData: any = [];
 	@Input() propertyToDisplay: string = 'name';
 	@Input() uniqueId: string = 'id';
@@ -17,6 +18,7 @@ export class SelectWithSearchItemComponent implements OnInit {
 	@Input() placeholder: string = 'Select item';
 	@Input() position: string = 'stacked';
 	@Input() multiple: boolean = false;
+	@Input() defaultOpts: string;
 
 	@Output() selectedDataChange: EventEmitter<any> = new EventEmitter();
 	@Output() updatedValues: EventEmitter<any> = new EventEmitter();
@@ -31,6 +33,7 @@ export class SelectWithSearchItemComponent implements OnInit {
 	async ionSelectWithSearch(ev) {
 		const popover = await this.popoverController.create({
 			component: SelectWithSearchComponent,
+			cssClass: 'popover-width-large',
 			// event: ev,
 			// cssClass: 'popover-ion-select-with-search',
 			backdropDismiss: true,
@@ -38,6 +41,8 @@ export class SelectWithSearchItemComponent implements OnInit {
 			animated: true,
 			componentProps: {
 				presentingElement: await this.popoverController.getTop(),
+				title: this.title,
+				defaultOpts: this.defaultOpts,
 				dataArray: this.dataArray,
 				selectedData: this.selectedData,
 				propertyToDisplay: this.propertyToDisplay,
@@ -52,11 +57,7 @@ export class SelectWithSearchItemComponent implements OnInit {
 		await popover.present().then((data) => {});
 
 		await popover.onDidDismiss().then(async (data) => {
-			// if (this.multiple && data.data?.length >= 0) {
-			// 	this.outputData.emit(data.data);
-			// } else if (!this.multiple && data.data) {
-			// 	this.outputData.emit([data.data]);
-			// }
+			this.logger.log('popover onDidDismiss with the item what what', data, 'changed ', this.selectedDataChange);
 		});
 	}
 

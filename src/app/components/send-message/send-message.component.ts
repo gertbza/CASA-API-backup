@@ -113,7 +113,7 @@ export class SendMessageComponent implements OnInit {
 	onSelect(i) {
 		this.newMessage.toId = i.value;
 		this.logger.debug('User selected', this.newMessage.toId);
-		this.logger.log('selected users', this.selectedUsers);
+		this.logger.log('selected users', this.selectedUsers, i);
 		// TODO - Find a more elegant solution for this
 	}
 	

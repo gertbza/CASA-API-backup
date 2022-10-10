@@ -1,34 +1,43 @@
 <ion-header>
+	<ion-title>{{ title }}</ion-title>
 	<ion-toolbar>
 		<ion-searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
 	</ion-toolbar>
 </ion-header>
 <ion-content>
-	<ion-button
-		*ngIf="doesSelectedDataHaveData()"
-		style="text-transform: none; --background: var(--ion-item-background, var(--ion-background-color, #fff))"
-		fill="none"
-		expand="block"
-		(click)="clearSelectedData()"
-	>
-		Clear selection &nbsp;<ion-icon slot="end" name="close-outline"></ion-icon>
-	</ion-button>
+	<ion-item *ngIf="multiple" style="--padding-start: 24px">
+		<ion-row style="width: 100%" *ngIf="multiple">
+			<ion-col size="6">
+				<div float-left style="display: flex; align-items: center">
+					<ion-checkbox #selectAllCheckbox id="selectAllCheckbox" (click)="selectAll()"> </ion-checkbox>
+					<ion-label>&nbsp; Select All</ion-label>
+				</div>
+			</ion-col>
+			<ion-col size="6">
+				<div float-right style="display: flex; align-items: center">
+					<ion-checkbox #clearAllCheckbox id="clearAllCheckbox" (click)="clearAll()"> </ion-checkbox>
+					<ion-label>&nbsp; Clear All</ion-label>
+				</div>
+			</ion-col>
+		</ion-row>
+	</ion-item>
+
 	<cdk-virtual-scroll-viewport itemSize="54" minBufferPx="900" maxBufferPx="1350">
-		<!-- [ngStyle]="{ height: this.viewWindowHeight + 'px' }" -->
 		<ion-list>
 			<ng-container [ngSwitch]="multiple">
 				<!-- multiple selection -->
 				<ng-container *ngSwitchCase="true">
 					<ion-item
+						style="--padding-start: 24px"
 						*cdkVirtualFor="let item of this.dataArray | simpleFilter: searchText:this.propertyToDisplay"
 					>
-						<ion-label style="white-space: normal !important">{{ item[this.propertyToDisplay] }}</ion-label>
 						<ion-checkbox
 							(ionChange)="checkboxSelect($event)"
 							[checked]="isItemSelected(item)"
 							[value]="item"
-							slot="end"
+							slot="start"
 						></ion-checkbox>
+						<ion-label style="white-space: normal !important">{{ item[this.propertyToDisplay] }}</ion-label>
 					</ion-item>
 				</ng-container>
 				<!-- single selection -->
@@ -43,3 +52,12 @@
 		</ion-list>
 	</cdk-virtual-scroll-viewport>
 </ion-content>
+
+<ion-footer>
+	<ion-toolbar>
+		<ion-buttons slot="end">
+			<ion-button (click)="cancelChanges()">Cancel</ion-button>
+			<ion-button (click)="closePopover()">Ok</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-footer>
