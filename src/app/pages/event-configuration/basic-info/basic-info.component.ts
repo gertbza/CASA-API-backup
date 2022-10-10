@@ -234,8 +234,9 @@ export class BasicInfoComponent implements OnInit {
 			//get parent event object
 			this.selectedCongress = this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id);
 			if (this.selectedCongress) {
-				this.logger.log('the parent event is this...', this.selectedCongress, 'contact', this.contactList);
-				this.basicInfoForm.controls.userId.setValue(this.selectedCongress.userId);
+				let parentEvent = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
+				this.logger.log(this.congressList, 'the parent event is this...', this.selectedCongress, 'contact', this.contactList);
+				this.basicInfoForm.controls.userId.setValue(parentEvent.userId);
 				this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
 				// set dates
 				this.basicInfoForm.controls.startDate.setValue(undefined);
@@ -243,6 +244,15 @@ export class BasicInfoComponent implements OnInit {
 				this.basicInfoForm.controls.rsvpDate.setValue(this.selectedCongress.rsvpDate);
 				this.basicInfoForm.controls.venueAddress.setValue(this.selectedCongress.venueAddress);
 				this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
+
+
+				let tzOffset = (new Date()).getTimezoneOffset() * 60000; //offset in milliseconds
+
+                this.selectedCongress.startDate = (new Date(new Date(this.selectedCongress?.startDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+                this.selectedCongress.endDate = (new Date(new Date(this.selectedCongress?.endDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+                this.selectedCongress.rsvpDate = (new Date(new Date(this.selectedCongress?.rsvpDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+				// this.selectedCongress.startDate = new Date(this.selectedCongress.startDate).toLocaleString();
+				this.logger.log('the new date', this.selectedCongress.startDate, tzOffset)
 			}
 		}
 	}
