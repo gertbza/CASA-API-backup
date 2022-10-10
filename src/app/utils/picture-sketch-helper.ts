@@ -72,19 +72,15 @@ export class PictureSketchHelper {
 
 	// brings up the camera to take a picture
 	// qualityOfImage must be a number between 1-100 and maxSize is the max size of the image in kB
-	async getSignature(
-		passedSketch: any = '',
-		editFlag: boolean = false,
-		customClass: string = 'signature-popover-class'
-	) {
+	async getSignature(passedSketch: any = '', customClass: string = 'signature-popover-class') {
 		let signatureSave = '';
-		let tempSketch = '';
+		let tempSketch = passedSketch ? passedSketch : '';
 
-		if (passedSketch.changingThisBreaksApplicationSecurity) {
+		if (passedSketch?.changingThisBreaksApplicationSecurity) {
 			// if the url has been sanitized then change directory to this
-			tempSketch = passedSketch.changingThisBreaksApplicationSecurity;
-		} else {
-			tempSketch = passedSketch;
+			tempSketch = passedSketch.changingThisBreaksApplicationSecurity
+				? passedSketch.changingThisBreaksApplicationSecurity
+				: '';
 		}
 
 		const popover = await this.popoverController.create({

@@ -247,7 +247,6 @@ export class EditItemComponent implements OnInit {
 		let postFile = this.fileService.postFile(file, name, 'product', this.passedProductData?.id).subscribe({
 			next: (results) => {
 				if (results.type === uploadEventType.fileUploadProgress) {
-					console.log('test point', selector, results.progress);
 					if (selector === 'other') {
 						this.otherImages[this.otherImages.length - 1].uploadProgress = results.progress;
 					}
