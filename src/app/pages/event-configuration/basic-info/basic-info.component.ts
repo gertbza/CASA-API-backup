@@ -244,6 +244,15 @@ export class BasicInfoComponent implements OnInit {
 				this.basicInfoForm.controls.rsvpDate.setValue(this.selectedCongress.rsvpDate);
 				this.basicInfoForm.controls.venueAddress.setValue(this.selectedCongress.venueAddress);
 				this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
+
+
+				let tzOffset = (new Date()).getTimezoneOffset() * 60000; //offset in milliseconds
+
+                this.selectedCongress.startDate = (new Date(new Date(this.selectedCongress?.startDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+                this.selectedCongress.endDate = (new Date(new Date(this.selectedCongress?.endDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+                this.selectedCongress.rsvpDate = (new Date(new Date(this.selectedCongress?.rsvpDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+				// this.selectedCongress.startDate = new Date(this.selectedCongress.startDate).toLocaleString();
+				this.logger.log('the new date', this.selectedCongress.startDate, tzOffset)
 			}
 		}
 	}
