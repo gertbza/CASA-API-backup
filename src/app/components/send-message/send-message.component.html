@@ -34,8 +34,8 @@
         placeholder = "Please select contact"
         [dataArray] = "this.users"
         [multiple] = "true"
-        [selectedData] = "this.selectedUsers"
-        (updatedValues) = "onSelect(1)"
+        [(selectedData)] = "this.selectedUsers"
+        (updatedValues) = "onSelect($event)"
         style="width:100%">
       </app-select-with-search-item>
     </ion-item>
