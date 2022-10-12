@@ -37,7 +37,7 @@
 				placeholder="Please select Category for this item"
 			>
 				<ion-select-option [value]="null">None</ion-select-option>
-				<ion-select-option *ngFor="let category of this.categories" [value]="category.id">{{
+				<ion-select-option *ngFor="let category of getCategoriesWithOutAll()" [value]="category.id">{{
 					category.name
 				}}</ion-select-option>
 			</ion-select>

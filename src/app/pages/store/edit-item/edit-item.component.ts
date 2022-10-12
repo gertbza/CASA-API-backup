@@ -159,10 +159,13 @@ export class EditItemComponent implements OnInit {
 			if (result != false) {
 				this.passedProductData.id = result.id;
 				this.newId = result.id;
+				this.itemForm.controls.id.setValue(result.id);
 			}
 		});
 	}
-
+	getCategoriesWithOutAll(){
+		return this.categories.filter((item) => item.id != 0);
+	}
 	// ======================= images  ============================
 
 	// this is to offer the user if they want to take a picture or select files
