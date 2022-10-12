@@ -56,7 +56,9 @@ export class CertificateService {
 		doc.setLineWidth(0.25);
 		doc.rect(10, 5, 190, 267);
 		//SET LOGO INTO DOCUMENT
-		doc.addImage(this.eventLogo, 'PNG', 85, 25, 40, 40, 'center'); //7mm from left, 5mm from top, 40mmX40mm dimensions
+		let logoAspectRatio = await this.getImageDetails(this.eventLogo);
+		this.logger.log('logo aspect ratio', logoAspectRatio, ' size: ', 40*logoAspectRatio,);
+		doc.addImage(this.eventLogo, 'PNG', 105 - (40 * logoAspectRatio)/ 2, 25, 40 * logoAspectRatio, 40, 'center'); //7mm from left, 5mm from top, 40mmX40mm dimensions
 
 		doc.setFontSize(7);
 		doc.setFont('Helvetica', 'normal');
