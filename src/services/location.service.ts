@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { MapsAPILoader } from '@agm/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Geolocation } from '@capacitor/geolocation';
 
@@ -16,7 +15,6 @@ export class LocationService {
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService,
 		private logger: LoggerService,
-		private mapsAPILoader: MapsAPILoader,
 		private popupHelper: PopupHelper
 	) {}
 
@@ -43,22 +41,20 @@ export class LocationService {
 
 	async latlongToAddress(latlng) {
 		return new Promise((resolve, reject) => {
-			this.mapsAPILoader.load().then(() => {
-				let geocoder = new google.maps.Geocoder();
+			let geocoder = new google.maps.Geocoder();
 
-				geocoder.geocode(
-					{
-						location: latlng,
-					},
-					function (results) {
-						if (results[0]) {
-							resolve(results[0].formatted_address);
-						} else {
-							// this.currentLocation.address = '';
-						}
+			geocoder.geocode(
+				{
+					location: latlng,
+				},
+				function (results) {
+					if (results[0]) {
+						resolve(results[0].formatted_address);
+					} else {
+						// this.currentLocation.address = '';
 					}
-				);
-			});
+				}
+			);
 		});
 	}
 

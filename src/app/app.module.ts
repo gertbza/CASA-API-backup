@@ -25,7 +25,6 @@ import { SocialSharing } from '@ionic-native/social-sharing/ngx';
 import { Camera, CameraOptions } from '@ionic-native/camera/ngx';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
-import { AgmCoreModule } from '@agm/core';
 import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { Geolocation } from '@ionic-native/geolocation/ngx';
 import { NativeGeocoder } from '@ionic-native/native-geocoder/ngx';
@@ -33,6 +32,7 @@ import { Device } from '@ionic-native/device/ngx';
 import { DecimalPipe } from '@angular/common';
 
 import { OnlineStatusService } from 'ngx-online-status';
+import { GoogleMapsModule } from '@angular/google-maps';
 
 @NgModule({
 	declarations: [AppComponent],
@@ -45,16 +45,10 @@ import { OnlineStatusService } from 'ngx-online-status';
 		AppRoutingModule,
 		SharedModule,
 		SuperTabsModule.forRoot(),
-		// SuperTabsModule.forRoot(),
 		IonicStorageModule.forRoot(),
 		HttpClientModule,
-
 		FilterModalPageModule,
-
-		AgmCoreModule.forRoot({
-			apiKey: 'AIzaSyAljeRYn74ohN2X7IVgLeT7WC4ZIe07VS4', // GoogleMaps/Geolocation ApiKey
-			libraries: ['places', 'geometry'],
-		}),
+		GoogleMapsModule,
 		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
 	],
 	providers: [

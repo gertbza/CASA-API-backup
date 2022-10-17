@@ -1,12 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
-import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { NavigateService } from '@services/navigate.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
-import { CustomFileUploads } from '@utils/fileUploads';
 import { PopupHelper } from '@utils/popup-helper';
 
 export interface cropperOptionsType {
@@ -23,14 +20,11 @@ export interface cropperOptionsType {
 	styleUrls: ['./image-cropper.scss'],
 })
 export class ImageCropperComponent implements OnInit {
-	cropImageInput: any;
-	cropImageOutput: any;
-	imageQuality: number = 80;
-	enableAspectRatio: boolean = false;
+	cropImageInput: string | File;
+	imageFile: File = null;
+	imageBase64: string = null;
+	cropImageOutput: string;
 	options: cropperOptionsType;
-	resizeToWidth: number = 0;
-	resizeToHeight: number = 0;
-	aspectRatio: number = 1/1;
 
 	constructor(
 		private popoverController: PopoverController,
@@ -41,7 +35,21 @@ export class ImageCropperComponent implements OnInit {
 	) {}
 
 	ngOnInit() {
-		this.logger.log('image-cropper height',this.resizeToHeight, 'width', this.resizeToWidth, 'aspectRatio', this.aspectRatio);
+		// set default Settings
+		this.options = {
+			resizeImageToWidth: 0,
+			resizeImageToHeight: 0,
+			aspectRatio: 1 / 1,
+			enableAspectRatio: false,
+			imageQuality: 65,
+			...this.options,
+		};
+
+		if (typeof this.cropImageInput === 'string') {
+			this.imageBase64 = this.cropImageInput;
+		} else {
+			this.imageFile = this.cropImageInput;
+		}
 	}
 
 	imageCropped(event: ImageCroppedEvent) {
