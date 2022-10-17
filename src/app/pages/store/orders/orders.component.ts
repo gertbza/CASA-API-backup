@@ -103,8 +103,8 @@ export class OrdersComponent implements OnInit {
     return totalCost;
   }
 
-  searchOrder(event, tab){
-    this.logger.log('we searched', event, tab);
+  async search(event, tab){
+    this.logger.log('we searched', event,event.detail.value, tab, ' the paid search string =>', this.paidSearchString);
     if(event.detail.value == ''){
       if(tab == 'paid'){
         return this.paidOrders = this.orders.filter(order => order.paid == true);
@@ -115,22 +115,25 @@ export class OrdersComponent implements OnInit {
     if(tab == 'paid'){
       return this.paidOrders = this.orders.filter(order => order.paid == true 
         && (
-          order.user.fname.toLowerCase().includes(event.detail.value.toLowerCase())
-          ||order.user.lname.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.user.email.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.user.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.address.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.products.filter(product => product.name.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
+          order?.user.fname?.toLowerCase().includes(event.detail.value.toLowerCase())
+          ||order?.user.lname?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.user.email?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.user.mobileNo?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.address?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.createdAt?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || this.getRibbonText(order?.checkedOut).toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.products?.filter(product => product.name?.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
     }
     else if(tab == 'completed'){
       return this.completedOrders = this.orders.filter(order => order.checkedOut == true
         && (
-          order.user.fname.toLowerCase().includes(event.detail.value.toLowerCase())
-          ||order.user.lname.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.user.email.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.user.mobileNo.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.address.toLowerCase().includes(event.detail.value.toLowerCase())
-          || order.products.filter(product => product.name.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
+          order?.user.fname?.toLowerCase().includes(event.detail.value.toLowerCase())
+          ||order?.user.lname?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.user.email?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.user.mobileNo?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.address?.toLowerCase().includes(event.detail.value.toLowerCase())
+          || this.getRibbonText(order?.checkedOut).toLowerCase().includes(event.detail.value.toLowerCase())
+          || order?.products?.filter(product => product?.name?.toLowerCase().includes(event.detail.value.toLowerCase())).length > 0));
     }
   }
 

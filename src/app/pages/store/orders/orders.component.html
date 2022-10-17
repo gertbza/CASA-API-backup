@@ -15,7 +15,7 @@
 				<ion-content>
 					<ion-searchbar
 						[(ngModel)]="paidSearchString"
-						(ionChange)="searchOrder($event, 'paid')"
+						(ionChange)="search($event, 'paid')"
 					></ion-searchbar>
 
 					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
@@ -28,17 +28,17 @@
 								<div class="listGridWithIcons">
 									<ion-row>
 										<ion-col style="padding: 0px" size="8">
-											<h3 [innerHTML]="order?.user.fname + ' ' + order?.user.lname"></h3>
+											<h3 [innerHTML]="order?.user.fname + ' ' + order?.user.lname | highlight: paidSearchString"></h3>
 										</ion-col>
 										<ion-col style="padding-right: 0px; margin-right: 0px;">
-											<p>{{order.createdAt}}</p>
+											<p [innerHTML]="order.createdAt | highlight: paidSearchString"></p>
 										</ion-col>
 									</ion-row>
 
 									<ion-item *ngFor="let product of order.products" lines="none">
 										<p>
-												{{product.name}}<br />
-												Qty: {{product.orderedQuantity}}
+											<ion-text [innerHTML]="product.name | highlight: paidSearchString"></ion-text><br />
+											Qty: <ion-text [innerHTML]="product.orderedQuantity.toString() | highlight: paidSearchString"></ion-text>
 										</p>
 									</ion-item>
 
@@ -47,28 +47,32 @@
 												<ion-label position="stacked">{{product.productName}}</ion-label>
 												<ion-text>quantity: {{product.quantity}}</ion-text>
 									</ion-item> -->
-										<ion-item class="ion-item-with-button" lines="none">
+										<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user?.email">
 											<ion-label position="stacked">Email Address:</ion-label>
-											<ion-text>{{ order?.user.email | decodeHtmlString }}</ion-text>
+											<ion-text [innerHTML]="order?.user.email | highlight: paidSearchString"></ion-text>
 									
 											<ion-button [disabled]="!order.user.email" slot="end" href="mailto:{{ order.user.email }}" fill="none" size="1">
 												<ion-icon name="mail-outline" size="1"></ion-icon>
 											</ion-button>
 										</ion-item>
 
-										<ion-button
+										<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.address">
+											<ion-label position="stacked">Address:</ion-label>
+											<ion-text [innerHTML]="order?.address | highlight: paidSearchString" ></ion-text>
+											<ion-button
 											[disabled]="!order.address"
 											slot="end"
 											(click)="navigateService.navigate(order.address)"
 											fill="none"
 											size="1"
-										>
-											<ion-icon name="navigate-outline" size="1"></ion-icon>
-										</ion-button>
+											>
+												<ion-icon name="navigate-outline" size="1"></ion-icon>
+											</ion-button>
+										</ion-item>
 
-										<ion-item class="ion-item-with-button" lines="none">
+										<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user.mobileNo">
 											<ion-label position="stacked">Mobile Number:</ion-label>
-											<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
+											<ion-text [innerHTML]="order?.user.mobileNo | highlight: paidSearchString"></ion-text>
 									
 											<ion-button [disabled]="!order.user.mobileNo" slot="end" href="tel:{{ order.user.mobileNo }}" fill="none" size="1">
 												<ion-icon name="call-outline" size="1"></ion-icon>
@@ -113,7 +117,7 @@
 				<ion-content>
 					<ion-searchbar
 						[(ngModel)]="completedSearchString"
-						(ionChange)="searchOrder($event, 'completed')"
+						(ionChange)="search($event, 'completed')"
 					></ion-searchbar>
 
 					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
@@ -126,17 +130,17 @@
 								<div class="listGridWithIcons">
 									<ion-row>
 										<ion-col style="padding: 0px" size="8">
-											<h3 [innerHTML]="order?.user.fname + ' ' + order?.user.fname"></h3>
+											<h3 [innerHTML]="order?.user.fname + ' ' + order?.user.fname | highlight: completedSearchString"></h3>
 										</ion-col>
 										<ion-col style="padding-right: 0px; margin-right: 0px;">
-											<p>{{order.createdAt}}</p>
+											<p [innerHTML]="order.createdAt| highlight: completedSearchString"></p>
 										</ion-col>
 									</ion-row>
 
 									<ion-item *ngFor="let product of order.products" lines="none">
 										<p>
-												{{product.name | decodeHtmlString }}<br />
-												Qty: {{product.orderedQuantity}}
+											<ion-text [innerHTML]="product.name | highlight: completedSearchString"></ion-text><br />
+											Qty: <ion-text [innerHTML]="product.orderedQuantity.toString() | highlight: completedSearchString"></ion-text>
 										</p>
 									</ion-item>
 
@@ -145,28 +149,32 @@
 												<ion-label position="stacked">{{product.productName}}</ion-label>
 												<ion-text>quantity: {{product.quantity}}</ion-text>
 									</ion-item> -->
-										<ion-item class="ion-item-with-button" lines="none">
+										<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user?.email">
 											<ion-label position="stacked">Email Address:</ion-label>
-											<ion-text>{{ order?.user.email | decodeHtmlString }}</ion-text>
+											<ion-text [innerHTML]="order?.user.email | highlight: completedSearchString"></ion-text>
 									
 											<ion-button [disabled]="!order.user.email" slot="end" href="mailto:{{ order.user.email }}" fill="none" size="1">
 												<ion-icon name="mail-outline" size="1"></ion-icon>
 											</ion-button>
 										</ion-item>
 
-										<ion-button
+										<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.address">
+											<ion-label position="stacked">Address:</ion-label>
+											<ion-text [innerHTML]="order?.address | highlight: completedSearchString" ></ion-text>
+											<ion-button
 											[disabled]="!order.address"
 											slot="end"
 											(click)="navigateService.navigate(order.address)"
 											fill="none"
 											size="1"
-										>
-											<ion-icon name="navigate-outline" size="1"></ion-icon>
-										</ion-button>
+											>
+												<ion-icon name="navigate-outline" size="1"></ion-icon>
+											</ion-button>
+										</ion-item>
 
-										<ion-item class="ion-item-with-button" lines="none">
+										<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user?.mobileNo">
 											<ion-label position="stacked">Mobile Number:</ion-label>
-											<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
+											<ion-text [innerHTML]="order?.user.mobileNo | highlight: completedSearchString"></ion-text>
 									
 											<ion-button [disabled]="!order.user.mobileNo" slot="end" href="tel:{{ order.user.mobileNo }}" fill="none" size="1">
 												<ion-icon name="call-outline" size="1"></ion-icon>
@@ -212,7 +220,7 @@
 </ion-content>
 
 <ion-content *ngIf="!isManager()">
-	<ion-searchbar [(ngModel)]="paidSearchString" (ionChange)="searchOrder($event, 'paid')"></ion-searchbar>
+	<ion-searchbar [(ngModel)]="paidSearchString" (ionChange)="search($event, 'paid')"></ion-searchbar>
 
 	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
@@ -223,15 +231,15 @@
 			<!-- ribbon -->
 			<div class="corner-ribbon">
 				<p [ngStyle]="{background: getRibbonBackgroudColor(order.checkedOut)}"
+				[innerHTML]="getRibbonText(order.checkedOut) | highlight: paidSearchString">
 				>
-					{{getRibbonText(order.checkedOut)}}
 				</p>
 			</div>
 			<ion-grid>
 				<div class="listGridWithIcons">
 					<ion-row>
 						<ion-col style="padding: 0px" size="8">
-							<h3 [innerHTML]="order.createdAt + ' - R' + getOrderAmount(order.id)"></h3>
+							<h3 [innerHTML]="order.createdAt + ' - R' + getOrderAmount(order.id) | highlight: paidSearchString"></h3>
 						</ion-col>
 						<!-- <ion-col style="padding-right: 0px; margin-right: 0px;">
 							<p>{{order.datePlaced}}</p>
@@ -240,8 +248,8 @@
 
 					<ion-item *ngFor="let product of order.products" lines="none">
 						<p>
-								{{product.name}}<br />
-								Qty: {{product.orderedQuantity}}
+							<ion-text [innerHTML]="product.name | highlight: paidSearchString"></ion-text><br />
+							Qty: <ion-text [innerHTML]="product.orderedQuantity.toString() | highlight: paidSearchString"></ion-text>
 						</p>
 					</ion-item>
 
@@ -250,45 +258,39 @@
 								<ion-label position="stacked">{{product.productName}}</ion-label>
 								<ion-text>quantity: {{product.quantity}}</ion-text>
 					</ion-item> -->
-						<ion-item class="ion-item-with-button" lines="none">
+						<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user.email">
 							<ion-label position="stacked">Email Address:</ion-label>
-							<ion-text>{{ order?.user.email | decodeHtmlString }}</ion-text>
+							<ion-text [innerHTML]="order?.user.email | highlight: paidSearchString" ></ion-text>
 					
 							<ion-button [disabled]="!order.user.email" slot="end" href="mailto:{{ order.user.email }}" fill="none" size="1">
 								<ion-icon name="mail-outline" size="1"></ion-icon>
 							</ion-button>
 						</ion-item>
 
-						<ion-button
+						<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.address">
+							<ion-label position="stacked">Address:</ion-label>
+							<ion-text [innerHTML]="order?.address | highlight: paidSearchString" ></ion-text>
+							<ion-button
 							[disabled]="!order.address"
 							slot="end"
 							(click)="navigateService.navigate(order.address)"
 							fill="none"
 							size="1"
-						>
-							<ion-icon name="navigate-outline" size="1"></ion-icon>
-						</ion-button>
+							>
+								<ion-icon name="navigate-outline" size="1"></ion-icon>
+							</ion-button>
+						</ion-item>
 
-						<ion-item class="ion-item-with-button" lines="none">
+						<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user.mobileNo">
 							<ion-label position="stacked">Mobile Number:</ion-label>
-							<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
+							<ion-text [innerHTML]="order?.user.mobileNo | highlight: paidSearchString "></ion-text>
 					
 							<ion-button [disabled]="!order.user.mobileNo" slot="end" href="tel:{{ order.user.mobileNo }}" fill="none" size="1">
 								<ion-icon name="call-outline" size="1"></ion-icon>
 							</ion-button>
 						</ion-item>
 
-						<ion-button
-							[disabled]="!order.user.email"
-							slot="end"
-							href="mailto:{{ order.user.email }}"
-							fill="none"
-							size="1"
-						>
-							<ion-icon name="mail-outline" size="1"></ion-icon>
-						</ion-button>
-
-					<ion-item class="ion-item-with-button" lines="none">
+					<!-- <ion-item class="ion-item-with-button" lines="none">
 						<ion-label position="stacked">Mobile Number:</ion-label>
 						<ion-text>{{ order?.user.mobileNo | decodeHtmlString }}</ion-text>
 
@@ -301,7 +303,7 @@
 						>
 							<ion-icon name="call-outline" size="1"></ion-icon>
 						</ion-button>
-					</ion-item>
+					</ion-item> -->
 
 					<!-- <div class="middle"  *ngIf="order.completed">
 							<div>

@@ -140,7 +140,7 @@ export class StoreService {
 					this.popupHelper.showToast('No products available', 'warning');
 				}
 			} else {
-				if (page == 0 && searchString == '') {
+				if (page == 0 || (searchString != '' && page == 0)) {
 					this.shopList = [];
 				}
 
