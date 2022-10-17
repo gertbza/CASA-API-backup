@@ -163,7 +163,7 @@ export class EditItemComponent implements OnInit {
 			}
 		});
 	}
-	getCategoriesWithOutAll(){
+	getCategoriesWithOutAll() {
 		return this.categories.filter((item) => item.id != 0);
 	}
 	// ======================= images  ============================
@@ -223,7 +223,7 @@ export class EditItemComponent implements OnInit {
 			imageBase64 = image;
 		}
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 80, 250, 250, false);
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64);
 		if (selector === 'main') {
 			if (croppedImage) {
 				this.mainImage = croppedImage;
