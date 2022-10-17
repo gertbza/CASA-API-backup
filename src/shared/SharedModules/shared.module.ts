@@ -44,6 +44,8 @@ import { DisclaimerComponent } from '@components/disclaimer/disclaimer.component
 import { SelectWithSearchItemComponent } from '@components/select-with-search-item/select-with-search-item.component';
 import { SelectWithSearchComponent } from '@components/select-with-search/select-with-search.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { TermsAndConditionsComponent } from '@components/terms-and-conditions/terms-and-conditions.component';
+import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-policy.component';
 
 @NgModule({
 	declarations: [
@@ -76,6 +78,8 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 		PopoverComponent,
 		DisclaimerComponent,
 		EventDetailComponent,
+		TermsAndConditionsComponent,
+		PrivacyPolicyComponent,
 	],
 	imports: [
 		CommonModule,
@@ -116,6 +120,8 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 		PopoverModalToolbarComponent,
 		SelectWithSearchItemComponent,
 		SelectWithSearchComponent,
+		TermsAndConditionsComponent,
+		PrivacyPolicyComponent,
 	],
 	entryComponents: [
 		GetPinComponent,

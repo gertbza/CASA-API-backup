@@ -1,0 +1,12 @@
+<div style="display:flex; justify-content: space-between">
+<b><p (click)="changeTerms()" class="question"> Terms & conditions </p></b> 
+  <ion-icon *ngIf="showTerm==false" name="chevron-down-outline" style="padding: 20px"></ion-icon>
+  <ion-icon *ngIf="showTerm==true" name="chevron-up-outline" style="padding: 20px"></ion-icon>
+</div>
+<div *ngIf="showTerm" style="padding-bottom: 20px;">
+  <hr class="solid" />
+  <ion-item>
+    <ion-checkbox slot="start" [(ngModel)]="termSelected" (click)="termsSelectChanged()"></ion-checkbox>
+    <ion-text>I acknowledge that I have read and agree to the Terms and Conditions.</ion-text>
+  </ion-item>
+</div> 			
