@@ -1,4 +1,8 @@
-<ion-item (click)="ionSelectWithSearch($event)" class="ion-activatable ripple-parent select">
+<ion-item
+	lines="none"
+	(click)="ionSelectWithSearch($event)"
+	[class]="this.readonly ? 'select' : 'ion-activatable ripple-parent select'"
+>
 	<ion-label [position]="position" [innerHTML]="label"></ion-label>
 	<div>
 		<span>
@@ -8,7 +12,7 @@
 			<p *ngIf="!doesSelectedDataHaveData()" class="noSelectedData">
 				{{ placeholder }}
 			</p>
-			<div>
+			<div *ngIf="!this.readonly">
 				<ion-icon name="caret-down-outline"></ion-icon>
 			</div>
 		</span>

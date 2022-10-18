@@ -1,6 +1,6 @@
 import { Observable, of } from 'rxjs';
 import { Component, OnInit, EventEmitter, ViewChild } from '@angular/core';
-import { IonCheckbox, PopoverController } from '@ionic/angular';
+import { IonCheckbox, IonSearchbar, PopoverController } from '@ionic/angular';
 import { LoggerService } from '@services/logger.service';
 
 @Component({
@@ -11,10 +11,11 @@ import { LoggerService } from '@services/logger.service';
 export class SelectWithSearchComponent implements OnInit {
 	@ViewChild('selectAllCheckbox') selectAllCheckbox: IonCheckbox;
 	@ViewChild('clearAllCheckbox') clearAllCheckbox: IonCheckbox;
+	@ViewChild('searchbar') searchbar: IonSearchbar;
 
 	title: string;
 	searchText = '';
-	dataArray: any = [];
+	dataArray: any;
 	propertyToDisplay: string;
 	uniqueId: string;
 	selectedData: any;
@@ -28,6 +29,10 @@ export class SelectWithSearchComponent implements OnInit {
 	constructor(public popoverController: PopoverController, public logger: LoggerService) {}
 
 	ngOnInit() {
+		// this is to sent the selected data to an empty array so things like .push work
+		if (!this.selectedData && this.multiple) {
+			this.selectedData = [];
+		}
 		try {
 			if (this.selectedData) {
 				this.originalSelectedData = JSON.parse(JSON.stringify(this.selectedData));
@@ -36,11 +41,15 @@ export class SelectWithSearchComponent implements OnInit {
 			this.logger.error('select-with-search.component - failed to parse selected data');
 		}
 	}
-	ionViewDidEnter() {}
+	ionViewDidEnter() {
+		this.searchbar.setFocus();
+	}
 
 	async ionViewWillEnter() {
 		// this is so the click background dismiss can be used that the data will still be emitted
 		(await this.popoverController.getTop()).onWillDismiss().then((data) => {
+			console.log(this.selectedData);
+
 			this.selectedDataChange.emit(this.selectedData);
 			this.updatedValues.emit(this.selectedData);
 		});
@@ -48,7 +57,6 @@ export class SelectWithSearchComponent implements OnInit {
 
 	// closes popover
 	closePopover() {
-		this.logger.log('closePopover', this.selectedData);
 		this.popoverController.dismiss();
 	}
 
@@ -56,15 +64,13 @@ export class SelectWithSearchComponent implements OnInit {
 		if (ev.detail.checked) {
 			if (!this.isItemSelected(ev.detail.value)) {
 				this.clearAllCheckbox.checked = false;
-				this.selectedData.push(ev.detail.value);
-				this.logger.log('added new item', this.selectedData);
+				this.selectedData?.push(ev.detail.value);
 			}
 		} else {
 			this.selectAllCheckbox.checked = false;
 			this.selectedData = this.selectedData?.filter(
 				(item) => item[this.uniqueId] !== ev.detail.value[this.uniqueId]
 			);
-			this.logger.log('removed item', this.selectedData);
 		}
 	}
 
@@ -96,7 +102,7 @@ export class SelectWithSearchComponent implements OnInit {
 			this.clearAllCheckbox.checked = false;
 			this.selectedData = this.dataArray;
 		}
-		this.logger.log('the check', this.selectedData?.length < this.dataArray?.length, ' SelectAll', this.selectedData, this.dataArray);
+		this.logger.log('SelectAll', this.selectedData);
 	}
 
 	clearAll() {
@@ -104,12 +110,15 @@ export class SelectWithSearchComponent implements OnInit {
 			this.selectAllCheckbox.checked = false;
 			this.selectedData = [];
 		}
-		this.logger.log('the check',this.selectedData?.length < this.dataArray?.length, ' ClearAll', this.selectedData);
+		this.logger.log('ClearAll', this.selectedData);
 	}
 
 	cancelChanges() {
 		// this is needed otherwise the ordinal selected data will change due to is using the same memory storage locations
-		this.selectedData = this.originalSelectedData;
+		if (this.multiple) {
+			this.selectedData = this.originalSelectedData;
+		}
+
 		this.closePopover();
 	}
 }
