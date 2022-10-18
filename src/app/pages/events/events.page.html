@@ -108,6 +108,10 @@
 										{
 											id:'Authenticator',
 											disable: 'true'
+										},
+										{
+											id:'Certificate',
+											disable: event?.currentUserSignedOut == false
 										}
 									]"
 								></app-button-row>
@@ -215,6 +219,10 @@
 													{
 														id:'Authenticator',
 														disable: 'true'
+													},
+													{
+														id:'Certificate',
+														disable: childEvent?.currentUserSignedOut == false
 													}
 												]"
 											></app-button-row>
@@ -330,6 +338,10 @@
 										{
 											id:'Authenticator',
 											disable:event.currentUserSignedIn && event.currentUserSignedOut
+										},
+										{
+											id:'Certificate',
+											disable: event?.currentUserSignedOut == false
 										}
 									]"
 								></app-button-row>
@@ -436,6 +448,10 @@
 													{
 														id:'Authenticator',
 														disable: childEvent?.currentUserSignedIn && childEvent?.currentUserSignedOut
+													},
+													{
+														id:'Certificate',
+														disable: childEvent?.currentUserSignedOut == false
 													}
 												]"
 											></app-button-row>

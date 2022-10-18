@@ -17,11 +17,11 @@
   },
   "private": true,
   "dependencies": {
-    "@agm/core": "^3.0.0-beta.0",
     "@angular/cdk": "^13.3.9",
     "@angular/common": "^13.0.1",
     "@angular/core": "^13.0.1",
     "@angular/forms": "^13.0.1",
+    "@angular/google-maps": "^13.3.9",
     "@angular/platform-browser": "^13.0.1",
     "@angular/platform-browser-dynamic": "^13.0.1",
     "@angular/pwa": "^13.0.2",

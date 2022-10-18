@@ -159,10 +159,13 @@ export class EditItemComponent implements OnInit {
 			if (result != false) {
 				this.passedProductData.id = result.id;
 				this.newId = result.id;
+				this.itemForm.controls.id.setValue(result.id);
 			}
 		});
 	}
-
+	getCategoriesWithOutAll() {
+		return this.categories.filter((item) => item.id != 0);
+	}
 	// ======================= images  ============================
 
 	// this is to offer the user if they want to take a picture or select files
@@ -220,7 +223,7 @@ export class EditItemComponent implements OnInit {
 			imageBase64 = image;
 		}
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 80, 250, 250, false);
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64);
 		if (selector === 'main') {
 			if (croppedImage) {
 				this.mainImage = croppedImage;

@@ -1,0 +1,12 @@
+<div style="display:flex; justify-content: space-between">
+  <b><p (click)="showPolicySelection()" class="question"> Privacy Policy </p></b> 
+    <ion-icon *ngIf="showPrivacy==false" name="chevron-down-outline" style="padding: 20px"></ion-icon>
+    <ion-icon *ngIf="showPrivacy==true" name="chevron-up-outline" style="padding: 20px"></ion-icon>
+  </div>
+  <div *ngIf="showPrivacy" style="padding-bottom: 20px;">
+    <hr class="solid" />
+    <ion-item>
+      <ion-checkbox slot="start" [(ngModel)]="policySelected" (click)="changePolicySelection()"></ion-checkbox>
+      <ion-text>I acknowledge that I have read and agree to the Privacy Policy.</ion-text>
+    </ion-item>
+  </div>
