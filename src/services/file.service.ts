@@ -248,9 +248,6 @@ export class FileService {
 							fileExtension,
 							fileSize,
 						});
-						if (fileExtension === 'jpeg') {
-							fileExtension = 'jpg';
-						}
 						// add the file to the FromDate
 						sendFile.set('', res, fileName + '.' + fileExtension);
 

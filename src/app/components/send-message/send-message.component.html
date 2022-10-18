@@ -20,20 +20,19 @@
 
 <div *ngIf="users" style="margin: 20px 10px; padding: 20px 10px">
 	<form (ngSubmit)="sendMessage()">
-		<ion-item>
-			<ion-label position="stacked"><strong>To:</strong></ion-label
-			><br />
-			<app-select-with-search-item
-				[propertyToDisplay]="'fullName'"
-				placeholder="Please select contact"
-				[dataArray]="this.users"
-				[multiple]="true"
-				[(selectedData)]="this.selectedUsers"
-				(updatedValues)="onSelect($event)"
-				style="width: 100%"
-			>
-			</app-select-with-search-item>
-		</ion-item>
+		<app-select-with-search-item
+			label="<strong>To:</strong></ion-label>"
+			title="Users"
+			[propertyToDisplay]="'fullName'"
+			placeholder="Please select contact"
+			[dataArray]="this.users"
+			[multiple]="true"
+			[(selectedData)]="this.selectedUsers"
+			(updatedValues)="onSelect($event)"
+			style="width: 100%"
+		>
+		</app-select-with-search-item>
+
 		<ion-item>
 			<ion-label position="stacked"><strong>Message:</strong></ion-label
 			><br />

@@ -149,7 +149,8 @@ export class StoreService {
 						item.itemDescriptionLimitedLength =
 							item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
 					}
-					item.itemImageLink = this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpg`;
+					item.itemImageLink =
+						this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpeg`;
 					item.itemAlternativeImages = [];
 					item.itemAlternativeImagesObj = [];
 					this.shopList.push(item);

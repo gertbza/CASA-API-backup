@@ -11,16 +11,6 @@ import { LoggerService } from '@services/logger.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { FileService } from '@services/file.service';
 
-interface fileType {
-	file?: File;
-	name: string;
-	uploaded?: boolean;
-	uploadProgress: number;
-	uploadError?: boolean;
-	icon: string;
-	disableButton: boolean;
-}
-
 export interface basicInfoFormType {
 	id: number;
 	parentEventId: number;
@@ -136,13 +126,19 @@ export class BasicInfoComponent implements OnInit {
 
 	async onPageLoad() {
 		this.resetVariable();
-		let getCongressListFN = this.eventService
-			.getCongressList(this.eventService.eventDetails.value?.id)
-			.then((result) => {
+		let getCongressListFN = async () => {
+			this.eventService.getCongressList(this.eventService.eventDetails.value?.parentEventId).then((result) => {
 				this.congressList = result.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
 			});
+		};
 		this.logger.info('assigning the congress list done');
-		this.contactList = await this.eventService.getContactList();
+		let constantListFN = async () => {
+			this.contactList = await this.eventService.getContactList();
+		};
+
+		// get data from API
+		await Promise.all([getCongressListFN(), constantListFN()]);
+
 		//if loading prev event
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
@@ -153,31 +149,6 @@ export class BasicInfoComponent implements OnInit {
 					this.basicInfoForm.controls.contactNumber.setValue(item?.mobileNo);
 				}
 			}
-		}
-		//check if event  date has passed and the current event is a child
-		if (this.basicInfoForm.value.endDate < new Date().toISOString() && this.basicInfoForm.value.parentEventId != null) {
-			let parentEvent = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
-			let mappedParent: eventType = {
-				id: parentEvent.id,
-				isChild: false,
-				childrenEvents: [],
-				eventName: parentEvent.eventName,
-				startDate: parentEvent.startDate,
-				parentEventId: null,
-				endDate: parentEvent.endDate,
-				maxAttendees: parentEvent.maxAttendees,
-				meetingLink: parentEvent.meetingLink,
-				userId : parentEvent.userId,
-				event_status: parentEvent.event_status,
-				currentUserRegistered: parentEvent.currentUserRegistered,
-				currentUserSignedIn: parentEvent.currentUserSignedIn,
-				currentUserSignedOut: parentEvent.currentUserSignedOut,
-				rsvpDate: parentEvent.rsvpDate,
-				venueAddress: parentEvent.venueAddress,
-			}
-
-			this.congressList.push(mappedParent);
-			this.basicInfoForm.controls.parentEventId.setValue(parentEvent.id);
 		}
 		this.filesLoaded = true;
 	}
@@ -234,9 +205,14 @@ export class BasicInfoComponent implements OnInit {
 			//get parent event object
 			this.selectedCongress = this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id);
 			if (this.selectedCongress) {
-				let parentEvent = await this.eventService.getEventDetails(this.basicInfoForm.value.parentEventId);
-				this.logger.log(this.congressList, 'the parent event is this...', this.selectedCongress, 'contact', this.contactList);
-				this.basicInfoForm.controls.userId.setValue(parentEvent.userId);
+				this.logger.log(
+					this.congressList,
+					'the parent event is this...',
+					this.selectedCongress,
+					'contact',
+					this.contactList
+				);
+				this.basicInfoForm.controls.userId.setValue(this.selectedCongress?.userId);
 				this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
 				// set dates
 				this.basicInfoForm.controls.startDate.setValue(undefined);
@@ -245,14 +221,23 @@ export class BasicInfoComponent implements OnInit {
 				this.basicInfoForm.controls.venueAddress.setValue(this.selectedCongress.venueAddress);
 				this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
 
+				let tzOffset = new Date().getTimezoneOffset() * 60000; //offset in milliseconds
 
-				let tzOffset = (new Date()).getTimezoneOffset() * 60000; //offset in milliseconds
-
-                this.selectedCongress.startDate = (new Date(new Date(this.selectedCongress?.startDate).getTime() - tzOffset)).toISOString().slice(0, -1);
-                this.selectedCongress.endDate = (new Date(new Date(this.selectedCongress?.endDate).getTime() - tzOffset)).toISOString().slice(0, -1);
-                this.selectedCongress.rsvpDate = (new Date(new Date(this.selectedCongress?.rsvpDate).getTime() - tzOffset)).toISOString().slice(0, -1);
+				this.selectedCongress.startDate = new Date(
+					new Date(this.selectedCongress?.startDate).getTime() - tzOffset
+				)
+					.toISOString()
+					.slice(0, -1);
+				this.selectedCongress.endDate = new Date(new Date(this.selectedCongress?.endDate).getTime() - tzOffset)
+					.toISOString()
+					.slice(0, -1);
+				this.selectedCongress.rsvpDate = new Date(
+					new Date(this.selectedCongress?.rsvpDate).getTime() - tzOffset
+				)
+					.toISOString()
+					.slice(0, -1);
 				// this.selectedCongress.startDate = new Date(this.selectedCongress.startDate).toLocaleString();
-				this.logger.log('the new date', this.selectedCongress.startDate, tzOffset)
+				this.logger.log('the new date', this.selectedCongress.startDate, tzOffset);
 			}
 		}
 	}
