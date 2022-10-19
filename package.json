@@ -13,7 +13,7 @@
     "test_prod": "artillery run -e production artillary_test1.yml",
     "test_stage": "artillery run -e stage artillary_test1.yml",
     "test_local": "artillery run -e local artillary_test1.yml",
-    "pwa_test": "http-server www -c-1 -p 8101"
+    "pwa": "http-server www -c-1 -p 8101"
   },
   "private": true,
   "dependencies": {
