@@ -89,7 +89,7 @@ export class ProfilePage implements OnInit {
 		//get profile image from server
 		this.profileImage = await this.fileService.getFile(
 			true,
-			`userAvatar-${this.globalsService.configData.userId}.jpg`,
+			`userAvatar-${this.globalsService.configData.userId}.jpeg`,
 			'user'
 		);
 		// this.profileImage = this.globalsService.azureDirectImageURL + `/user/userAvatar-${this.globalsService.configData.userId}.jpeg`; //TODO: change to actual profile image
@@ -164,7 +164,11 @@ export class ProfilePage implements OnInit {
 		}
 
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, { enableAspectRatio: true });
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, {
+			enableAspectRatio: true,
+			resizeImageToHeight: 250,
+			resizeImageToWidth: 250,
+		});
 
 		if (selector === 'user') {
 			if (croppedImage) {

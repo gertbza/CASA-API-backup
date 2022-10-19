@@ -37,8 +37,8 @@ export class ImageCropperComponent implements OnInit {
 	ngOnInit() {
 		// set default Settings
 		this.options = {
-			resizeImageToWidth: 250,
-			resizeImageToHeight: 250,
+			resizeImageToWidth: 1024,
+			resizeImageToHeight: 1024,
 			aspectRatio: 1 / 1,
 			enableAspectRatio: false,
 			imageQuality: 65,
