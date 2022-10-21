@@ -179,16 +179,25 @@
 					</ion-row>
 
 					<app-disclaimer></app-disclaimer>
-
 					<div style="margin: 0 auto; max-width: 90%">
 						<app-privacy-policy></app-privacy-policy>
+					</div>
+					<ion-item>
+						<ion-checkbox slot="start" formControlName="privacyPolicyAccepted" (click)="privatePolicySelectChanged()"></ion-checkbox>
+						<p>I acknowledge that I have read and agree to the Privacy Policy.</p>
+					</ion-item>
+					<div style="margin: 0 auto; max-width: 90%">
 						<app-terms-and-conditions></app-terms-and-conditions>
 					</div>
+					<ion-item>
+						<ion-checkbox slot="start" formControlName="tAndCAccepted" (click)="termsSelectChanged()"></ion-checkbox>
+						<p>I acknowledge that I have read and agree to the Terms and Conditions.</p>
+					</ion-item>
 					<!-- Save button -->
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid"
+								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid " 
 								(click)="onRegister()"
 								>Register</ion-button
 							>

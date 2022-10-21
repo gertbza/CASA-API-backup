@@ -18,10 +18,10 @@ import parsePhoneNumber from 'libphonenumber-js';
 export class RegisterPage implements OnInit {
 	registerForm: FormGroup;
 	submitted: boolean = false;
-
 	users: RestService;
 	newUser = new NewUserObj();
-
+	termSelected: boolean = false;
+	policyAccepted: boolean = false;
 	showPinEntry: Boolean = false;
 	isTelValid: boolean = true;
 
@@ -43,6 +43,8 @@ export class RegisterPage implements OnInit {
 
 	ngOnInit() {
 		this.showPinEntry = false;
+		this.newUser.privacyPolicyAccepted = false;
+		this.newUser.tAndCAccepted = false;
 
 		this.registerForm = this.formBuilder.group({
 			fname: [
@@ -93,8 +95,16 @@ export class RegisterPage implements OnInit {
 				this.newUser.councilRegNum,
 				Validators.compose([Validators.maxLength(50), Validators.required]),
 			],
+			privacyPolicyAccepted: [
+				false,
+				Validators.required,
+			],
+			tAndCAccepted: [
+				false,
+				Validators.required,
+			],
 		});
-
+		this.logger.log('form', this.registerForm.value);
 		this.checkValue();
 	}
 
@@ -123,5 +133,13 @@ export class RegisterPage implements OnInit {
 				this.isTelValid = false;
 			}
 		});
+	}
+
+	termsSelectChanged(){
+		this.logger.log('accepted terms? ', this.registerForm.value.tAndCAccepted);
+	}
+
+	privatePolicySelectChanged(){
+		this.logger.log('accepted privacy policy? ',this.registerForm.value.privacyPolicyAccepted);
 	}
 }

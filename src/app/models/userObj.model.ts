@@ -6,7 +6,9 @@ interface UserObj {
   email?: string,
   pwHash?: string,
   otp?: string,
-  deviceUuid?: string
+  deviceUuid?: string,
+  tAndCAccepted: boolean,
+  privacyPolicyAccepted: boolean,
 };
 
 

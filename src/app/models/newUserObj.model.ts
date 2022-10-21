@@ -11,4 +11,6 @@ export class NewUserObj {
 	mobileNum: string;
 	password2: string;
 	councilRegNum: string;
+	tAndCAccepted: boolean;
+	privacyPolicyAccepted: boolean;
 }
