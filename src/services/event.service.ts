@@ -288,10 +288,24 @@ export class EventService {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}
 	}
-
+	async getRoles(){
+		let url = this.globalsService.baseUrl + `/dyn/roles`;
+		try {
+			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
+			this.logger.log('all users',  results)
+			return results;
+		} catch (error) {
+			this.logger.error('event service - getStockList - error', error);
+			this.popupHelper.showToast('Interal Error, failed to roles', 'danger');
+			throw error;
+		}
+	}
 	async getContactList() {
 		try {
-			let url = this.globalsService.baseUrl + '/dyn/get-management-users';
+			let roles = await this.getRoles();
+			let roleId = roles.filter(a=> a.name == 'Events manager')[0].id;
+			this.logger.log('the chosen id', roleId);
+			let url = this.globalsService.baseUrl + `/dyn/users?roleId=${roleId}`;
 			this.logger.log('contact endpoint 1');
 			let { users } = await lastValueFrom(this.httpClient.get<{ users: contactList[] }>(url));
 			return users;
