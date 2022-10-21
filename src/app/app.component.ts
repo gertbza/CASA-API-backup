@@ -1,7 +1,7 @@
 import { PopupHelper } from '@utils/popup-helper';
 import { Component, HostListener } from '@angular/core';
 
-import { Platform, MenuController } from '@ionic/angular';
+import { Platform } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
@@ -18,6 +18,7 @@ import { SwUpdate } from '@angular/service-worker';
 import { GlobalsService } from '@services/globals.service';
 import { NotificationsService } from '@services/notifications.service';
 import { AuthGuard } from '@guards/auth.guard';
+import { StorageService } from './core/services/storage.service';
 
 declare var gtag; // Google Analytics
 
@@ -36,7 +37,7 @@ export class AppComponent {
 		public globalsService: GlobalsService,
 		private api_: ApiService,
 		private http: HttpClient,
-		private menu: MenuController,
+		private storageService: StorageService,
 		private router: Router,
 		private authService: AuthService,
 		private logger: LoggerService, // private notificationsService: NotificationsService
@@ -104,6 +105,13 @@ export class AppComponent {
 				await Device.getInfo(),
 				await Device.getId()
 			);
+
+			// get logger information from storage
+			let tempLoggerDate: any = await this.storageService.get('enableLoggerInfo');
+			if (tempLoggerDate) {
+				this.globalsService.loggerLevelServer = tempLoggerDate.logLevel;
+				this.globalsService.logUntil = tempLoggerDate.logUntil;
+			}
 
 			await this.authService.loginStillValid();
 
