@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { LoggerService } from '@services/logger.service';
 
 @Component({
   selector: 'app-terms-and-conditions',
@@ -8,12 +7,8 @@ import { LoggerService } from '@services/logger.service';
 })
 export class TermsAndConditionsComponent implements OnInit {
 
-  showTerm: boolean = false;
-  termSelected: boolean = false;
-  constructor(
-    private logger: LoggerService,
-  ) { }
+  constructor() { }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
+
 }
