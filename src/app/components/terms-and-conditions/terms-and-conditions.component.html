@@ -1,12 +1,14 @@
-<div style="display:flex; justify-content: space-between">
-<b><p (click)="changeTerms()" class="question"> Terms & conditions </p></b> 
-  <ion-icon *ngIf="showTerm==false" name="chevron-down-outline" style="padding: 20px"></ion-icon>
-  <ion-icon *ngIf="showTerm==true" name="chevron-up-outline" style="padding: 20px"></ion-icon>
+<div style="margin: 0 auto; max-width: 90%">
+      <h1>Terms & Conditions</h1>
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent ac quam nisl. Fusce auctor erat sed mauris pellentesque venenatis. Donec vitae dapibus sem, eu aliquam nunc. Donec at arcu vitae metus malesuada venenatis sed ut nunc. Vestibulum sed blandit lectus. In ac elementum ex. Nunc iaculis iaculis libero sit amet feugiat. Phasellus lobortis efficitur est in imperdiet. Phasellus ut leo est. Nullam fermentum felis a ipsum rutrum, eu tincidunt justo porttitor.
+
+        Pellentesque blandit nisl vitae lectus consequat dignissim. Morbi vehicula, mauris finibus ornare imperdiet, nisi magna faucibus dolor, ut cursus lectus felis nec elit. Aenean sagittis odio vitae sapien tempus, sed bibendum erat varius. Duis et libero dignissim, mattis odio a, facilisis est. Integer tincidunt nibh sed sollicitudin ultrices. Sed scelerisque augue sit amet porta vulputate. Fusce eget nisl nec nisl egestas fringilla vitae vel augue. Donec quis molestie elit, eu aliquet ex. Aliquam sit amet elit nisi. Cras pulvinar dictum velit ut dapibus. Duis metus metus, vulputate sed molestie vel, suscipit rutrum velit. Praesent eget turpis a tortor condimentum finibus. Pellentesque maximus sed arcu tempor cursus. In et consectetur risus.
+
+        Quisque sit amet facilisis tortor, id rutrum magna. Donec in fermentum turpis. Aliquam et dapibus enim, ut rutrum diam. Pellentesque laoreet, augue in viverra accumsan, ipsum ex porta arcu, sed tincidunt quam magna at velit. Maecenas velit augue, luctus vitae imperdiet a, euismod a orci. Sed id consectetur risus. Praesent vestibulum porttitor erat, non scelerisque dui sagittis eget. Maecenas faucibus lacus libero, vitae vulputate magna sollicitudin non. Fusce luctus, mi id eleifend lobortis, enim sapien rhoncus lorem, quis rhoncus dolor nisl sed orci. Pellentesque pretium a nibh non tempor. Aliquam a vulputate tellus. Maecenas suscipit rutrum sapien, ut suscipit nunc accumsan at. Nam hendrerit odio in pharetra tristique.
+
+        Nulla porta cursus libero, quis dignissim erat vulputate sit amet. Ut sagittis pharetra augue at facilisis. In tincidunt massa semper magna rhoncus vehicula. Vestibulum sit amet nunc urna. Sed et lobortis risus, quis aliquet magna. Mauris dapibus convallis sem ac laoreet. Nullam faucibus massa sed nisl euismod placerat. Proin elementum, orci vel ullamcorper elementum, ligula urna vehicula magna, ut hendrerit turpis quam et nibh. Proin tristique semper orci, commodo dictum tellus ornare eu. Ut vitae felis pulvinar, tempor ex a, fringilla lacus. Cras hendrerit, urna efficitur lacinia placerat, turpis dui fermentum neque, nec venenatis ipsum mauris eget nisl. Nulla auctor enim posuere elit porta, vel porta massa viverra. In faucibus accumsan ex, at consectetur eros egestas volutpat. Morbi turpis quam, bibendum et diam at, dapibus hendrerit velit.
+
+        Sed ultricies dui urna, at tempus ex commodo eget. Proin id augue rutrum nisi finibus varius. Duis ac urna vitae nulla fermentum convallis. Praesent semper mollis laoreet. Aenean sodales nibh id risus dictum, at lobortis sem malesuada. Ut commodo magna quis lobortis mollis. Ut rutrum ac est ut dictum.
+      </p>
 </div>
-<div *ngIf="showTerm" style="padding-bottom: 20px;">
-  <hr class="solid" />
-  <ion-item>
-    <ion-checkbox slot="start" [(ngModel)]="termSelected" (click)="termsSelectChanged()"></ion-checkbox>
-    <ion-text>I acknowledge that I have read and agree to the Terms and Conditions.</ion-text>
-  </ion-item>
-</div> 			
