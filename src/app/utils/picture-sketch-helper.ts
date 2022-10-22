@@ -72,19 +72,15 @@ export class PictureSketchHelper {
 
 	// brings up the camera to take a picture
 	// qualityOfImage must be a number between 1-100 and maxSize is the max size of the image in kB
-	async getSignature(
-		passedSketch: any = '',
-		editFlag: boolean = false,
-		customClass: string = 'signature-popover-class'
-	) {
+	async getSignature(passedSketch: any = '', customClass: string = 'signature-popover-class') {
 		let signatureSave = '';
-		let tempSketch = '';
+		let tempSketch = passedSketch ? passedSketch : '';
 
-		if (passedSketch.changingThisBreaksApplicationSecurity) {
+		if (passedSketch?.changingThisBreaksApplicationSecurity) {
 			// if the url has been sanitized then change directory to this
-			tempSketch = passedSketch.changingThisBreaksApplicationSecurity;
-		} else {
-			tempSketch = passedSketch;
+			tempSketch = passedSketch.changingThisBreaksApplicationSecurity
+				? passedSketch.changingThisBreaksApplicationSecurity
+				: '';
 		}
 
 		const popover = await this.popoverController.create({
@@ -220,17 +216,13 @@ export class PictureSketchHelper {
 	}
 
 	//when uploading an image, crop using this
-	async showCropper(image: string,imageQuality: number = 0.8, resizeImageToHeight: number = 0, resizeImageToWidth: number = 0, enableAspectRatio: boolean = true, aspectRatio: number = 1 / 1) {
+	async showCropper(image: string | File, options?: cropperOptionsType): Promise<string> {
 		let result = null;
 		const popover = await this.popoverController.create({
 			component: ImageCropperComponent,
 			componentProps: {
 				cropImageInput: image,
-				resizeToHeight: resizeImageToHeight,
-				resizeToWidth: resizeImageToWidth,
-				enableAspectRatio: enableAspectRatio,
-				aspectRatio: aspectRatio,
-				imageQuality: imageQuality,
+				options: options,
 			},
 			cssClass: 'popover-width-large',
 			translucent: true,

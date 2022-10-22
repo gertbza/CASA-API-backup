@@ -179,20 +179,54 @@
 					</ion-row>
 
 					<app-disclaimer></app-disclaimer>
-					<div style="margin: 0 auto; max-width: 90%">
-						<app-privacy-policy></app-privacy-policy>
-					</div>
-					<ion-item>
-						<ion-checkbox slot="start" formControlName="privacyPolicyAccepted" (click)="privatePolicySelectChanged()"></ion-checkbox>
-						<p>I acknowledge that I have read and agree to the Privacy Policy.</p>
+
+					<!-- privacy policy -->
+					<ion-item lines="none">
+						<ion-label style="font-size:large; text-align:left">Privacy Policy</ion-label>
+						<ion-fab
+							(click)="togglePrivacyPolicy()"
+							horizontal="end"
+							>
+							<ion-icon size="large" name="chevron-down-outline"></ion-icon>
+						</ion-fab>
 					</ion-item>
-					<div style="margin: 0 auto; max-width: 90%">
-						<app-terms-and-conditions></app-terms-and-conditions>
-					</div>
-					<ion-item>
-						<ion-checkbox slot="start" formControlName="tAndCAccepted" (click)="termsSelectChanged()"></ion-checkbox>
-						<p>I acknowledge that I have read and agree to the Terms and Conditions.</p>
+						<ion-item *ngIf="this.togglePP">
+							<app-privacy-policy></app-privacy-policy>
+						</ion-item>
+
+					<ion-item lines="none">
+						<ion-checkbox slot="start"
+						formControlName="privacyPolicyAccepted"
+						></ion-checkbox>
+						<p style="color: grey">
+							I acknowledge that I have read and agree to the Privacy Policy.
+						</p>
 					</ion-item>
+
+					<!-- Terms and Conditions -->
+					<ion-item lines="none">
+						<ion-label style="font-size:large; text-align:left">Terms and Conditions</ion-label>
+						<ion-fab
+							(click)="toggleTermsandConditions()"
+							horizontal="end"
+							>
+							<ion-icon size="large" name="chevron-down-outline"></ion-icon>
+						</ion-fab>
+					</ion-item>
+						
+						<ion-item *ngIf="this.toggleTandCs">
+							<app-terms-and-conditions></app-terms-and-conditions>
+						</ion-item>
+
+					<ion-item lines="none">
+						<ion-checkbox slot="start"
+						formControlName="tAndCAccepted"
+						></ion-checkbox>
+						<p style="color: grey">
+							I acknowledge that I have read and agree to the Terms and Conditions.
+						</p>
+					</ion-item>
+						
 					<!-- Save button -->
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
@@ -209,4 +243,3 @@
 
 
 	</div>
-</ion-content>

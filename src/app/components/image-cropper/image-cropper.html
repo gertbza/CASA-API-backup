@@ -1,18 +1,19 @@
 <app-popover-modal-toolbar headerTitle="Crop Image" (closeButton)="closeModalDoNothing()"></app-popover-modal-toolbar>
-<ion-content style="text-align: center" >
+<ion-content style="text-align: center">
 	<div class="ion-padding">
 		<ion-grid>
 			<div style="padding: 5px; height: 60vh">
 				<image-cropper
-					[imageBase64]="cropImageInput"
-					[imageQuality]="imageQuality"
+					[imageBase64]="imageBase64"
+					[imageFile]="imageFile"
+					[imageQuality]="this.options.imageQuality"
 					format="jpeg"
-					[maintainAspectRatio]="enableAspectRatio"
-					[aspectRatio]="aspectRatio"
+					[maintainAspectRatio]="this.options.enableAspectRatio"
+					[aspectRatio]="this.options.aspectRatio"
 					(imageCropped)="imageCropped($event)"
 					style="padding: 0"
-					[resizeToWidth]="resizeToWidth"
-					[resizeToHeight]="resizeToHeight"
+					[resizeToWidth]="this.options.resizeImageToWidth"
+					[resizeToHeight]="this.options.resizeImageToHeight"
 				>
 				</image-cropper>
 			</div>

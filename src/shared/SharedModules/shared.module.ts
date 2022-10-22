@@ -15,9 +15,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PersonalInfoComponent } from '@pages/profile-edit/personal-info/personal-info.component';
 import { GetPinComponent } from '@components/get-pin/get-pin.component';
 import { CodeInputModule } from 'angular-code-input';
-import { AgmCoreModule } from '@agm/core';
+
 import { UserBioComponent } from '@components/user-bio/user-bio.component';
-import {ImageCropperComponent} from '@components/image-cropper/image-cropper.component'
+import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
 import { SendMessageComponent } from '@components/send-message/send-message.component';
 import { HelpComponent } from '@components/help/help.component';
 import { PublicProfileComponent } from '@pages/profile-edit/public-profile/public-profile.component';
@@ -89,11 +89,10 @@ import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-polic
 		FormsModule,
 		ReactiveFormsModule,
 		CodeInputModule,
-		AgmCoreModule,
 		EditorModule,
 		BarcodeScannerLivestreamModule,
 		EditorModule,
-		ScrollingModule
+		ScrollingModule,
 	],
 	exports: [
 		ToolbarComponent,
@@ -103,7 +102,6 @@ import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-polic
 		PersonalInfoComponent,
 		PublicProfileComponent,
 		GetPinComponent,
-		AgmCoreModule,
 		EditorModule,
 		SuperTabsModule,
 		ButtonRowComponent,

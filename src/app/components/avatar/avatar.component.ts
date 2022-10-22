@@ -81,7 +81,7 @@ export class AvatarComponent implements OnInit {
 			try {
 				this.photoUrl = await this.fileService.getFile(
 					true,
-					`userAvatar-${this.userId}.jpg`,
+					`userAvatar-${this.userId}.jpeg`,
 					'user',
 					this.userId
 				);

@@ -110,10 +110,10 @@ export class EditItemComponent implements OnInit {
 	async getImages() {
 		//Set the images
 		let fileList = await this.fileService.getFileList('product', this.passedProductData.id);
-		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpg'));
-		if (fileList.includes('main.jpg')) {
+		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpeg'));
+		if (fileList.includes('main.jpeg')) {
 			this.mainImage = this.passedProductData.itemImageLink;
-			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpg'));
+			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpeg'));
 		}
 
 		for (const item of fileList) {
@@ -163,7 +163,7 @@ export class EditItemComponent implements OnInit {
 			}
 		});
 	}
-	getCategoriesWithOutAll(){
+	getCategoriesWithOutAll() {
 		return this.categories.filter((item) => item.id != 0);
 	}
 	// ======================= images  ============================
@@ -223,7 +223,7 @@ export class EditItemComponent implements OnInit {
 			imageBase64 = image;
 		}
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, 80, 250, 250, false);
+		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64);
 		if (selector === 'main') {
 			if (croppedImage) {
 				this.mainImage = croppedImage;
@@ -249,7 +249,6 @@ export class EditItemComponent implements OnInit {
 		let postFile = this.fileService.postFile(file, name, 'product', this.passedProductData?.id).subscribe({
 			next: (results) => {
 				if (results.type === uploadEventType.fileUploadProgress) {
-					console.log('test point', selector, results.progress);
 					if (selector === 'other') {
 						this.otherImages[this.otherImages.length - 1].uploadProgress = results.progress;
 					}

@@ -15,25 +15,4 @@ export class TermsAndConditionsComponent implements OnInit {
 
   ngOnInit() {
   }
-
-  changeTerms(){
-    if(this.showTerm == false){
-      this.showTerm = true;
-    }
-    else{
-      this.showTerm = false;
-    }
-  }
-
-  termsSelectChanged(){
-    this.logger.log('accepted terms? ',this.showTerm)
-    //get up arrow icon and change it
-    // var icon = document.getElementsByClassName('iconDiv');
-    // this.termSelected ? icon[0].innerHTML= '<ion-icon name="chevron-up-outline" size="1" style="padding-top: 20px;"></ion-icon>' : icon[0].innerHTML = '<ion-icon name="chevron-down-outline" size="1" style="padding-top: 20px;"></ion-icon>';
-  }
-
-  getArrowName(){
-    return this.showTerm ? 'chevron-up-outline' : 'chevron-down-outline';
-  }
-
 }

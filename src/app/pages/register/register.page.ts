@@ -25,6 +25,9 @@ export class RegisterPage implements OnInit {
 	showPinEntry: Boolean = false;
 	isTelValid: boolean = true;
 
+	togglePP: Boolean = false;
+	toggleTandCs: Boolean = false;
+	
 	// TODO - Split messages and users services
 
 	constructor(
@@ -96,12 +99,16 @@ export class RegisterPage implements OnInit {
 				Validators.compose([Validators.maxLength(50), Validators.required]),
 			],
 			privacyPolicyAccepted: [
-				false,
-				Validators.required,
+				this.newUser.privacyPolicyAccepted,
+				Validators.compose([
+					Validators.requiredTrue,
+				]),
 			],
 			tAndCAccepted: [
-				false,
-				Validators.required,
+				this.newUser.tAndCAccepted,
+				Validators.compose([
+					Validators.requiredTrue,
+				]),
 			],
 		});
 		this.logger.log('form', this.registerForm.value);
@@ -135,11 +142,34 @@ export class RegisterPage implements OnInit {
 		});
 	}
 
-	termsSelectChanged(){
-		this.logger.log('accepted terms? ', this.registerForm.value.tAndCAccepted);
+	async togglePrivacyPolicy() {
+		this.togglePP = !this.togglePP;
+		// if(!this.togglePP){
+		// 	this.togglePP = true;
+		// }
+		// else{
+		// 	this.togglePP = false;
+		// }
+		this.logger.log(this.togglePP);
 	}
 
-	privatePolicySelectChanged(){
-		this.logger.log('accepted privacy policy? ',this.registerForm.value.privacyPolicyAccepted);
+	async toggleTermsandConditions() {
+		this.toggleTandCs = !this.toggleTandCs;
+		// if(!this.toggleTandCs){
+		// 	this.toggleTandCs = true;
+		// }
+		// else{
+		// 	this.toggleTandCs = false;
+		// }
+		this.logger.log(this.toggleTandCs);
+	}
+
+	async showTandCs(){
+
+	}
+}
+
+	async showTandCs(){
+
 	}
 }

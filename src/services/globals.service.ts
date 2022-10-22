@@ -185,14 +185,14 @@ export class GlobalsService {
 	];
 
 	public generalMenu: menuType[] = [
-		{
-			title: 'About',
-			url: '/app/tabs/about',
-			icon: 'information-circle-outline',
-			visible: true,
-			permissionsIndex: 'allowed',
-			helpIndex: 9,
-		},
+		// {
+		// 	title: 'About',
+		// 	url: '/app/tabs/about',
+		// 	icon: 'information-circle-outline',
+		// 	visible: true,
+		// 	permissionsIndex: 'allowed',
+		// 	helpIndex: 9,
+		// },
 		{
 			title: 'Terms & Conditions',
 			url: '/app/tabs/terms',
@@ -228,14 +228,14 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 13,
 		},
-		{
-			title: 'Settings',
-			url: '/app/tabs/settings',
-			icon: 'settings-outline',
-			permissionsIndex: 'allowed',
-			visible: true,
-			helpIndex: 14,
-		},
+		// {
+		// 	title: 'Settings',
+		// 	url: '/app/tabs/settings',
+		// 	icon: 'settings-outline',
+		// 	permissionsIndex: 'allowed',
+		// 	visible: true,
+		// 	helpIndex: 14,
+		// },
 		{
 			title: 'Support',
 			url: '/app/tabs/support',
@@ -313,8 +313,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.0.14',
-		versionDate: '2022-10-05',
+		appVersion: '0.0.15',
+		versionDate: '2022-10-19',
 
 		// Copyright information
 		companyName: 'SmartMob',

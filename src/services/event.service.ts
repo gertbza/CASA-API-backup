@@ -276,9 +276,14 @@ export class EventService {
 		}
 	}
 
-	async getCongressList(eventId: number) {
+	async getCongressList(includeParentId: number = null) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events?congressList=true`;
+			// this is to get a parent event details when the parent has moved into the past
+			if (includeParentId) {
+				url += `&includeParentId=${includeParentId}`;
+			}
+
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
 			let list = [];
 			list.push(null);

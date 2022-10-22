@@ -13,15 +13,15 @@
     "test_prod": "artillery run -e production artillary_test1.yml",
     "test_stage": "artillery run -e stage artillary_test1.yml",
     "test_local": "artillery run -e local artillary_test1.yml",
-    "pwa_test": "http-server www -c-1 -p 8101"
+    "pwa": "http-server www -c-1 -p 8101"
   },
   "private": true,
   "dependencies": {
-    "@agm/core": "^3.0.0-beta.0",
     "@angular/cdk": "^13.3.9",
     "@angular/common": "^13.0.1",
     "@angular/core": "^13.0.1",
     "@angular/forms": "^13.0.1",
+    "@angular/google-maps": "^13.3.9",
     "@angular/platform-browser": "^13.0.1",
     "@angular/platform-browser-dynamic": "^13.0.1",
     "@angular/pwa": "^13.0.2",
