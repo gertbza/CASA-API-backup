@@ -168,8 +168,3 @@ export class RegisterPage implements OnInit {
 
 	}
 }
-
-	async showTandCs(){
-
-	}
-}
