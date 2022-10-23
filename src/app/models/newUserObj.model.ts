@@ -6,7 +6,7 @@ export class NewUserObj {
 	password: string;
 	systemUser: boolean;
 	active: boolean;
-	roles: string[];
+	// roles: string[];
 	idPassport: string;
 	mobileNum: string;
 	password2: string;

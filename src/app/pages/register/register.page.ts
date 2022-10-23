@@ -96,7 +96,7 @@ export class RegisterPage implements OnInit {
 			],
 			councilRegNum: [
 				this.newUser.councilRegNum,
-				Validators.compose([Validators.maxLength(50), Validators.required]),
+				Validators.compose([Validators.maxLength(50)]),
 			],
 			privacyPolicyAccepted: [
 				this.newUser.privacyPolicyAccepted,
@@ -119,7 +119,7 @@ export class RegisterPage implements OnInit {
 		this.submitted = true;
 
 		this.newUser = this.registerForm.value;
-		this.newUser.roles = ['agent']; // TODO - get roles from database and return id, not name
+		// this.newUser.roles = ['agent']; // TODO - get roles from database and return id, not name
 
 		this.authService.signup(this.newUser);
 	}
@@ -150,7 +150,7 @@ export class RegisterPage implements OnInit {
 		// else{
 		// 	this.togglePP = false;
 		// }
-		this.logger.log(this.togglePP);
+		this.logger.log('sssssssssss',this.togglePP,this.registerForm.value);
 	}
 
 	async toggleTermsandConditions() {
@@ -161,7 +161,7 @@ export class RegisterPage implements OnInit {
 		// else{
 		// 	this.toggleTandCs = false;
 		// }
-		this.logger.log(this.toggleTandCs);
+		this.logger.log('SSSSSSSSSSSSSSSS', this.toggleTandCs);
 	}
 
 	async showTandCs(){
