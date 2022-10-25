@@ -25,6 +25,9 @@ export class RegisterPage implements OnInit {
 	showPinEntry: Boolean = false;
 	isTelValid: boolean = true;
 
+	togglePP: Boolean = false;
+	toggleTandCs: Boolean = false;
+	
 	// TODO - Split messages and users services
 
 	constructor(
@@ -93,6 +96,18 @@ export class RegisterPage implements OnInit {
 				this.newUser.councilRegNum,
 				Validators.compose([Validators.maxLength(50), Validators.required]),
 			],
+			privacyPolicyAccepted: [
+				this.newUser.privacyPolicyAccepted,
+				Validators.compose([
+					Validators.requiredTrue,
+				]),
+			],
+			tAndCAccepted: [
+				this.newUser.tAndCAccepted,
+				Validators.compose([
+					Validators.requiredTrue,
+				]),
+			],
 		});
 
 		this.checkValue();
@@ -123,5 +138,31 @@ export class RegisterPage implements OnInit {
 				this.isTelValid = false;
 			}
 		});
+	}
+
+	async togglePrivacyPolicy() {
+		this.togglePP = !this.togglePP;
+		// if(!this.togglePP){
+		// 	this.togglePP = true;
+		// }
+		// else{
+		// 	this.togglePP = false;
+		// }
+		this.logger.log(this.togglePP);
+	}
+
+	async toggleTermsandConditions() {
+		this.toggleTandCs = !this.toggleTandCs;
+		// if(!this.toggleTandCs){
+		// 	this.toggleTandCs = true;
+		// }
+		// else{
+		// 	this.toggleTandCs = false;
+		// }
+		this.logger.log(this.toggleTandCs);
+	}
+
+	async showTandCs(){
+
 	}
 }
