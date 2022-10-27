@@ -3,11 +3,9 @@
 		<!-- ribbon -->
 		<div *ngIf="displayType === 'user'" class="corner-ribbon">
 			<p
-				[ngStyle]="{ background: getRibbonBackgroundColor(order?.checkedOut) }"
-				[innerHTML]="getRibbonText(order?.checkedOut) | highlight: searchString"
-			>
-				>
-			</p>
+				[innerHTML]="order?.cart_status?.status | highlight: searchString"
+				[ngStyle]="{ background: order?.cart_status?.html_colour }"
+			></p>
 		</div>
 
 		<ion-grid>

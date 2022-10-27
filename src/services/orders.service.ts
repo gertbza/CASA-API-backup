@@ -36,6 +36,11 @@ export interface IOrder {
 		email: string;
 		mobileNo: string;
 	};
+	cart_status: {
+		id: number;
+		status: string;
+		html_colour: string;
+	};
 }
 
 interface getOrdersAPI {
@@ -135,12 +140,8 @@ export class OrdersService {
 
 		try {
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: IOrder[] }>(url));
-			let data = [];
-			for (let i = 0; i < 25; i++) {
-				data.push(result[0]);
-			}
 
-			return data;
+			return result;
 		} catch (error) {
 			this.logger.log('error', error);
 		}
