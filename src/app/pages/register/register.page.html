@@ -84,7 +84,7 @@
 					<ion-row>
 						<ion-col>
 							<ion-label position="floating" class="form-label"
-								>Council registration number&nbsp; <span class="requiredAsterisk">*</span></ion-label
+								>Council registration number&nbsp;</ion-label
 							>
 							<ion-input
 								class="form-input"
@@ -231,7 +231,7 @@
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid"
+								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid " 
 								(click)="onRegister()"
 								>Register</ion-button
 							>
@@ -243,4 +243,3 @@
 
 
 	</div>
-</ion-content>
