@@ -1,0 +1,105 @@
+<app-toolbar [showBackButton]="true"></app-toolbar>
+<ion-content *ngIf="isManager()">
+	<super-tabs [activeTabIndex]="0">
+		<super-tabs-toolbar slot="top" color="light">
+			<super-tab-button>
+				<ion-label color="dark">Paid</ion-label>
+			</super-tab-button>
+
+			<super-tab-button>
+				<ion-label color="dark">Completed</ion-label>
+			</super-tab-button>
+		</super-tabs-toolbar>
+		<super-tabs-container>
+			<super-tab>
+				<ion-content>
+					<ion-searchbar [(ngModel)]="paidSearchString" (ionChange)="search('manager-paid')"></ion-searchbar>
+
+					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event, 'manager-paid')">
+						<ion-refresher-content></ion-refresher-content>
+					</ion-refresher>
+
+					<app-item-list-component
+						[searchString]="this.paidSearchString"
+						[displayType]="'manager-paid'"
+						[orders]="paidOrders"
+					>
+					</app-item-list-component>
+
+					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+
+					<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event, 'manager-paid')">
+						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+						</ion-infinite-scroll-content>
+					</ion-infinite-scroll>
+
+					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+						<ion-button
+							style="max-height: 30px"
+							expand="block"
+							shape="round"
+							(click)="exportOrdersToExcel('paid')"
+						>
+							<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
+						</ion-button>
+					</ion-fab>
+				</ion-content>
+			</super-tab>
+			<super-tab>
+				<ion-content>
+					<ion-searchbar
+						[(ngModel)]="completedSearchString"
+						(ionChange)="search('manager-complete')"
+					></ion-searchbar>
+
+					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event, 'manager-complete')">
+						<ion-refresher-content></ion-refresher-content>
+					</ion-refresher>
+
+					<app-item-list-component
+						[searchString]="this.completedSearchString"
+						[displayType]="'manager-complete'"
+						[orders]="completedOrders"
+					>
+					</app-item-list-component>
+
+					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+					<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event, 'manager-complete')">
+						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+						</ion-infinite-scroll-content>
+					</ion-infinite-scroll>
+
+					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+						<ion-button
+							style="max-height: 30px"
+							expand="block"
+							shape="round"
+							(click)="exportOrdersToExcel('completed')"
+						>
+							<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
+						</ion-button>
+					</ion-fab>
+				</ion-content>
+			</super-tab>
+		</super-tabs-container>
+	</super-tabs>
+</ion-content>
+
+<ng-container *ngIf="!isManager()">
+	<ion-content>
+		<ion-searchbar [(ngModel)]="searchString" (ionChange)="search('user')"></ion-searchbar>
+
+		<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event, 'user')">
+			<ion-refresher-content></ion-refresher-content>
+		</ion-refresher>
+
+		<app-item-list-component [searchString]="this.searchString" [displayType]="'user'" [orders]="orders">
+		</app-item-list-component>
+
+		<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+		<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event, 'user')">
+			<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+			</ion-infinite-scroll-content>
+		</ion-infinite-scroll>
+	</ion-content>
+</ng-container>
