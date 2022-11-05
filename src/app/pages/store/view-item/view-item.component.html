@@ -3,7 +3,7 @@
 <!-- main image -->
 <ion-content *ngIf="this.dataReady" class="ion-padding">
 	<div class="ion-text-center">
-		<img style="max-height: 30vh" [src]="this.mainImage" alt="" />
+		<img style="max-height: 30vh" id="mainImage" [src]="this.mainImage" alt="" (click)="enlargeMainImage()"/>
 	</div>
 
 	<!-- name -->

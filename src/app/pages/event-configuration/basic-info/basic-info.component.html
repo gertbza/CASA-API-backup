@@ -219,7 +219,7 @@
 
 	<!-- closing date time -->
 	<ion-item>
-		<ion-label position="stacked">Closing date and time</ion-label>
+		<ion-label position="stacked">Closing date and time <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="rsvpDate"
 			display-format="DD MMMM YYYY, HH:mm"
@@ -263,7 +263,8 @@
 					!this.eventService.eventDetails.value?.meetingIdSignOut ||
 					!this.basicInfoForm.value.venueAddress ||
 					!this.basicInfoForm.value.startDate ||
-					!this.basicInfoForm.value.eventName
+					!this.basicInfoForm.value.eventName||
+					!this.basicInfoForm.value.rsvpDate
 				"
 				(click)="downloadQRCode(null)"
 				expand="block"

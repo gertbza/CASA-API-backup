@@ -5,6 +5,8 @@ import { FileService } from '@services/file.service';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { shopListType } from '@services/store.service';
+import Viewer from 'viewerjs';
+
 
 @Component({
 	selector: 'app-view-item',
@@ -30,6 +32,16 @@ export class ViewItemComponent implements OnInit {
 		this.passedProductData = <any>this.location.getState();
 		await this.getImages();
 		this.dataReady = true;
+	}
+
+	enlargeMainImage() {
+		// open the image viewer
+		const viewer = new Viewer(document.getElementById(`mainImage`), {
+			hidden: function () {
+				viewer.destroy();
+			},
+		});
+		viewer.show();
 	}
 
 	async getImages() {
