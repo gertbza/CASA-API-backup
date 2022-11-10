@@ -152,7 +152,7 @@
     "uk.co.workingedge.phonegap.plugin.launchnavigator": "^5.0.6",
     "uuid": "^8.3.2"
   },
-  "description": "Casa Mobile App",
+  "description": "Casa Events App",
   "cordova": {
     "plugins": {
       "uk.co.workingedge.phonegap.plugin.launchnavigator": {},
