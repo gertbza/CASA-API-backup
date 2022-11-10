@@ -53,7 +53,8 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 			if (
 				request.url.includes('casa-app.co.za') ||
 				request.url.includes('localhost') ||
-				request.url.includes('san-wa-dev-casa-api')
+				request.url.includes('san-wa-dev-casa-api') ||
+				request.url.includes('san-wa-prod-casa-api')
 			) {
 				try {
 					// Add headers to request (including access token)

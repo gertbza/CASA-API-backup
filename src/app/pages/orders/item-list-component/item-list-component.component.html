@@ -1,0 +1,94 @@
+<div *ngFor="let order of orders; let i = index">
+	<ion-item>
+		<!-- ribbon -->
+		<div *ngIf="displayType === 'user'" class="corner-ribbon">
+			<p
+				[innerHTML]="order?.cart_status?.status | highlight: searchString"
+				[ngStyle]="{ background: order?.cart_status?.html_colour }"
+			></p>
+		</div>
+
+		<ion-grid>
+			<div class="listGridWithIcons">
+				<!-- user -->
+				<ion-row>
+					<ion-col style="padding: 0px" size="8">
+						<h3 [innerHTML]="order?.user?.fname + ' ' + order?.user?.lname | highlight: searchString"></h3>
+					</ion-col>
+					<ion-col style="padding-right: 0px; margin-right: 0px">
+						<p
+							[innerHTML]="order?.createdAt | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+						></p>
+					</ion-col>
+				</ion-row>
+
+				<!-- items -->
+				<ion-item *ngFor="let product of order?.products" lines="none">
+					<p>
+						<ion-text [innerHTML]="product?.name | highlight: searchString"></ion-text><br />
+						Qty:
+						<ion-text
+							[innerHTML]="product?.orderedQuantity.toString() | highlight: searchString"
+						></ion-text>
+					</p>
+				</ion-item>
+
+				<!-- email -->
+				<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user?.email">
+					<ion-label position="stacked">Email Address:</ion-label>
+					<ion-text [innerHTML]="order?.user?.email | highlight: searchString"></ion-text>
+
+					<ion-button
+						[disabled]="!order?.user?.email"
+						slot="end"
+						href="mailto:{{ order?.user?.email }}"
+						fill="none"
+						size="1"
+					>
+						<ion-icon name="mail-outline" size="1"></ion-icon>
+					</ion-button>
+				</ion-item>
+
+				<!-- address -->
+				<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.address">
+					<ion-label position="stacked">Address:</ion-label>
+					<ion-text [innerHTML]="order?.address | highlight: searchString"></ion-text>
+					<ion-button
+						[disabled]="!order?.address"
+						slot="end"
+						(click)="navigateService.navigate(order?.address)"
+						fill="none"
+						size="1"
+					>
+						<ion-icon name="navigate-outline" size="1"></ion-icon>
+					</ion-button>
+				</ion-item>
+
+				<!-- mobile number -->
+				<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user?.mobileNo">
+					<ion-label position="stacked">Mobile Number:</ion-label>
+					<ion-text [innerHTML]="order?.user?.mobileNo | highlight: searchString"></ion-text>
+
+					<ion-button
+						[disabled]="!order?.user?.mobileNo"
+						slot="end"
+						href="tel:{{ order?.user?.mobileNo }}"
+						fill="none"
+						size="1"
+					>
+						<ion-icon name="call-outline" size="1"></ion-icon>
+					</ion-button>
+				</ion-item>
+
+				<!-- complete button -->
+				<div class="middle" *ngIf="order?.checkedOut && displayType === 'manager-paid'">
+					<div>
+						<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
+						<br />
+						<p>Completed</p>
+					</div>
+				</div>
+			</div>
+		</ion-grid>
+	</ion-item>
+</div>

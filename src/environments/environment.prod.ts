@@ -4,8 +4,15 @@ export const environment = {
 	production: true,
 
 	// Endpoint configuration
-	// baseUrl: 'http://localhost:3000/dev',
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+
+	// Localhost
+	// baseUrl: 'http://localhost:8080/dev',
+	
+	// For deployemnt to DEVELOP ENVIRONMENT
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+
+	// For deployment to PRODUCTION ENVIRONMENT
+	baseUrl: 'https://san-wa-prod-casa-api-001.azurewebsites.net/prod',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// Push notification Public token
