@@ -217,6 +217,14 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 12,
 		},
+		{
+			title: 'Payment T&Cs',
+			url: '/app/tabs/payment-terms',
+			icon: 'albums-outline',
+			permissionsIndex: 'allowed',
+			visible: true,
+			helpIndex: 14,
+		},
 	];
 
 	public userMenu: menuType[] = [
