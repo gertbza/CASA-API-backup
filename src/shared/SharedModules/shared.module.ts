@@ -46,6 +46,7 @@ import { SelectWithSearchComponent } from '@components/select-with-search/select
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TermsAndConditionsComponent } from '@components/terms-and-conditions/terms-and-conditions.component';
 import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-policy.component';
+import { PaymentOptionsComponent } from '@components/payment-options/payment-options.component';
 
 @NgModule({
 	declarations: [
@@ -80,6 +81,7 @@ import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-polic
 		EventDetailComponent,
 		TermsAndConditionsComponent,
 		PrivacyPolicyComponent,
+		PaymentOptionsComponent,
 	],
 	imports: [
 		CommonModule,
@@ -120,6 +122,7 @@ import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-polic
 		SelectWithSearchComponent,
 		TermsAndConditionsComponent,
 		PrivacyPolicyComponent,
+		PaymentOptionsComponent
 	],
 	entryComponents: [
 		GetPinComponent,
