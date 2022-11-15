@@ -43,10 +43,11 @@
 		<ion-label position="stacked">Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="startDate"
-			display-format="DD MMMM YYYY, HH:mm"
+			display-format="DD MMM YYYY, HH:mm"
 			placeholder="Select event start date and time"
 			[min]="this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate"
 			[max]="startDateMax()"
+			minuteValues="0,15,30,45"
 		></ion-datetime>
 	</ion-item>
 	<ion-item
@@ -61,10 +62,11 @@
 		<ion-label position="stacked">End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="endDate"
-			display-format="DD MMMM YYYY, HH:mm"
+			display-format="DD MMM YYYY, HH:mm"
 			placeholder="Select event end date and time"
 			[min]="endDateMin()"
 			[max]="this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate"
+			minuteValues="0,15,30,45"
 		></ion-datetime>
 	</ion-item>
 	<ion-item
@@ -222,10 +224,11 @@
 		<ion-label position="stacked">Closing date and time <span class="requiredAsterisk">*</span></ion-label>
 		<ion-datetime
 			formControlName="rsvpDate"
-			display-format="DD MMMM YYYY, HH:mm"
+			display-format="DD MMM YYYY, HH:mm"
 			placeholder="Select RSVP closing date and time"
 			[min]="minDate"
 			[max]="RSVPDateMax()"
+			minuteValues="0,15,30,45"
 		></ion-datetime>
 	</ion-item>
 	<app-info-blurb

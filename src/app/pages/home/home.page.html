@@ -1,55 +1,23 @@
 <ion-header> <app-toolbar></app-toolbar> </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding ion-text-center">
 	<div class="home-logo">
 		<ion-img src="assets/icons/logo-192x192.png"></ion-img>
 	</div>
 
-	<p style="text-align: center; font-size: 22px">Welcome to the CASA Events application</p>
+	<h4>Welcome to the CASA Events application where you can keep in touch with upcoming events as well as:</h4>
 
-	<p style="text-align: center; font-size: 22px">Where you can keep in touch with upcoming events;</p>
-	<!-- <ion-icon name="reader-outline"></ion-icon> <ion-label>register your attendance</ion-label> -->
-	<div style="text-align: center; align-items: center; padding: 15px 15px">
-		<ion-row class="rowWithIcon">
-			<ion-col size="11">
-				<ion-icon name="reader-outline"></ion-icon>
-				<span> - Register your attendance</span>
-			</ion-col>
-		</ion-row>
-		<ion-row class="rowWithIcon" style="justify-content:flex">
-			<ion-col size="11">
-				<!-- <ion-icon name="headset-outline"></ion-icon> -->
-				<!-- <span style="padding-left: 20px">easily join the Zoom event from inside the App;</span> -->
-				<p>
-					<ion-icon name="headset-outline"></ion-icon><u style="color:blue"> Meeting link</u><span> - Easily join the Zoom event from inside the App;</span>
-				</p>
-					
-			</ion-col>
-		</ion-row>
-		<ion-row class="rowWithIcon">
-			<ion-col size="11">
-				<ion-icon name="barcode-outline"></ion-icon>
-				<span> - Scan in and out of the event;</span>
-			</ion-col>
-		</ion-row>
-		<ion-row class="rowWithIcon">
-			<ion-col size="11">
-				<ion-icon name="download-outline"></ion-icon>
-				<span> - Download speaker notes</span>
-			</ion-col>
-		</ion-row>
-		<ion-row class="rowWithIcon">
-			<ion-col size="11">
-				<ion-icon name="folder-outline"></ion-icon>
-				<span> - Download your CPD certificate at the touch of a button.</span>
-			</ion-col>
-		</ion-row>
-	</div>
-
-	<p style="text-align: center; font-size: 22px">If there are any changes to be made to your personal details, please contact CASA
+	<div class="box">
+		<p>Register your attendance</p>
+		<p>Easily join the Zoom event from inside the App</p>
+		<p>Scan in and out of the event</p>
+		<p>Download speaker notes</p>
+		<p>Download your CPD certificate at the touch of a button</p>
+	</div>			
+	<p>If there are any changes to be made to your personal details, please contact CASA
 	Head Office on <a href="mailto:admin@casacouncil.co.za?subject=CASA mobile app enquiry">admin@casacouncil.co.za</a>
 	</p>
 
 	<app-payment-options></app-payment-options>
-	<!-- <ion-button  (click)="payment()">Launch payment</ion-button> -->
+
 </ion-content>
