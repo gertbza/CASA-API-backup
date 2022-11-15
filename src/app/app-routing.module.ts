@@ -31,6 +31,11 @@ const routes: Routes = [
 		redirectTo: 'login',
 		pathMatch: 'full',
 	},
+//   {
+//     path: 'payment-terms',
+//     loadChildren: () => import('./pages/payment-terms/payment-terms.module').then( m => m.PaymentTermsPageModule)
+//   },
+
 ];
 
 @NgModule({

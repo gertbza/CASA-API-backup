@@ -75,6 +75,11 @@ const routes: Routes = [
 				loadChildren: () => import('../privacy/privacy.module').then((m) => m.PrivacyPageModule),
 			},
 			{
+				path: 'payment-terms',
+				canActivate: [AuthGuard],
+				loadChildren: () => import('../payment-terms/payment-terms.module').then( m => m.PaymentTermsPageModule)
+			  },
+			{
 				path: 'help',
 				canActivate: [AuthGuard],
 				loadChildren: () => import('../help/help.module').then((m) => m.HelpPageModule),

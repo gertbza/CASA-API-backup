@@ -38,7 +38,8 @@ export class CertificateService {
 		//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
 
 		let myUser = await this.profileService.getMyProfileInfo().then();
-		let eventDetails = await this.eventService.getEventDetails(eventId).then();
+		// let eventDetails = await this.eventService.getEventDetails(eventId).then();
+		let eventDetails = this.eventService.eventDetails.value
 		this.logger.log('my User', myUser);
 		this.logger.log('event details to download', eventDetails);
 

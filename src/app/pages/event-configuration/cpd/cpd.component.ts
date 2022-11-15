@@ -48,8 +48,8 @@ export class CpdComponent implements OnInit {
 	) {
 		this.CPDform = this.formBuilder.group({
 			event_name: ['', []],
-			event_number: ['', []],
-			cpd_points: ['', []],
+			event_number: ['', [Validators.required, Validators.pattern('[a-zA-Z0-9]*'), Validators.maxLength(50)]],
+			cpd_points: ['', [Validators.required, Validators.min(1)]],
 			questions: this.formBuilder.array([]),
 		});
 	}
@@ -230,6 +230,10 @@ export class CpdComponent implements OnInit {
 	// ============================================PDF Download=====================================================
 
 	async downloadPreview() {
+		//for preview before saving
+		this.eventService.eventDetails.value.cpdPoints = this.CPDform.value.cpd_points;
+		this.eventService.eventDetails.value.cpdRefNo = this.CPDform.value.event_number;
+		this.logger.log('preview clicked', this.eventService.eventDetails.value);
 		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
 	}
 
