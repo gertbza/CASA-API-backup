@@ -9,7 +9,6 @@ import { PopupHelper } from '@utils/popup-helper';
 import { Router } from '@angular/router';
 // var md5 = require('md5');
 import md5 from 'md5';
-
 interface paymentPassedDataType {
 	cartId: number;
 	REFERENCE: string;
@@ -41,7 +40,7 @@ export class PaymentPage implements OnInit {
 		private globalsService: GlobalsService
 	) {
 		this.payGateInit = this.formBuilder.group({
-			PAYGATE_ID: ['10011072130', Validators.required],
+			PAYGATE_ID: [this.globalsService.paygateId, Validators.required],
 			REFERENCE: ['', Validators.required],
 			AMOUNT: ['', Validators.required],
 			CURRENCY: ['ZAR', Validators.required],

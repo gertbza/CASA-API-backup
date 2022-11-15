@@ -46,6 +46,10 @@ export class GlobalsService {
 	loggerLevelServer: number = loggerLevels.OFF;
 	logUntil: string = '';
 
+	// PayGate configuration
+	paygateId: string = environment.paygateId;
+
+
 	// max file size for uploading images
 	maxFileSizeInBytes = 500000;
 
