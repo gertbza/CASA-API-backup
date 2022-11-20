@@ -22,7 +22,7 @@ import { MessagesService } from '@services/messages.service';
 export class SendMessageComponent implements OnInit {
 	@Input() toUser?: number;
 
-	users: UserObj[];
+	users: UserObj[] = [];
 	selectedUsers: UserObj[] = [];
 	newMessage = new NewMessageObj();
 
@@ -46,18 +46,21 @@ export class SendMessageComponent implements OnInit {
 		// await this.popup.showLoading('Loading ...');
 
 		// Load the data
-		this.api.getData('/dyn/users').subscribe((data) => {
+		await this.api.getData('/dyn/users').subscribe((data) => {
 			this.users = data.users;
 			for(let user of this.users) {
 				user.fullName = user.fname + ' ' + user.lname;
 			}
 			this.logger.debug('users', this.users);
+			this.selectedUsers.push(this.users.find(user => user.id === this.toUser));
+			this.logger.log('selected users adding to user', this.selectedUsers, 'returned', this.users.find(user => user.id === this.toUser), '\nusers', this.users);
 			// this.popup.dismissLoading();
 		});
 
-		this.logger.debug('New message ngOninit, toUser', this.toUser);
+		this.logger.log('New message ngOninit, toUser', this.toUser);
 
 		this.toUser ? (this.newMessage.toId = this.toUser) : null;
+
 	}
 
 	async showRecipients(){

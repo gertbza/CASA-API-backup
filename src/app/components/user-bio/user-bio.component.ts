@@ -43,6 +43,8 @@ export class UserBioComponent implements OnInit {
 	}
 
 	async sendMessage(userId: number) {
+			let selectedUsers = [];
+			selectedUsers.push(userId);
 			this.logger.info('The passed in id', userId);
 			this.logger.info('The default user info', this.user.id, this.user.fname);
 			const popover = await this.popoverController.create({
@@ -50,7 +52,8 @@ export class UserBioComponent implements OnInit {
 				translucent: true,
 				animated: false,
 				componentProps: { 
-					toUser: userId
+					toUser: userId,
+					// selectedUsers: selectedUsers
 				},
 				cssClass: 'popover-width-large'
 			});
