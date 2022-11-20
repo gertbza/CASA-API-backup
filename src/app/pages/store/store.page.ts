@@ -240,13 +240,16 @@ export class StorePage implements OnInit {
 
 	enlargeImage(id: number, urlOriginal: string) {
 		// open the image viewer
-		const viewer = new Viewer(document.getElementById(`image-${id}`), {
-			url: 'data-fullImage',
-			hidden: function () {
-				viewer.destroy();
-			},
-		});
-		viewer.show();
+		this.logger.log('the product image element ',document.getElementById(`image-${id}`))
+		if(document.getElementById(`image-${id}`).getAttributeNode('src').value != '/assets/noImage.jpg'){
+			const viewer = new Viewer(document.getElementById(`image-${id}`), {
+				url: 'data-fullImage',
+				hidden: function () {
+					viewer.destroy();
+				},
+			});
+			viewer.show();
+		}
 	}
 
 	// ====================slider=====================
