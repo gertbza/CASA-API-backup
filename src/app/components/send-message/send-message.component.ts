@@ -52,7 +52,9 @@ export class SendMessageComponent implements OnInit {
 				user.fullName = user.fname + ' ' + user.lname;
 			}
 			this.logger.debug('users', this.users);
-			this.selectedUsers.push(this.users.find(user => user.id === this.toUser));
+			if(this.toUser) {
+				this.selectedUsers.push(this.users.find(user => user.id === this.toUser));
+			}
 			this.logger.log('selected users adding to user', this.selectedUsers, 'returned', this.users.find(user => user.id === this.toUser), '\nusers', this.users);
 			// this.popup.dismissLoading();
 		});
