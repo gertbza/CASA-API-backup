@@ -34,76 +34,82 @@
 	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
-	<ng-container *ngFor="let product of this.storeService.shopList let i = index">
-		<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">
-			<!-- price ribbon -->
-			<div
-				*ngIf="product?.price"
-				class="price-ribbon"
-				style="background-color: var(--ion-color-primary, #3880ff)"
-			>
-				<div
-					style="display: flex; align-items: center; justify-content: center"
-					[innerHTML]="'R'+product?.price.toFixed(2)| highlight: searchText"
-				></div>
-			</div>
-
-			<ion-grid>
-				<ion-row>
-					<ion-col routerLink="/app/tabs/store/detailed" [state]="  product " style="padding: 0px" size="7">
-						<!-- item information -->
-						<ion-grid style="padding: 0px">
-							<ion-row>
-								<ion-label
-									><strong [innerHTML]="product?.name | highlight:searchText"></strong
-								></ion-label>
-							</ion-row>
-
-							<ion-row>
-								<div style="font-size: 75%; opacity: 0.8">
-									<div
-										*ngIf="product?.itemDescriptionLimitedLength"
-										[innerHTML]="product?.itemDescriptionLimitedLength | highlight:searchText"
-									></div>
-								</div>
-							</ion-row>
-						</ion-grid>
-					</ion-col>
-
-					<!-- item image -->
-					<ion-col style="padding: 0px; display: flex; align-items: center; justify-content: center" size="5">
-						<div style="display: flex; align-items: center; justify-content: center">
-							<img
-								style="max-height: 120px"
-								[id]="('image-' + product.id)"
-								(click)="enlargeImage(product.id,product.itemImageLink)"
-								*ngIf="product?.itemImageLink"
-								[attr.data-fullImage]="product.itemImageLink"
-								[src]="product.itemImageLink"
-								alt="Image not found"
-								onerror="this.onerror=null;this.src='/assets/noImage.jpg'"
-							/>
-						</div>
-					</ion-col>
-				</ion-row>
-				<!-- button row -->
-				<app-button-row
-					[buttonArray]="buttonArray"
-					[index]="i"
-					(iconClick)="buttonRowClick($event,product)"
-				></app-button-row>
-			</ion-grid>
-		</ion-item>
+	<ng-container *ngIf="this.storeService.shopList.length == 0; else gotProducts">
+		<!-- no item found in the middle of page -->
+		<div style="display: flex;justify-content: center;padding-top: 45%;">
+			<p style="color: grey;">No items found</p>
+		</div>
 	</ng-container>
+	<ng-template #gotProducts>
+		<ng-container *ngFor="let product of this.storeService.shopList let i = index">
+			<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">
+				<!-- price ribbon -->
+				<div
+					*ngIf="product?.price"
+					class="price-ribbon"
+					style="background-color: var(--ion-color-primary, #3880ff)"
+				>
+					<div
+						style="display: flex; align-items: center; justify-content: center"
+						[innerHTML]="'R'+product?.price.toFixed(2)| highlight: searchText"
+					></div>
+				</div>
 
-	<div style="width: 100%; padding-bottom: 120px"></div>
+				<ion-grid>
+					<ion-row>
+						<ion-col routerLink="/app/tabs/store/detailed" [state]="  product " style="padding: 0px" size="7">
+							<!-- item information -->
+							<ion-grid style="padding: 0px">
+								<ion-row>
+									<ion-label
+										><strong [innerHTML]="product?.name | highlight:searchText"></strong
+									></ion-label>
+								</ion-row>
 
-	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-	<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
-		<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more items...">
-		</ion-infinite-scroll-content>
-	</ion-infinite-scroll>
+								<ion-row>
+									<div style="font-size: 75%; opacity: 0.8">
+										<div
+											*ngIf="product?.itemDescriptionLimitedLength"
+											[innerHTML]="product?.itemDescriptionLimitedLength | highlight:searchText"
+										></div>
+									</div>
+								</ion-row>
+							</ion-grid>
+						</ion-col>
 
+						<!-- item image -->
+						<ion-col style="padding: 0px; display: flex; align-items: center; justify-content: center" size="5">
+							<div style="display: flex; align-items: center; justify-content: center">
+								<img
+									style="max-height: 120px"
+									[id]="('image-' + product.id)"
+									(click)="enlargeImage(product.id,product.itemImageLink)"
+									*ngIf="product?.itemImageLink"
+									[attr.data-fullImage]="product.itemImageLink"
+									[src]="product.itemImageLink"
+									alt="Image not found"
+									onerror="this.onerror=null;this.src='/assets/noImage.jpg'"
+								/>
+							</div>
+						</ion-col>
+					</ion-row>
+					<!-- button row -->
+					<app-button-row
+						[buttonArray]="buttonArray"
+						[index]="i"
+						(iconClick)="buttonRowClick($event,product)"
+					></app-button-row>
+				</ion-grid>
+			</ion-item>
+		</ng-container>
+	
+		<div style="width: 100%; padding-bottom: 120px"></div>
+		<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+		<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
+			<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more items...">
+			</ion-infinite-scroll-content>
+		</ion-infinite-scroll>
+	</ng-template>
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
 		<ion-button
 			*ngIf="authGuard.canDisplay('3e')"
