@@ -296,4 +296,10 @@ export class BasicInfoComponent implements OnInit {
 		this.logger.log(eventId, 'to be downloaded soon');
 		await this.eventService.convertAttendeesToExcel(eventId);
 	}
+
+	async publishEvent(eventId: number) {
+		// await this.eventService.getDate();
+		this.logger.log(eventId, 'to be published soon');
+		await this.eventService.publishEvent(eventId);
+	}
 }

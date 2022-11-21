@@ -290,6 +290,14 @@
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
 			</ion-button>
+			<!-- TODO: make sure eventStatus 2 is actually published status-->
+			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id || this.eventService.eventDetails.value?.eventStatusId == 2"
+				expand="block"
+				(click)="this.publishEvent(this.basicInfoForm.value.id)"
+			>
+				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Publish Event
+			</ion-button>
 		</ion-col>
 	</ion-row>
 </form>
