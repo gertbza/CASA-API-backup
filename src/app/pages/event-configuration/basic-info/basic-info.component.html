@@ -7,11 +7,12 @@
 	<!-- select congress -->
 	<ion-item>
 		<ion-label position="stacked">Select Congress (if required)</ion-label>
-		<ion-select
+		<ion-select *ngIf="this.congressList"
 			interface="popover"
 			formControlName="parentEventId"
 			placeholder="Select Congress"
 			(ngModelChange)="congressChange()"
+			[disabled]="this.congressList.length===0"
 		>
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
@@ -147,7 +148,7 @@
 
 	<!-- venue address -->
 	<ion-item class="ion-item-with-button">
-		<ion-label position="stacked">Registered address&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+		<ion-label position="stacked">Registered address</ion-label>
 
 		<GooglePlacesSearchComponent
 			class="input-padding"

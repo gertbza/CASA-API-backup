@@ -81,10 +81,10 @@ export class BasicInfoComponent implements OnInit {
 		public fileService: FileService
 	) {
 		this.basicInfoForm = this.formBuilder.group({
-			id: [null, [Validators.maxLength(50)]], //TODO change the event id
-			parentEventId: [null, [Validators.maxLength(50)]],
+			id: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]], //TODO change the event id
+			parentEventId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
 
-			eventName: ['', [Validators.required, Validators.maxLength(50)]],
+			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
 			startDate: ['', [Validators.required, Validators.maxLength(50)]],
 
@@ -98,10 +98,10 @@ export class BasicInfoComponent implements OnInit {
 					Validators.maxLength(50),
 				],
 			],
-			userId: [null, [Validators.maxLength(50)]],
+			userId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
-			venueAddress: ['', [Validators.required, Validators.maxLength(150)]],
+			venueAddress: ['', [Validators.maxLength(150)]],
 			rsvpDate: ['', [Validators.required,Validators.maxLength(50)]],
 			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
