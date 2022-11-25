@@ -5,22 +5,27 @@
 	></app-popover-modal-toolbar>
 
 	<div class="box">
-		<div class="content" [ngSwitch]="this.cart.length" style="padding-top: 10px">
+		<div
+			class="content"
+			[ngSwitch]="this.cart?.products?.length + this.cart?.events?.length"
+			style="padding-top: 10px"
+		>
 			<div *ngSwitchCase="0"><h6 class="ion-text-center">Cart is empty</h6></div>
 			<div *ngSwitchDefault>
-				<ion-item *ngFor="let item of this.cart; let i = index">
+				<!-- show all products -->
+				<ion-item *ngFor="let product of this.cart?.products; let i = index">
 					<ion-grid>
 						<ion-row>
 							<!-- product details -->
 							<ion-col size="9">
 								<ion-text>
-									{{ item.name }}
+									{{ product?.name }}
 								</ion-text>
 								<!-- quantity -->
 								<ion-item style="--padding-start: 0px; --min-height: 20px">
 									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
 									<ion-input
-										[(ngModel)]="item.quantity"
+										[(ngModel)]="product.cart_products.quantity"
 										style="max-width: 50px"
 										type="number"
 										placeholder="Enter item quantity"
@@ -40,7 +45,49 @@
 						</ion-row>
 						<ion-row
 							><div class="ion-text-center" style="width: 100%">
-								Total: &nbsp;{{ item.price * item.quantity | currency: 'R' }}
+								Total: &nbsp;{{ product?.price * product?.cart_products?.quantity | currency: 'R' }}
+							</div>
+						</ion-row>
+					</ion-grid>
+					<!-- total -->
+				</ion-item>
+
+				<!-- show all events -->
+				<ion-item *ngFor="let event of this.cart?.events; let i = index">
+					<ion-grid>
+						<ion-row>
+							<!-- product details -->
+							<ion-col size="9">
+								<ion-text>
+									{{ event?.eventName }}
+								</ion-text>
+								<!-- quantity -->
+								<ion-item style="--padding-start: 0px; --min-height: 20px">
+									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
+									<ion-input
+										[(ngModel)]="event.cart_events.quantity"
+										style="max-width: 50px"
+										type="number"
+										placeholder="Enter item quantity"
+									></ion-input>
+								</ion-item>
+							</ion-col>
+							<!-- button trash can -->
+							<ion-col
+								style="display: flex; align-items: center; justify-content: flex-end"
+								class="ion-text-center"
+								size="3"
+							>
+								<ion-button fill="none" (click)="removeItem(i)">
+									<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+								</ion-button>
+							</ion-col>
+						</ion-row>
+						<ion-row
+							><div class="ion-text-center" style="width: 100%">
+								Total: &nbsp;{{
+									event?.cart_events?.price * event?.cart_events?.quantity | currency: 'R'
+								}}
 							</div>
 						</ion-row>
 					</ion-grid>
@@ -66,7 +113,7 @@
 			</div>
 
 			<div class="ion-text-center">
-				<ion-button [disabled]="this.cart?.length < 1 || !this.deliveryAddress" (click)="checkOut(this.cart)" style="margin: 20px;">
+				<ion-button (click)="checkOut(this.cart)" style="margin: 20px">
 					<ion-icon name="cart-outline"></ion-icon>
 					&nbsp;&nbsp; Checkout
 				</ion-button>

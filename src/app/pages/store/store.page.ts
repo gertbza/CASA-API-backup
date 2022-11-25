@@ -8,11 +8,12 @@ import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { IonSlides, PopoverController } from '@ionic/angular';
-import { cartItemsType, categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
+import { categoriesType, shopListType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { Location } from '@angular/common';
 import { FileService } from '@services/file.service';
 import { AuthGuard } from '@guards/auth.guard';
+import { CartService } from '@services/cart.service';
 
 @Component({
 	selector: 'app-store',
@@ -24,7 +25,6 @@ export class StorePage implements OnInit {
 	private currentPage = 0;
 
 	// cart
-	public cart: cartItemsType[] = [];
 	public popover: any;
 
 	// categories
@@ -73,18 +73,13 @@ export class StorePage implements OnInit {
 		private popoverController: PopoverController,
 		public storeService: StoreService,
 		private httpErrorInterceptor: HttpErrorInterceptor,
-		private location: Location,
-		private fileServices: FileService,
+		private cartService: CartService,
 		public authGuard: AuthGuard
 	) {}
 
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		let passedProductData = <any>this.location.getState();
-		if (passedProductData?.addToCart) {
-			this.addToCart(passedProductData?.productDetails);
-		}
 		this.doRefresh(null);
 	}
 
@@ -164,12 +159,7 @@ export class StorePage implements OnInit {
 
 	// add item to cart
 	async addToCart(product: shopListType) {
-		if (!this.cart.some((obj) => obj.id === product.id)) {
-			this.cart.push({ ...product, quantity: 1 });
-			this.popupHelper.showToast('Added item to cart.', 'success');
-		} else {
-			this.popupHelper.showToast('Item is already in the cart', 'warning');
-		}
+		await this.cartService.postProductToCart({ productId: product.id, quantity: 1 });
 	}
 
 	// open categories popover
@@ -195,46 +185,45 @@ export class StorePage implements OnInit {
 
 	//Popover Functions:
 	async showCart() {
-		if(this.cart.length == 0){
-			this.router.navigate(['/app/tabs/store/orders']);
-		}
-		else{
-			this.popover = await this.popoverController.create({
-				component: CartPopoverComponent,
-				componentProps: {
-					cart: this.cart,
-				},
-				showBackdrop: false,
-				cssClass: 'popover-width-large',
-				backdropDismiss: false,
-				translucent: true,
-			});
-	
-			this.popover.present();
-			await this.popover.onDidDismiss().then((data) => {
-				// run if item has been added to cart
-				// if (data.data?.updatedCart) {
-				this.cart = data.data.updatedCart;
-				// }
-				// clear the cart after successful checkout
-				if (data.data?.checkout) {
-					this.router.navigate(['/app/tabs/payment'], {
-						state: {
-							REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
-							AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
-						},
-					});
-					this.cart = [];
-				}
-			});
-		}
+		// if (this.cart.length == 0) {
+		// 	this.router.navigate(['/app/tabs/store/orders']);
+		// } else {
+		this.popover = await this.popoverController.create({
+			component: CartPopoverComponent,
+			componentProps: {
+				// cart: this.cart,
+			},
+			showBackdrop: false,
+			cssClass: 'popover-width-large',
+			backdropDismiss: false,
+			translucent: true,
+		});
+
+		this.popover.present();
+		await this.popover.onDidDismiss().then((data) => {
+			// run if item has been added to cart
+			// if (data.data?.updatedCart) {
+			// this.cart = data.data.updatedCart;
+			// }
+			// clear the cart after successful checkout
+			if (data.data?.checkout) {
+				this.router.navigate(['/app/tabs/payment'], {
+					state: {
+						REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
+						AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
+					},
+				});
+				// this.cart = [];
+			}
+		});
+		// }
 	}
 
 	calculateTotalCartPrice() {
 		let totalCost = 0;
-		for (const item of this.cart) {
-			totalCost += item.price * item.quantity;
-		}
+		// for (const item of this.cart) {
+		// 	totalCost += item.price * item.quantity;
+		// }
 		return totalCost;
 	}
 

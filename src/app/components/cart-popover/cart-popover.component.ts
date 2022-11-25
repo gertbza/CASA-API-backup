@@ -1,7 +1,7 @@
 import { PopupHelper } from './../../utils/popup-helper';
 import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
-import { cartItemsType } from '@services/store.service';
+import { CartService, cartType } from '@services/cart.service';
 
 @Component({
 	selector: 'app-cart-popover',
@@ -9,30 +9,37 @@ import { cartItemsType } from '@services/store.service';
 	styleUrls: ['./cart-popover.component.scss'],
 })
 export class CartPopoverComponent implements OnInit {
-	cart: cartItemsType[] = [];
+	cart: cartType = null;
 	public totalCartValue: number = 0;
 
 	deliveryAddress: string = '';
 
-	constructor(private popCtrl: PopoverController, private popupHelper: PopupHelper, public _cdr: ChangeDetectorRef) {}
+	constructor(
+		private popCtrl: PopoverController,
+		private popupHelper: PopupHelper,
+		public _cdr: ChangeDetectorRef,
+		private cartService: CartService
+	) {}
 
 	ngOnInit() {}
 
-	ionViewWillEnter() {}
+	async ionViewWillEnter() {
+		this.cart = await this.cartService.getCart();
+	}
 
 	closePopover(cart) {
 		this.popCtrl.dismiss({ updatedCart: cart });
 	}
 
 	removeItem(itemIndex) {
-		this.cart.splice(itemIndex, 1);
+		// this.cart.splice(itemIndex, 1);
 	}
 
 	calculateTotalCartPrice() {
 		let totalCost = 0;
-		for (const item of this.cart) {
-			totalCost += item.price * item.quantity;
-		}
+		// for (const item of this.cart) {
+		// 	totalCost += item.price * item.quantity;
+		// }
 		return totalCost;
 	}
 

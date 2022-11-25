@@ -32,6 +32,7 @@ export class UploadsComponent implements OnInit {
 	eventId = null;
 	popoverMode = false;
 	error = false;
+	allowedFileTypes = '';
 
 	constructor(
 		public fileService: FileService,
@@ -75,6 +76,9 @@ export class UploadsComponent implements OnInit {
 			this.error = true;
 			throw error;
 		});
+
+		this.allowedFileTypes =
+			'.' + (await this.fileService.getAcceptedFileTypesAndSize()).map((obj) => obj.fileExt).join(', .');
 		this.filesLoaded = true;
 	}
 
