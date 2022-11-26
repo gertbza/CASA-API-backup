@@ -12,461 +12,395 @@
 		</super-tabs-toolbar>
 
 		<super-tabs-container>
+			<!-- past events -->
 			<super-tab>
 				<ion-content>
 					<ion-searchbar [(ngModel)]="searchTextPAST" (ionChange)="search($event,'past')"></ion-searchbar>
+					
+					<div lines="none" class="ion-text-center" *ngIf="!loadingEvents && !eventListPast.length">
+						<p>No events at this time</p>
+					</div>
+
+					<div *ngIf="showLoading" class="ion-text-center ion-margin-vertical">
+						<ion-spinner name="circular"></ion-spinner>
+					</div>
 
 					<!-- used for pull down refresh  -->
 					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 						<ion-refresher-content></ion-refresher-content>
 					</ion-refresher>
-
+			
 					<!--  | simpleFilter:searchTextPAST:'event_name,date,meeting_id,RSVP_code,status' -->
-					<div *ngFor="let event of eventListPast ;let i = index">
-						<ion-item>
-							<!-- status ribbon -->
-							<!-- [state]="{ eventDetails: event }"
-								[queryParams]="{ eventId: event.id }" -->
-							<div
-								*ngIf="event?.event_status?.status"
-								class="corner-ribbon"
-								(click)="toEventDetail(event)"
-							>
-								<p
-									[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
-									[ngStyle]="{ background: event.event_status.html_colour }"
-								></p>
-							</div>
-
-							<ion-grid>
-								<div
-									class="listGridWithIcons"
-									[routerLink]="eventDetailOrConfiguration(event)"
-									[queryParams]="{ eventId: event.id }"
-									[state]="{ eventId: event.id }"
-								>
-									<!-- Event Name -->
-									<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-									<ion-row>
-										<ion-col style="padding: 0px" size="8">
-											<h3 [innerHTML]="event?.eventName | highlight:searchTextPAST"></h3>
-										</ion-col>
-									</ion-row>
-
-									<!-- Event Date -->
-									<ion-row class="rowWithIcon">
-										<ion-col size="1">
-											<ion-icon name="calendar-outline"></ion-icon>
-										</ion-col>
-										<ion-col size="11">
-											<span
-												[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"
-											></span>
-										</ion-col>
-									</ion-row>
-
-									<!-- Max Attendance -->
-									<ion-row class="rowWithIcon">
-										<ion-col size="1">
-											<ion-icon name="people-outline"></ion-icon>
-										</ion-col>
-										<ion-col size="11">
-											<span
-												[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
-											></span>
-										</ion-col>
-									</ion-row>
-
-									<!-- Meeting link -->
-									<ion-row class="rowWithIcon">
-										<ion-col size="1">
-											<ion-icon name="headset-outline"></ion-icon>
-										</ion-col>
-										<ion-col size="11">
-											<a
-												[href]="event.meetingLink"
-												target="_blank"
-												rel="noopener"
-												class="underline"
-												>Meeting link</a
-											>
-										</ion-col>
-									</ion-row>
+					<div *ngIf="!loadingEvents">
+						<div *ngFor="let event of eventListPast ;let i = index">
+							<ion-item>
+								<!-- status ribbon -->
+								<!-- [state]="{ eventDetails: event }"
+												[queryParams]="{ eventId: event.id }" -->
+								<div *ngIf="event?.event_status?.status" class="corner-ribbon" (click)="toEventDetail(event)">
+									<p [innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
+										[ngStyle]="{ background: event.event_status.html_colour }"></p>
 								</div>
-
-								<app-button-row
-									[buttonArray]="buttonArray"
-									[index]="i"
-									[currentStatues]="event?.event_status?.id"
-									(iconClick)="buttonRowClick($event,event)"
-									[disableButtonById]="
-									[
-										{
-											id:'RSVP',
-											disable: 'true'
-										},
-										{
-											id:'Authenticator',
-											disable: 'true'
-										},
-										{
-											id:'Certificate',
-											disable: event?.currentUserSignedOut == false
-										}
-									]"
-								></app-button-row>
-							</ion-grid>
-						</ion-item>
-						<!-- show the child events -->
-						<div *ngFor="let childEvent of event.childrenEvents;let j = index">
-							<!-- <ion-row style="width: 100%; max-width: 100%;"> -->
+				
+								<ion-grid>
+									<div class="listGridWithIcons" [routerLink]="eventDetailOrConfiguration(event)"
+										[queryParams]="{ eventId: event.id }" [state]="{ eventId: event.id }">
+										<!-- Event Name -->
+										<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+										<ion-row>
+											<ion-col style="padding: 0px" size="8">
+												<h3 [innerHTML]="event?.eventName | highlight:searchTextPAST"></h3>
+											</ion-col>
+										</ion-row>
+				
+										<!-- Event Date -->
+										<ion-row class="rowWithIcon">
+											<ion-col size="1">
+												<ion-icon name="calendar-outline"></ion-icon>
+											</ion-col>
+											<ion-col size="11">
+												<span
+													[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"></span>
+											</ion-col>
+										</ion-row>
+				
+										<!-- Max Attendance -->
+										<ion-row class="rowWithIcon">
+											<ion-col size="1">
+												<ion-icon name="people-outline"></ion-icon>
+											</ion-col>
+											<ion-col size="11">
+												<span
+													[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"></span>
+											</ion-col>
+										</ion-row>
+				
+										<!-- Meeting link -->
+										<ion-row class="rowWithIcon">
+											<ion-col size="1">
+												<ion-icon name="headset-outline"></ion-icon>
+											</ion-col>
+											<ion-col size="11">
+												<a [href]="event.meetingLink" target="_blank" rel="noopener" class="underline">Meeting
+													link</a>
+											</ion-col>
+										</ion-row>
+									</div>
+				
+									<app-button-row [buttonArray]="buttonArray" [index]="i" [currentStatues]="event?.event_status?.id"
+										(iconClick)="buttonRowClick($event,event)" [disableButtonById]="
+													[
+														{
+															id:'RSVP',
+															disable: 'true'
+														},
+														{
+															id:'Authenticator',
+															disable: 'true'
+														},
+														{
+															id:'Certificate',
+															disable: event?.currentUserSignedOut == false
+														}
+													]"></app-button-row>
+								</ion-grid>
+							</ion-item>
+							<!-- show the child events -->
+							<div *ngFor="let childEvent of event.childrenEvents;let j = index">
+								<!-- <ion-row style="width: 100%; max-width: 100%;"> -->
 								<!-- <ion-col style="width: 3px; max-width: 5px; max-height:100%; background: grey; position: floating;">
-								</ion-col> -->
+												</ion-col> -->
 								<!-- <ion-col> -->
-									<ion-item>
-										<!-- status ribbon -->
-										<!-- [state]="{ eventDetails: event }"
-											[queryParams]="{ eventId: event.id }" -->
-										<div style="
-											width: 3%;
-											height: 100%;
-											top: 25px;
-											left: -60px;
-											line-height: 35px;
-											background-color: grey;
-											overflow: auto;
-											border: 0ch;">
-										
+								<ion-item>
+									<!-- status ribbon -->
+									<!-- [state]="{ eventDetails: event }"
+															[queryParams]="{ eventId: event.id }" -->
+									<div style="
+															width: 3%;
+															height: 100%;
+															top: 25px;
+															left: -60px;
+															line-height: 35px;
+															background-color: grey;
+															overflow: auto;
+															border: 0ch;">
+				
+									</div>
+									<div *ngIf="childEvent?.event_status?.status" class="corner-ribbon"
+										(click)="toEventDetail(childEvent)">
+										<p [innerHTML]="childEvent?.event_status?.status | highlight:searchTextPAST"
+											[ngStyle]="{ background: childEvent.event_status.html_colour }"></p>
+									</div>
+				
+									<ion-grid>
+										<div class="listGridWithIcons" [routerLink]="eventDetailOrConfiguration(childEvent)"
+											[queryParams]="{ eventId: childEvent.id }" [state]="{ eventId: childEvent.id }">
+											<!-- Event Name -->
+											<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+											<ion-row>
+												<ion-col style="padding: 0px" size="8">
+													<h3 [innerHTML]="childEvent?.eventName | highlight:searchTextPAST"></h3>
+												</ion-col>
+											</ion-row>
+				
+											<!-- Event Date -->
+											<ion-row class="rowWithIcon">
+												<ion-col size="1">
+													<ion-icon name="calendar-outline"></ion-icon>
+												</ion-col>
+												<ion-col size="11">
+													<span
+														[innerHTML]="childEvent?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"></span>
+												</ion-col>
+											</ion-row>
+				
+											<!-- Max Attendance -->
+											<ion-row class="rowWithIcon">
+												<ion-col size="1">
+													<ion-icon name="people-outline"></ion-icon>
+												</ion-col>
+												<ion-col size="11">
+													<span
+														[innerHTML]="'Max Attendance: '+ ((childEvent.maxAttendees ? childEvent.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"></span>
+												</ion-col>
+											</ion-row>
+				
+											<!-- Meeting link -->
+											<ion-row class="rowWithIcon">
+												<ion-col size="1">
+													<ion-icon name="headset-outline"></ion-icon>
+												</ion-col>
+												<ion-col size="11">
+													<a [href]="childEvent.meetingLink" target="_blank" rel="noopener"
+														class="underline">Meeting link</a>
+												</ion-col>
+											</ion-row>
 										</div>
-										<div
-											*ngIf="childEvent?.event_status?.status"
-											class="corner-ribbon"
-											(click)="toEventDetail(childEvent)"
-										>
-											<p
-												[innerHTML]="childEvent?.event_status?.status | highlight:searchTextPAST"
-												[ngStyle]="{ background: childEvent.event_status.html_colour }"
-											></p>
-										</div>
-			
-										<ion-grid>
-											<div
-												class="listGridWithIcons"
-												[routerLink]="eventDetailOrConfiguration(childEvent)"
-												[queryParams]="{ eventId: childEvent.id }"
-												[state]="{ eventId: childEvent.id }"
-											>
-												<!-- Event Name -->
-												<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-												<ion-row>
-													<ion-col style="padding: 0px" size="8">
-														<h3 [innerHTML]="childEvent?.eventName | highlight:searchTextPAST"></h3>
-													</ion-col>
-												</ion-row>
-			
-												<!-- Event Date -->
-												<ion-row class="rowWithIcon">
-													<ion-col size="1">
-														<ion-icon name="calendar-outline"></ion-icon>
-													</ion-col>
-													<ion-col size="11">
-														<span
-															[innerHTML]="childEvent?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"
-														></span>
-													</ion-col>
-												</ion-row>
-			
-												<!-- Max Attendance -->
-												<ion-row class="rowWithIcon">
-													<ion-col size="1">
-														<ion-icon name="people-outline"></ion-icon>
-													</ion-col>
-													<ion-col size="11">
-														<span
-															[innerHTML]="'Max Attendance: '+ ((childEvent.maxAttendees ? childEvent.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
-														></span>
-													</ion-col>
-												</ion-row>
-			
-												<!-- Meeting link -->
-												<ion-row class="rowWithIcon">
-													<ion-col size="1">
-														<ion-icon name="headset-outline"></ion-icon>
-													</ion-col>
-													<ion-col size="11">
-														<a
-															[href]="childEvent.meetingLink"
-															target="_blank"
-															rel="noopener"
-															class="underline"
-															>Meeting link</a
-														>
-													</ion-col>
-												</ion-row>
-											</div>
-			
-											<app-button-row
-												[buttonArray]="buttonArray"
-												[index]="j"
-												[currentStatues]="childEvent?.event_status?.id"
-												(iconClick)="buttonRowClick($event,childEvent)"
-												[disableButtonById]="
-												[
-													{
-														id:'RSVP',
-														disable: 'true'
-													},
-													{
-														id:'Authenticator',
-														disable: 'true'
-													},
-													{
-														id:'Certificate',
-														disable: childEvent?.currentUserSignedOut == false
-													}
-												]"
-											></app-button-row>
-										</ion-grid>
-									</ion-item>
+				
+										<app-button-row [buttonArray]="buttonArray" [index]="j"
+											[currentStatues]="childEvent?.event_status?.id"
+											(iconClick)="buttonRowClick($event,childEvent)" [disableButtonById]="
+																[
+																	{
+																		id:'RSVP',
+																		disable: 'true'
+																	},
+																	{
+																		id:'Authenticator',
+																		disable: 'true'
+																	},
+																	{
+																		id:'Certificate',
+																		disable: childEvent?.currentUserSignedOut == false
+																	}
+																]"></app-button-row>
+									</ion-grid>
+								</ion-item>
 								<!-- </ion-col> -->
-							<!-- </ion-row> -->
+								<!-- </ion-row> -->
+							</div>
 						</div>
 					</div>
-
 					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-					<ion-infinite-scroll
-						[disabled]="this.receivedAllEventsPast"
-						threshold="25%"
-						(ionInfinite)="loadDataOnScroll($event,'past')"
-					>
+					<ion-infinite-scroll [disabled]="this.receivedAllEventsPast" threshold="25%"
+						(ionInfinite)="loadDataOnScroll($event,'past')">
 						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
 						</ion-infinite-scroll-content>
 					</ion-infinite-scroll>
 				</ion-content>
 			</super-tab>
-
+			
+			<!-- current events -->
 			<super-tab>
 				<ion-content>
 					<ion-searchbar [(ngModel)]="searchTextPLANNED"></ion-searchbar>
+			
+					<div lines="none" class="ion-text-center" *ngIf="!loadingEvents && !eventListPresent.length">
+						<p>No events at this time</p>
+					</div>
 
+					<div *ngIf="showLoading" class="ion-text-center ion-margin-vertical">
+						<ion-spinner name="circular"></ion-spinner>
+					</div>
+					
+			
 					<!-- used for pull down refresh  -->
 					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
 						<ion-refresher-content></ion-refresher-content>
 					</ion-refresher>
-
-					<div *ngFor="let event of eventListPresent; let i = index">
-						<ion-item>
-							<!-- status ribbon -->
-							<div
-								*ngIf="event?.event_status?.status"
-								class="corner-ribbon"
-								(click)="toEventDetail(event)"
-							>
-								<p
-									[innerHTML]="event?.event_status?.status | highlight:searchTextPLANNED"
-									[ngStyle]="{ background: event.event_status.html_colour }"
-								></p>
-							</div>
-
-							<ion-grid>
-								<!-- TODO: need to check for 2b -->
-								<div
-									class="listGridWithIcons"
-									[routerLink]="eventDetailOrConfiguration(event)"
-									[queryParams]="{ eventId: event.id }"
-									[state]="{ eventId: event.id }"
-								>
-									<!-- Event Name -->
-									<ion-row>
-										<ion-col style="padding: 0px" size="8">
-											<h3 [innerHTML]="event?.eventName | highlight:searchTextPLANNED"></h3>
-										</ion-col>
-									</ion-row>
-
-									<!-- Event Date -->
-									<ion-row class="rowWithIcon">
-										<ion-col size="1">
-											<ion-icon name="calendar-outline"></ion-icon>
-										</ion-col>
-										<ion-col size="11">
-											<span
-												[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA'  | highlight:searchTextPLANNED"
-											></span>
-										</ion-col>
-									</ion-row>
-
-									<!-- Max Attendance -->
-									<ion-row class="rowWithIcon">
-										<ion-col size="1">
-											<ion-icon name="people-outline"></ion-icon>
-										</ion-col>
-										<ion-col size="11">
-											<span
-												[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
-											></span>
-										</ion-col>
-									</ion-row>
-
-									<!-- Meeting link -->
-									<ion-row class="rowWithIcon">
-										<ion-col size="1">
-											<ion-icon name="headset-outline"></ion-icon>
-										</ion-col>
-										<ion-col size="11">
-											<a
-												[href]="event.meetingLink"
-												target="_blank"
-												rel="noopener"
-												class="underline"
-												>Meeting link</a
-											>
-										</ion-col>
-									</ion-row>
+			
+			
+					<div *ngIf="!loadingEvents">
+						<div *ngFor="let event of eventListPresent; let i = index">
+							<ion-item>
+								<!-- status ribbon -->
+								<div *ngIf="event?.event_status?.status" class="corner-ribbon" (click)="toEventDetail(event)">
+									<p [innerHTML]="event?.event_status?.status | highlight:searchTextPLANNED"
+										[ngStyle]="{ background: event.event_status.html_colour }"></p>
 								</div>
-
-								<app-button-row
-									[buttonArray]="buttonArray"
-									[index]="i"
-									[currentStatues]="event?.event_status?.id"
-									(iconClick)="buttonRowClick($event,event)"
-									[disableButtonById]="
-									[
-										{
-											id:'RSVP',
-											disable:event.currentUserRegistered
-										},
-										{
-											id:'Authenticator',
-											disable:event.currentUserSignedIn && event.currentUserSignedOut
-										},
-										{
-											id:'Certificate',
-											disable: event?.currentUserSignedOut == false
-										}
-									]"
-								></app-button-row>
-							</ion-grid>
-						</ion-item>
-						<div *ngFor="let childEvent of event.childrenEvents;let j = index">
-							<!-- <ion-row style="width: 100%; max-width: 100%;"> -->
-								<!-- <ion-col style="width: 3px; max-width: 5px; max-height:100%; background: grey; position: floating;">
-								</ion-col> -->
-								<!-- <ion-col> -->
-									<ion-item>
-										<!-- status ribbon -->
-										<!-- [state]="{ eventDetails: event }"
-											[queryParams]="{ eventId: event.id }" -->
-										<div style="
-											width: 3%;
-											height: 100%;
-											top: 25px;
-											left: -60px;
-											line-height: 35px;
-											background-color: grey;
-											overflow: auto;
-											border: 0ch;">
-										
-										</div>
-										<div
-											*ngIf="childEvent?.event_status?.status"
-											class="corner-ribbon"
-											(click)="toEventDetail(childEvent)"
-										>
-											<p
-												[innerHTML]="childEvent?.event_status?.status | highlight:searchTextPAST"
-												[ngStyle]="{ background: childEvent.event_status.html_colour }"
-											></p>
-										</div>
 			
-										<ion-grid>
-											<div
-												class="listGridWithIcons"
-												[routerLink]="eventDetailOrConfiguration(childEvent)"
-												[queryParams]="{ eventId: childEvent.id }"
-												[state]="{ eventId: childEvent.id }"
-											>
-												<!-- Event Name -->
-												<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
-												<ion-row>
-													<ion-col style="padding: 0px" size="8">
-														<h3 [innerHTML]="childEvent?.eventName | highlight:searchTextPAST"></h3>
-													</ion-col>
-												</ion-row>
+								<ion-grid>
+									<!-- TODO: need to check for 2b -->
+									<div class="listGridWithIcons" [routerLink]="eventDetailOrConfiguration(event)"
+										[queryParams]="{ eventId: event.id }" [state]="{ eventId: event.id }">
+										<!-- Event Name -->
+										<ion-row>
+											<ion-col style="padding: 0px" size="8">
+												<h3 [innerHTML]="event?.eventName | highlight:searchTextPLANNED"></h3>
+											</ion-col>
+										</ion-row>
 			
-												<!-- Event Date -->
-												<ion-row class="rowWithIcon">
-													<ion-col size="1">
-														<ion-icon name="calendar-outline"></ion-icon>
-													</ion-col>
-													<ion-col size="11">
-														<span
-															[innerHTML]="childEvent?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"
-														></span>
-													</ion-col>
-												</ion-row>
+										<!-- Event Date -->
+										<ion-row class="rowWithIcon">
+											<ion-col size="1">
+												<ion-icon name="calendar-outline"></ion-icon>
+											</ion-col>
+											<ion-col size="11">
+												<span
+													[innerHTML]="event?.startDate | date: 'd MMMM y':'+0200':'en-SA'  | highlight:searchTextPLANNED"></span>
+											</ion-col>
+										</ion-row>
 			
-												<!-- Max Attendance -->
-												<ion-row class="rowWithIcon">
-													<ion-col size="1">
-														<ion-icon name="people-outline"></ion-icon>
-													</ion-col>
-													<ion-col size="11">
-														<span
-															[innerHTML]="'Max Attendance: '+ ((childEvent.maxAttendees ? childEvent.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"
-														></span>
-													</ion-col>
-												</ion-row>
+										<!-- Max Attendance -->
+										<ion-row class="rowWithIcon">
+											<ion-col size="1">
+												<ion-icon name="people-outline"></ion-icon>
+											</ion-col>
+											<ion-col size="11">
+												<span
+													[innerHTML]="'Max Attendance: '+ ((event.maxAttendees ? event.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"></span>
+											</ion-col>
+										</ion-row>
 			
-												<!-- Meeting link -->
-												<ion-row class="rowWithIcon">
-													<ion-col size="1">
-														<ion-icon name="headset-outline"></ion-icon>
-													</ion-col>
-													<ion-col size="11">
-														<a
-															[href]="childEvent.meetingLink"
-															target="_blank"
-															rel="noopener"
-															class="underline"
-															>Meeting link</a
-														>
-													</ion-col>
-												</ion-row>
-											</div>
+										<!-- Meeting link -->
+										<ion-row class="rowWithIcon">
+											<ion-col size="1">
+												<ion-icon name="headset-outline"></ion-icon>
+											</ion-col>
+											<ion-col size="11">
+												<a [href]="event.meetingLink" target="_blank" rel="noopener"
+													class="underline">Meeting link</a>
+											</ion-col>
+										</ion-row>
+									</div>
 			
-											<app-button-row
-												[buttonArray]="buttonArray"
-												[index]="j"
-												[currentStatues]="childEvent?.event_status?.id"
-												(iconClick)="buttonRowClick($event,childEvent)"
-												[disableButtonById]="
+									<app-button-row [buttonArray]="buttonArray" [index]="i"
+										[currentStatues]="event?.event_status?.id" (iconClick)="buttonRowClick($event,event)"
+										[disableButtonById]="
 												[
 													{
 														id:'RSVP',
-														disable: childEvent?.currentUserRegistered
+														disable:event.currentUserRegistered
 													},
 													{
 														id:'Authenticator',
-														disable: childEvent?.currentUserSignedIn && childEvent?.currentUserSignedOut
+														disable:event.currentUserSignedIn && event.currentUserSignedOut
 													},
 													{
 														id:'Certificate',
-														disable: childEvent?.currentUserSignedOut == false
+														disable: event?.currentUserSignedOut == false
 													}
-												]"
-											></app-button-row>
-										</ion-grid>
-									</ion-item>
+												]"></app-button-row>
+								</ion-grid>
+							</ion-item>
+							<div *ngFor="let childEvent of event.childrenEvents;let j = index">
+								<!-- <ion-row style="width: 100%; max-width: 100%;"> -->
+								<!-- <ion-col style="width: 3px; max-width: 5px; max-height:100%; background: grey; position: floating;">
+											</ion-col> -->
+								<!-- <ion-col> -->
+								<ion-item>
+									<!-- status ribbon -->
+									<!-- [state]="{ eventDetails: event }"
+														[queryParams]="{ eventId: event.id }" -->
+									<div style="
+														width: 3%;
+														height: 100%;
+														top: 25px;
+														left: -60px;
+														line-height: 35px;
+														background-color: grey;
+														overflow: auto;
+														border: 0ch;">
+			
+									</div>
+									<div *ngIf="childEvent?.event_status?.status" class="corner-ribbon"
+										(click)="toEventDetail(childEvent)">
+										<p [innerHTML]="childEvent?.event_status?.status | highlight:searchTextPAST"
+											[ngStyle]="{ background: childEvent.event_status.html_colour }"></p>
+									</div>
+			
+									<ion-grid>
+										<div class="listGridWithIcons" [routerLink]="eventDetailOrConfiguration(childEvent)"
+											[queryParams]="{ eventId: childEvent.id }" [state]="{ eventId: childEvent.id }">
+											<!-- Event Name -->
+											<!-- routerLink is here and placed with specific rows because it overrites the buttonrow where the buttonrow should overrite it -->
+											<ion-row>
+												<ion-col style="padding: 0px" size="8">
+													<h3 [innerHTML]="childEvent?.eventName | highlight:searchTextPAST"></h3>
+												</ion-col>
+											</ion-row>
+			
+											<!-- Event Date -->
+											<ion-row class="rowWithIcon">
+												<ion-col size="1">
+													<ion-icon name="calendar-outline"></ion-icon>
+												</ion-col>
+												<ion-col size="11">
+													<span
+														[innerHTML]="childEvent?.startDate | date: 'd MMMM y':'+0200':'en-SA' | highlight:searchTextPAST"></span>
+												</ion-col>
+											</ion-row>
+			
+											<!-- Max Attendance -->
+											<ion-row class="rowWithIcon">
+												<ion-col size="1">
+													<ion-icon name="people-outline"></ion-icon>
+												</ion-col>
+												<ion-col size="11">
+													<span
+														[innerHTML]="'Max Attendance: '+ ((childEvent.maxAttendees ? childEvent.maxAttendees.toString() : 'N/A')| highlight:searchTextPAST)"></span>
+												</ion-col>
+											</ion-row>
+			
+											<!-- Meeting link -->
+											<ion-row class="rowWithIcon">
+												<ion-col size="1">
+													<ion-icon name="headset-outline"></ion-icon>
+												</ion-col>
+												<ion-col size="11">
+													<a [href]="childEvent.meetingLink" target="_blank" rel="noopener"
+														class="underline">Meeting link</a>
+												</ion-col>
+											</ion-row>
+										</div>
+			
+										<app-button-row [buttonArray]="buttonArray" [index]="j"
+											[currentStatues]="childEvent?.event_status?.id"
+											(iconClick)="buttonRowClick($event,childEvent)" [disableButtonById]="
+															[
+																{
+																	id:'RSVP',
+																	disable: childEvent?.currentUserRegistered
+																},
+																{
+																	id:'Authenticator',
+																	disable: childEvent?.currentUserSignedIn && childEvent?.currentUserSignedOut
+																},
+																{
+																	id:'Certificate',
+																	disable: childEvent?.currentUserSignedOut == false
+																}
+															]"></app-button-row>
+									</ion-grid>
+								</ion-item>
 								<!-- </ion-col> -->
-							<!-- </ion-row> -->
+								<!-- </ion-row> -->
+							</div>
 						</div>
 					</div>
 					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-					<ion-infinite-scroll
-						[disabled]="this.receivedAllEventsPresent"
-						threshold="25%"
-						(ionInfinite)="loadDataOnScroll($event,'present')"
-					>
+					<ion-infinite-scroll [disabled]="this.receivedAllEventsPresent" threshold="25%"
+						(ionInfinite)="loadDataOnScroll($event,'present')">
 						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
 						</ion-infinite-scroll-content>
 					</ion-infinite-scroll>
