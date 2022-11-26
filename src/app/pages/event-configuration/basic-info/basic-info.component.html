@@ -7,6 +7,9 @@
 	<!-- select congress -->
 	<ion-item>
 		<ion-label position="stacked">Select Congress (if required)</ion-label>
+		<ion-text *ngIf="!this.congressList">
+			<p>No events</p>
+		</ion-text>
 		<ion-select *ngIf="this.congressList"
 			interface="popover"
 			formControlName="parentEventId"
