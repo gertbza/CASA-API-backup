@@ -314,9 +314,7 @@
 										</ion-col>
 										<ion-col size="11">
 											<a
-												[href]="event.meetingLink"
-												target="_blank"
-												rel="noopener"
+												(click)="goToLink(event?.meetingLink)"
 												class="underline"
 												>Meeting link</a
 											>
