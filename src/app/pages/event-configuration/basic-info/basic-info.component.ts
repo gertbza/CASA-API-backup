@@ -197,6 +197,16 @@ export class BasicInfoComponent implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
+	numberOnlyValidation(event: any) {
+		const pattern = /[0-9.,]/;
+		let inputChar = String.fromCharCode(event.charCode);
+
+		if (!pattern.test(inputChar)) {
+			// invalid character, prevent input
+			event.preventDefault();
+		}
+	}
+
 	async congressChange() {
 		this.logger.log('congress change', this.basicInfoForm.value.parentEventId, 'data', this.basicInfoForm.value);
 		if (this.basicInfoForm.value.id == null) {
