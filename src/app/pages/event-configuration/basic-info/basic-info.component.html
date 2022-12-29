@@ -295,6 +295,17 @@
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
 			</ion-button>
+
+			<ion-button
+				[disabled]="
+					this.basicInfoForm.disabled ||
+					!this.basicInfoForm.value.id ||
+					this.basicInfoForm.value.eventStatusId == 2"
+				expand="block"
+				(click)="this.publishEvent()"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Publish
+			</ion-button>
 		</ion-col>
 	</ion-row>
 </form>
