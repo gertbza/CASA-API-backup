@@ -177,6 +177,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -190,6 +191,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -203,6 +205,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -216,6 +219,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -294,13 +298,16 @@
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
 			</ion-button>
-			<!-- TODO: make sure eventStatus 2 is actually published status-->
+
 			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id || this.eventService.eventDetails.value?.eventStatusId == 2"
+				[disabled]="
+					this.basicInfoForm.disabled ||
+					!this.basicInfoForm.value.id ||
+					this.basicInfoForm.value.eventStatusId == 2"
 				expand="block"
-				(click)="this.publishEvent(this.basicInfoForm.value.id)"
+				(click)="this.publishEvent()"
 			>
-				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Publish Event
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Publish
 			</ion-button>
 		</ion-col>
 	</ion-row>

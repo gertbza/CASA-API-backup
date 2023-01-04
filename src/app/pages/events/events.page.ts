@@ -297,6 +297,18 @@ export class EventsPage implements OnInit {
 		return registered;
 	}
 
+	async goToLink(url){
+		this.logger.log('GO TO LINK', url);
+		if(url == null || url == '' || url == undefined){
+			this.popupHelper.showToast('No link available', 'warning');
+			return;
+		}
+		if(!url.includes('http://') && !url.includes('https://')){
+			url = 'http://' + url;
+		}
+		window.open(url, "_blank");
+	}
+
 	async rsvpClicked(event: any) {
 		if (event.currentUserRegistered == true) {
 			this.popupHelper.showToast('You have registered for this event already', 'success');

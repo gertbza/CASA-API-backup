@@ -10,10 +10,12 @@ import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-
 import { LoggerService } from '@services/logger.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { FileService } from '@services/file.service';
+import { PopupHelper } from '@utils/popup-helper';
 
 export interface basicInfoFormType {
 	id: number;
 	parentEventId: number;
+	eventStatusId: number;
 	eventName: string;
 	startDate: string;
 	endDate: string;
@@ -32,6 +34,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 	controls: {
 		id: AbstractControl;
 		parentEventId: AbstractControl;
+		eventStatusId: AbstractControl;
 		eventName: AbstractControl;
 		startDate: AbstractControl;
 		endDate: AbstractControl;
@@ -78,11 +81,14 @@ export class BasicInfoComponent implements OnInit {
 		private logger: LoggerService,
 		public _cdr: ChangeDetectorRef,
 		public authGuard: AuthGuard,
-		public fileService: FileService
+		public fileService: FileService,
+		public popup: PopupHelper
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]], //TODO change the event id
 			parentEventId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
+
+			eventStatusId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
 
 			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
@@ -151,6 +157,7 @@ export class BasicInfoComponent implements OnInit {
 			}
 		}
 		this.filesLoaded = true;
+		this.logger.log('basic info form: ', this.basicInfoForm.value);
 	}
 
 	resetVariable() {
@@ -195,6 +202,16 @@ export class BasicInfoComponent implements OnInit {
 		await popover.present();
 
 		await popover.onDidDismiss().then((data) => {});
+	}
+
+	numberOnlyValidation(event: any) {
+		const pattern = /[0-9.,]/;
+		let inputChar = String.fromCharCode(event.charCode);
+
+		if (!pattern.test(inputChar)) {
+			// invalid character, prevent input
+			event.preventDefault();
+		}
 	}
 
 	async congressChange() {
@@ -297,9 +314,16 @@ export class BasicInfoComponent implements OnInit {
 		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 
-	async publishEvent(eventId: number) {
-		// await this.eventService.getDate();
-		this.logger.log(eventId, 'to be published soon');
-		await this.eventService.publishEvent(eventId);
+	async publishEvent() {
+		this.logger.log('publishing event', this.basicInfoForm.value);
+		if (this.basicInfoForm.valid) {
+			this.basicInfoForm.controls.eventStatusId.setValue(2);
+			await this.eventService.postBasicInfo(this.basicInfoForm.value);
+			this.logger.log('event published', this.basicInfoForm.value);
+		} else {
+			this.logger.log('form is invalid');
+			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
+		}
+
 	}
 }

@@ -13,6 +13,7 @@ export interface BasicInfoType {
 	id: number;
 	userId: number;
 	eventName: string;
+	eventStatusId: number;
 	startDate: string;
 	endDate: string;
 	meetingLink: string;
@@ -196,7 +197,11 @@ export class EventService {
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: BasicInfoType }>(url, basicInfoData));
 
 			if (result) {
-				this.popupHelper.showToast('Information Successfully Saved ', 'success');
+				if (basicInfoData.eventStatusId == 2) {
+					this.popupHelper.showToast('Event Successfully Published', 'success');
+				} else {
+					this.popupHelper.showToast('Information Successfully Saved ', 'success');
+				}
 			} else {
 				this.popupHelper.showToast('failed to Save Information', 'danger');
 			}
