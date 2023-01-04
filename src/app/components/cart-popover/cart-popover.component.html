@@ -49,7 +49,7 @@
 			</div>
 		</div>
 
-		<ion-item style="overflow: visible">
+		<ion-item style="overflow: visible" *ngIf="this.needDelivery">
 			<ion-label position="stacked">Delivery address&nbsp; <span class="requiredAsterisk">*</span> </ion-label>
 			<GooglePlacesSearchComponent
 				style="width: 100%"
@@ -66,7 +66,7 @@
 			</div>
 
 			<div class="ion-text-center">
-				<ion-button [disabled]="this.cart?.length < 1 || !this.deliveryAddress" (click)="checkOut(this.cart)" style="margin: 20px;">
+				<ion-button [disabled]="this.cart?.length < 1 || (!this.deliveryAddress && this.needDelivery== true)" (click)="checkOut(this.cart)" style="margin: 20px;">
 					<ion-icon name="cart-outline"></ion-icon>
 					&nbsp;&nbsp; Checkout
 				</ion-button>

@@ -512,4 +512,9 @@ export class EventService {
 		this.logger.log(dateString, 'uhm');
 		return dateString;
 	}
+
+	async publishEvent(eventId: number) {
+		// TODO: Trigger API to publish event
+		this.logger.log('coming soon');
+	}
 }

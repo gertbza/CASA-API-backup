@@ -216,12 +216,24 @@ export class StoreService {
 
 	async deleteProduct(productId: number) {
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/product?id=${productId}`;
+			let url = this.globalsService.baseUrl + `/dyn/product?productId=${productId}`;
 			let { result } = await lastValueFrom(this.httpClient.delete<any>(url));
 			this.popupHelper.showToast(`Removed product from stock`, 'success');
 			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to delete product. please try again.', 'danger');
+			throw error;
+		}
+	}
+
+	async getProduct(productId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/product?productId=${productId}`;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: productType }>(url));
+			this.logger.log('the product', result);
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get product. please try again.', 'danger');
 			throw error;
 		}
 	}
