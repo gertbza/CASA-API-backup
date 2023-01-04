@@ -61,10 +61,10 @@
 
 					<app-disclaimer></app-disclaimer>
 
-					<!-- Save button -->
+					<!-- Login button -->
 					<div class="btns">
-						<ion-row>
-							<ion-col class="ion-text-center" *ngIf="this.loginSpinner">
+						<ion-row *ngIf="this.loginSpinner">
+							<ion-col class="ion-text-center" >
 								<ion-spinner name="circular"></ion-spinner>
 							</ion-col>
 						</ion-row>

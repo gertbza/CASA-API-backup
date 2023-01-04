@@ -25,17 +25,11 @@ const routes: Routes = [
 		// canActivate: [AuthGuard],
 		loadChildren: () => import('./pages/tabs/tabs.module').then((m) => m.TabsPageModule),
 	},
-
 	{
 		path: '**',
 		redirectTo: 'login',
 		pathMatch: 'full',
 	},
-//   {
-//     path: 'payment-terms',
-//     loadChildren: () => import('./pages/payment-terms/payment-terms.module').then( m => m.PaymentTermsPageModule)
-//   },
-
 ];
 
 @NgModule({

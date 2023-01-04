@@ -6,9 +6,11 @@ import { loggerLevels } from '@services/logger.service.d';
 export const environment = {
 	production: false,
 
-	// Endpoint configuration
-	// baseUrl: 'http://localhost:8080/dev',
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	// LOCALHOST
+	baseUrl: 'http://localhost:8080/dev',
+
+	// DEVELOPMENT
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// Push notification Public token
