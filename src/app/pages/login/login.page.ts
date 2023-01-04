@@ -26,6 +26,8 @@ export class LoginPage implements OnInit {
 	globals: GlobalsService;
 	public onlineOffline: boolean = navigator.onLine;
 
+	loginSpinner: boolean = false;
+
 	constructor(
 		private auth: AuthService,
 		private menu: MenuController,
@@ -66,11 +68,14 @@ export class LoginPage implements OnInit {
 
 	async onLogin() {
 		this.loginSubmitted = true;
+		this.loginSpinner = true;
 
 		if (this.loginForm.valid) {
 			this.credentials = this.loginForm.value;
 
 			await this.auth.login(this.credentials);
 		}
+
+		this.loginSpinner = false;
 	}
 }

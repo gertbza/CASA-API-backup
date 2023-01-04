@@ -11,6 +11,9 @@ export class HelpPage implements OnInit {
 	public res: number = 0;
 	public in: boolean = false;
 	public questionsAndAnswers: IQuestionAndAnswer[] = [];
+
+	loadingFAQ: boolean = true;
+
 	constructor(private logger: LoggerService, private helpDeskService: HelpdeskService) {}
 
 	ngOnInit() {}
@@ -19,8 +22,10 @@ export class HelpPage implements OnInit {
 	}
 
 	async getFAQs() {
+		this.loadingFAQ = true;
 		this.questionsAndAnswers = await this.helpDeskService.getFAQs();
 		this.logger.log('QAs', this.questionsAndAnswers);
+		this.loadingFAQ = false;
 	}
 
 	async answer(q: number) {
