@@ -252,6 +252,27 @@ export class EventService {
 		}
 	}
 
+	async publishEvent(eventId: number){
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/publish-event?eventId=${eventId}`;
+			let result = await lastValueFrom(this.httpClient.post<any>(url, null));
+
+			if(result.message == 'Successfully published event.'){
+				this.popupHelper.showToast('Event Successfully Published', 'success');
+			}
+			else{
+				this.popupHelper.showToast('Failed to publish event', 'danger');
+			}
+
+			return result;
+		} catch (error) {
+			this.logger.log('error', error)
+			this.logger.error('event service - publishEvent - error', error);
+			this.popupHelper.showToast('Internal Error, failed to publish event', 'danger');
+			throw error;
+		}
+	}
+
 	async getEventList(page: number, rows: number, events: eventPeriodOptions, search: string = null) {
 		let url = this.globalsService.baseUrl + `/dyn/events?page=${page}&rows=${rows}`;
 		if (events) {
@@ -518,8 +539,4 @@ export class EventService {
 		return dateString;
 	}
 
-	async publishEvent(eventId: number) {
-		// TODO: Trigger API to publish event
-		this.logger.log('coming soon');
-	}
 }

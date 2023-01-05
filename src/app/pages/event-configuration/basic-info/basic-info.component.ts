@@ -314,12 +314,10 @@ export class BasicInfoComponent implements OnInit {
 		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 
-	async publishEvent() {
+	async publishEvent(eventId: number) {
 		this.logger.log('publishing event', this.basicInfoForm.value);
 		if (this.basicInfoForm.valid) {
-			this.basicInfoForm.controls.eventStatusId.setValue(2);
-			await this.eventService.postBasicInfo(this.basicInfoForm.value);
-			this.logger.log('event published', this.basicInfoForm.value);
+			await this.eventService.publishEvent(eventId);
 		} else {
 			this.logger.log('form is invalid');
 			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
