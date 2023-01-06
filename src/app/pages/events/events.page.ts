@@ -68,6 +68,8 @@ export class EventsPage implements OnInit {
 		},
 	];
 
+	loadingEvents: boolean = true;
+	showLoading: boolean = true;
 	constructor(
 		private router: Router,
 		public logger: LoggerService,
@@ -122,6 +124,7 @@ export class EventsPage implements OnInit {
 	
 
 	async doRefresh(ev) {
+		this.loadingEvents = true;
 		this.resetValues();
 		this.logger.info('event page - ionViewWillEnter');
 		let pastEvents = await this.eventService.getEventList(this.pagePast, this.rowsPast, 'past');
@@ -137,6 +140,9 @@ export class EventsPage implements OnInit {
 		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast,'present events', presentEvents);
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
 		if (ev) ev.target.complete();
+
+		this.loadingEvents = false;
+		this.showLoading = false;
 	}
 
 	async buttonRowClick(ev, eventData: eventType) {
@@ -289,6 +295,18 @@ export class EventsPage implements OnInit {
 		//call the rsvpUser from event service
 		let registered = await this.eventService.rsvpUser(eventId, userId);
 		return registered;
+	}
+
+	async goToLink(url){
+		this.logger.log('GO TO LINK', url);
+		if(url == null || url == '' || url == undefined){
+			this.popupHelper.showToast('No link available', 'warning');
+			return;
+		}
+		if(!url.includes('http://') && !url.includes('https://')){
+			url = 'http://' + url;
+		}
+		window.open(url, "_blank");
 	}
 
 	async rsvpClicked(event: any) {

@@ -206,6 +206,14 @@ export class GlobalsService {
 			helpIndex: 10,
 		},
 		{
+			title: 'Payment T&Cs',
+			url: '/app/tabs/payment-terms',
+			icon: 'card-outline',
+			permissionsIndex: 'allowed',
+			visible: true,
+			helpIndex: 14,
+		},
+		{
 			title: 'Privacy policy',
 			url: '/app/tabs/privacy',
 			icon: 'albums-outline',
@@ -221,14 +229,7 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 12,
 		},
-		{
-			title: 'Payment T&Cs',
-			url: '/app/tabs/payment-terms',
-			icon: 'albums-outline',
-			permissionsIndex: 'allowed',
-			visible: true,
-			helpIndex: 14,
-		},
+
 	];
 
 	public userMenu: menuType[] = [
@@ -325,8 +326,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.1.1',
-		versionDate: '2022-11-15',
+		appVersion: '0.1.2',
+		versionDate: '2022-11-23',
 
 		// Copyright information
 		companyName: 'SmartMob',

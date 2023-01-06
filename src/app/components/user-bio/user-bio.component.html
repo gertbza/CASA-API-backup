@@ -44,7 +44,7 @@
 		<ion-label position="stacked">Email Address</ion-label>
 		<ion-text>{{ user?.email | decodeHtmlString }}</ion-text>
 
-		<ion-button [disabled]="!user.email" slot="end" href="mailto:{{ user.email }}" fill="none">
+		<ion-button [disabled]="!user.email" slot="end" href="mailto:{{ user.email }}?subject=Message from CASA Events app" fill="none">
 			<ion-icon name="mail-outline"></ion-icon>
 		</ion-button>
 	</ion-item>

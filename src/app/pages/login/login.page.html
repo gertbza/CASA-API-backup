@@ -61,8 +61,13 @@
 
 					<app-disclaimer></app-disclaimer>
 
-					<!-- Save button -->
+					<!-- Login button -->
 					<div class="btns">
+						<ion-row *ngIf="this.loginSpinner">
+							<ion-col class="ion-text-center" >
+								<ion-spinner name="circular"></ion-spinner>
+							</ion-col>
+						</ion-row>
 						<ion-row>
 							<ion-col style="text-align: center">
 								<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>

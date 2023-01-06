@@ -7,11 +7,15 @@
 	<!-- select congress -->
 	<ion-item>
 		<ion-label position="stacked">Select Congress (if required)</ion-label>
-		<ion-select
+		<ion-text *ngIf="!this.congressList">
+			<p>No events</p>
+		</ion-text>
+		<ion-select *ngIf="this.congressList"
 			interface="popover"
 			formControlName="parentEventId"
 			placeholder="Select Congress"
 			(ngModelChange)="congressChange()"
+			[disabled]="this.congressList.length===0"
 		>
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
@@ -147,7 +151,7 @@
 
 	<!-- venue address -->
 	<ion-item class="ion-item-with-button">
-		<ion-label position="stacked">Registered address&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+		<ion-label position="stacked">Registered address</ion-label>
 
 		<GooglePlacesSearchComponent
 			class="input-padding"
@@ -173,6 +177,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -186,6 +191,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -199,6 +205,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -212,6 +219,7 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
+			(keypress)="numberOnlyValidation($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -289,6 +297,17 @@
 				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
+			</ion-button>
+
+			<ion-button
+				[disabled]="
+					this.basicInfoForm.disabled ||
+					!this.basicInfoForm.value.id ||
+					this.basicInfoForm.value.eventStatusId == 2"
+				expand="block"
+				(click)="this.publishEvent()"
+			>
+				<ion-icon name="download-outline"></ion-icon>&nbsp; Publish
 			</ion-button>
 		</ion-col>
 	</ion-row>

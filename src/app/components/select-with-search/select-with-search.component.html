@@ -1,9 +1,5 @@
-<ion-header>
-	<ion-title>{{ title }}</ion-title>
-	<ion-toolbar>
-		<ion-searchbar #searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
-	</ion-toolbar>
-</ion-header>
+<app-popover-modal-toolbar headerTitle="Users" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+<ion-searchbar #searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
 <ion-content>
 	<ion-item *ngIf="multiple" style="--padding-start: 24px">
 		<ion-row style="width: 100%" *ngIf="multiple">
