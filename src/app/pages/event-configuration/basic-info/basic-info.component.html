@@ -272,12 +272,11 @@
 					!this.basicInfoForm.value.id ||
 					!this.eventService.eventDetails.value?.meetingIdSignIn ||
 					!this.eventService.eventDetails.value?.meetingIdSignOut ||
-					!this.basicInfoForm.value.venueAddress ||
 					!this.basicInfoForm.value.startDate ||
 					!this.basicInfoForm.value.eventName||
 					!this.basicInfoForm.value.rsvpDate
 				"
-				(click)="downloadQRCode(null)"
+				(click)="downloadQRCode(this.basicInfoForm.value.id)"
 				expand="block"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code

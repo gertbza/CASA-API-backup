@@ -197,7 +197,7 @@ export class BasicInfoComponent implements OnInit {
 			backdropDismiss: false,
 			translucent: true,
 			animated: false,
-			componentProps: { basicInfoForm: this.basicInfoForm.value },
+			componentProps: { basicInfoForm: this.basicInfoForm.value, eventId: eventId },
 		});
 		await popover.present();
 
