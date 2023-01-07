@@ -36,7 +36,7 @@ export class ViewItemComponent implements OnInit {
 	}
 
 	async addToCart(productId: number) {
-		await this.cartService.postProductToCart({ productId, quantity: 1 });
+		await this.cartService.postProductToCart({ productId, quantity: 1, newItem: true });
 	}
 
 	enlargeMainImage() {

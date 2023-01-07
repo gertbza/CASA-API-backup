@@ -1,9 +1,9 @@
 import { PopupHelper } from './../../utils/popup-helper';
-import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
 import { CartService, cartType } from '@services/cart.service';
-import { cartItemsType, StoreService } from '@services/store.service';
 import { LoggerService } from '@services/logger.service';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'app-cart-popover',
@@ -20,51 +20,73 @@ export class CartPopoverComponent implements OnInit {
 		private popCtrl: PopoverController,
 		private popupHelper: PopupHelper,
 		public _cdr: ChangeDetectorRef,
-		private cartService: CartService
-		private storeService: StoreService,	
+		private cartService: CartService,
 		private logger: LoggerService,
+		private router: Router
 	) {}
 
-	async ngOnInit() {
-		this.needDelivery = await this.checkAddress();
-		this.logger.log('need delivery', this.needDelivery);
-	}
+	async ngOnInit() {}
 
 	async ionViewWillEnter() {
+		// get cart
 		this.cart = await this.cartService.getCart();
 	}
 
-	closePopover(cart) {
-		this.popCtrl.dismiss({ updatedCart: cart });
+	closePopover() {
+		this.popCtrl.dismiss();
 	}
 
-	async removeItem(itemIndex) {
-		// this.cart.splice(itemIndex, 1);
-		this.needDelivery = await this.checkAddress();
+	async removeProduct(itemIndex: number) {
+		// API call
+		await this.cartService.deleteItemFromCart({
+			productId: this.cart.products[itemIndex].id,
+		});
+		// remove index from array
+		this.cart.products.splice(itemIndex, 1);
+	}
+	async removeEvent(itemIndex: number) {
+		// API call
+
+		await this.cartService.deleteItemFromCart({
+			eventId: this.cart.events[itemIndex].id,
+		});
+		// remove index from array
+
+		this.cart.events.splice(itemIndex, 1);
+	}
+
+	async updateQty(index: number) {
+		await this.cartService.postProductToCart({
+			productId: this.cart.products[index].id,
+			quantity: this.cart.products[index].cart_products.quantityFC.value,
+		});
+		this.cart.products[index].cart_products.quantity = this.cart.products[index].cart_products.quantityFC.value;
+		this.popupHelper.showToast('Successfully updated quantity', 'success');
 	}
 
 	calculateTotalCartPrice() {
-		let totalCost = 0;
-		// for (const item of this.cart) {
-		// 	totalCost += item.price * item.quantity;
-		// }
+		let totalCost = this.cart?.products?.reduce((a, b) => a + b?.price * b?.cart_products?.quantityFC.value, 0);
+		totalCost += this.cart?.events?.reduce((a, b) => a + b?.cart_events?.price, 0);
+
 		return totalCost;
+	}
+
+	validCheckOut() {
+		return (
+			this.cart?.products?.every((obj) => obj?.cart_products?.quantityFC.valid) &&
+			this.cart?.products?.every((obj) => obj?.cart_products?.quantityFC.value === obj?.cart_products?.quantity)
+		);
 	}
 
 	checkOut(cart) {
 		this.popupHelper.showToast('Successful checkout', 'success');
 		this.popCtrl.dismiss({ updatedCart: cart, checkout: true });
-	}
 
-	async checkAddress() {
-		let check = false
-		// for(let item of this.cart) {
-		// 	let product = await this.storeService.getProduct(item.id);
-		// 	if(product.delivery == true) {
-		// 		check = true;
-		// 		break;
-		// 	}
-		// }
-		return check;
+		this.router.navigate(['/app/tabs/payment'], {
+			state: {
+				REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
+				AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
+			},
+		});
 	}
 }

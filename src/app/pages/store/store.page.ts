@@ -1,4 +1,3 @@
-import { ViewItemComponent } from './view-item/view-item.component';
 import { CategoriesComponent } from './categories/categories.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { HttpErrorInterceptor } from './../../../services/http-error.interceptor';
@@ -10,8 +9,6 @@ import { Router } from '@angular/router';
 import { IonSlides, PopoverController } from '@ionic/angular';
 import { categoriesType, shopListType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
-import { Location } from '@angular/common';
-import { FileService } from '@services/file.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { CartService } from '@services/cart.service';
 
@@ -159,7 +156,7 @@ export class StorePage implements OnInit {
 
 	// add item to cart
 	async addToCart(product: shopListType) {
-		await this.cartService.postProductToCart({ productId: product.id, quantity: 1 });
+		await this.cartService.postProductToCart({ productId: product.id, quantity: 1, newItem: true });
 	}
 
 	// open categories popover
@@ -183,16 +180,11 @@ export class StorePage implements OnInit {
 		});
 	}
 
-	//Popover Functions:
+	//Popover Cart
 	async showCart() {
-		// if (this.cart.length == 0) {
-		// 	this.router.navigate(['/app/tabs/store/orders']);
-		// } else {
 		this.popover = await this.popoverController.create({
 			component: CartPopoverComponent,
-			componentProps: {
-				// cart: this.cart,
-			},
+			componentProps: {},
 			showBackdrop: false,
 			cssClass: 'popover-width-large',
 			backdropDismiss: false,
@@ -200,23 +192,7 @@ export class StorePage implements OnInit {
 		});
 
 		this.popover.present();
-		await this.popover.onDidDismiss().then((data) => {
-			// run if item has been added to cart
-			// if (data.data?.updatedCart) {
-			// this.cart = data.data.updatedCart;
-			// }
-			// clear the cart after successful checkout
-			if (data.data?.checkout) {
-				this.router.navigate(['/app/tabs/payment'], {
-					state: {
-						REFERENCE: 'CASAAppPayment&userId=4&cartId=6',
-						AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
-					},
-				});
-				// this.cart = [];
-			}
-		});
-		// }
+		await this.popover.onDidDismiss().then((data) => {});
 	}
 
 	calculateTotalCartPrice() {
@@ -229,8 +205,8 @@ export class StorePage implements OnInit {
 
 	enlargeImage(id: number, urlOriginal: string) {
 		// open the image viewer
-		this.logger.log('the product image element ',document.getElementById(`image-${id}`))
-		if(document.getElementById(`image-${id}`).getAttributeNode('src').value != '/assets/noImage.jpg'){
+		this.logger.log('the product image element ', document.getElementById(`image-${id}`));
+		if (document.getElementById(`image-${id}`).getAttributeNode('src').value != '/assets/noImage.jpg') {
 			const viewer = new Viewer(document.getElementById(`image-${id}`), {
 				url: 'data-fullImage',
 				hidden: function () {

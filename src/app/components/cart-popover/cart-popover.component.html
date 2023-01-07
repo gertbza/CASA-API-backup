@@ -1,8 +1,5 @@
 <ion-content class="cart" style="height: 90vh">
-	<app-popover-modal-toolbar
-		headerTitle="Maintain Cart"
-		(closeButton)="closePopover(this.cart)"
-	></app-popover-modal-toolbar>
+	<app-popover-modal-toolbar headerTitle="Maintain Cart" (closeButton)="closePopover()"></app-popover-modal-toolbar>
 
 	<div class="box">
 		<div
@@ -13,6 +10,10 @@
 			<div *ngSwitchCase="0"><h6 class="ion-text-center">Cart is empty</h6></div>
 			<div *ngSwitchDefault>
 				<!-- show all products -->
+				<ion-title style="padding: 5px" class="ion-text-center">Products</ion-title>
+				<div *ngIf="this.cart?.products?.length === 0">
+					<h6 class="ion-text-center">No products in cart.</h6>
+				</div>
 				<ion-item *ngFor="let product of this.cart?.products; let i = index">
 					<ion-grid>
 						<ion-row>
@@ -25,11 +26,21 @@
 								<ion-item style="--padding-start: 0px; --min-height: 20px">
 									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
 									<ion-input
-										[(ngModel)]="product.cart_products.quantity"
+										[formControl]="product.cart_products.quantityFC"
 										style="max-width: 50px"
 										type="number"
 										placeholder="Enter item quantity"
 									></ion-input>
+									<ion-button
+										*ngIf="
+											product.cart_products.quantityFC.value !== product.cart_products.quantity &&
+											product.cart_products.quantityFC.valid
+										"
+										(click)="updateQty(i)"
+										fill="none"
+									>
+										<ion-icon slot="icon-only" name="save-outline"></ion-icon>
+									</ion-button>
 								</ion-item>
 							</ion-col>
 							<!-- button trash can -->
@@ -38,14 +49,16 @@
 								class="ion-text-center"
 								size="3"
 							>
-								<ion-button fill="none" (click)="removeItem(i)">
+								<ion-button fill="none" (click)="removeProduct(i)">
 									<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 								</ion-button>
 							</ion-col>
 						</ion-row>
 						<ion-row
 							><div class="ion-text-center" style="width: 100%">
-								Total: &nbsp;{{ product?.price * product?.cart_products?.quantity | currency: 'R' }}
+								Item total: &nbsp;{{
+									product?.price * product?.cart_products?.quantityFC.value | currency: 'R'
+								}}
 							</div>
 						</ion-row>
 					</ion-grid>
@@ -53,6 +66,9 @@
 				</ion-item>
 
 				<!-- show all events -->
+				<ion-title style="padding: 5px" class="ion-text-center">Events</ion-title>
+				<div *ngIf="this.cart?.events?.length === 0"><h6 class="ion-text-center">No events in cart.</h6></div>
+
 				<ion-item *ngFor="let event of this.cart?.events; let i = index">
 					<ion-grid>
 						<ion-row>
@@ -64,12 +80,9 @@
 								<!-- quantity -->
 								<ion-item style="--padding-start: 0px; --min-height: 20px">
 									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
-									<ion-input
-										[(ngModel)]="event.cart_events.quantity"
-										style="max-width: 50px"
-										type="number"
-										placeholder="Enter item quantity"
-									></ion-input>
+									<ion-input style="max-width: 50px" type="number" placeholder="Enter item quantity"
+										>1</ion-input
+									>
 								</ion-item>
 							</ion-col>
 							<!-- button trash can -->
@@ -78,16 +91,14 @@
 								class="ion-text-center"
 								size="3"
 							>
-								<ion-button fill="none" (click)="removeItem(i)">
+								<ion-button fill="none" (click)="removeEvent(i)">
 									<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 								</ion-button>
 							</ion-col>
 						</ion-row>
 						<ion-row
 							><div class="ion-text-center" style="width: 100%">
-								Total: &nbsp;{{
-									event?.cart_events?.price * event?.cart_events?.quantity | currency: 'R'
-								}}
+								Item total: &nbsp;{{ event?.cart_events?.price | currency: 'R' }}
 							</div>
 						</ion-row>
 					</ion-grid>
@@ -113,11 +124,7 @@
 			</div>
 
 			<div class="ion-text-center">
-				<ion-button
-					[disabled]="this.cart?.length < 1 || (!this.deliveryAddress && this.needDelivery == true)"
-					(click)="checkOut(this.cart)"
-					style="margin: 20px"
-				>
+				<ion-button [disabled]="!validCheckOut()" (click)="checkOut(this.cart)" style="margin: 20px">
 					<ion-icon name="cart-outline"></ion-icon>
 					&nbsp;&nbsp; Checkout
 				</ion-button>

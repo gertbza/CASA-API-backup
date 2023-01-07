@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { FormControl, Validators } from '@angular/forms';
 import { PopupHelper } from '@utils/popup-helper';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
@@ -24,28 +25,40 @@ export interface cartType {
 		stockCount: number;
 		cart_products: {
 			quantity: number;
+			quantityFC: FormControl;
+			createdAt: string;
+			updatedAt: string;
+			cartId: number;
+			productId: number;
 		};
+		orderedQty: number;
 	}[];
 	events: {
 		id: number;
 		eventName: string;
-		availableSeats: string;
+		maxAttendees: number;
 		cart_events: {
-			quantity: number;
 			price: number;
+			createdAt: string;
+			updatedAt: string;
+			cartId: number;
+			eventId: number;
 		};
+		bookedQty: number;
 	}[];
 }
 
 interface postProductToCartType {
 	productId: number;
 	quantity: number;
+	newItem?: boolean;
 }
 
 interface postEventToCartType {
 	productId: number;
-	quantity: number;
-	price: number;
+	// quantity: number;
+	// price: number;
+	newItem?: boolean;
 }
 
 @Injectable({
@@ -59,10 +72,24 @@ export class CartService {
 		private globalsService: GlobalsService
 	) {}
 
-	async getCart() {
+	async getCart(cartId: number = null) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/user-cart`;
+
+			if (cartId) {
+				url += `?cartId=${cartId}`;
+			}
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: cartType }>(url));
+
+			if (result?.products) {
+				for (const iterator of result?.products) {
+					iterator.cart_products.quantityFC = new FormControl(iterator.cart_products.quantity, [
+						Validators.min(1),
+						Validators.max(iterator.stockCount - iterator.orderedQty),
+						Validators.required,
+					]);
+				}
+			}
 
 			return result;
 		} catch (error) {
@@ -90,6 +117,27 @@ export class CartService {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/add-event-to-cart`;
 			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, data));
+
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('cart service - postEventToCart - error', error);
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
+
+	async deleteItemFromCart(data: { eventId?: number; productId?: number }) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/remove-item-from-cart`;
+
+			if (data.eventId) {
+				url += `?eventId=${data.eventId}`;
+			}
+			if (data.productId) {
+				url += `?productId=${data.productId}`;
+			}
+
+			let { message } = await lastValueFrom(this.httpClient.delete<{ message: string }>(url));
 
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
