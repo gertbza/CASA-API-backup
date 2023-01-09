@@ -49,7 +49,6 @@ export class GlobalsService {
 	// PayGate configuration
 	paygateId: string = environment.paygateId;
 
-
 	// max file size for uploading images
 	maxFileSizeInBytes = 500000;
 
@@ -229,7 +228,6 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 12,
 		},
-
 	];
 
 	public userMenu: menuType[] = [
@@ -326,8 +324,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '0.1.2',
-		versionDate: '2022-11-23',
+		appVersion: '0.1.2a - Cart update',
+		versionDate: '2023-01-09',
 
 		// Copyright information
 		companyName: 'SmartMob',
