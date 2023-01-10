@@ -2,10 +2,9 @@ import { ProfileService } from '@services/profile.service';
 import { ValidatorsService } from 'app/core/services/validators.service';
 import { LoggerService } from '@services/logger.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { UserBio } from '@models/user-bio.model';
-import { ImageLibraryComponent } from '@pages/event-configuration/image-library/image-library.component';
-import { ActionSheetController, ModalController } from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { PopupHelper } from '@utils/popup-helper';
 import { FileService } from '@services/file.service';
@@ -29,7 +28,6 @@ export class ProfilePage implements OnInit {
 		public profileService: ProfileService,
 		private actionSheetController: ActionSheetController,
 		private popupHelper: PopupHelper,
-		private modalController: ModalController,
 		private fileService: FileService,
 		private pictureSketchHelper: PictureSketchHelper,
 		private globalsService: GlobalsService
@@ -92,31 +90,12 @@ export class ProfilePage implements OnInit {
 			`userAvatar-${this.globalsService.configData.userId}.jpeg`,
 			'user'
 		);
-		// this.profileImage = this.globalsService.azureDirectImageURL + `/user/userAvatar-${this.globalsService.configData.userId}.jpeg`; //TODO: change to actual profile image
 	}
 
 	async submit() {
-		// this.logger.log(this.userProfileForm.value);
 		// post the user information to the server
 		await this.profileService.postUserDetails(this.userProfileForm.value);
 	}
-
-	// async onAvatarUpload() {
-	// 	const modalController = await this.modalController.create({
-	// 		component: ImageLibraryComponent,
-	// 		// cssClass: customClass,
-	// 		backdropDismiss: false,
-	// 		componentProps: {
-	// 			passedBlogId: 0,
-	// 		},
-	// 	});
-
-	// 	await modalController.present().then((data) => {
-	// 		console.log();
-	// 	});
-
-	// 	await modalController.onDidDismiss().then((data) => {});
-	// }
 
 	async onAvatarUpload(selector: string) {
 		const actionSheet = await this.actionSheetController.create({
@@ -182,7 +161,6 @@ export class ProfilePage implements OnInit {
 	}
 
 	async imageUpload(file: string, name: string, selector: string = 'user') {
-		this.logger.log('the image to be uploaded', file, name, selector);
 		let postFile = await this.fileService.postFile(file, name, 'user', this.userProfileForm.value.id).subscribe({
 			next: (results) => {
 				this.logger.log('The results are here', results);

@@ -34,7 +34,7 @@ export interface stockType {
 	id: number;
 	name: string;
 	description: string;
-	price: number;
+	price: string;
 	stockCount: number;
 	deliveryOption: string;
 	createdAt: Date;
@@ -73,21 +73,17 @@ export class StoreService {
 	) {}
 
 	//Post request: save new item
-	async postItem(product) {
+	async postItem(product: productType) {
 		let url = this.globalsService.baseUrl + `/dyn/product`;
 
 		try {
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: productType }>(url, product));
-			if (result) {
-				this.popupHelper.showToast('Item Successfully Added ', 'success');
-				return result;
-			} else {
-				this.popupHelper.showToast('failed to Add Item', 'danger');
-				return false;
-			}
+
+			this.popupHelper.showToast('Item Successfully Added ', 'success');
+			return result;
 		} catch (error) {
 			this.logger.error('event service - PostItem - error', error);
-			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to Save Information', 'danger');
 			throw error;
 		}
 	}
@@ -162,23 +158,21 @@ export class StoreService {
 		}
 	}
 
-	async getCategories() {
+	async getCategories(addAll: boolean = true) {
 		try {
-			let list: Array<categoriesType> = [];
-			list.push({
-				id: 0,
-				name: 'all',
-			});
 			let { result } = await lastValueFrom(
 				this.httpClient.get<{ result: categoriesType[] }>(
 					this.globalsService.baseUrl + `/dyn/product-categories`
 				)
 			);
-			for (const category of result) {
-				list.push(category);
+			if (addAll) {
+				result.unshift({
+					id: 0,
+					name: 'all',
+				});
 			}
-			this.logger.log('the product categories', list);
-			return list;
+
+			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get stock list', 'danger');
 			throw error;

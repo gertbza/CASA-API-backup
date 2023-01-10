@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NavParams, PopoverController } from '@ionic/angular';
+import { ValidatorsService } from 'app/core/services/validators.service';
 import parsePhoneNumber from 'libphonenumber-js';
 
 @Component({
@@ -14,7 +15,12 @@ export class AddMemberComponent implements OnInit {
 	memberTitles: any;
 	isTelValid: boolean = true;
 
-	constructor(private popCtrl: PopoverController, public navParams: NavParams, private formBuilder: FormBuilder) {
+	constructor(
+		private popCtrl: PopoverController,
+		public navParams: NavParams,
+		private formBuilder: FormBuilder,
+		private validatorsService: ValidatorsService
+	) {
 		this.initForm();
 	}
 
@@ -26,43 +32,45 @@ export class AddMemberComponent implements OnInit {
 		this.popCtrl.dismiss({ updatedStatus: false });
 	}
 
-
 	initForm(): void {
 		this.addMemberForm = this.formBuilder.group({
-			title: [
-				'',
-				Validators.compose([
-					Validators.maxLength(30),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
-					Validators.required,
-				]),
-			],
+			title: [{ value: '', disabled: true }, [Validators.required]],
 			fname: [
-				'',
-				Validators.compose([
-					Validators.maxLength(30),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
+				{ value: '', disabled: true },
+				[
 					Validators.required,
-				]),
-			],
-			surname: [
-				'',
-				Validators.compose([
+					Validators.pattern(this.validatorsService.REGEX_NAME),
 					Validators.maxLength(30),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
-					Validators.required,
-				]),
+					Validators.minLength(3),
+				],
 			],
-			councilRegNum: ['', Validators.compose([Validators.maxLength(50), Validators.required])],
-			mobileNum: ['', Validators.compose([Validators.maxLength(13), Validators.required])],
+			lname: [
+				{ value: '', disabled: true },
+				[
+					Validators.required,
+					Validators.pattern(this.validatorsService.REGEX_NAME),
+					Validators.maxLength(30),
+					Validators.minLength(3),
+				],
+			],
+			mobileNo: [
+				{ value: '', disabled: true },
+				[
+					Validators.required,
+					Validators.pattern(this.validatorsService.REGEX_MOBILE),
+					Validators.maxLength(15),
+					Validators.minLength(10),
+				],
+			],
+			councilRegistrationNo: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
 			email: [
-				'',
-				Validators.compose([
+				{ value: '', disabled: true },
+				[
 					Validators.maxLength(50),
-					Validators.pattern('[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+'),
+					Validators.pattern(this.validatorsService.REGEX_EMAIL),
 					Validators.email,
 					Validators.required,
-				]),
+				],
 			],
 		});
 
@@ -89,15 +97,13 @@ export class AddMemberComponent implements OnInit {
 		this.addMemberForm.valueChanges.subscribe((regData) => {
 			if (regData.mobileNum.length > 9) {
 				this.isTelValid = this.validatePhone();
-			}
-			else{
-				this.isTelValid = false
+			} else {
+				this.isTelValid = false;
 			}
 		});
 	}
- 
-  
-  onAdd() { 
+
+	onAdd() {
 		this.popCtrl.dismiss({ member: this.addMemberForm.value });
 	}
 }

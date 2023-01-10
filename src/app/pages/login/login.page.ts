@@ -49,7 +49,7 @@ export class LoginPage implements OnInit {
 			password: [
 				this.credentials.password,
 				Validators.compose([
-					Validators.maxLength(20),
+					Validators.maxLength(100),
 					Validators.minLength(8),
 					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,

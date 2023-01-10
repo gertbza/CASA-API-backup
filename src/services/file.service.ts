@@ -215,7 +215,7 @@ export class FileService {
 				let fileExtension = '';
 				let fileSize = 0;
 				let maxFileSize = this.globalsService.maxFileSizeInBytes;
-				this.logger.info('getting', fileOrImage, fileName, sectionType, passedId, folderName);
+
 				// if the passed data is in a string format then run this
 				if (typeof fileOrImage === 'string') {
 					// get image string and get image type

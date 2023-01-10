@@ -144,7 +144,7 @@
 								*ngIf="!registerForm.controls.password.valid  && (registerForm.controls.password.touched || submitted)"
 							>
 								<p class="invalid">
-									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									Required: 8-100 characters, 1 upper case, 1 lower case, 1 number and 1 special
 									character
 								</p>
 							</ng-container>
@@ -168,7 +168,7 @@
 								*ngIf="!registerForm.controls.password2.valid  && (registerForm.controls.password2.touched || submitted)"
 							>
 								<p class="invalid">
-									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									Required: 8-100 characters, 1 upper case, 1 lower case, 1 number and 1 special
 									character
 								</p>
 							</ng-container>
@@ -182,56 +182,42 @@
 
 					<!-- privacy policy -->
 					<ion-item lines="none">
-						<ion-label style="font-size:large; text-align:left">Privacy Policy</ion-label>
-						<ion-fab
-							(click)="togglePrivacyPolicy()"
-							horizontal="end"
-							>
+						<ion-label style="font-size: large; text-align: left">Privacy Policy</ion-label>
+						<ion-fab (click)="togglePrivacyPolicy()" horizontal="end">
 							<ion-icon size="large" name="chevron-down-outline"></ion-icon>
 						</ion-fab>
 					</ion-item>
-						<ion-item *ngIf="this.togglePP">
-							<app-privacy-policy></app-privacy-policy>
-						</ion-item>
+					<ion-item *ngIf="this.togglePP">
+						<app-privacy-policy></app-privacy-policy>
+					</ion-item>
 
 					<ion-item lines="none">
-						<ion-checkbox slot="start"
-						formControlName="privacyPolicyAccepted"
-						></ion-checkbox>
-						<p style="color: grey">
-							I acknowledge that I have read and agree to the Privacy Policy.
-						</p>
+						<ion-checkbox slot="start" formControlName="privacyPolicyAccepted"></ion-checkbox>
+						<p style="color: grey">I acknowledge that I have read and agree to the Privacy Policy.</p>
 					</ion-item>
 
 					<!-- Terms and Conditions -->
 					<ion-item lines="none">
-						<ion-label style="font-size:large; text-align:left">Terms and Conditions</ion-label>
-						<ion-fab
-							(click)="toggleTermsandConditions()"
-							horizontal="end"
-							>
+						<ion-label style="font-size: large; text-align: left">Terms and Conditions</ion-label>
+						<ion-fab (click)="toggleTermsandConditions()" horizontal="end">
 							<ion-icon size="large" name="chevron-down-outline"></ion-icon>
 						</ion-fab>
 					</ion-item>
-						
-						<ion-item *ngIf="this.toggleTandCs">
-							<app-terms-and-conditions></app-terms-and-conditions>
-						</ion-item>
+
+					<ion-item *ngIf="this.toggleTandCs">
+						<app-terms-and-conditions></app-terms-and-conditions>
+					</ion-item>
 
 					<ion-item lines="none">
-						<ion-checkbox slot="start"
-						formControlName="tAndCAccepted"
-						></ion-checkbox>
-						<p style="color: grey">
-							I acknowledge that I have read and agree to the Terms and Conditions.
-						</p>
+						<ion-checkbox slot="start" formControlName="tAndCAccepted"></ion-checkbox>
+						<p style="color: grey">I acknowledge that I have read and agree to the Terms and Conditions.</p>
 					</ion-item>
-						
+
 					<!-- Save button -->
 					<ion-row class="btns">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid " 
+								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid "
 								(click)="onRegister()"
 								>Register</ion-button
 							>
@@ -240,6 +226,5 @@
 				</ion-grid>
 			</ion-card>
 		</form>
-
-
 	</div>
+</ion-content>

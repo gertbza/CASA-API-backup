@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { GlobalsService } from '../globals.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, forkJoin } from 'rxjs';
-import { iProfile, iContracts, iContract, iSkills } from '../responses';
-import { IpersonalInformation } from '@pages/profile-edit/personal-info/personal-info.component';
+import { iProfile, iSkills } from '../responses';
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 

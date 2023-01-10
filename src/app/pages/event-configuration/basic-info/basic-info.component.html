@@ -10,12 +10,13 @@
 		<ion-text *ngIf="!this.congressList">
 			<p>No events</p>
 		</ion-text>
-		<ion-select *ngIf="this.congressList"
+		<ion-select
+			*ngIf="this.congressList"
 			interface="popover"
 			formControlName="parentEventId"
 			placeholder="Select Congress"
 			(ngModelChange)="congressChange()"
-			[disabled]="this.congressList.length===0"
+			[disabled]="this.congressList.length === 0"
 		>
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
@@ -172,12 +173,11 @@
 		<ion-label position="stacked">Cost for member</ion-label>
 		<ion-input
 			min="0"
-			step="0.01"
 			formControlName="costForMember"
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(keypress)="numberOnlyValidation($event)"
+			(ionBlur)="roundCurrencyMember()"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -186,12 +186,11 @@
 		<ion-label position="stacked">Cost for non member</ion-label>
 		<ion-input
 			min="0"
-			step="0.01"
 			formControlName="costForNonMember"
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(keypress)="numberOnlyValidation($event)"
+			(ionBlur)="roundCurrencyNonMember()"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -200,12 +199,11 @@
 		<ion-label position="stacked">Cost for student</ion-label>
 		<ion-input
 			min="0"
-			step="0.01"
 			formControlName="costForStudents"
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(keypress)="numberOnlyValidation($event)"
+			(ionBlur)="roundCurrencyStudent()"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -214,12 +212,11 @@
 		<ion-label position="stacked">Cost for webinar</ion-label>
 		<ion-input
 			min="0"
-			step="0.01"
 			formControlName="costForWebinar"
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(keypress)="numberOnlyValidation($event)"
+			(ionBlur)="roundCurrencyWebinar()"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -274,7 +271,7 @@
 					!this.eventService.eventDetails.value?.meetingIdSignOut ||
 					!this.basicInfoForm.value.venueAddress ||
 					!this.basicInfoForm.value.startDate ||
-					!this.basicInfoForm.value.eventName||
+					!this.basicInfoForm.value.eventName ||
 					!this.basicInfoForm.value.rsvpDate
 				"
 				(click)="downloadQRCode(null)"
@@ -303,7 +300,8 @@
 				[disabled]="
 					this.basicInfoForm.disabled ||
 					!this.basicInfoForm.value.id ||
-					this.basicInfoForm.value.eventStatusId == 2"
+					this.basicInfoForm.value.eventStatusId == 2
+				"
 				expand="block"
 				(click)="this.publishEvent()"
 			>

@@ -66,13 +66,13 @@ export class CpdComponent implements OnInit {
 			this.questions.push(
 				this.formBuilder.group({
 					id: [null, []],
-					question: ['', [Validators.required]],
+					question: ['', [Validators.required, Validators.maxLength(1000)]],
 
-					answer1: ['', []],
-					answer2: ['', []],
-					answer3: ['', []],
-					answer4: ['', []],
-					answer5: ['', []],
+					answer1: ['', [Validators.maxLength(150)]],
+					answer2: ['', [Validators.maxLength(150)]],
+					answer3: ['', [Validators.maxLength(150)]],
+					answer4: ['', [Validators.maxLength(150)]],
+					answer5: ['', [Validators.maxLength(150)]],
 					correct: [null, [Validators.required]],
 				})
 			);

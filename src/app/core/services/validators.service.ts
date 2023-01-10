@@ -22,7 +22,7 @@ export class ValidatorsService {
 	);
 	// http required  https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,4}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)
 	// or if no http required (http(s)?:\\/\\/.)?(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)
-	REGEX_CURRENCY = new RegExp('^\\$?([0-9]{1,3},([0-9]{3},)*[0-9]{3}|[0-9]+)(.\\d{1,2})?$');
+	REGEX_CURRENCY = new RegExp('^(0{1}|([1-9]{1}\\d{0,9}))(\\.\\d{1,2})?$');
 
 	constructor() {}
 

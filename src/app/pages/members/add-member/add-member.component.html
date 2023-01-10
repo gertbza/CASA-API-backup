@@ -1,97 +1,130 @@
 <div>
-  <ion-content class="cart">
-    <app-popover-modal-toolbar headerTitle="Add Member" (closeButton)="closePopover()">
-    </app-popover-modal-toolbar>
-    <ion-item-divider></ion-item-divider>
-  </ion-content>
+	<ion-content class="cart">
+		<app-popover-modal-toolbar headerTitle="Add Member" (closeButton)="closePopover()"> </app-popover-modal-toolbar>
+		<ion-item-divider></ion-item-divider>
+	</ion-content>
 
-  <form [formGroup]="addMemberForm">
-    <ion-grid>
-      <ion-row>
-        <ion-col>
-          <app-info-blurb
-            text="Please enter the following information to create your account. Your ID/Passport is required for future login.">
-          </app-info-blurb>
-        </ion-col>
-      </ion-row>
+	<form [formGroup]="addMemberForm">
+		<ion-grid>
+			<ion-row>
+				<ion-col>
+					<app-info-blurb
+						text="Please enter the following information to create your account. Your ID/Passport is required for future login."
+					>
+					</app-info-blurb>
+				</ion-col>
+			</ion-row>
 
-      <ion-item>
-          <ion-label position="stacked" class="form-label">Title</ion-label>
-          <ion-select multiple="false" formControlName="title" placeholder="Enter your title">
-            <ion-select-option *ngFor="let title of memberTitles" class="ion-text-wrap" value="{{title.value}}">
-              {{title.value}}
-            </ion-select-option>
-          </ion-select>
-          <ng-container *ngIf="!addMemberForm.controls.title.valid  && (addMemberForm.controls.title.touched)">
-            <p class="invalid">Please select you title</p>
-          </ng-container> 
-      </ion-item>
+			<ion-item>
+				<ion-label position="stacked" class="form-label">Title</ion-label>
 
+				<ion-select
+					formControlName="title"
+					placeholder="Please select your title"
+					interface="popover"
+					multiple="false"
+				>
+					<ion-select-option value="Mr">Mr</ion-select-option>
+					<ion-select-option value="Mrs">Mrs</ion-select-option>
+					<ion-select-option value="Miss">Miss</ion-select-option>
+					<ion-select-option value="Prof">Prof</ion-select-option>
+					<ion-select-option value="Dr">Dr</ion-select-option>
+				</ion-select>
+				<ng-container *ngIf="!addMemberForm.controls.title.valid && addMemberForm.controls.title.touched">
+					<p class="invalid">Please select you title</p>
+				</ng-container>
+			</ion-item>
 
-      <ion-item>
-        <ion-label position="stacked" class="form-label">First name</ion-label>
-        <ion-input formControlName="fname" type="text" (keyup.enter)="onAdd()" autocomplete="off"
-          placeholder="Enter first name"></ion-input>
-        <ng-container
-          *ngIf="!addMemberForm.controls.fname.valid  && (addMemberForm.controls.fname.touched || submitted)">
-          <p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
-        </ng-container>
-      </ion-item>
+			<ion-item>
+				<ion-label position="stacked" class="form-label">First name</ion-label>
+				<ion-input
+					formControlName="fname"
+					type="text"
+					(keyup.enter)="onAdd()"
+					autocomplete="off"
+					placeholder="Enter first name"
+				></ion-input>
+				<ng-container
+					*ngIf="!addMemberForm.controls.fname.valid && (addMemberForm.controls.fname.touched || submitted)"
+				>
+					<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+				</ng-container>
+			</ion-item>
 
-      <ion-item>
-        <ion-label position="stacked" class="form-label">Surname</ion-label>
-        <ion-input formControlName="surname" type="text" autocomplete="off" (keyup.enter)="onAdd()"
-          placeholder="Enter first name"></ion-input>
-        <ng-container
-          *ngIf="!addMemberForm.controls.surname.valid  && (addMemberForm.controls.surname.touched || submitted)">
-          <p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
-        </ng-container> 
-      </ion-item>
+			<ion-item>
+				<ion-label position="stacked" class="form-label">Surname</ion-label>
+				<ion-input
+					formControlName="surname"
+					type="text"
+					autocomplete="off"
+					(keyup.enter)="onAdd()"
+					placeholder="Enter first name"
+				></ion-input>
+				<ng-container
+					*ngIf="
+						!addMemberForm.controls.surname.valid && (addMemberForm.controls.surname.touched || submitted)
+					"
+				>
+					<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+				</ng-container>
+			</ion-item>
 
+			<ion-item>
+				<ion-label position="stacked" class="form-label">Council registration number</ion-label>
+				<ion-input
+					autocomplete="off"
+					formControlName="councilRegNum"
+					type="text"
+					(keyup.enter)="onAdd()"
+					placeholder="Enter first name"
+				>
+				</ion-input>
+				<ng-container
+					*ngIf="
+						!addMemberForm.controls.councilRegNum.valid &&
+						(addMemberForm.controls.councilRegNum.touched || submitted)
+					"
+				>
+					<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+				</ng-container>
+			</ion-item>
 
+			<ion-item>
+				<ion-label position="stacked" class="form-label">E-mail address</ion-label>
+				<ion-input
+					class="form-input"
+					formControlName="email"
+					autocomplete="off"
+					type="email"
+					(keyup.enter)="onAdd()"
+					placeholder="Enter email address"
+				></ion-input>
+				<ng-container
+					*ngIf="!addMemberForm.controls.email.valid && (addMemberForm.controls.email.touched || submitted)"
+				>
+					<p class="invalid">Please enter a valid email address, max 50 characters</p>
+				</ng-container>
+			</ion-item>
 
-      <ion-item>
-        <ion-label position="stacked" class="form-label">Council registration number</ion-label>
-        <ion-input autocomplete="off" formControlName="councilRegNum" type="text" (keyup.enter)="onAdd()"
-          placeholder="Enter first name">
-        </ion-input>
-        <ng-container
-          *ngIf="!addMemberForm.controls.councilRegNum.valid  && (addMemberForm.controls.councilRegNum.touched || submitted)">
-          <p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
-        </ng-container>
-      </ion-item>
-
-      <ion-item>
-        <ion-label position="stacked" class="form-label">E-mail address</ion-label>
-        <ion-input class="form-input" formControlName="email" autocomplete="off" type="email" (keyup.enter)="onAdd()"
-          placeholder="Enter email address"></ion-input>
-        <ng-container
-          *ngIf="!addMemberForm.controls.email.valid  && (addMemberForm.controls.email.touched || submitted)">
-          <p class="invalid">Please enter a valid email address, max 50 characters</p>
-        </ng-container>
-      </ion-item>
-
-      <ion-item>
-        <ion-label position="floating" class="form-label">Mobile number</ion-label>
-        <ion-input class="form-input" formControlName="mobileNum" type="text" (keyup.enter)="onAdd()"
-          placeholder="Format +27 83 456 7890">
-        </ion-input>
-        <ng-container *ngIf="!isTelValid  && (addMemberForm.controls.mobileNum.touched || submitted)">
-          <p class="invalid">Please enter a valid mobile number</p>
-        </ng-container>
-      </ion-item>
-
-
-
-    </ion-grid>
-    <div style="text-align: center;">
-      <ion-button [disabled]="!addMemberForm.valid" (click)="onAdd()" style="width: 50%">
-        {{'save'|uppercase}}
-      </ion-button>
-    </div>
-
-  </form>
-
-
-
+			<ion-item>
+				<ion-label position="floating" class="form-label">Mobile number</ion-label>
+				<ion-input
+					class="form-input"
+					formControlName="mobileNum"
+					type="text"
+					(keyup.enter)="onAdd()"
+					placeholder="Format +27 83 456 7890"
+				>
+				</ion-input>
+				<ng-container *ngIf="!isTelValid && (addMemberForm.controls.mobileNum.touched || submitted)">
+					<p class="invalid">Please enter a valid mobile number</p>
+				</ng-container>
+			</ion-item>
+		</ion-grid>
+		<div style="text-align: center">
+			<ion-button [disabled]="!addMemberForm.valid" (click)="onAdd()" style="width: 50%">
+				{{ 'save' | uppercase }}
+			</ion-button>
+		</div>
+	</form>
 </div>

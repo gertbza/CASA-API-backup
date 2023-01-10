@@ -27,7 +27,7 @@ export class RegisterPage implements OnInit {
 
 	togglePP: Boolean = false;
 	toggleTandCs: Boolean = false;
-	
+
 	// TODO - Split messages and users services
 
 	constructor(
@@ -70,6 +70,7 @@ export class RegisterPage implements OnInit {
 			idPassport: [
 				this.newUser.idPassport,
 				Validators.compose([
+					Validators.minLength(6),
 					Validators.maxLength(13),
 					Validators.pattern('[a-zA-Z0-9 -]*'),
 					Validators.required,
@@ -79,7 +80,7 @@ export class RegisterPage implements OnInit {
 			password: [
 				this.newUser.password,
 				Validators.compose([
-					Validators.maxLength(20),
+					Validators.maxLength(100),
 					Validators.minLength(8),
 					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
@@ -88,28 +89,15 @@ export class RegisterPage implements OnInit {
 			password2: [
 				this.newUser.password2,
 				Validators.compose([
-					Validators.maxLength(20),
+					Validators.maxLength(100),
 					Validators.minLength(8),
 					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
 				]),
 			],
-			councilRegNum: [
-				this.newUser.councilRegNum,
-				Validators.compose([Validators.maxLength(50)]),
-			],
-			privacyPolicyAccepted: [
-				this.newUser.privacyPolicyAccepted,
-				Validators.compose([
-					Validators.requiredTrue,
-				]),
-			],
-			tAndCAccepted: [
-				this.newUser.tAndCAccepted,
-				Validators.compose([
-					Validators.requiredTrue,
-				]),
-			],
+			councilRegNum: [this.newUser.councilRegNum, Validators.compose([Validators.maxLength(50)])],
+			privacyPolicyAccepted: [this.newUser.privacyPolicyAccepted, Validators.compose([Validators.requiredTrue])],
+			tAndCAccepted: [this.newUser.tAndCAccepted, Validators.compose([Validators.requiredTrue])],
 		});
 		this.logger.log('form', this.registerForm.value);
 		this.checkValue();
@@ -150,7 +138,7 @@ export class RegisterPage implements OnInit {
 		// else{
 		// 	this.togglePP = false;
 		// }
-		this.logger.log('sssssssssss',this.togglePP,this.registerForm.value);
+		this.logger.log('sssssssssss', this.togglePP, this.registerForm.value);
 	}
 
 	async toggleTermsandConditions() {
@@ -164,7 +152,5 @@ export class RegisterPage implements OnInit {
 		this.logger.log('SSSSSSSSSSSSSSSS', this.toggleTandCs);
 	}
 
-	async showTandCs(){
-
-	}
+	async showTandCs() {}
 }

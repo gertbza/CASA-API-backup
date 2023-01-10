@@ -1,16 +1,15 @@
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Location } from '@angular/common';
+import { DecimalPipe, Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
-import { ActionSheetController, PopoverController } from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular';
 import { FileService, uploadEventType } from '@services/file.service';
-import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
+import { categoriesType, productType, stockType, StoreService } from '@services/store.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
-import { from, lastValueFrom } from 'rxjs';
-import { ImageCropperComponent } from '@components/image-cropper/image-cropper.component';
 import { GlobalsService } from '@services/globals.service';
+import { ValidatorsService } from 'app/core/services/validators.service';
 
 export interface basicInfoFormType {
 	id: number;
@@ -41,12 +40,10 @@ export class EditItemComponent implements OnInit {
 	largestPictureIndex: number = 0;
 
 	defaultCategory: number = 1;
-	newEvent: boolean = false;
 	passedProductData: stockType = null;
 	dataReady: boolean = false;
 
 	deliveryOption: string = '';
-	newId: number = -1;
 	categories: categoriesType[] = [];
 
 	constructor(
@@ -58,18 +55,19 @@ export class EditItemComponent implements OnInit {
 		private storeService: StoreService,
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
-		private popoverController: PopoverController,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private validatorsService: ValidatorsService,
+		private decimalPipe: DecimalPipe
 	) {
 		this.itemForm = this.formBuilder.group({
-			id: [null],
-			productCategoryId: [0, [Validators.required, Validators.min(1)]],
-			name: ['', [Validators.required]],
-			price: ['', [Validators.required]],
-			description: ['', [Validators.required]],
+			id: [null, [Validators.min(1)]],
+			productCategoryId: [0],
+			name: ['', [Validators.required, Validators.maxLength(50)]],
+			price: ['', [Validators.required, Validators.min(0), Validators.pattern(validatorsService.REGEX_CURRENCY)]],
+			description: ['', [Validators.required, Validators.maxLength(4000)]],
+			stockCount: [null, [Validators.required, Validators.min(0)]],
 			delivery: [false, [Validators.required]],
 			collectAtEvent: [false, [Validators.required]],
-			// itemDeliveryOption: ['collect', [Validators.required]],
 		}) as basicInfoFormGroup;
 		this.itemForm.controls.name.valueChanges.subscribe(async (value) => {
 			this.storeService.name = value;
@@ -80,10 +78,9 @@ export class EditItemComponent implements OnInit {
 
 	async ionViewWillEnter() {
 		this.passedProductData = <any>this.location.getState();
-		this.logger.log('the id is..', this.passedProductData.id);
-		this.newEvent = this.passedProductData.id == null;
+
 		this.itemForm.patchValue(this.passedProductData);
-		this.categories = await this.storeService.getCategories();
+		this.categories = await this.storeService.getCategories(false);
 		if (this.passedProductData?.product_category?.id) {
 			this.itemForm.controls.productCategoryId.setValue(this.passedProductData.product_category.id);
 		}
@@ -97,47 +94,11 @@ export class EditItemComponent implements OnInit {
 		}
 
 		// get images
-		if (!this.newEvent) {
+		if (this.itemForm.value.id != null) {
 			this.getImages();
 		}
 
-		this.logger.info('passed data', this.passedProductData, this.itemForm.value);
 		this.dataReady = true;
-
-		this.logger.log('refreshing...', this.passedProductData.description);
-	}
-
-	async getImages() {
-		//Set the images
-		let fileList = await this.fileService.getFileList('product', this.passedProductData.id);
-		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpeg'));
-		if (fileList.includes('main.jpeg')) {
-			this.mainImage = this.passedProductData.itemImageLink;
-			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpeg'));
-		}
-
-		for (const item of fileList) {
-			this.logger.log('......', item, item.includes('other'));
-			if (item.includes('other')) {
-				this.logger.log('got existing image', item);
-				this.otherImages.push(
-					new imageObj(
-						this.globalsService.azureDirectImageURL +
-							`/product/product-${this.passedProductData.id}/${item}`,
-						item,
-						true
-					)
-				);
-			}
-
-			// get highest index
-			let tempName = item.split('-');
-			let tempIndex = Number(tempName[tempName.length - 1].split('.')[0]);
-			if (!isNaN(tempIndex)) {
-				tempIndex = Number(tempIndex);
-				if (tempIndex > this.largestPictureIndex) this.largestPictureIndex = tempIndex;
-			}
-		}
 	}
 
 	updateDeliveryOptions(ev: { detail: { value: any } }) {
@@ -155,18 +116,61 @@ export class EditItemComponent implements OnInit {
 
 	async save() {
 		this.logger.log(this.itemForm.value);
-		await this.storeService.postItem(this.itemForm.value).then((result) => {
-			if (result != false) {
-				this.passedProductData.id = result.id;
-				this.newId = result.id;
-				this.itemForm.controls.id.setValue(result.id);
-			}
-		});
+
+		let saveData: productType = this.itemForm.value;
+
+		// send null if the productCategoryId is 0 (None)
+		if (saveData.productCategoryId === 0) {
+			saveData.productCategoryId = null;
+		}
+
+		let result = await this.storeService.postItem(this.itemForm.value);
+		// update id if successful
+		if (result?.id) {
+			this.itemForm.controls.id.setValue(result.id);
+		}
+		this.itemForm.markAsPristine();
 	}
-	getCategoriesWithOutAll() {
-		return this.categories.filter((item) => item.id != 0);
+
+	roundCurrency() {
+		this.itemForm.controls.price.setValue(
+			this.decimalPipe.transform(this.itemForm.value.price, '1.2-2')?.replace(/,/g, '')
+		);
 	}
+
 	// ======================= images  ============================
+
+	async getImages() {
+		//Set the images
+		let fileList = await this.fileService.getFileList('product', this.itemForm.value.id);
+		this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpeg'));
+		if (fileList.includes('main.jpeg')) {
+			this.mainImage = this.passedProductData.itemImageLink;
+			this.logger.log('is main in list?....', this.mainImage, fileList.includes('main.jpeg'));
+		}
+
+		for (const item of fileList) {
+			this.logger.log('......', item, item.includes('other'));
+			if (item.includes('other')) {
+				this.logger.log('got existing image', item);
+				this.otherImages.push(
+					new imageObj(
+						this.globalsService.azureDirectImageURL + `/product/product-${this.itemForm.value.id}/${item}`,
+						item,
+						true
+					)
+				);
+			}
+
+			// get highest index
+			let tempName = item.split('-');
+			let tempIndex = Number(tempName[tempName.length - 1].split('.')[0]);
+			if (!isNaN(tempIndex)) {
+				tempIndex = Number(tempIndex);
+				if (tempIndex > this.largestPictureIndex) this.largestPictureIndex = tempIndex;
+			}
+		}
+	}
 
 	// this is to offer the user if they want to take a picture or select files
 	async fileOrImageSelector(selector: string) {
@@ -210,7 +214,7 @@ export class EditItemComponent implements OnInit {
 
 	// this function takes the image and then converts it from file to base64. it also uploads the image to the server
 	async saveImage(image: string | File, selector: string) {
-		this.logger.log('The image info is here', this.passedProductData?.id);
+		this.logger.log('The image info is here', this.itemForm.value.id);
 
 		let imageBase64: string = null;
 		if (image instanceof File) {
@@ -244,9 +248,8 @@ export class EditItemComponent implements OnInit {
 	// pass the image object to the function but make sure it is by reference and not copying the object otherwise it won't work
 	async imageUpload(file: string, name: string, selector: string = 'main') {
 		// upload image
-		// let results: any = await lastValueFrom(
-		this.logger.log('the image to be uploaded', file, name, selector);
-		let postFile = this.fileService.postFile(file, name, 'product', this.passedProductData?.id).subscribe({
+
+		let postFile = this.fileService.postFile(file, name, 'product', this.itemForm.value.id).subscribe({
 			next: (results) => {
 				if (results.type === uploadEventType.fileUploadProgress) {
 					if (selector === 'other') {
@@ -286,7 +289,6 @@ export class EditItemComponent implements OnInit {
 				}
 			},
 		});
-		// );
 	}
 
 	// this is user for uploading pictures take with the camera
@@ -317,7 +319,7 @@ export class EditItemComponent implements OnInit {
 
 	// this will delete a file on the serve and return true if successful
 	async deleteFile(fileName: string) {
-		let results = await this.fileService.deleteFile(fileName, 'product', this.passedProductData?.id);
+		let results = await this.fileService.deleteFile(fileName, 'product', this.itemForm.value.id);
 		if (results.message === 'Deleted') {
 			return true;
 		} else {

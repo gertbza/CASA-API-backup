@@ -69,14 +69,6 @@ export class RestService implements OnDestroy {
 		);
 	}
 
-	// getUsers() {
-	//   var requestUrl = this.globals.baseUrl + '/dyn/users';
-
-	//   return this.http.get<UserObj[]>(requestUrl).pipe(
-	//     map(res => res['response'])
-	//   );
-	// }
-
 	// Error handler for response - in order to display no connection icon
 	private handleError<T>(operation = 'operation', result?: T) {
 		return (error: any): Observable<T> => {

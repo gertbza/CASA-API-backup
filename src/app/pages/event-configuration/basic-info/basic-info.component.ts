@@ -1,5 +1,5 @@
 import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.component';
-import { PopoverController } from '@ionic/angular';
+import { IonInput, PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
 import { BasicInfoType, congressList, contactList, EventService, eventType } from '@services/event.service';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -11,6 +11,7 @@ import { LoggerService } from '@services/logger.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
+import { DecimalPipe } from '@angular/common';
 
 export interface basicInfoFormType {
 	id: number;
@@ -46,7 +47,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 		rsvpDate: AbstractControl;
 		costForMember: AbstractControl;
 		costForNonMember: AbstractControl;
-		costForStudent: AbstractControl;
+		costForStudents: AbstractControl;
 		costForWebinar: AbstractControl;
 	};
 }
@@ -82,7 +83,8 @@ export class BasicInfoComponent implements OnInit {
 		public _cdr: ChangeDetectorRef,
 		public authGuard: AuthGuard,
 		public fileService: FileService,
-		public popup: PopupHelper
+		public popup: PopupHelper,
+		private decimalPipe: DecimalPipe
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]], //TODO change the event id
@@ -101,18 +103,18 @@ export class BasicInfoComponent implements OnInit {
 				[
 					Validators.required,
 					Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER),
-					Validators.maxLength(50),
+					Validators.maxLength(10),
 				],
 			],
 			userId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
 			contactNumber: ['', [Validators.maxLength(15)]],
-			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
-			venueAddress: ['', [Validators.maxLength(150)]],
+			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(2000)]],
+			venueAddress: ['', [Validators.maxLength(250)]],
 			rsvpDate: ['', [Validators.required, Validators.maxLength(50)]],
-			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
-			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
-			costForStudents: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
-			costForWebinar: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
+			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
+			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
+			costForStudents: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
+			costForWebinar: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
 		}) as basicInfoFormGroup;
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
@@ -202,16 +204,6 @@ export class BasicInfoComponent implements OnInit {
 		await popover.present();
 
 		await popover.onDidDismiss().then((data) => {});
-	}
-
-	numberOnlyValidation(event: any) {
-		const pattern = /[0-9.,]/;
-		let inputChar = String.fromCharCode(event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			event.preventDefault();
-		}
 	}
 
 	async congressChange() {
@@ -324,5 +316,28 @@ export class BasicInfoComponent implements OnInit {
 			this.logger.log('form is invalid');
 			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
 		}
+	}
+
+	roundCurrencyMember() {
+		this.basicInfoForm.controls.costForMember.setValue(
+			this.decimalPipe.transform(this.basicInfoForm.value.costForMember, '1.2-2')?.replace(/,/g, '')
+		);
+	}
+
+	roundCurrencyNonMember() {
+		this.basicInfoForm.controls.costForNonMember.setValue(
+			this.decimalPipe.transform(this.basicInfoForm.value.costForNonMember, '1.2-2')?.replace(/,/g, '')
+		);
+	}
+
+	roundCurrencyStudent() {
+		this.basicInfoForm.controls.costForStudents.setValue(
+			this.decimalPipe.transform(this.basicInfoForm.value.costForStudents, '1.2-2')?.replace(/,/g, '')
+		);
+	}
+	roundCurrencyWebinar() {
+		this.basicInfoForm.controls.costForWebinar.setValue(
+			this.decimalPipe.transform(this.basicInfoForm.value.costForWebinar, '1.2-2')?.replace(/,/g, '')
+		);
 	}
 }

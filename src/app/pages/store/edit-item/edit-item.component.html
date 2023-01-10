@@ -8,12 +8,12 @@
 
 	<!-- upload button -->
 	<div class="ion-text-center" style="margin: 15px 15px">
-		<ion-button type="button" (click)="fileOrImageSelector('main')" [disabled]="this.passedProductData.id == null">
+		<ion-button type="button" (click)="fileOrImageSelector('main')" [disabled]="this.itemForm.value.id == null">
 			<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload cover photo
 		</ion-button>
 	</div>
 
-	<ng-container *ngIf="this.passedProductData.id == null">
+	<ng-container *ngIf="this.itemForm.value.id == null">
 		<!-- information point -->
 		<app-info-blurb text="Please fill in product information and save to add images."></app-info-blurb>
 	</ng-container>
@@ -36,8 +36,8 @@
 				formControlName="productCategoryId"
 				placeholder="Please select Category for this item"
 			>
-				<ion-select-option [value]="null">None</ion-select-option>
-				<ion-select-option *ngFor="let category of getCategoriesWithOutAll()" [value]="category.id">{{
+				<ion-select-option [value]="0">None</ion-select-option>
+				<ion-select-option *ngFor="let category of this.categories" [value]="category.id">{{
 					category.name
 				}}</ion-select-option>
 			</ion-select>
@@ -52,8 +52,21 @@
 		<!-- item price -->
 		<ion-item>
 			<ion-label position="stacked">Item price&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-			<ion-input formControlName="price" type="number" placeholder="Please enter item price"></ion-input>
+			<ion-input
+				formControlName="price"
+				type="number"
+				placeholder="Please enter item price"
+				(ionBlur)="roundCurrency()"
+				>R &nbsp;</ion-input
+			>
 		</ion-item>
+
+		<!-- item count -->
+		<ion-item>
+			<ion-label position="stacked">Stock count&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+			<ion-input formControlName="stockCount" type="number" placeholder="Please enter item price"></ion-input>
+		</ion-item>
+
 		<!-- item description -->
 		<ion-item>
 			<ion-label position="stacked">Item description&nbsp; <span class="requiredAsterisk">*</span></ion-label>
@@ -101,7 +114,7 @@
 			<ion-button
 				type="button"
 				(click)="fileOrImageSelector('other')"
-				[disabled]="this.passedProductData.id == null"
+				[disabled]="this.itemForm.value.id == null"
 			>
 				<ion-icon name="camera-outline"></ion-icon> &nbsp; Upload additional photo
 			</ion-button>
@@ -118,7 +131,9 @@
 
 		<!-- save buttom -->
 		<div class="ion-text-center">
-			<ion-button expand="block" type="submit" [disabled]="!itemForm.valid"> Save </ion-button>
+			<ion-button expand="block" type="submit" [disabled]="!itemForm.valid || !this.itemForm.dirty">
+				Save
+			</ion-button>
 		</div>
 	</form>
 </ion-content>
