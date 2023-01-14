@@ -87,6 +87,7 @@
 			formControlName="maxAttendees"
 			type="number"
 			autocomplete="off"
+			(keypress)="IntegerOnlyValidation($event)"
 			placeholder="Enter maximum No. of attendees"
 		></ion-input>
 	</ion-item>
