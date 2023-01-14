@@ -36,8 +36,8 @@
 	</ion-refresher>
 	<ng-container *ngIf="this.storeService.shopList.length == 0; else gotProducts">
 		<!-- no item found in the middle of page -->
-		<div style="display: flex;justify-content: center;padding-top: 45%;">
-			<p style="color: grey;">No items found</p>
+		<div style="display: flex; justify-content: center; padding-top: 45%">
+			<p style="color: grey">No items found</p>
 		</div>
 	</ng-container>
 	<ng-template #gotProducts>
@@ -57,7 +57,12 @@
 
 				<ion-grid>
 					<ion-row>
-						<ion-col routerLink="/app/tabs/store/detailed" [state]="  product " style="padding: 0px" size="7">
+						<ion-col
+							routerLink="/app/tabs/store/detailed"
+							[state]="  product "
+							style="padding: 0px"
+							size="7"
+						>
 							<!-- item information -->
 							<ion-grid style="padding: 0px">
 								<ion-row>
@@ -78,7 +83,10 @@
 						</ion-col>
 
 						<!-- item image -->
-						<ion-col style="padding: 0px; display: flex; align-items: center; justify-content: center" size="5">
+						<ion-col
+							style="padding: 0px; display: flex; align-items: center; justify-content: center"
+							size="5"
+						>
 							<div style="display: flex; align-items: center; justify-content: center">
 								<img
 									style="max-height: 120px"
@@ -102,7 +110,7 @@
 				</ion-grid>
 			</ion-item>
 		</ng-container>
-	
+
 		<div style="width: 100%; padding-bottom: 120px"></div>
 		<!-- loads a function every time the user has scrolled bellow 75% of the page -->
 		<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
@@ -129,6 +137,16 @@
 			shape="round"
 		>
 			<ion-icon name="add-circle-outline"></ion-icon>&nbsp; Item
+		</ion-button>
+		<ion-button
+			*ngIf=" authGuard.canDisplay('3b')"
+			routerLink="/app/tabs/store/orders"
+			[state]=" { productDetails: null, loadPage:true } "
+			style="max-height: 30px"
+			expand="block"
+			shape="round"
+		>
+			<ion-icon name="cart-outline"></ion-icon>&nbsp; Orders
 		</ion-button>
 		<ion-button (click)="showCart()" style="max-height: 30px" expand="block" shape="round">
 			<ion-icon name="cart-outline"></ion-icon>&nbsp; Cart

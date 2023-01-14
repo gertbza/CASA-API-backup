@@ -1,12 +1,12 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { imageObj } from '@components/image-display/image-display.component';
+import { CartService } from '@services/cart.service';
 import { FileService } from '@services/file.service';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { shopListType } from '@services/store.service';
 import Viewer from 'viewerjs';
-
 
 @Component({
 	selector: 'app-view-item',
@@ -23,7 +23,8 @@ export class ViewItemComponent implements OnInit {
 		private location: Location,
 		private fileService: FileService,
 		private logger: LoggerService,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private cartService: CartService
 	) {}
 
 	ngOnInit() {}
@@ -32,6 +33,10 @@ export class ViewItemComponent implements OnInit {
 		this.passedProductData = <any>this.location.getState();
 		await this.getImages();
 		this.dataReady = true;
+	}
+
+	async addToCart(productId: number) {
+		await this.cartService.postProductToCart({ productId, quantity: 1, newItem: true });
 	}
 
 	enlargeMainImage() {

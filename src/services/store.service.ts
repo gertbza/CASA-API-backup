@@ -51,10 +51,6 @@ export interface stockType {
 	itemAlternativeImagesObj?: imageObj[];
 }
 
-export interface cartItemsType extends shopListType {
-	quantity: number;
-}
-
 export interface categoriesType {
 	id: number;
 	name: string;

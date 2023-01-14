@@ -16,11 +16,18 @@ export const enum uploadEventType {
 	fileUploadComplete = 2,
 }
 
+export interface fileSizeAndType {
+	id: number;
+	fileExt: string;
+	fileType: string;
+	maxSizeKb: number;
+}
+
 @Injectable({
 	providedIn: 'root',
 })
 export class FileService {
-	allowedFileTypes = [];
+	allowedFileTypes: fileSizeAndType[] = [];
 
 	constructor(
 		private logger: LoggerService,
@@ -88,7 +95,7 @@ export class FileService {
 			if (this.allowedFileTypes.length === 0) {
 				// let results = await this.http
 				let results: any = await lastValueFrom(
-					this.http.get<any>(this.globalsService.baseUrl + '/stat/filetypes')
+					this.http.get<{ filetypes: fileSizeAndType }>(this.globalsService.baseUrl + '/stat/filetypes')
 				);
 				this.allowedFileTypes = results.filetypes;
 			}

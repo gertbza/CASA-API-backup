@@ -58,10 +58,11 @@
 						</ion-col>
 						<!-- download button -->
 						<ion-col *ngIf="item.uploaded" class="smallButtonColumn" size="1">
-							<ion-button 
+							<ion-button
 								(click)="downloadFile(item)"
 								fill="none"
-								[disabled]="!authGuard.canDisplay('2e')">
+								[disabled]="!authGuard.canDisplay('2e')"
+							>
 								<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 							</ion-button>
 						</ion-col>
@@ -101,7 +102,14 @@
 		</ion-item>
 
 		<!-- hidden input function for selecting files -->
-		<input type="file" #imageInput multiple (change)="saveFile($event)" [hidden]="true" />
+		<input
+			type="file"
+			#imageInput
+			multiple
+			[accept]="this.allowedFileTypes"
+			(change)="saveFile($event)"
+			[hidden]="true"
+		/>
 
 		<!-- <ion-button type="button" expand="block"> <ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save </ion-button> -->
 	</ion-content>

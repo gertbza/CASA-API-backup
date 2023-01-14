@@ -3,7 +3,7 @@
 <!-- main image -->
 <ion-content *ngIf="this.dataReady" class="ion-padding">
 	<div class="ion-text-center">
-		<img style="max-height: 30vh" id="mainImage" [src]="this.mainImage" alt="" (click)="enlargeMainImage()"/>
+		<img style="max-height: 30vh" id="mainImage" [src]="this.mainImage" alt="" (click)="enlargeMainImage()" />
 	</div>
 
 	<!-- name -->
@@ -32,16 +32,11 @@
 	<app-image-display
 		[disableProgressBar]="true"
 		[disableDeleteButton]="true"
-		[imageArray]="this.otherImages"	></app-image-display>
+		[imageArray]="this.otherImages"
+	></app-image-display>
 
 	<!-- add to cart button -->
 	<div class="ion-text-center">
-		<ion-button
-			routerLink="/app/tabs/store"
-			[state]="{ productDetails: this.passedProductData, addToCart: true }"
-			expand="block"
-		>
-			Add to cart
-		</ion-button>
+		<ion-button (click)="addToCart(this.passedProductData?.id)" expand="block"> Add to cart </ion-button>
 	</div>
 </ion-content>

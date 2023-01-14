@@ -108,7 +108,7 @@ export class BasicInfoComponent implements OnInit {
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(500)]],
 			venueAddress: ['', [Validators.maxLength(150)]],
-			rsvpDate: ['', [Validators.required,Validators.maxLength(50)]],
+			rsvpDate: ['', [Validators.required, Validators.maxLength(50)]],
 			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
 			costForStudents: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(50)]],
@@ -324,6 +324,5 @@ export class BasicInfoComponent implements OnInit {
 			this.logger.log('form is invalid');
 			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
 		}
-
 	}
 }
