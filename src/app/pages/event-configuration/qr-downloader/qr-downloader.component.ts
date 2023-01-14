@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { PopoverController } from '@ionic/angular';
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -9,6 +9,7 @@ import { FileService } from '@services/file.service';
 import { basicInfoFormType } from '../basic-info/basic-info.component';
 import { formatDate } from '@angular/common';
 import { EventService } from '@services/event.service';
+import { LoggerService } from '@services/logger.service';
 
 type selectorType = 'SIGN IN' | 'SIGN OUT';
 
@@ -24,10 +25,11 @@ export interface qrCodeObjType {
 	styleUrls: ['./qr-downloader.component.scss'],
 })
 export class QrDownloaderComponent implements OnInit {
+
+	@Input() eventId: number;
+
 	basicInfoForm: basicInfoFormType = null;
 	filetype = 'eventCpd';
-	// TODO change from hard set id to dynamic
-	eventId = 1;
 	eventLogo: string = '';
 
 	meetingId: string = '';
@@ -36,7 +38,8 @@ export class QrDownloaderComponent implements OnInit {
 		private httpClient: HttpClient,
 		private popoverController: PopoverController,
 		private fileService: FileService,
-		private eventService: EventService
+		private eventService: EventService,
+		public logger: LoggerService
 	) {}
 
 	async ngOnInit() {}
@@ -48,6 +51,10 @@ export class QrDownloaderComponent implements OnInit {
 		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
 		if (matchedImageNames.length !== 0) {
 			this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, this.eventId);
+		}
+		//if no logo, use default CASA logo
+		else {
+			this.eventLogo = 'assets/icons/icon-192x192.png';
 		}
 	}
 

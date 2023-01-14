@@ -276,7 +276,7 @@
 					!this.basicInfoForm.value.eventName||
 					!this.basicInfoForm.value.rsvpDate
 				"
-				(click)="downloadQRCode(null)"
+				(click)="downloadQRCode(this.basicInfoForm.value.id)"
 				expand="block"
 			>
 			<!-- <ion-button
@@ -318,9 +318,9 @@
 					!this.basicInfoForm.value.id ||
 					this.basicInfoForm.value.eventStatusId == 2"
 				expand="block"
-				(click)="this.publishEvent()"
+				(click)="this.publishEvent(this.basicInfoForm.value.id)"
 			>
-				<ion-icon name="download-outline"></ion-icon>&nbsp; Publish
+				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp; Publish
 			</ion-button>
 		</ion-col>
 	</ion-row>
