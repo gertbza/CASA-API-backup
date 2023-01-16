@@ -118,6 +118,8 @@ export class BasicInfoComponent implements OnInit {
 		}) as basicInfoFormGroup;
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
+			console.log('test point', value);
+
 			this.eventService.eventName = value;
 		});
 	}

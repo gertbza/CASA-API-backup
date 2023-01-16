@@ -252,21 +252,20 @@ export class EventService {
 		}
 	}
 
-	async publishEvent(eventId: number){
+	async publishEvent(eventId: number) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/publish-event?eventId=${eventId}`;
 			let result = await lastValueFrom(this.httpClient.post<any>(url, null));
 
-			if(result.message == 'Successfully published event.'){
+			if (result.message == 'Successfully published event.') {
 				this.popupHelper.showToast('Event Successfully Published', 'success');
-			}
-			else{
+			} else {
 				this.popupHelper.showToast('Failed to publish event', 'danger');
 			}
 
 			return result;
 		} catch (error) {
-			this.logger.log('error', error)
+			this.logger.log('error', error);
 			this.logger.error('event service - publishEvent - error', error);
 			this.popupHelper.showToast('Internal Error, failed to publish event', 'danger');
 			throw error;
@@ -319,11 +318,11 @@ export class EventService {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
 		}
 	}
-	async getRoles(){
+	async getRoles() {
 		let url = this.globalsService.baseUrl + `/dyn/roles`;
 		try {
 			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
-			this.logger.log('all users',  results)
+			this.logger.log('all users', results);
 			return results;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
@@ -334,7 +333,7 @@ export class EventService {
 	async getContactList() {
 		try {
 			let roles = await this.getRoles();
-			let roleId = roles.filter(a=> a.name == 'Events manager')[0].id;
+			let roleId = roles.filter((a) => a.name == 'Events manager')[0].id;
 			this.logger.log('the chosen id', roleId);
 			let url = this.globalsService.baseUrl + `/dyn/users?roleId=${roleId}`;
 			this.logger.log('contact endpoint 1');
@@ -351,33 +350,15 @@ export class EventService {
 				this.globalsService.baseUrl +
 				`/dyn/link-event-user?eventId=${eventId}&userId=${userId}&registered=true`;
 
-			let response = await this.httpClient.post<any>(url, {}).subscribe({
-				next: (data) => {
-					this.logger.log(data.status);
-					if (data?.result?.registered) {
-						this.popupHelper.showToast('You have been registered for the event successfully', 'success');
-					} else {
-						this.popupHelper.showToast('You could not be registered. Please try again.', 'danger');
-					}
-				},
-				error: (error) => {
-					if (error.status === 400) {
-						this.popupHelper.showToast(error.error.errors, 'danger');
-						throw error.message;
-					} else {
-						this.popupHelper.showToast(
-							'You could not be registered. Please make sure you are online and try again.',
-							'danger'
-						);
-						throw error.message;
-					}
-				},
-			});
-			return true;
+			let response = await lastValueFrom(this.httpClient.post<any>(url, {}));
+
+			this.popupHelper.showToast('You have been registered for the event.', 'success');
+
+			return response;
 		} catch (error) {
 			this.logger.log('The user registration failed' + error);
+			this.popupHelper.showToast('Failed to register you for the event.', 'danger');
 			throw error;
-			// return false;
 		}
 	}
 
@@ -538,5 +519,4 @@ export class EventService {
 		this.logger.log(dateString, 'uhm');
 		return dateString;
 	}
-
 }

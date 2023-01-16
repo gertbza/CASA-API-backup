@@ -97,31 +97,29 @@ export class EventsPage implements OnInit {
 		this.receivedAllEventsPresent = false;
 	}
 
-	async setEventChildrenForEvent(events: eventType[]){
+	async setEventChildrenForEvent(events: eventType[]) {
 		let newList = [];
 		let eventInDetails = [];
-		for(const item of events){
+		for (const item of events) {
 			item.childrenEvents = [];
 		}
-		for(const item of events){
+		for (const item of events) {
 			if (item.parentEventId != null) {
 				item.isChild = true;
-			}
-			else{
+			} else {
 				item.isChild = false;
-				for( const item2 of events){
-					if(item2.parentEventId == item.id ){
+				for (const item2 of events) {
+					if (item2.parentEventId == item.id) {
 						item.childrenEvents.push(item2);
 					}
 				}
 			}
-			if(item.isChild == false){
+			if (item.isChild == false) {
 				newList.push(item);
 			}
 		}
 		return newList;
 	}
-	
 
 	async doRefresh(ev) {
 		this.loadingEvents = true;
@@ -131,13 +129,18 @@ export class EventsPage implements OnInit {
 		this.logger.log('pastEvents', pastEvents);
 		let list = await this.setEventChildrenForEvent(pastEvents);
 		this.logger.log('pastEvents-list', list);
-		this.eventListPast =  [...list];
+		this.eventListPast = [...list];
 		this.logger.log('past events', this.eventListPast);
 		let presentEvents = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
-		this.eventListPresent = [...await this.setEventChildrenForEvent(presentEvents)];
+		this.eventListPresent = [...(await this.setEventChildrenForEvent(presentEvents))];
 		// this.eventListPresent = presentEvents;
 		// this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
-		this.logger.info('event page - ionViewWillEnter - event list', this.eventListPast,'present events', presentEvents);
+		this.logger.info(
+			'event page - ionViewWillEnter - event list',
+			this.eventListPast,
+			'present events',
+			presentEvents
+		);
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
 		if (ev) ev.target.complete();
 
@@ -158,13 +161,13 @@ export class EventsPage implements OnInit {
 		}
 		//TODO 3065 CPD Certificate button to download my CPD certificate
 		else if (ev.clickedButtonData.id === 'Certificate') {
+			// generate certificate
 			this.certificateService.generateCertificate(eventData.id);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
-			this.logger.log('user clicked the rsvp button');
-			this.logger.log('is the user registered? ' + eventData.currentUserRegistered);
-			this.logger.log('IDs:' + eventData.id + this.globalsService.configData.userId);
+			// RSVP user
 			this.rsvpClicked(eventData);
 		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
+			// open material downloader page
 			this.openMaterialDownloadPopover(eventData.id);
 		} else if (ev.clickedButtonData.routerLink) {
 			this.router.navigate([ev.clickedButtonData.routerLink], {
@@ -210,31 +213,35 @@ export class EventsPage implements OnInit {
 		}
 	}
 
-	eventClick(ev) {
-		this.logger.log('MARK EVENT', ev);
-		this.logger.log('MARK EVENT', ev.target);
-		this.logger.log('MARK EVENT', ev);
-	}
-
 	// this will search the events based on the search text
 	async search(ev: any, eventTime: eventPeriodOptions) {
 		if (eventTime === 'past') {
 			this.pagePast = 0;
 			this.receivedAllEventsPast = false;
-			let pastEvents = await this.eventService.getEventList(this.pagePast,this.rowsPast,'past', ev.detail.value);
-			if(ev.detail.value == ''){
-				this.eventListPast = [...await this.setEventChildrenForEvent(pastEvents)];
-			}else{
+			let pastEvents = await this.eventService.getEventList(
+				this.pagePast,
+				this.rowsPast,
+				'past',
+				ev.detail.value
+			);
+			if (ev.detail.value == '') {
+				this.eventListPast = [...(await this.setEventChildrenForEvent(pastEvents))];
+			} else {
 				this.eventListPast = [...pastEvents];
 			}
 		}
 		if (eventTime === 'present') {
 			this.pagePresent = 0;
 			this.receivedAllEventsPresent = false;
-			let presentEvents = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present', ev.detail.value);
-			if(ev.detail.value == ''){
-				this.eventListPresent = [...await this.setEventChildrenForEvent(presentEvents)];
-			}else{
+			let presentEvents = await this.eventService.getEventList(
+				this.pagePresent,
+				this.rowsPresent,
+				'present',
+				ev.detail.value
+			);
+			if (ev.detail.value == '') {
+				this.eventListPresent = [...(await this.setEventChildrenForEvent(presentEvents))];
+			} else {
 				this.eventListPresent = [...presentEvents];
 			}
 		}
@@ -253,7 +260,7 @@ export class EventsPage implements OnInit {
 			if (tempArray.length < this.rowsPast) {
 				this.receivedAllEventsPast = true;
 			}
-			let list = [...await this.setEventChildrenForEvent(tempArray)];
+			let list = [...(await this.setEventChildrenForEvent(tempArray))];
 			this.eventListPast.push(...list);
 		}
 		if (eventTime === 'present') {
@@ -267,7 +274,7 @@ export class EventsPage implements OnInit {
 			if (tempArray.length < this.rowsPresent) {
 				this.receivedAllEventsPresent = true;
 			}
-			let list = [...await this.setEventChildrenForEvent(tempArray)];
+			let list = [...(await this.setEventChildrenForEvent(tempArray))];
 			this.eventListPresent.push(...list);
 		}
 
@@ -297,16 +304,16 @@ export class EventsPage implements OnInit {
 		return registered;
 	}
 
-	async goToLink(url){
+	async goToLink(url) {
 		this.logger.log('GO TO LINK', url);
-		if(url == null || url == '' || url == undefined){
+		if (url == null || url == '' || url == undefined) {
 			this.popupHelper.showToast('No link available', 'warning');
 			return;
 		}
-		if(!url.includes('http://') && !url.includes('https://')){
+		if (!url.includes('http://') && !url.includes('https://')) {
 			url = 'http://' + url;
 		}
-		window.open(url, "_blank");
+		window.open(url, '_blank', 'noopener');
 	}
 
 	async rsvpClicked(event: any) {
@@ -323,7 +330,7 @@ export class EventsPage implements OnInit {
 
 			if (confirm) {
 				let result = await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId);
-				event.currentUserRegistered = result;
+				event.currentUserRegistered = true;
 			}
 		}
 	}
