@@ -88,6 +88,7 @@
 			formControlName="maxAttendees"
 			type="number"
 			autocomplete="off"
+			(keypress)="IntegerOnlyValidation($event)"
 			placeholder="Enter maximum No. of attendees"
 		></ion-input>
 	</ion-item>
@@ -294,7 +295,7 @@
 			</ion-button>
 
 			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
 			>

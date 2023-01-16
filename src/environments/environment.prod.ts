@@ -9,12 +9,12 @@ export const environment = {
 	// baseUrl: 'http://localhost:8080/dev',
 	
 	// For deployemnt to DEVELOP ENVIRONMENT
-	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
-	// azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
+	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// For deployment to PRODUCTION ENVIRONMENT
-	baseUrl: 'https://san-wa-prod-casa-api-001.azurewebsites.net/prod',
-	azureDirectImageURL: 'https://sansaprodcasaweb001.blob.core.windows.net',
+	// baseUrl: 'https://san-wa-prod-casa-api-001.azurewebsites.net/prod',
+	// azureDirectImageURL: 'https://sansaprodcasaweb001.blob.core.windows.net',
 
 	// Push notification Public token
 	VAPID_PUBLIC_KEY: 'BHmcuLldWVaaud2lQHOJy0QU7eiCSfR198SdMVxsgZP2NB5wOm0gbv0YUVlLaa1v_uRUgtsLo-Bh7sUqP1Cbh0M',
