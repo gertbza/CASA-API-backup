@@ -94,7 +94,7 @@
 											</ion-col>
 											<ion-col size="11">
 												<a
-													[href]="event.meetingLink"
+													(click)="goToLink(event?.meetingLink)"
 													target="_blank"
 													rel="noopener"
 													class="underline"
@@ -208,7 +208,7 @@
 												</ion-col>
 												<ion-col size="11">
 													<a
-														[href]="childEvent.meetingLink"
+														(click)="goToLink(childEvent?.meetingLink)"
 														target="_blank"
 														rel="noopener"
 														class="underline"
@@ -339,7 +339,7 @@
 											</ion-col>
 											<ion-col size="11">
 												<a
-													[href]="event.meetingLink"
+													(click)="goToLink(event?.meetingLink)"
 													target="_blank"
 													rel="noopener"
 													class="underline"
@@ -448,7 +448,7 @@
 												</ion-col>
 												<ion-col size="11">
 													<a
-														[href]="childEvent.meetingLink"
+														(click)="goToLink(childEvent?.meetingLink)"
 														target="_blank"
 														rel="noopener"
 														class="underline"

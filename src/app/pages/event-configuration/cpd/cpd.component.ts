@@ -48,7 +48,7 @@ export class CpdComponent implements OnInit {
 	) {
 		this.CPDform = this.formBuilder.group({
 			event_name: ['', []],
-			event_number: ['', [Validators.required, Validators.pattern('[a-zA-Z0-9]*'), Validators.maxLength(50)]],
+			event_number: ['', [Validators.required, Validators.maxLength(50)]],
 			cpd_points: ['', [Validators.required, Validators.min(1)]],
 			questions: this.formBuilder.array([]),
 		});
