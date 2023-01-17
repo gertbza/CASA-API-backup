@@ -4,11 +4,12 @@ import { PaymentService } from './../../../services/payment.service';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, SecurityContext } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-// import MD5 from 'crypto-js/md5';
+import md5 from 'crypto-js/md5';
 import { PopupHelper } from '@utils/popup-helper';
 import { Router } from '@angular/router';
 // var md5 = require('md5');
-import md5 from 'md5';
+// import md5 from 'md5';
+import { environment } from 'environments/environment';
 interface paymentPassedDataType {
 	cartId: number;
 	REFERENCE: string;
@@ -51,7 +52,7 @@ export class PaymentPage implements OnInit {
 			EMAIL: ['support@paygate.co.za', [Validators.required, Validators.email]],
 			PAY_METHOD: [''],
 			PAY_METHOD_DETAIL: [''],
-			NOTIFY_URL: [''],
+			NOTIFY_URL: [`${this.globalsService.baseUrl}/dyn/paygate-notify`, Validators.required],
 			USER1: [''],
 			USER2: [''],
 			USER3: [''],
@@ -75,6 +76,9 @@ export class PaymentPage implements OnInit {
 		// pass payment information for paygate
 		let passedData: paymentPassedDataType = this.location.getState() as paymentPassedDataType;
 
+		// if (!environment.production)
+		// 	this.payGateInit.controls.RETURN_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
+
 		if (passedData.REFERENCE && passedData.AMOUNT) {
 			this.payGateInit.patchValue({
 				REFERENCE: passedData.REFERENCE,
@@ -86,6 +90,7 @@ export class PaymentPage implements OnInit {
 		} else {
 			this.error = true;
 			this.paymentSetupDone = true;
+			this.location.back();
 		}
 	}
 
@@ -104,10 +109,10 @@ export class PaymentPage implements OnInit {
 			}
 		}
 		// add the secret key to the checksum string
-		checksumString += this.paymentService.secretKey;
+		checksumString += environment.paygateSecret.toString();
 		// calculate the md5 hash of the checksum string
+
 		this.payGateInit.controls['CHECKSUM'].setValue(md5(checksumString));
-		console.log(this.payGateInit.value);
 		// submit payment information to paygate
 		let results = await this.paymentService.initiatePaygatePayment(this.payGateInit.value).catch((error) => {
 			// closes the loading screen
@@ -119,7 +124,7 @@ export class PaymentPage implements OnInit {
 		// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
 		this.form.nativeElement.PAY_REQUEST_ID.value = results.PAY_REQUEST_ID;
 		this.form.nativeElement.CHECKSUM.value = md5(
-			results.PAYGATE_ID + results.PAY_REQUEST_ID + results.REFERENCE + this.paymentService.secretKey
+			results.PAYGATE_ID + results.PAY_REQUEST_ID + results.REFERENCE + environment.paygateSecret.toString()
 		).toString();
 
 		// closes the loading screen

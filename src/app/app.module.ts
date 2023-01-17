@@ -22,7 +22,6 @@ import { FileTransfer } from '@ionic-native/file-transfer/ngx';
 import { SharedModule } from '@shared/SharedModules/shared.module';
 import { SocialSharing } from '@ionic-native/social-sharing/ngx';
 
-import { Camera, CameraOptions } from '@ionic-native/camera/ngx';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { SuperTabsModule } from '@ionic-super-tabs/angular';
@@ -58,7 +57,6 @@ import { GoogleMapsModule } from '@angular/google-maps';
 		NativeGeocoder,
 		Geolocation,
 		SocialSharing,
-		Camera,
 		Device,
 		DecimalPipe,
 		{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

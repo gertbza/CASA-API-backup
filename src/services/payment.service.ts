@@ -4,7 +4,8 @@ import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import md5 from 'md5';
+import md5 from 'crypto-js/md5';
+import { environment } from 'environments/environment';
 
 export interface paygateInitiateType {
 	PAYGATE_ID: string;
@@ -63,7 +64,6 @@ export interface paygateQueryResponseType {
 })
 export class PaymentService {
 	// TODO change the secret ket to the one you use in your paygate account
-	secretKey = 'secret';
 
 	constructor(
 		private httpClient: HttpClient,
@@ -119,8 +119,7 @@ export class PaymentService {
 			}
 
 			// add the secret key to the checksum string
-			checksumString += this.secretKey;
-			console.log(md5(checksumString).toString(), responseObj.CHECKSUM);
+			checksumString += environment.paygateSecret.toString();
 
 			if (md5(checksumString).toString() === responseObj.CHECKSUM) {
 				return responseObj as paygateResponseType;
@@ -134,51 +133,51 @@ export class PaymentService {
 		}
 	}
 
-	async getPaygatePaymentStatues(paymentInformation: paygateQueryType) {
-		let TempForm = new FormData();
-		for (const [key, value] of Object.entries(paymentInformation)) {
-			TempForm.append(key, value);
-		}
+	// async getPaygatePaymentStatues(paymentInformation: paygateQueryType) {
+	// 	let TempForm = new FormData();
+	// 	for (const [key, value] of Object.entries(paymentInformation)) {
+	// 		TempForm.append(key, value);
+	// 	}
 
-		try {
-			let response = await lastValueFrom(
-				this.httpClient.post('https://secure.paygate.co.za/payweb3/query.trans', TempForm, {
-					responseType: 'text',
-				})
-			);
-			let responseObj = {};
-			if (response.includes('&')) {
-				let tempArray = response.split('&');
-				for (const item of tempArray) {
-					if (item.includes('=')) {
-						let temp = item.split(/=(.*)/s);
-						responseObj[temp[0]] = temp[1];
-					}
-				}
-			}
+	// 	try {
+	// 		let response = await lastValueFrom(
+	// 			this.httpClient.post('https://secure.paygate.co.za/payweb3/query.trans', TempForm, {
+	// 				responseType: 'text',
+	// 			})
+	// 		);
+	// 		let responseObj = {};
+	// 		if (response.includes('&')) {
+	// 			let tempArray = response.split('&');
+	// 			for (const item of tempArray) {
+	// 				if (item.includes('=')) {
+	// 					let temp = item.split(/=(.*)/s);
+	// 					responseObj[temp[0]] = temp[1];
+	// 				}
+	// 			}
+	// 		}
 
-			return responseObj as paygateQueryResponseType;
-		} catch (error) {
-			this.logger.error('payment service - failed to setup transaction', error);
-			this.popupHelper.showToast('Failed to process transaction', 'warning');
-			throw error;
-		}
-	}
+	// 		return responseObj as paygateQueryResponseType;
+	// 	} catch (error) {
+	// 		this.logger.error('payment service - failed to setup transaction', error);
+	// 		this.popupHelper.showToast('Failed to process transaction', 'warning');
+	// 		throw error;
+	// 	}
+	// }
 
-	async redirectPaygatePayment(paymentInformation: object) {
-		let TempForm = new FormData();
-		for (const [key, value] of Object.entries(paymentInformation)) {
-			TempForm.append(key, value);
-		}
+	// async redirectPaygatePayment(paymentInformation: object) {
+	// 	let TempForm = new FormData();
+	// 	for (const [key, value] of Object.entries(paymentInformation)) {
+	// 		TempForm.append(key, value);
+	// 	}
 
-		try {
-			let response = await lastValueFrom(
-				this.httpClient.post('https://secure.paygate.co.za/payweb3/process.trans', TempForm, {
-					responseType: 'text',
-				})
-			);
+	// 	try {
+	// 		let response = await lastValueFrom(
+	// 			this.httpClient.post('https://secure.paygate.co.za/payweb3/process.trans', TempForm, {
+	// 				responseType: 'text',
+	// 			})
+	// 		);
 
-			return response;
-		} catch (error) {}
-	}
+	// 		return response;
+	// 	} catch (error) {}
+	// }
 }

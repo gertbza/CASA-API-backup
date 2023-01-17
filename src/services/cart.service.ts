@@ -146,4 +146,17 @@ export class CartService {
 			throw error;
 		}
 	}
+
+	async postCartCheckOut(id: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/checkout-cart`;
+			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, { cartId: id }));
+
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('cart service - postCartCheckOut - error', error);
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
 }

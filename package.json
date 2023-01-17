@@ -40,9 +40,6 @@
     "@fullcalendar/interaction": "^5.10.1",
     "@fullcalendar/list": "^5.10.1",
     "@fullcalendar/timegrid": "^5.10.1",
-    "@ionic-native/admob-free": "^5.36.0",
-    "@ionic-native/base64-to-gallery": "^5.36.0",
-    "@ionic-native/camera": "^5.36.0",
     "@ionic-native/core": "^5.36.0",
     "@ionic-native/device": "^5.36.0",
     "@ionic-native/file": "^5.36.0",
@@ -70,7 +67,6 @@
     "body-parser": "^1.19.0",
     "browser-image-compression": "^1.0.17",
     "call-number": "^1.0.1",
-    "cordova-base64-to-gallery": "^4.1.3",
     "cordova-browser": "6.0.0",
     "cordova-plugin-admob-free": "^0.27.0",
     "cordova-plugin-camera": "^6.0.0",
@@ -152,21 +148,5 @@
     "uk.co.workingedge.phonegap.plugin.launchnavigator": "^5.0.6",
     "uuid": "^8.3.2"
   },
-  "description": "Casa Events App",
-  "cordova": {
-    "plugins": {
-      "uk.co.workingedge.phonegap.plugin.launchnavigator": {},
-      "cordova-plugin-camera": {},
-      "cordova-plugin-admob-free": {},
-      "cordova-plugin-whitelist": {},
-      "cordova-plugin-statusbar": {},
-      "cordova-plugin-device": {},
-      "cordova-plugin-splashscreen": {},
-      "cordova-plugin-ionic-webview": {},
-      "cordova-plugin-ionic-keyboard": {}
-    },
-    "platforms": [
-      "browser"
-    ]
-  }
+  "description": "Casa Events App"
 }
