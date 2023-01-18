@@ -107,12 +107,12 @@
 			</div>
 		</div>
 
-		<ion-item style="overflow: visible" *ngIf="this.needDelivery">
+		<ion-item style="overflow: visible" *ngIf="checkIfItemIsToBeDelivered()">
 			<ion-label position="stacked">Delivery address&nbsp; <span class="requiredAsterisk">*</span> </ion-label>
 			<GooglePlacesSearchComponent
 				style="width: 100%"
-				(setAddress)="this.deliveryAddress = $event?.formatted_address; this._cdr.detectChanges()"
-				[valueInParentComponent]="this.deliveryAddress"
+				(setAddress)="this.deliveryAddress.setValue($event?.formatted_address); this._cdr.detectChanges()"
+				[valueInParentComponent]="this.deliveryAddress.value"
 			>
 			</GooglePlacesSearchComponent>
 		</ion-item>
@@ -124,7 +124,7 @@
 			</div>
 
 			<div class="ion-text-center">
-				<ion-button [disabled]="!validCheckOut()" (click)="checkOut(this.cart)" style="margin: 20px">
+				<ion-button [disabled]="!validCheckOut()" (click)="checkOut()" style="margin: 20px">
 					<ion-icon name="cart-outline"></ion-icon>
 					&nbsp;&nbsp; Checkout
 				</ion-button>

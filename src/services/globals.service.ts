@@ -1,7 +1,6 @@
 import { loggerLevels } from '@services/logger.service.d';
 import { Injectable } from '@angular/core';
 import { Subject, BehaviorSubject } from 'rxjs';
-import * as moment from 'moment';
 import { environment } from '../environments/environment';
 import { StorageService } from 'app/core/services/storage.service';
 import { DeviceId, DeviceInfo } from '@capacitor/device';
@@ -362,80 +361,5 @@ export class GlobalsService {
 	updateGlobals(newData: { configData?: any }) {
 		this.configData = newData.configData;
 		this.globalsChanged.next(this.configData);
-	}
-
-	public isoDateFormat(date: any) {
-		return moment(date).format('DD MMM YYYY');
-	}
-
-	/**
-	 * Returns calendar date/s for a given filter
-	 * @param chosenDate given date filter as per epic v3 date filtering specification
-	 */
-
-	public getFilterDates(chosenDate: string) {
-		chosenDate = chosenDate.toLowerCase();
-		if (chosenDate == 'today'.toLowerCase()) return this.isoDateFormat(moment());
-		else if (chosenDate == 'tomorrow'.toLowerCase()) return this.isoDateFormat(moment().add(1, 'days'));
-		else if (chosenDate == 'this week'.toLowerCase())
-			return this.getDatesBetweenTwoDates(this.getWeek(moment())[0], this.getWeek(moment())[1]); //this.getWeek(this.isoDateFormat(moment()))
-
-		return this.getDatesFromTodayToXdays(moment(), chosenDate);
-	}
-
-	/**
-	 * Returns a Monday(date) and Sunday(date) in which a given date falls under
-	 * @param date date given in a certain week
-	 */
-
-	private getWeek(date) {
-		// If no date object supplied, use current date
-		var now = date ? new Date(date) : new Date();
-
-		// set time to some convenient value
-		now.setHours(0, 0, 0, 0);
-
-		// Get the previous Monday
-		var monday = new Date(now);
-		monday.setDate(monday.getDate() - monday.getDay() + 1);
-
-		// Get next Sunday
-		var sunday = new Date(now);
-		sunday.setDate(sunday.getDate() - sunday.getDay() + 7);
-
-		// Return array of date objects
-		return [monday, sunday];
-	}
-
-	/**
-	 * Returns an array of all Dates between two dates
-	 * @param startDate chosen start date of the week
-	 * @param stopDate chosen end date of the week
-	 */
-	private getDatesBetweenTwoDates(startDate, stopDate) {
-		var dateArray = [];
-		var currentDate = moment(startDate);
-		var endDate = moment(stopDate);
-		while (currentDate <= endDate) {
-			dateArray.push(this.isoDateFormat(moment(currentDate)));
-			currentDate = moment(currentDate).add(1, 'days');
-		}
-		return dateArray;
-	}
-
-	/**
-	 * Returns an array of all Dates from startDate to x days
-	 * @param startDate chosen start date of the week
-	 * @param xDays numbers of days from today
-	 */
-	private getDatesFromTodayToXdays(startDate, xDays: string) {
-		var dateArray = [];
-		var currentDate = moment(startDate);
-		var nDays = moment().add(parseInt(xDays), 'days');
-		while (currentDate <= nDays) {
-			dateArray.push(this.isoDateFormat(moment(currentDate)));
-			currentDate = moment(currentDate).add(1, 'days');
-		}
-		return dateArray;
 	}
 }

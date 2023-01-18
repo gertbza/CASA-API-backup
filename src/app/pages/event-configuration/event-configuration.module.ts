@@ -14,7 +14,6 @@ import { EventConfigurationPageRoutingModule } from './event-configuration-routi
 
 import { EventConfigurationPage } from './event-configuration.page';
 import { SharedModule } from '@shared/SharedModules/shared.module';
-import { SignaturePadModule } from 'angular2-signaturepad';
 
 @NgModule({
 	imports: [
@@ -24,7 +23,6 @@ import { SignaturePadModule } from 'angular2-signaturepad';
 		EventConfigurationPageRoutingModule,
 		SharedModule,
 		ReactiveFormsModule,
-		SignaturePadModule,
 	],
 	declarations: [
 		EventConfigurationPage,

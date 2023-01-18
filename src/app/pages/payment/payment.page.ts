@@ -1,21 +1,15 @@
 import { GlobalsService } from '@services/globals.service';
 import { DomSanitizer } from '@angular/platform-browser';
-import { PaymentService } from './../../../services/payment.service';
+import { PaymentService, paymentPassedDataType } from '@services/payment.service';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, SecurityContext } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-// import MD5 from 'crypto-js/md5';
+import md5 from 'crypto-js/md5';
 import { PopupHelper } from '@utils/popup-helper';
 import { Router } from '@angular/router';
 // var md5 = require('md5');
-import md5 from 'md5';
-interface paymentPassedDataType {
-	cartId: number;
-	REFERENCE: string;
-	AMOUNT: string;
-	CURRENCY: string;
-	EMAIL: string;
-}
+// import md5 from 'md5';
+import { environment } from 'environments/environment';
 
 @Component({
 	selector: 'app-payment',
@@ -24,8 +18,10 @@ interface paymentPassedDataType {
 })
 export class PaymentPage implements OnInit {
 	@ViewChild('form') form: ElementRef;
+	@ViewChild('iframe') iframe: ElementRef;
 	payGateInit: FormGroup;
 	payGateProcess: FormGroup;
+	cartId: number = null;
 
 	paymentSetupDone: boolean = false;
 	error = false;
@@ -51,7 +47,7 @@ export class PaymentPage implements OnInit {
 			EMAIL: ['support@paygate.co.za', [Validators.required, Validators.email]],
 			PAY_METHOD: [''],
 			PAY_METHOD_DETAIL: [''],
-			NOTIFY_URL: [''],
+			NOTIFY_URL: [`${this.globalsService.baseUrl}/dyn/paygate-notify`, Validators.required],
 			USER1: [''],
 			USER2: [''],
 			USER3: [''],
@@ -75,6 +71,11 @@ export class PaymentPage implements OnInit {
 		// pass payment information for paygate
 		let passedData: paymentPassedDataType = this.location.getState() as paymentPassedDataType;
 
+		// if (!environment.production)
+		// 	this.payGateInit.controls.RETURN_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
+
+		this.cartId = passedData.cartId;
+
 		if (passedData.REFERENCE && passedData.AMOUNT) {
 			this.payGateInit.patchValue({
 				REFERENCE: passedData.REFERENCE,
@@ -86,6 +87,7 @@ export class PaymentPage implements OnInit {
 		} else {
 			this.error = true;
 			this.paymentSetupDone = true;
+			this.router.navigate(['/app/tabs/store']);
 		}
 	}
 
@@ -93,6 +95,11 @@ export class PaymentPage implements OnInit {
 		if (!this.error) {
 			this.PaymentStart();
 		}
+	}
+
+	ionViewDidLeave() {
+		// clears iframe
+		this.iframe.nativeElement.src = 'about:blank';
 	}
 
 	async PaymentStart() {
@@ -104,10 +111,10 @@ export class PaymentPage implements OnInit {
 			}
 		}
 		// add the secret key to the checksum string
-		checksumString += this.paymentService.secretKey;
+		checksumString += environment.paygateSecret.toString();
 		// calculate the md5 hash of the checksum string
+
 		this.payGateInit.controls['CHECKSUM'].setValue(md5(checksumString));
-		console.log(this.payGateInit.value);
 		// submit payment information to paygate
 		let results = await this.paymentService.initiatePaygatePayment(this.payGateInit.value).catch((error) => {
 			// closes the loading screen
@@ -116,10 +123,12 @@ export class PaymentPage implements OnInit {
 			throw error;
 		});
 
+		await this.paymentService.postCartPaygateInit(this.cartId, results.PAY_REQUEST_ID);
+
 		// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
 		this.form.nativeElement.PAY_REQUEST_ID.value = results.PAY_REQUEST_ID;
 		this.form.nativeElement.CHECKSUM.value = md5(
-			results.PAYGATE_ID + results.PAY_REQUEST_ID + results.REFERENCE + this.paymentService.secretKey
+			results.PAYGATE_ID + results.PAY_REQUEST_ID + results.REFERENCE + environment.paygateSecret.toString()
 		).toString();
 
 		// closes the loading screen

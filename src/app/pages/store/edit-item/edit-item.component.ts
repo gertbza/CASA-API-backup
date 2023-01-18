@@ -42,6 +42,7 @@ export class EditItemComponent implements OnInit {
 	defaultCategory: number = 1;
 	passedProductData: stockType = null;
 	dataReady: boolean = false;
+	firstPass: boolean = true;
 
 	deliveryOption: string = '';
 	categories: categoriesType[] = [];
@@ -77,7 +78,9 @@ export class EditItemComponent implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		this.passedProductData = <any>this.location.getState();
+		this.dataReady = false;
+		this.firstPass = true;
+		this.passedProductData = <stockType>this.location.getState();
 
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories(false);
@@ -111,6 +114,11 @@ export class EditItemComponent implements OnInit {
 		} else {
 			this.itemForm.controls.delivery.setValue(false);
 			this.itemForm.controls.collectAtEvent.setValue(false);
+		}
+		if (this.firstPass) {
+			this.firstPass = false;
+		} else {
+			this.itemForm.markAsDirty();
 		}
 	}
 
