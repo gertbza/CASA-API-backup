@@ -1,6 +1,6 @@
 import { GlobalsService } from '@services/globals.service';
 import { DomSanitizer } from '@angular/platform-browser';
-import { PaymentService } from './../../../services/payment.service';
+import { PaymentService, paymentPassedDataType } from '@services/payment.service';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, SecurityContext } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -10,13 +10,6 @@ import { Router } from '@angular/router';
 // var md5 = require('md5');
 // import md5 from 'md5';
 import { environment } from 'environments/environment';
-interface paymentPassedDataType {
-	cartId: number;
-	REFERENCE: string;
-	AMOUNT: string;
-	CURRENCY: string;
-	EMAIL: string;
-}
 
 @Component({
 	selector: 'app-payment',
@@ -25,8 +18,10 @@ interface paymentPassedDataType {
 })
 export class PaymentPage implements OnInit {
 	@ViewChild('form') form: ElementRef;
+	@ViewChild('iframe') iframe: ElementRef;
 	payGateInit: FormGroup;
 	payGateProcess: FormGroup;
+	cartId: number = null;
 
 	paymentSetupDone: boolean = false;
 	error = false;
@@ -79,6 +74,8 @@ export class PaymentPage implements OnInit {
 		// if (!environment.production)
 		// 	this.payGateInit.controls.RETURN_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
 
+		this.cartId = passedData.cartId;
+
 		if (passedData.REFERENCE && passedData.AMOUNT) {
 			this.payGateInit.patchValue({
 				REFERENCE: passedData.REFERENCE,
@@ -90,7 +87,7 @@ export class PaymentPage implements OnInit {
 		} else {
 			this.error = true;
 			this.paymentSetupDone = true;
-			this.location.back();
+			this.router.navigate(['/app/tabs/store']);
 		}
 	}
 
@@ -98,6 +95,11 @@ export class PaymentPage implements OnInit {
 		if (!this.error) {
 			this.PaymentStart();
 		}
+	}
+
+	ionViewDidLeave() {
+		// clears iframe
+		this.iframe.nativeElement.src = 'about:blank';
 	}
 
 	async PaymentStart() {
@@ -120,6 +122,8 @@ export class PaymentPage implements OnInit {
 			this.error = true;
 			throw error;
 		});
+
+		await this.paymentService.postCartPaygateInit(this.cartId, results.PAY_REQUEST_ID);
 
 		// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
 		this.form.nativeElement.PAY_REQUEST_ID.value = results.PAY_REQUEST_ID;

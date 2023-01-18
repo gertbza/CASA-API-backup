@@ -5,6 +5,8 @@ import { CartService, cartType } from '@services/cart.service';
 import { LoggerService } from '@services/logger.service';
 import { Router } from '@angular/router';
 import { GlobalsService } from '@services/globals.service';
+import { FormControl, Validators } from '@angular/forms';
+import { paymentPassedDataType } from '@services/payment.service';
 
 @Component({
 	selector: 'app-cart-popover',
@@ -13,9 +15,7 @@ import { GlobalsService } from '@services/globals.service';
 })
 export class CartPopoverComponent implements OnInit {
 	cart: cartType = null;
-	public totalCartValue: number = 0;
-	needDelivery: boolean = false;
-	deliveryAddress: string = '';
+	deliveryAddress: FormControl = new FormControl(null, [Validators.maxLength(255)]);
 
 	constructor(
 		private popCtrl: PopoverController,
@@ -23,8 +23,7 @@ export class CartPopoverComponent implements OnInit {
 		public _cdr: ChangeDetectorRef,
 		private cartService: CartService,
 		private logger: LoggerService,
-		private router: Router,
-		private globalsService: GlobalsService
+		private router: Router
 	) {}
 
 	async ngOnInit() {}
@@ -32,6 +31,8 @@ export class CartPopoverComponent implements OnInit {
 	async ionViewWillEnter() {
 		// get cart
 		this.cart = await this.cartService.getCart();
+		// check validation requirements
+		this.addAddressRequired();
 	}
 
 	closePopover() {
@@ -76,7 +77,10 @@ export class CartPopoverComponent implements OnInit {
 	validCheckOut() {
 		return (
 			this.cart?.products?.every((obj) => obj?.cart_products?.quantityFC.valid) &&
-			this.cart?.products?.every((obj) => obj?.cart_products?.quantityFC.value === obj?.cart_products?.quantity)
+			this.cart?.products?.every(
+				(obj) => obj?.cart_products?.quantityFC.value === obj?.cart_products?.quantity
+			) &&
+			this.deliveryAddress.valid
 		);
 	}
 
@@ -84,14 +88,29 @@ export class CartPopoverComponent implements OnInit {
 		this.popupHelper.showToast('Successful checkout', 'success');
 		this.popCtrl.dismiss();
 
-		await this.cartService.postCartCheckOut(this.cart.id);
+		let cartReference = await this.cartService.postCartCheckOut(this.cart.id, this.deliveryAddress.value);
+
+		let stateData: paymentPassedDataType = {
+			cartId: this.cart.id,
+			REFERENCE: cartReference,
+			AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
+		};
 
 		this.router.navigate(['/app/tabs/payment'], {
-			state: {
-				// REFERENCE: `CASAAppPayment&userId=${this.globalsService.configData.userId}&cartId=${this.cart.id}`,
-				REFERENCE: `cartId${this.cart.id}`,
-				AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
-			},
+			state: stateData,
 		});
+	}
+
+	checkIfItemIsToBeDelivered() {
+		return this.cart?.products?.some((obj) => obj.delivery === true);
+	}
+	addAddressRequired() {
+		if (this.checkIfItemIsToBeDelivered()) {
+			this.deliveryAddress.addValidators([Validators.required, Validators.maxLength(255)]);
+			this.deliveryAddress.updateValueAndValidity();
+		} else {
+			this.deliveryAddress.addValidators([Validators.maxLength(255)]);
+			this.deliveryAddress.updateValueAndValidity();
+		}
 	}
 }

@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import md5 from 'crypto-js/md5';
 import { environment } from 'environments/environment';
+import { GlobalsService } from './globals.service';
 
 export interface paygateInitiateType {
 	PAYGATE_ID: string;
@@ -59,6 +60,14 @@ export interface paygateQueryResponseType {
 	CHECKSUM: string;
 }
 
+export interface paymentPassedDataType {
+	cartId: number;
+	REFERENCE: string;
+	AMOUNT: string;
+	CURRENCY?: string;
+	EMAIL?: string;
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -69,7 +78,8 @@ export class PaymentService {
 		private httpClient: HttpClient,
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
-		private decodeHtmlStringPipe: DecodeHtmlStringPipe
+		private decodeHtmlStringPipe: DecodeHtmlStringPipe,
+		private globalsService: GlobalsService
 	) {}
 
 	async initiatePaygatePayment(paymentInformation: paygateInitiateType) {
@@ -129,6 +139,21 @@ export class PaymentService {
 		} catch (error) {
 			this.logger.error('payment service - failed to setup transaction', error);
 			this.popupHelper.showToast('Failed to process transaction', 'warning');
+			throw error;
+		}
+	}
+
+	async postCartPaygateInit(id: number, payRequestId: string): Promise<void> {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/cart-paygate-init`;
+			let result = await lastValueFrom(
+				this.httpClient.post<{ message: string }>(url, { cartId: id, payRequestId: payRequestId })
+			);
+
+			// this.popupHelper.showToast(result.message, 'success');
+		} catch (error) {
+			this.logger.error('payment service - postCartPaygateInit - error', error);
+			this.popupHelper.showToast(error?.error?.message, 'danger');
 			throw error;
 		}
 	}

@@ -1,16 +1,11 @@
 import { PopupHelper } from '@utils/popup-helper';
 import { Component, HostListener } from '@angular/core';
-
 import { Platform } from '@ionic/angular';
-import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
-
+import { SplashScreen } from '@capacitor/splash-screen';
 import { Router, NavigationEnd } from '@angular/router';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
-
 import { environment } from '../environments/environment';
-
 import { HttpClient } from '@angular/common/http';
 import { ApiService } from '@services/api.service';
 import { Device } from '@capacitor/device';
@@ -32,8 +27,6 @@ export class AppComponent {
 
 	constructor(
 		private platform: Platform,
-		private splashScreen: SplashScreen,
-		private statusBar: StatusBar,
 		public globalsService: GlobalsService,
 		private api_: ApiService,
 		private http: HttpClient,
@@ -95,9 +88,8 @@ export class AppComponent {
 	async initializeApp() {
 		this.platform.ready().then(async () => {
 			this.logger.debug('Initialize app');
-			this.statusBar.styleDefault();
 			// this.authService.checkLastLogin();
-			this.splashScreen.hide();
+			await SplashScreen.hide();
 
 			// Get Device information
 			this.globalsService.deviceInfo = Object.assign(

@@ -8,17 +8,12 @@ import {
 	HttpHeaders,
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, throwError, from } from 'rxjs';
-import { map, retry, catchError, timeout } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { map, retry, catchError } from 'rxjs/operators';
 import { AlertController, LoadingController } from '@ionic/angular';
-// import { LoginPageRoutingModule } from '@pages/login/login-routing.module';
-import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from './globals.service';
-// import { url } from 'inspector';
-import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
-import { Storage } from '@ionic/storage-angular';
-import { StorageService } from 'app/core/services/storage.service';
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -32,14 +27,9 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 	constructor(
 		private alertCtrl: AlertController,
 		public loadingCtrl: LoadingController,
-		// private popupHelper: PopupHelper,
 		private globalsService: GlobalsService,
-		private logger: LoggerService,
-		private onlineStatusService: OnlineStatusService,
-		private storage: StorageService
+		private logger: LoggerService
 	) {}
-	status: OnlineStatusType; //Enum provided by ngx-online-status
-	onlineStatusCheck: any = OnlineStatusType;
 
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 		if (request instanceof HttpRequest) {
@@ -146,33 +136,5 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 			await this.loader.dismiss();
 			this.loader = null;
 		}
-	}
-	failedEndpoints = [];
-	checkNetworkConnection(endPoint: string) {
-		console.log(endPoint, 'ENDPOINT');
-		console.log(window.navigator.onLine);
-		let isOnline = window.navigator.onLine;
-		if (!isOnline) {
-			let endPointName = endPoint.substring(endPoint.lastIndexOf('/') + 1);
-			this.storage.set(endPointName, endPoint);
-			this.failedEndpoints.push(endPointName);
-		}
-		this.onlineStatusService.status.subscribe((status: OnlineStatusType) => {
-			// Retrieve Online status Type
-			this.status = status;
-			if (status === 1) {
-				this.storage.length().then((res) => {
-					console.log(res);
-					if (res > 0) {
-						// this.storage.get
-						this.failedEndpoints.forEach((endpoint) => {
-							console.log(endpoint);
-						});
-
-						this.storage.clear();
-					}
-				});
-			}
-		});
 	}
 }

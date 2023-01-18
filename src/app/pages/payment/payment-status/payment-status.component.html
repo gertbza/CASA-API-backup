@@ -2,25 +2,36 @@
 
 <ion-content>
 	<div class="ion-text-center">
-		<h4 style="padding-top: 50px">Your payment status as returned by PayGate</h4>
+		<ng-container *ngIf="inIframe()">
+			<div style="padding-top: 50px">
+				<ion-spinner name="bubbles"></ion-spinner>
+				<ion-text>
+					<p style="margin-top: 2px">Finalizing payment</p>
+				</ion-text>
+			</div>
+		</ng-container>
 
-		<h3
-			style="padding-top: 30px"
-			*ngIf="returnedStatus?.code && !this.errorOccurred"
-			[style.color]="returnedStatus?.colorCode"
-		>
-			<strong>{{ returnedStatus?.desc }}</strong>
-		</h3>
-		<h3 style="padding-top: 30px; color: var(--ion-color-danger)" *ngIf="this.errorOccurred">
-			<strong>Error retrieving payment status</strong>
-		</h3>
-		<ion-button
-			style="width: 80%; margin: auto; margin-top: 100px"
-			expand="block"
-			routerLink="/app/tabs/store"
-			[state]="{}"
-		>
-			Return to store
-		</ion-button>
+		<ng-container *ngIf="!inIframe()">
+			<h4 style="padding-top: 50px">Your payment status as returned by PayGate</h4>
+
+			<h3
+				style="padding-top: 30px"
+				*ngIf="returnedStatus?.code && !this.errorOccurred"
+				[style.color]="returnedStatus?.colorCode"
+			>
+				<strong>{{ returnedStatus?.desc }}</strong>
+			</h3>
+			<h3 style="padding-top: 30px; color: var(--ion-color-danger)" *ngIf="this.errorOccurred">
+				<strong>Error retrieving payment status</strong>
+			</h3>
+			<ion-button
+				style="width: 80%; margin: auto; margin-top: 100px"
+				expand="block"
+				routerLink="/app/tabs/store"
+				[state]="{}"
+			>
+				Return to store
+			</ion-button>
+		</ng-container>
 	</div>
 </ion-content>

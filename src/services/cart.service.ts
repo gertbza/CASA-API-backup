@@ -8,8 +8,8 @@ import { LoggerService } from './logger.service';
 
 export interface cartType {
 	id: number;
-	collectAtEvent: false;
-	paid: false;
+	collectAtEvent: boolean;
+	paid: boolean;
 	address: string;
 	createdAt: string;
 	updatedAt: string;
@@ -20,8 +20,8 @@ export interface cartType {
 		name: string;
 		description: string;
 		price: number;
-		delivery: false;
-		collectAtEvent: false;
+		delivery: boolean;
+		collectAtEvent: boolean;
 		stockCount: number;
 		cart_products: {
 			quantity: number;
@@ -147,12 +147,18 @@ export class CartService {
 		}
 	}
 
-	async postCartCheckOut(id: number) {
+	async postCartCheckOut(id: number, deliverAddress: string): Promise<string> {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/checkout-cart`;
-			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, { cartId: id }));
+			let result = await lastValueFrom(
+				this.httpClient.post<{ message: string; cartReference: string }>(url, {
+					cartId: id,
+					deliverAddress: deliverAddress,
+				})
+			);
 
-			this.popupHelper.showToast(message, 'success');
+			this.popupHelper.showToast(result.message, 'success');
+			return result.cartReference;
 		} catch (error) {
 			this.logger.error('cart service - postCartCheckOut - error', error);
 			this.popupHelper.showToast(error?.error?.message, 'danger');
