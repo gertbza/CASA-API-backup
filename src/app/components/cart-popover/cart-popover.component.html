@@ -2,13 +2,16 @@
 	<app-popover-modal-toolbar headerTitle="Maintain Cart" (closeButton)="closePopover()"></app-popover-modal-toolbar>
 
 	<div class="box">
-		<div
-			class="content"
-			[ngSwitch]="this.cart?.products?.length + this.cart?.events?.length"
-			style="padding-top: 10px"
-		>
-			<div *ngSwitchCase="0"><h6 class="ion-text-center">Cart is empty</h6></div>
-			<div *ngSwitchDefault>
+		<div class="content">
+			<!-- shows Loading -->
+			<app-loading-component
+				[enableLoadingSpinner]="this.loadingData"
+				[noData]="this.cart?.products?.length + this.cart?.events?.length === 0"
+				[error]="this.errorLoadingData"
+				[customNoDataMessage]="'No items in the cart.'"
+			></app-loading-component>
+
+			<div *ngIf="this.cart?.products?.length + this.cart?.events?.length !== 0" style="padding-top: 10px">
 				<!-- show all products -->
 				<ion-title style="padding: 5px" class="ion-text-center">Products</ion-title>
 				<div *ngIf="this.cart?.products?.length === 0">
@@ -106,29 +109,29 @@
 				</ion-item>
 			</div>
 		</div>
+	</div>
 
-		<ion-item style="overflow: visible" *ngIf="checkIfItemIsToBeDelivered()">
-			<ion-label position="stacked">Delivery address&nbsp; <span class="requiredAsterisk">*</span> </ion-label>
-			<GooglePlacesSearchComponent
-				style="width: 100%"
-				(setAddress)="this.deliveryAddress.setValue($event?.formatted_address); this._cdr.detectChanges()"
-				[valueInParentComponent]="this.deliveryAddress.value"
-			>
-			</GooglePlacesSearchComponent>
-		</ion-item>
+	<ion-item style="overflow: visible" *ngIf="checkIfItemIsToBeDelivered()">
+		<ion-label position="stacked">Delivery address&nbsp; <span class="requiredAsterisk">*</span> </ion-label>
+		<GooglePlacesSearchComponent
+			style="width: 100%"
+			(setAddress)="this.deliveryAddress.setValue($event?.formatted_address); this._cdr.detectChanges()"
+			[valueInParentComponent]="this.deliveryAddress.value"
+		>
+		</GooglePlacesSearchComponent>
+	</ion-item>
 
-		<!-- total -->
-		<div>
-			<div class="ion-text-center" style="width: 100%; padding-top: 10px">
-				Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'R' }}
-			</div>
+	<!-- total -->
+	<div>
+		<div class="ion-text-center" style="width: 100%; padding-top: 10px">
+			Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'R' }}
+		</div>
 
-			<div class="ion-text-center">
-				<ion-button [disabled]="!validCheckOut()" (click)="checkOut()" style="margin: 20px">
-					<ion-icon name="cart-outline"></ion-icon>
-					&nbsp;&nbsp; Checkout
-				</ion-button>
-			</div>
+		<div class="ion-text-center">
+			<ion-button [disabled]="!validCheckOut()" (click)="checkOut()" style="margin: 20px">
+				<ion-icon name="cart-outline"></ion-icon>
+				&nbsp;&nbsp; Checkout
+			</ion-button>
 		</div>
 	</div>
 </ion-content>

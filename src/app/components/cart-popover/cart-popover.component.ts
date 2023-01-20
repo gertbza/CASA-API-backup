@@ -16,6 +16,8 @@ import { paymentPassedDataType } from '@services/payment.service';
 export class CartPopoverComponent implements OnInit {
 	cart: cartType = null;
 	deliveryAddress: FormControl = new FormControl(null, [Validators.maxLength(255)]);
+	errorLoadingData: boolean = false;
+	loadingData: boolean = false;
 
 	constructor(
 		private popCtrl: PopoverController,
@@ -29,10 +31,17 @@ export class CartPopoverComponent implements OnInit {
 	async ngOnInit() {}
 
 	async ionViewWillEnter() {
+		this.loadingData = true;
+		this.errorLoadingData = false;
 		// get cart
-		this.cart = await this.cartService.getCart();
+		this.cart = await this.cartService.getCart().catch((error) => {
+			this.loadingData = false;
+			this.errorLoadingData = true;
+			throw error;
+		});
 		// check validation requirements
 		this.addAddressRequired();
+		this.loadingData = false;
 	}
 
 	closePopover() {

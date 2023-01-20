@@ -1,14 +1,16 @@
 <ion-header>
 	<ion-toolbar class="toolbar-header">
 		<ion-buttons slot="start">
-			<ion-menu-button autoHide="true" *ngIf="!showBackButton"></ion-menu-button>
-			<ion-button
-				style="margin: auto; font-size: larger"
-				*ngIf="showBackButton"
-				slot="icon-only"
-				(click)="this.location.back()"
-				><ion-icon name="arrow-back-outline"></ion-icon
-			></ion-button>
+			<ng-container *ngIf="!disableNavigationButtons">
+				<ion-menu-button autoHide="true" *ngIf="!showBackButton"></ion-menu-button>
+				<ion-button
+					style="margin: auto; font-size: larger"
+					*ngIf="showBackButton"
+					slot="icon-only"
+					(click)="this.location.back()"
+					><ion-icon name="arrow-back-outline"></ion-icon
+				></ion-button>
+			</ng-container>
 		</ion-buttons>
 		<ion-title [innerHTML]="pageTitle"></ion-title>
 

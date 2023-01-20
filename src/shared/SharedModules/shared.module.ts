@@ -45,6 +45,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TermsAndConditionsComponent } from '@components/terms-and-conditions/terms-and-conditions.component';
 import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-policy.component';
 import { PaymentOptionsComponent } from '@components/payment-options/payment-options.component';
+import { LoadingComponentComponent } from '@components/loading-component/loading-component.component';
 
 @NgModule({
 	declarations: [
@@ -79,6 +80,7 @@ import { PaymentOptionsComponent } from '@components/payment-options/payment-opt
 		TermsAndConditionsComponent,
 		PrivacyPolicyComponent,
 		PaymentOptionsComponent,
+		LoadingComponentComponent,
 	],
 	imports: [
 		CommonModule,
@@ -119,6 +121,7 @@ import { PaymentOptionsComponent } from '@components/payment-options/payment-opt
 		TermsAndConditionsComponent,
 		PrivacyPolicyComponent,
 		PaymentOptionsComponent,
+		LoadingComponentComponent,
 	],
 	entryComponents: [
 		GetPinComponent,

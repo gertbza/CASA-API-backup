@@ -1,59 +1,76 @@
-<app-toolbar></app-toolbar>
+<app-toolbar [showBackButton]="true" [disableNavigationButtons]="this.paymentAmountApproved"></app-toolbar>
 
 <ion-content>
-	<app-info-blurb
-		style="padding-top: 0; white-space: pre-wrap"
-		text="You are about to process a payment for the events/items you selected. When you click the ACCEPT button below, you will be redirected to a secure payment gateway where your selected payment method will to processed.<br>Once the payment is completed, you can return to CASA Events app, where your payment will be reflected."
-	>
-	</app-info-blurb>
-	<div class="box ion-text-center">
-		<div style="margin: auto" *ngIf="!this.paymentSetupDone">
-			<ion-spinner name="circles"></ion-spinner>
+	<ng-container *ngIf="!paymentAmountApproved">
+		<app-info-blurb
+			style="padding-top: 0; white-space: pre-wrap"
+			text="You are about to process a payment for the events/items you selected. When you click the ACCEPT button below, you will be redirected to a secure payment gateway where your selected payment method will to processed.<br>Once the payment is completed, you can return to CASA Events app, where your payment will be reflected."
+		>
+		</app-info-blurb>
+		<div class="ion-text-center">
+			<h3 style="padding-top: 40px; padding-bottom: 40px">
+				Do you agree to continue with the payment of
+				<span style="color: red"
+					>{{this.payGateInit.value.AMOUNT/100 | currency:this.payGateInit.value.CURRENCY:'symbol-narrow' }}
+					incl VAT</span
+				>
+				for the selected products/events?
+			</h3>
+
+			<ion-button (click)="this.PaymentStart();"> Accept </ion-button>
 		</div>
+	</ng-container>
 
-		<div class="ion-text-center" style="margin-top: 12px">
-			<ion-text *ngIf="this.error">
-				<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
-				<p>Failed to setup payment.</p>
-			</ion-text>
-		</div>
+	<ng-container *ngIf="paymentAmountApproved">
+		<div class="box ion-text-center">
+			<div style="margin: auto" *ngIf="!this.paymentSetupDone">
+				<ion-spinner name="circles"></ion-spinner>
+			</div>
 
-		<iframe
-			allow="payment"
-			[hidden]="!this.paymentSetupDone || this.error"
-			class="autoFill"
-			name="my_iframe"
-			#iframe
-		></iframe>
+			<div class="ion-text-center" style="margin-top: 12px">
+				<ion-text *ngIf="this.error">
+					<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
+					<p>Failed to setup payment.</p>
+				</ion-text>
+			</div>
 
-		<ion-row>
-			<ion-col>
-				<ion-button style="width: 80%" (click)="cancelPayment()">Cancel</ion-button>
-			</ion-col>
-		</ion-row>
-		<app-payment-options></app-payment-options>
-	</div>
+			<iframe
+				allow="payment"
+				[hidden]="!this.paymentSetupDone || this.error"
+				class="autoFill"
+				name="my_iframe"
+				#iframe
+			></iframe>
 
-	<!-- payment page post -->
-	<form
-		[hidden]="true"
-		#form
-		name="paymentForm"
-		action="https://secure.paygate.co.za/payweb3/process.trans"
-		method="POST"
-		[formGroup]="this.payGateProcess"
-		target="my_iframe"
-		onsubmit=""
-	>
-		<input type="hidden" name="PAY_REQUEST_ID" formControlName="PAY_REQUEST_ID" />
-		<input type="hidden" name="CHECKSUM" formControlName="CHECKSUM" />
-
-		<div class="payment-buttons">
 			<ion-row>
 				<ion-col>
-					<ion-button color="light" type="submit">submit</ion-button>
+					<ion-button style="width: 80%" (click)="cancelPayment()">Cancel</ion-button>
 				</ion-col>
 			</ion-row>
+			<app-payment-options></app-payment-options>
 		</div>
-	</form>
+
+		<!-- payment page post -->
+		<form
+			[hidden]="true"
+			#form
+			name="paymentForm"
+			action="https://secure.paygate.co.za/payweb3/process.trans"
+			method="POST"
+			[formGroup]="this.payGateProcess"
+			target="my_iframe"
+			onsubmit=""
+		>
+			<input type="hidden" name="PAY_REQUEST_ID" formControlName="PAY_REQUEST_ID" />
+			<input type="hidden" name="CHECKSUM" formControlName="CHECKSUM" />
+
+			<div class="payment-buttons">
+				<ion-row>
+					<ion-col>
+						<ion-button color="light" type="submit">submit</ion-button>
+					</ion-col>
+				</ion-row>
+			</div>
+		</form>
+	</ng-container>
 </ion-content>
