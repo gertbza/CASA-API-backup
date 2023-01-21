@@ -10,6 +10,26 @@ import { AddBulkMemberComponent } from './add-bulk-member/add-bulk-member.compon
 import { AddMemberComponent } from './add-member/add-member.component';
 import { MemberRolesComponent } from './member-roles/member-roles.component';
 
+
+export interface IMember {
+	name: string;
+	surname: string;
+	status: IMemberStatus[];
+	memberID: any;
+	roles: IMemberRole[];
+}
+
+export interface IMemberStatus {
+	id: any;
+	status: string;
+	checked: boolean;
+}
+
+export interface IMemberRole {
+	id: any;
+	name: string;
+}
+
 @Component({
 	selector: 'app-members',
 	templateUrl: './members.page.html',
@@ -36,9 +56,14 @@ export class MembersPage implements OnInit {
 		private popupHelper: PopupHelper
 	) {
 		this.searchField = new FormControl('');
+		this.filterMemberList = this.memberList;
 	}
 
-	async ngOnInit() {}
+	async ngOnInit() {
+		this.roles = await this.memberService.getRoles();
+ 		this.memberList = await this.getMemberList();
+  		this.filterMemberList = this.memberList;
+	}
 	async ionViewWillEnter() {
 		this.memberStatus = this.getMemberStatus();
 		await this.getMemberList();
@@ -169,7 +194,7 @@ export class MembersPage implements OnInit {
 			}
 			this.logger.log('role added', item);
 		}
-		this.logger.log('original role data', this.originalData);
+		return this.memberList;
 	}
 
 	getMemberStatus() {
@@ -235,23 +260,4 @@ export class MembersPage implements OnInit {
 
 		const data: any = await popover.onDidDismiss();
 	}
-}
-
-export interface IMember {
-	name: string;
-	surname: string;
-	status: IMemberStatus[];
-	memberID: any;
-	roles: IMemberRole[];
-}
-
-export interface IMemberStatus {
-	id: any;
-	status: string;
-	checked: boolean;
-}
-
-export interface IMemberRole {
-	id: any;
-	name: string;
 }
