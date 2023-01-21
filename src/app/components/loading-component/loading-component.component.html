@@ -1,0 +1,16 @@
+<div class="ion-text-center loadingDiv" [style.height]="enableLoadingSpinner || noData || error ? 'auto' : '0px'">
+	<!-- loading -->
+	<ion-spinner *ngIf="enableLoadingSpinner" name="bubbles"></ion-spinner>
+	<br />
+	<!-- no data available -->
+	<ion-text *ngIf="noData && !enableLoadingSpinner && !this.error"
+		>{{ customNoDataMessage ? customNoDataMessage : 'No data available' }}
+	</ion-text>
+	<!-- failed to load -->
+	<div *ngIf="this.error" class="ion-text-center" style="margin-top: 12px">
+		<ion-text>
+			<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
+			<p>Failed to load data</p>
+		</ion-text>
+	</div>
+</div>

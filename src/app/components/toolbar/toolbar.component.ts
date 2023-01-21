@@ -19,6 +19,7 @@ import { Location } from '@angular/common';
 export class ToolbarComponent implements OnInit {
 	@Input() showBackButton: boolean = false;
 	@Input() navPath: string = null;
+	@Input() disableNavigationButtons: boolean = false;
 
 	@ViewChild('img', { static: true }) image: ElementRef;
 	@ViewChild('newImg', { static: true }) newImage: ElementRef;

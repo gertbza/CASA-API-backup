@@ -24,6 +24,8 @@ export class PaymentPage implements OnInit {
 	cartId: number = null;
 
 	paymentSetupDone: boolean = false;
+	paymentAmountApproved: boolean = false;
+
 	error = false;
 
 	constructor(
@@ -68,6 +70,8 @@ export class PaymentPage implements OnInit {
 		// reset values on page load
 		this.paymentSetupDone = false;
 		this.error = false;
+		this.paymentAmountApproved = false;
+
 		// pass payment information for paygate
 		let passedData: paymentPassedDataType = this.location.getState() as paymentPassedDataType;
 
@@ -75,7 +79,6 @@ export class PaymentPage implements OnInit {
 		// 	this.payGateInit.controls.RETURN_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
 
 		this.cartId = passedData.cartId;
-
 		if (passedData.REFERENCE && passedData.AMOUNT) {
 			this.payGateInit.patchValue({
 				REFERENCE: passedData.REFERENCE,
@@ -93,16 +96,20 @@ export class PaymentPage implements OnInit {
 
 	ionViewDidEnter() {
 		if (!this.error) {
-			this.PaymentStart();
+			// this.PaymentStart();
 		}
 	}
 
 	ionViewDidLeave() {
 		// clears iframe
-		this.iframe.nativeElement.src = 'about:blank';
+		if (this.iframe?.nativeElement) {
+			this.iframe.nativeElement.src = 'about:blank';
+		}
 	}
 
 	async PaymentStart() {
+		this.paymentAmountApproved = true;
+
 		// the check sum is calculated off the sum of all the values in the form
 		let checksumString = '';
 		for (const [key, value] of Object.entries(this.payGateInit.value)) {
@@ -123,7 +130,12 @@ export class PaymentPage implements OnInit {
 			throw error;
 		});
 
-		await this.paymentService.postCartPaygateInit(this.cartId, results.PAY_REQUEST_ID);
+		await this.paymentService.postCartPaygateInit(this.cartId, results.PAY_REQUEST_ID).catch((error) => {
+			// closes the loading screen
+			this.paymentSetupDone = true;
+			this.error = true;
+			throw error;
+		});
 
 		// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
 		this.form.nativeElement.PAY_REQUEST_ID.value = results.PAY_REQUEST_ID;
