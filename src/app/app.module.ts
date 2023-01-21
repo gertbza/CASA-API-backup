@@ -33,6 +33,8 @@ import { DecimalPipe } from '@angular/common';
 
 import { OnlineStatusService } from 'ngx-online-status';
 import { GoogleMapsModule } from '@angular/google-maps';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
 	declarations: [AppComponent],
@@ -50,6 +52,8 @@ import { GoogleMapsModule } from '@angular/google-maps';
 		FilterModalPageModule,
 		GoogleMapsModule,
 		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
+		NgxIntlTelInputModule,
+		BrowserAnimationsModule
 	],
 	providers: [
 		StatusBar,

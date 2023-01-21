@@ -133,11 +133,17 @@ export class RegisterPage implements OnInit {
 
 	checkValue() {
 		this.registerForm.valueChanges.subscribe((regData) => {
-			if (regData.mobileNum?.length > 9) {
-				this.isTelValid = this.validatePhone();
-			}
-			if (regData.mobileNum?.length < 9) {
+
+			if(regData.mobileNum === null){
 				this.isTelValid = false;
+				return;
+				
+			}
+			let phoneRegex = /^(\+\d{1,3}[- ]?)?\d{10}$/;
+			if(phoneRegex.test(regData.mobileNum['e164Number'])) {
+			  this.isTelValid = true;
+			} else {
+			  this.isTelValid = false;
 			}
 		});
 	}
@@ -167,4 +173,6 @@ export class RegisterPage implements OnInit {
 	async showTandCs(){
 
 	}
+
+
 }
