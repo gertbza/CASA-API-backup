@@ -8,6 +8,7 @@ import { RegisterPageRoutingModule } from './register-routing.module';
 
 import { RegisterPage } from './register.page';
 import { SharedModule } from '@shared/SharedModules/shared.module';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { SharedModule } from '@shared/SharedModules/shared.module';
     IonicModule,
     SharedModule,
     RegisterPageRoutingModule,
+    NgxIntlTelInputModule,
   ],
   declarations: [
     RegisterPage,

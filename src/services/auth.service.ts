@@ -226,6 +226,8 @@ export class AuthService {
 	async signup(newUser: NewUserObj) {
 		// await this.popup.showLoading('Loading...');
 
+		newUser.mobileNum = newUser.mobileNum['e164Number']
+
 		const sendUrl = this.globals.baseUrl + '/auth/signup';
 
 		try {

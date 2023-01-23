@@ -52,13 +52,19 @@
 		<!-- item price -->
 		<ion-item>
 			<ion-label position="stacked">Item price&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-			<ion-input
+			<!-- <ion-input
 				formControlName="price"
 				type="number"
 				placeholder="Please enter item price"
 				(ionBlur)="roundCurrency()"
 				>R &nbsp;</ion-input
-			>
+			> -->
+			<ion-input 
+			formControlName="price"
+			type="number"
+			placeholder="Please enter item price"
+			(keypress)="numberOnlyValidation($event)"
+			  ></ion-input>
 		</ion-item>
 
 		<!-- item count -->

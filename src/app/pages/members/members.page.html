@@ -12,7 +12,7 @@
 			&nbsp;&nbsp;{{member.email}}
 		</ion-label>
 		<ion-label position="stacked">Select Roles: </ion-label>
-		<ion-select
+		<ion-select *ngIf="roles" 
 			placeholder="Please select a role"
 			[multiple]="true"
 			[(ngModel)]="member.roles"
