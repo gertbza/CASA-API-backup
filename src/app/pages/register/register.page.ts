@@ -75,7 +75,7 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				]),
 			],
-			mobileNum: [this.newUser.mobileNum, Validators.compose([Validators.maxLength(13), Validators.required])],
+			mobileNum: [this.newUser.mobileNum, Validators.compose([Validators.required])],
 			password: [
 				this.newUser.password,
 				Validators.compose([
@@ -111,8 +111,8 @@ export class RegisterPage implements OnInit {
 				]),
 			],
 		});
+		this.validatePhone();
 		this.logger.log('form', this.registerForm.value);
-		this.checkValue();
 	}
 
 	onRegister() {
@@ -124,28 +124,40 @@ export class RegisterPage implements OnInit {
 		this.authService.signup(this.newUser);
 	}
 
-	validatePhone(): boolean {
-		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
-		if (!phoneNumber?.isValid()) return false;
+	validatePhone() {
 
-		return true;
-	}
+		if(this.registerForm.controls['mobileNum'].value === null){
+			this.isTelValid	= false;
+			return this.isTelValid;
+		}
+		
+		if (this.registerForm.controls['mobileNum'].value !== null && Number(this.registerForm.controls['mobileNum'].value['number']) < 2){
+			this.isTelValid	= false;
+			return this.isTelValid;
+		}
 
-	checkValue() {
-		this.registerForm.valueChanges.subscribe((regData) => {
+		if(this.registerForm.controls['mobileNum'].value !== null && this.registerForm.controls.mobileNum.value['number'] && this.registerForm.controls.mobileNum.value['nationalNumber']){
+			this.registerForm.valueChanges.subscribe((regData) => {
 
-			if(regData.mobileNum === null){
-				this.isTelValid = false;
-				return;
-				
+				if(regData.mobileNum !== null){
+				let parsedPhoneNumber = parsePhoneNumber(regData.mobileNum['nationalNumber'], regData.mobileNum['countryCode']);
+
+				if(parsedPhoneNumber) {
+					this.isTelValid = parsedPhoneNumber.isValid()
+					return this.isTelValid;
+				}
 			}
-			let phoneRegex = /^(\+\d{1,3}[- ]?)?\d{10}$/;
-			if(phoneRegex.test(regData.mobileNum['e164Number'])) {
-			  this.isTelValid = true;
-			} else {
-			  this.isTelValid = false;
+			else{
+				this.isTelValid	= false;
+				return this.isTelValid;
 			}
 		});
+		}
+		else{
+			this.isTelValid	= false;
+			return this.isTelValid;
+		}
+
 	}
 
 	async togglePrivacyPolicy() {

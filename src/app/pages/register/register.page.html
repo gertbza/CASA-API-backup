@@ -107,8 +107,6 @@
 								>Mobile number&nbsp;
 								<span class="requiredAsterisk">*</span>
 								</ion-label>
-
-
 									<ngx-intl-tel-input
 									class="custom-input"
 									[preferredCountries]="['za']"
@@ -121,10 +119,11 @@
 									formControlName="mobileNum"
 									type="text"
 									(keyup.enter)="onRegister()"
+									(ngModelChange)="validatePhone()"
 									>
 								</ngx-intl-tel-input>
 							<ng-container
-								*ngIf="!isTelValid  && (registerForm.controls.mobileNum.touched || submitted)"
+								*ngIf="!isTelValid && (registerForm.controls.mobileNum.touched || submitted)"
 							>
 								<p class="invalid">Please enter a valid mobile number</p>
 							</ng-container>
