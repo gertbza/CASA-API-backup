@@ -106,23 +106,21 @@
 							<ion-label position="floating" class="form-label"
 								>Mobile number&nbsp;
 								<span class="requiredAsterisk">*</span>
-								</ion-label>
-
-
-									<ngx-intl-tel-input
-									class="custom-input"
-									[preferredCountries]="['za']"
-									[enableAutoCountrySelect]="false"
-									[enablePlaceholder]="true"
-									[searchCountryFlag]="true"
-									[selectFirstCountry]="true"
-									[maxLength]="12"
-									[phoneValidation]="true"
-									formControlName="mobileNum"
-									type="text"
-									(keyup.enter)="onRegister()"
-									>
-								</ngx-intl-tel-input>
+							</ion-label>
+							<ngx-intl-tel-input
+								class="custom-input"
+								[preferredCountries]="['za']"
+								[enableAutoCountrySelect]="false"
+								[enablePlaceholder]="true"
+								[searchCountryFlag]="true"
+								[selectFirstCountry]="true"
+								[maxLength]="12"
+								[phoneValidation]="true"
+								formControlName="mobileNum"
+								type="text"
+								(keyup.enter)="onRegister()"
+								>
+							</ngx-intl-tel-input>
 							<ng-container
 								*ngIf="!isTelValid  && (registerForm.controls.mobileNum.touched || submitted)"
 							>
