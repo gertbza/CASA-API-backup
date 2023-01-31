@@ -25,6 +25,7 @@ export const environment = {
 
 	// Paygate configuration
 	paygateId: '10011072130',			// Test site
+	paygateSecret: 'secret',
 	// paygateId: '1047823100016',			// CASA live site
 
 	// update check interval

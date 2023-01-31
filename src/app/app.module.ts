@@ -16,7 +16,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { DecimalPipe } from '@angular/common';
 import { GoogleMapsModule } from '@angular/google-maps';
-import { OnlineStatusModule } from 'ngx-online-status';
+// import { OnlineStatusModule } from 'ngx-online-status';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
 	declarations: [AppComponent],
@@ -32,8 +34,10 @@ import { OnlineStatusModule } from 'ngx-online-status';
 		IonicStorageModule.forRoot(),
 		HttpClientModule,
 		GoogleMapsModule,
-		OnlineStatusModule,
+		// OnlineStatusModule,
 		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
+		NgxIntlTelInputModule,
+		BrowserAnimationsModule
 	],
 	providers: [
 		Geolocation,

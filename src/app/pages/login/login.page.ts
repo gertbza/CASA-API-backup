@@ -6,7 +6,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { Location } from '@angular/common';
-import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
+// import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
 @Component({
 	selector: 'app-login',
 	templateUrl: './login.page.html',

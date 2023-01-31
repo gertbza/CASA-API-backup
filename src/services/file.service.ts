@@ -137,7 +137,7 @@ export class FileService {
 		try {
 			// let results = await this.http
 			let { fileList } = await lastValueFrom(
-				this.http.get<any>(this.globalsService.baseUrl + `/stat/file-list${tempURLString}`)
+				this.http.get<any>(this.globalsService.baseUrl + `/dyn/file-list${tempURLString}`)
 			);
 
 			this.logger.info('File List Information', fileList);

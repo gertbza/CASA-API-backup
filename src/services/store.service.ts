@@ -94,52 +94,65 @@ export class StoreService {
 		page: number = 0,
 		rows: number = 20
 	) {
-		try {
-			let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
-			//if we selected a category
-			if (selectedCategory != 0) {
-				url += `&categoryId=${selectedCategory}`;
-			}
-			this.logger.log('The request url', url);
-			let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url));
-			// this.logger.log('length error', result.length);
-			if (result?.length == 0) {
-				this.logger.log('empty list', result.length);
-				// clear shopping list if search return nothing
-				// if (searchString) {
-				// 	this.shopList = [];
-				// }
 
-				if (page > 0) {
-					this.popupHelper.showToast('All products loaded', 'success');
-				} else {
-					this.popupHelper.showToast('No products available', 'warning');
-				}
-			} else {
-				if (page == 0 || (searchString != '' && page == 0)) {
-					this.shopList = [];
-				}
-
-				for (let item of result) {
-					if (item.description != null) {
-						item.itemDescriptionLimitedLength =
-							item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
-					}
-					item.itemImageLink =
-						this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpeg`;
-					item.itemAlternativeImages = [];
-					item.itemAlternativeImagesObj = [];
-					this.shopList.push(item);
-				}
+		//validate that all the required fields are passed, else return
+		if (searchString == null || selectedCategory == null || page == null || rows == null) {
+			this.logger.error('getStoreListWithSearch - missing required fields');
+			if (page != null && page < 1) {
+				this.popupHelper.showToast('No products available', 'warning');
 			}
-			return result;
-		} catch (error) {
-			this.popupHelper.showToast(
-				'Failed to get stock list, please make sure your internet connection is on',
-				'danger'
-			);
-			throw error;
+			return;
 		}
+		else{
+			try {
+				let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
+				//if we selected a category
+				if (selectedCategory != 0) {
+					url += `&categoryId=${selectedCategory}`;
+				}
+				this.logger.log('The request url', url);
+				let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url));
+				// this.logger.log('length error', result.length);
+				if (result?.length == 0) {
+					this.logger.log('empty list', result.length);
+					// clear shopping list if search return nothing
+					// if (searchString) {
+					// 	this.shopList = [];
+					// }
+	
+					if (page > 0) {
+						this.popupHelper.showToast('All products loaded', 'success');
+					} else {
+						this.popupHelper.showToast('No products available', 'warning');
+					}
+				} else {
+					if (page == 0 || (searchString != '' && page == 0)) {
+						this.shopList = [];
+					}
+	
+					for (let item of result) {
+						if (item.description != null) {
+							item.itemDescriptionLimitedLength =
+								item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
+						}
+						item.itemImageLink =
+							this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpeg`;
+						item.itemAlternativeImages = [];
+						item.itemAlternativeImagesObj = [];
+						this.shopList.push(item);
+					}
+				}
+				return result;
+			} catch (error) {
+				this.popupHelper.showToast(
+					'Failed to get stock list, please make sure your internet connection is on',
+					'danger'
+				);
+				throw error;
+			}
+
+		}
+
 	}
 
 	async getCategories(addAll: boolean = true) {
@@ -189,8 +202,9 @@ export class StoreService {
 	}
 
 	async deleteProduct(productId: number) {
+
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/product?productId=${productId}`;
+			let url = this.globalsService.baseUrl + `/dyn/product?id=${productId}`;
 			let { result } = await lastValueFrom(this.httpClient.delete<any>(url));
 			this.popupHelper.showToast(`Removed product from stock`, 'success');
 			return result;

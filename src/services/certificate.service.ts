@@ -38,12 +38,12 @@ export class CertificateService {
 		//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
 
 		let myUser = await this.profileService.getMyProfileInfo().then();
-		// let eventDetails = await this.eventService.getEventDetails(eventId).then();
-		let eventDetails = this.eventService.eventDetails.value
+		let eventDetails = await this.eventService.getEventDetails(eventId).then();
+		// let eventDetails = this.eventService.eventDetails.value
 		this.logger.log('my User', myUser);
 		this.logger.log('event details to download', eventDetails);
 
-		let today = new Date().toLocaleString('en-uk', { day: '2-digit', month: 'long', year: 'numeric' });
+		// let today = new Date().toLocaleString('en-uk', { day: '2-digit', month: 'long', year: 'numeric' });
 		//DOCUMENT STRUCTURE
 		const doc = new jsPDF({
 			orientation: 'p', //portrait
@@ -93,14 +93,17 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`On ${today}`, 105, 145, { align: 'center' });
+		doc.text(`On ${eventDetails?.endDate?.slice(0,10)}`, 105, 145, { align: 'center' });
 
 		doc.setFontSize(8);
+		doc.setFont('Helvetica', 'normal');
+		doc.text('CPA/CEU Reference number', 105, 155, { align: 'center' });
+
 		doc.setFont('Helvetica', 'bold');
-		// doc.text(eventDetails?.cpdRefNo, 105, 165, { align: 'center' });
+		doc.text(eventDetails?.cpdRefNo, 105, 160, { align: 'center' });
 
 		doc.setFontSize(8);
-		doc.setFont('Helvetica', 'bold');
+		doc.setFont('Helvetica', 'normal');
 		doc.text('CPD Points Awarded', 105, 175, { align: 'center' });
 
 		doc.setFontSize(8);
