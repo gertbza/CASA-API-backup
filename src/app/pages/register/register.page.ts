@@ -128,27 +128,25 @@ export class RegisterPage implements OnInit {
 		this.toggleTandCs = !this.toggleTandCs;
 	}
 
-	// validatePhone(): boolean {
-	// 	const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
-	// 	if (!phoneNumber?.isValid()) return false;
+	validatePhone(): boolean {
+		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
+		if (!phoneNumber?.isValid()) return false;
 
-	// 	return true;
-	// }
+		return true;
+	}
 
-	// checkValue() {
-	// 	this.registerForm.valueChanges.subscribe((regData) => {
-
-	// 		if(regData.mobileNum === null){
-	// 			this.isTelValid = false;
-	// 			return;
-
-	// 		}
-	// 		let phoneRegex = /^(\+\d{1,3}[- ]?)?\d{10}$/;
-	// 		if(phoneRegex.test(regData.mobileNum['e164Number'])) {
-	// 		  this.isTelValid = true;
-	// 		} else {
-	// 		  this.isTelValid = false;
-	// 		}
-
-	// 	});}
+	checkValue() {
+		this.registerForm.valueChanges.subscribe((regData) => {
+			if (regData.mobileNum === null) {
+				this.isTelValid = false;
+				return;
+			}
+			let phoneRegex = /^(\+\d{1,3}[- ]?)?\d{10}$/;
+			if (phoneRegex.test(regData.mobileNum['e164Number'])) {
+				this.isTelValid = true;
+			} else {
+				this.isTelValid = false;
+			}
+		});
+	}
 }
