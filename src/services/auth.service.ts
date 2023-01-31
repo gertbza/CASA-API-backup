@@ -1,22 +1,15 @@
-import { Platform, MenuController, PopoverController } from '@ionic/angular';
+import { MenuController, PopoverController } from '@ionic/angular';
 import { Injectable } from '@angular/core';
-// import { BehaviorSubject, Observable, from, of } from 'rxjs';
 import { BehaviorSubject, lastValueFrom, Observable } from 'rxjs';
-// import { take, map, switchMap, tap, catchError } from 'rxjs/operators';
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-// import { stringify } from 'querystring';
-// import * as moment from 'moment';
 import { GlobalsService } from './globals.service';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { NewUserObj } from '@models/newUserObj.model';
-import { GetPinComponent } from '@components/get-pin/get-pin.component';
 import { StorageService } from 'app/core/services/storage.service';
 import { Location } from '@angular/common';
-// import { NotificationsService } from 'app/core/services/notifications.service';
-// import { Device } from '@ionic-native/device/ngx';
 
 const helper = new JwtHelperService();
 const TOKEN_KEY = 'jwt-token';
@@ -27,6 +20,13 @@ interface permissionsType {
 	index: string;
 	name: string;
 	description: string;
+}
+
+interface resetPasswordType {
+	idPassport: string;
+	pin: string;
+	password: string;
+	confirmPassword: string;
 }
 
 @Injectable({
@@ -42,7 +42,7 @@ export class AuthService {
 		private http: HttpClient,
 		private router: Router,
 		private globals: GlobalsService,
-		private popup: PopupHelper,
+		private popupHelper: PopupHelper,
 		private menu: MenuController,
 		private logger: LoggerService,
 		private popoverController: PopoverController // private notificationsService: NotificationsService
@@ -91,7 +91,7 @@ export class AuthService {
 
 					this.router.navigateByUrl('/');
 					this.userData.next(null);
-					//   this.popup.dismissLoading();
+					//   this.popupHelper.dismissLoading();
 					return;
 				}
 			} else {
@@ -153,7 +153,7 @@ export class AuthService {
 	}
 
 	async login(credentials: { idPassport: string; password: string }) {
-		// await this.popup.showLoading('Loading...');
+		// await this.popupHelper.showLoading('Loading...');
 
 		if (this.globals.deviceInfo) {
 			credentials = { ...credentials, ...this.globals.deviceInfo };
@@ -199,7 +199,7 @@ export class AuthService {
 				};
 				this.logger.postLogger([body], 'deviceInformation');
 
-				// await this.popup.dismissLoading();
+				// await this.popupHelper.dismissLoading();
 				this.globals.configData.authenticated = true;
 				this.globals.updateGlobals(this.globals);
 
@@ -216,114 +216,75 @@ export class AuthService {
 			}
 		} catch (err) {
 			this.logger.debug('auth.service login error', err);
-			//   await this.popup.dismissLoading();
+			//   await this.popupHelper.dismissLoading();
 			this.logger.log(err);
-			await this.popup.showError(err.error.message);
+			await this.popupHelper.showError(err.error.message);
 			return false;
 		}
 	}
 
 	async signup(newUser: NewUserObj) {
-		// await this.popup.showLoading('Loading...');
-
-		const sendUrl = this.globals.baseUrl + '/auth/signup';
-
 		try {
-			let result: any = await this.http.post(sendUrl, newUser, { observe: 'response' }).toPromise();
+			const sendUrl = this.globals.baseUrl + '/auth/signup';
+
+			let result = await lastValueFrom(this.http.post<{ message: string }>(sendUrl, newUser));
 			this.logger.debug('auth.service signup result', result);
-
-			//   await this.popup.dismissLoading();
-
-			if (result.status === 200) {
-				this.getPinPopup(newUser);
-			} else throw result.message;
+			this.popupHelper.showToast(result.message, 'success');
 		} catch (err) {
 			this.logger.debug('auth.service signup error', err);
 
-			if (err?.error?.errors) {
-				if (Array.isArray(err?.error?.errors)) {
-					let string = '';
-					for (const item of err?.error?.errors) {
-						string += item.msg + '<br />';
-					}
-					await this.popup.showError(string);
-				} else {
-					await this.popup.showError(err.error.errors?.toString());
-				}
-			} else {
-				await this.popup.showError(err.message);
-			}
+			await this.popupHelper.showError(err.error.message);
+			throw err;
 		}
 	}
 
 	async completeSignup(idPassport: String, code: String) {
 		try {
-			if (code !== undefined && code.length === 6) {
-				this.logger.debug('auth.service completeSignup code entered', code);
+			this.logger.debug('auth.service completeSignup code entered', code);
 
-				let sendUrl = this.globals.baseUrl + '/auth/complete-signup';
-				let payload = {
-					idPassport: idPassport,
-					pin: code,
-				};
+			let sendUrl = this.globals.baseUrl + '/auth/complete-signup';
+			let payload = {
+				idPassport: idPassport,
+				pin: code,
+			};
 
-				let result: any = await this.http.post(sendUrl, payload).toPromise();
+			let result: any = await lastValueFrom(this.http.post<{ id: number; message: string }>(sendUrl, payload));
 
-				if (result.id > 0) {
-					// Welcome user
-					this.popup.showAlert('Congratulations', result.message);
-
-					this.router.navigate(['login']);
-				} else throw result.message;
-			}
+			this.popupHelper.showAlert('Congratulations', result.message);
 		} catch (err) {
-			this.popup.showError(err.error.message);
-			this.router.navigate(['login']);
-			// TODO - Interim, not very elegant solution. Allow re-entry of PIN. Fix before launch when registrations are allowed.
-			// TODO - Also allow to request a new PIN
+			this.popupHelper.showError(err.error.message);
+			throw err;
 		}
 	}
 
-	async getResetPin(credentials: any): Promise<any> {
-		// await this.popup.showLoading('Loading ...');
-
-		const sendUrl = this.globals.baseUrl + '/auth/get-reset-pin';
-
+	async getResetPin(idPassport: string): Promise<any> {
 		try {
-			let result = await this.http.post(sendUrl, credentials, { observe: 'response' }).toPromise();
+			let sendUrl = this.globals.baseUrl + '/auth/get-new-otp-pin';
+			let result = await lastValueFrom(this.http.post<{ message: string }>(sendUrl, { idPassport: idPassport }));
 
-			if (result.status === 200) {
-				let code: any = await this.getPinPopup();
-				if (code && code.length === 6) {
-					return Promise.resolve(code);
-				} else return Promise.reject();
-			} else return Promise.reject();
-
-			// this.logger.debug('auth.service getResetPin result', result);
-			// return result;
+			this.popupHelper.showToast(result.message, 'success');
 		} catch (err) {
 			this.logger.debug('auth.service getResetPin error', err);
-			this.popup.showError(err.message);
-			return Promise.reject();
+			this.popupHelper.showError(err.error.message);
+
+			throw err;
 		}
 	}
 
-	async resetPassword(credentials) {
+	async resetPassword(userData: resetPasswordType) {
 		try {
-			this.logger.debug('auth.service completeSignup code entered');
-
 			const sendUrl = this.globals.baseUrl + '/auth/reset-password';
 
-			let result = await this.http.post(sendUrl, credentials, { observe: 'response' }).toPromise();
+			let result = await lastValueFrom(this.http.post(sendUrl, userData, { observe: 'response' }));
 
 			if (result.status === 200) {
-				this.popup.showToast('Password successfully changed', 'success');
+				this.popupHelper.showToast('Password successfully changed', 'success');
 				this.router.navigateByUrl('login');
 			}
 			this.logger.debug('auth.service resetPassword result', result);
 		} catch (err) {
 			this.logger.debug('auth.service resetPassword error', err);
-			this.popup.showError(err.message);
+			this.popupHelper.showError(err.error.message);
 		}
 	}
 
@@ -346,24 +307,6 @@ export class AuthService {
 
 			this.router.navigate(['/login'], { replaceUrl: true, state: { signOut: true } });
 		});
-	}
-
-	async getPinPopup(newUser?: NewUserObj) {
-		this.logger.debug('auth.service getPinPopup');
-
-		const popover = await this.popoverController.create({
-			component: GetPinComponent,
-			translucent: true,
-		});
-
-		await popover.present();
-
-		const data: any = await popover.onDidDismiss();
-		this.logger.debug('auth.service getPinPopup data returned', data);
-
-		if (newUser && newUser.idPassport) {
-			this.completeSignup(newUser.idPassport, data.data.code);
-		} else return data.data.code;
 	}
 
 	returnHomeURL() {

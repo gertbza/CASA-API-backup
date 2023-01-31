@@ -9,6 +9,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 import parsePhoneNumber from 'libphonenumber-js';
+import { GetPinComponent } from '@components/get-pin/get-pin.component';
 
 @Component({
 	selector: 'app-register',
@@ -17,13 +18,7 @@ import parsePhoneNumber from 'libphonenumber-js';
 })
 export class RegisterPage implements OnInit {
 	registerForm: FormGroup;
-	submitted: boolean = false;
-	users: RestService;
-	newUser = new NewUserObj();
-	termSelected: boolean = false;
-	policyAccepted: boolean = false;
-	showPinEntry: Boolean = false;
-	isTelValid: boolean = true;
+	successfullySubmitted: boolean = false;
 
 	togglePP: Boolean = false;
 	toggleTandCs: Boolean = false;
@@ -40,18 +35,12 @@ export class RegisterPage implements OnInit {
 		private popoverController: PopoverController,
 		private authService: AuthService,
 		private menu: MenuController
-	) {
-		this.users = this.restService;
-	}
+	) {}
 
 	ngOnInit() {
-		this.showPinEntry = false;
-		this.newUser.privacyPolicyAccepted = false;
-		this.newUser.tAndCAccepted = false;
-
 		this.registerForm = this.formBuilder.group({
 			fname: [
-				this.newUser.fname,
+				'',
 				Validators.compose([
 					Validators.maxLength(30),
 					Validators.pattern('[a-zA-Z0-9 -]*'),
@@ -59,7 +48,7 @@ export class RegisterPage implements OnInit {
 				]),
 			],
 			lname: [
-				this.newUser.lname,
+				'',
 				Validators.compose([
 					Validators.maxLength(30),
 					Validators.pattern('[a-zA-Z0-9 -]*'),
@@ -68,7 +57,7 @@ export class RegisterPage implements OnInit {
 			],
 
 			idPassport: [
-				this.newUser.idPassport,
+				'',
 				Validators.compose([
 					Validators.minLength(6),
 					Validators.maxLength(13),
@@ -76,9 +65,9 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				]),
 			],
-			mobileNum: [this.newUser.mobileNum, Validators.compose([Validators.maxLength(13), Validators.required])],
+			mobileNum: ['', Validators.compose([Validators.maxLength(13), Validators.required])],
 			password: [
-				this.newUser.password,
+				'',
 				Validators.compose([
 					Validators.maxLength(100),
 					Validators.minLength(8),
@@ -87,7 +76,7 @@ export class RegisterPage implements OnInit {
 				]),
 			],
 			password2: [
-				this.newUser.password2,
+				'',
 				Validators.compose([
 					Validators.maxLength(100),
 					Validators.minLength(8),
@@ -95,61 +84,48 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				]),
 			],
-			councilRegNum: [this.newUser.councilRegNum, Validators.compose([Validators.maxLength(50)])],
-			privacyPolicyAccepted: [this.newUser.privacyPolicyAccepted, Validators.compose([Validators.requiredTrue])],
-			tAndCAccepted: [this.newUser.tAndCAccepted, Validators.compose([Validators.requiredTrue])],
+			councilRegNum: ['', Validators.compose([Validators.maxLength(50)])],
+			privacyPolicyAccepted: [false, Validators.compose([Validators.requiredTrue])],
+			tAndCAccepted: [false, Validators.compose([Validators.requiredTrue])],
 		});
-		this.logger.log('form', this.registerForm.value);
-		this.checkValue();
 	}
 
-	onRegister() {
-		this.submitted = true;
-
-		this.newUser = this.registerForm.value;
-		// this.newUser.roles = ['agent']; // TODO - get roles from database and return id, not name
-
-		this.authService.signup(this.newUser);
+	async onRegister() {
+		await this.authService.signup(this.registerForm.value);
+		this.registerForm.disable();
+		this.successfullySubmitted = true;
+		this.getPinPopup();
 	}
 
-	validatePhone(): boolean {
-		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
-		if (!phoneNumber?.isValid()) return false;
-
-		return true;
-	}
-
-	checkValue() {
-		this.registerForm.valueChanges.subscribe((regData) => {
-			if (regData.mobileNum?.length > 9) {
-				this.isTelValid = this.validatePhone();
-			}
-			if (regData.mobileNum?.length < 9) {
-				this.isTelValid = false;
-			}
+	async getPinPopup() {
+		// open pin entry popover
+		const popover = await this.popoverController.create({
+			component: GetPinComponent,
+			componentProps: { idPassport: this.registerForm.value.idPassport },
+			translucent: true,
 		});
+
+		await popover.present();
+		let result = await popover.onDidDismiss();
+
+		if (!result.data?.code) return;
+
+		// check/complete signup
+		await this.authService.completeSignup(this.registerForm.value.idPassport, result.data.code);
+		// navigate to login
+		this.router.navigate(['/login']);
+	}
+
+	async resendOTP() {
+		this.authService.getResetPin(this.registerForm.value.idPassport);
 	}
 
 	async togglePrivacyPolicy() {
 		this.togglePP = !this.togglePP;
-		// if(!this.togglePP){
-		// 	this.togglePP = true;
-		// }
-		// else{
-		// 	this.togglePP = false;
-		// }
-		this.logger.log('sssssssssss', this.togglePP, this.registerForm.value);
 	}
 
-	async toggleTermsandConditions() {
+	async toggleTermsAndConditions() {
 		this.toggleTandCs = !this.toggleTandCs;
-		// if(!this.toggleTandCs){
-		// 	this.toggleTandCs = true;
-		// }
-		// else{
-		// 	this.toggleTandCs = false;
-		// }
-		this.logger.log('SSSSSSSSSSSSSSSS', this.toggleTandCs);
 	}
 
 	async showTandCs() {}

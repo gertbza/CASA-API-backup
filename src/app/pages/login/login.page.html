@@ -62,19 +62,19 @@
 					<app-disclaimer></app-disclaimer>
 
 					<!-- Login button -->
-					<div class="btns">
+					<div class="btns ion-text-center">
 						<ion-row *ngIf="this.loginSpinner">
-							<ion-col class="ion-text-center" >
+							<ion-col size="12" class="ion-text-center">
 								<ion-spinner name="circular"></ion-spinner>
 							</ion-col>
 						</ion-row>
-						<ion-row>
-							<ion-col style="text-align: center">
-								<ion-button [disabled]="!loginForm.valid" (click)="onLogin()">Login</ion-button>
-							</ion-col>
-						</ion-row>
+
+						<ion-button *ngIf="!this.loginSpinner" [disabled]="!loginForm.valid" (click)="onLogin()">
+							Login
+						</ion-button>
+
 						<ion-button color="secondary" routerLink="/register">Register</ion-button>
-						<br />
+
 						<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
 					</div>
 				</ion-grid>

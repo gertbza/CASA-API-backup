@@ -30,11 +30,10 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="fname"
 								type="text"
-								(keyup.enter)="onRegister()"
 								placeholder="Enter first name"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.fname.valid  && (registerForm.controls.fname.touched || submitted)"
+								*ngIf="!registerForm.controls.fname.valid  && registerForm.controls.fname.touched&& this.registerForm.enabled"
 							>
 								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
 							</ng-container>
@@ -50,11 +49,10 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="lname"
 								type="text"
-								(keyup.enter)="onRegister()"
 								placeholder="Enter last name"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.lname.valid  && (registerForm.controls.lname.touched || submitted)"
+								*ngIf="!registerForm.controls.lname.valid  && registerForm.controls.lname.touched&& this.registerForm.enabled"
 							>
 								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
 							</ng-container>
@@ -70,11 +68,10 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="idPassport"
 								type="text"
-								(keyup.enter)="onRegister()"
 								placeholder="Enter ID/Passport number"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.idPassport.valid  && (registerForm.controls.idPassport.touched || submitted)"
+								*ngIf="!registerForm.controls.idPassport.valid  && registerForm.controls.idPassport.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
 							</ng-container>
@@ -95,7 +92,7 @@
 								placeholder="Enter registration number"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.councilRegNum.valid  && (registerForm.controls.councilRegNum.touched || submitted)"
+								*ngIf="!registerForm.controls.councilRegNum.valid  && registerForm.controls.councilRegNum.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">Council registration number is required</p>
 							</ng-container>
@@ -115,7 +112,7 @@
 								placeholder="Format +27 83 456 7890"
 							></ion-input>
 							<ng-container
-								*ngIf="!isTelValid  && (registerForm.controls.mobileNum.touched || submitted)"
+								*ngIf="!registerForm.controls.mobileNum.valid    && registerForm.controls.mobileNum.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">Please enter a valid mobile number</p>
 							</ng-container>
@@ -141,10 +138,10 @@
 								placeholder="Enter password"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.password.valid  && (registerForm.controls.password.touched || submitted)"
+								*ngIf="!registerForm.controls.password.valid  && registerForm.controls.password.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">
-									Required: 8-100 characters, 1 upper case, 1 lower case, 1 number and 1 special
+									Required: 8-20 characters, 1 upper case, 1 lower case, 1 number and 1 special
 									character
 								</p>
 							</ng-container>
@@ -165,7 +162,7 @@
 								placeholder="Re enter password"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.password2.valid  && (registerForm.controls.password2.touched || submitted)"
+								*ngIf="!registerForm.controls.password2.valid  && registerForm.controls.password2.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">
 									Required: 8-100 characters, 1 upper case, 1 lower case, 1 number and 1 special
@@ -199,7 +196,7 @@
 					<!-- Terms and Conditions -->
 					<ion-item lines="none">
 						<ion-label style="font-size: large; text-align: left">Terms and Conditions</ion-label>
-						<ion-fab (click)="toggleTermsandConditions()" horizontal="end">
+						<ion-fab (click)="toggleTermsAndConditions()" horizontal="end">
 							<ion-icon size="large" name="chevron-down-outline"></ion-icon>
 						</ion-fab>
 					</ion-item>
@@ -214,12 +211,16 @@
 					</ion-item>
 
 					<!-- Save button -->
-					<ion-row class="btns">
+					<ion-row *ngIf="!this.successfullySubmitted">
 						<ion-col style="text-align: center">
-							<ion-button
-								[disabled]="!registerForm.valid || registerForm.value.password !==registerForm.value.password2 || !this.isTelValid "
-								(click)="onRegister()"
-								>Register</ion-button
+							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Submit</ion-button>
+						</ion-col>
+					</ion-row>
+					<!-- resend OTP -->
+					<ion-row *ngIf="this.successfullySubmitted">
+						<ion-col style="text-align: center">
+							<ion-button [disabled]="!this.successfullySubmitted" (click)="getPinPopup()"
+								>Enter OTP</ion-button
 							>
 						</ion-col>
 					</ion-row>

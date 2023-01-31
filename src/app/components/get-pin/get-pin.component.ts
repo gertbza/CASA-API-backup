@@ -1,26 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
+import { AuthService } from '@services/auth.service';
 
 @Component({
-  selector: 'app-get-pin',
-  templateUrl: './get-pin.component.html',
-  styleUrls: ['./get-pin.component.scss'],
+	selector: 'app-get-pin',
+	templateUrl: './get-pin.component.html',
+	styleUrls: ['./get-pin.component.scss'],
 })
 export class GetPinComponent implements OnInit {
+	@Input() idPassport?: string;
 
-  constructor(
-    private popoverController: PopoverController,
-  ) { }
+	constructor(private popoverController: PopoverController, private authService: AuthService) {}
 
-  ngOnInit() {}
+	ngOnInit() {}
 
-  onCodeChanged(code: string) {
-  }
+	onCodeChanged(code: string) {}
 
- 
-  // this called only if user entered full code
-  async onCodeCompleted(code: string) {
-    await this.popoverController.dismiss({ code });
-  }
+	// this called only if user entered full code
+	async onCodeCompleted(code: string) {
+		await this.popoverController.dismiss({ code: code });
+	}
 
+	async resendOTP() {
+		this.authService.getResetPin(this.idPassport);
+	}
 }

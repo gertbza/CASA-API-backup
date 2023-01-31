@@ -6,6 +6,7 @@ import { AuthService } from '@services/auth.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { ValidatorsService } from 'app/core/services/validators.service';
 import { LoggerService } from '@services/logger.service';
+import { GetPinComponent } from '@components/get-pin/get-pin.component';
 
 @Component({
 	selector: 'app-reset-password',
@@ -15,8 +16,8 @@ import { LoggerService } from '@services/logger.service';
 export class ResetPasswordPage implements OnInit {
 	resetForm: FormGroup;
 	passwordForm: FormGroup;
-	submitted: boolean = false;
 	showPasswordForm: boolean = false;
+	successfullySubmittedOTPReset: boolean = false;
 
 	constructor(
 		public formBuilder: FormBuilder,
@@ -29,7 +30,6 @@ export class ResetPasswordPage implements OnInit {
 	) {}
 
 	ngOnInit() {
-		this.submitted = false;
 		this.showPasswordForm = false;
 
 		this.resetForm = this.formBuilder.group({
@@ -42,20 +42,11 @@ export class ResetPasswordPage implements OnInit {
 					Validators.required,
 				],
 			],
+			pin: [null, []],
 		});
 
 		this.passwordForm = this.formBuilder.group(
 			{
-				idPassport: [
-					'',
-					[
-						Validators.maxLength(13),
-						Validators.minLength(6),
-						Validators.pattern(this.validatorsService.REGEX_NAME),
-						Validators.required,
-					],
-				],
-				pin: [null, []],
 				password: [
 					'',
 					Validators.compose([
@@ -79,34 +70,40 @@ export class ResetPasswordPage implements OnInit {
 		);
 	}
 
+	ionViewWillEnter() {
+		this.showPasswordForm = false;
+		this.successfullySubmittedOTPReset = false;
+	}
+
 	async onSubmit() {
 		if (this.resetForm.valid) {
-			this.submitted = true;
-
-			let result: any = await this.authService.getResetPin(this.resetForm.value);
-
-			if (result && result.length === 6) {
-				this.passwordForm.patchValue({ idPassport: this.resetForm.value.idPassport, pin: result });
-				this.showPasswordForm = true;
-			}
-
-			this.submitted = false;
+			await this.authService.getResetPin(this.resetForm.value.idPassport);
+			this.successfullySubmittedOTPReset = true;
+			this.getPinPopup();
 		}
 	}
 
+	async getPinPopup() {
+		// open pin entry popover
+		const popover = await this.popoverController.create({
+			component: GetPinComponent,
+			componentProps: { idPassport: this.resetForm.value.idPassport },
+			translucent: true,
+		});
+
+		await popover.present();
+		let result: { data?: { code: string } } = await popover.onDidDismiss();
+
+		if (!result.data?.code || result.data?.code?.length != 6) return;
+
+		// save the pin
+		this.resetForm.controls.pin.setValue(result.data?.code);
+		this.resetForm.disable();
+		// show reset password field
+		this.showPasswordForm = true;
+	}
+
 	async onReset() {
-		// Display loading indicator while waiting for http request to complete
-		// await this.popup.showLoading('Loading ...');
-
-		this.submitted = true;
-
-		let credentials: any = {
-			idPassport: '',
-			pin: '',
-			password: '',
-			confirmPassword: '',
-		};
-
-		let result = await this.authService.resetPassword(this.passwordForm.value);
+		let result = await this.authService.resetPassword({ ...this.resetForm.value, ...this.passwordForm.value });
 	}
 }
