@@ -83,9 +83,13 @@
 								<!-- quantity -->
 								<ion-item style="--padding-start: 0px; --min-height: 20px">
 									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
-									<ion-input style="max-width: 50px" type="number" placeholder="Enter item quantity"
-										>1</ion-input
-									>
+									<ion-input
+										style="max-width: 50px"
+										type="number"
+										placeholder="Enter item quantity"
+										[ngModel]="1"
+										[readonly]="true"
+									></ion-input>
 								</ion-item>
 							</ion-col>
 							<!-- button trash can -->

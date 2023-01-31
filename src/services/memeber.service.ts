@@ -5,47 +5,46 @@ import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
-import * as XLSX from "xlsx";
-
+import * as XLSX from 'xlsx';
 
 export interface roleType {
 	id: number;
 	name: string;
-    description: string;
+	description: string;
 }
 
 export interface memberObjects {
-	id: number,
-	title: string,
-	fname: string,
-	lname: string,
-	councilRegistrationNo: string,
-	email: string,
-	mobileNo: string,
-	roles: number[]
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: string;
+	email: string;
+	mobileNo: string;
+	roles: number[];
 }
 export interface userRoles {
-	"id": 2,
-	"name": "CASA Management",
-	"description": "Unrestricted access to Vikela functions",
-	"user_roles": {
-		"createdAt": "2022-08-19 15:26:31",
-		"updatedAt": "2022-08-19 15:26:31",
-		"roleId": 2,
-		"userId": 12
-	}
+	id: 2;
+	name: 'CASA Management';
+	description: 'Unrestricted access to Vikela functions';
+	user_roles: {
+		createdAt: '2022-08-19 15:26:31';
+		updatedAt: '2022-08-19 15:26:31';
+		roleId: 2;
+		userId: 12;
+	};
 }
 
 export interface UsersFullExport {
-	id: number,
-	title: string,
-	fname: string,
-	lname: string,
-	councilRegistrationNo: string,
-	email: string,
-	mobileNo: string,
-	idPassport: string,
-	active: boolean
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: string;
+	email: string;
+	mobileNo: string;
+	idPassport: string;
+	active: boolean;
 }
 @Injectable({
 	providedIn: 'root',
@@ -57,7 +56,7 @@ export class MemberService {
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
-		private globalsService: GlobalsService,
+		private globalsService: GlobalsService
 	) {}
 
 	async getRoles() {
@@ -74,16 +73,15 @@ export class MemberService {
 		}
 	}
 
-	async deleteUserRole(userId: number, roleId: number){
+	async deleteUserRole(userId: number, roleId: number) {
 		let url = this.globalsService.baseUrl + `/dyn/user-roles?userId=${userId}&roleId=${roleId}`;
 		try {
-			let {result} = await lastValueFrom(this.httpClient.delete<any>(url));
+			let { result } = await lastValueFrom(this.httpClient.delete<any>(url));
 			if (result == 1) {
 				// this.popupHelper.showToast('Failed delete role', 'danger');
 				this.logger.log(`${userId} ${roleId} has been deleted`);
 				return true;
-			}
-			else{
+			} else {
 				this.logger.log(`${userId} ${roleId} has not been deleted`);
 				return false;
 			}
@@ -93,10 +91,10 @@ export class MemberService {
 		}
 	}
 
-	async addUserRole(userId: number, roleId: number){
+	async addUserRole(userId: number, roleId: number) {
 		let url = this.globalsService.baseUrl + `/dyn/insert-user-role?userId=${userId}&roleId=${roleId}`;
 		try {
-			let { result } = await lastValueFrom(this.httpClient.post<any>(url,{}));
+			let { result } = await lastValueFrom(this.httpClient.post<any>(url, {}));
 			if (result) {
 				// this.popupHelper.showToast('Role Successfully Added ', 'success');
 				this.logger.log(`${userId} ${roleId} has been added`);
@@ -113,12 +111,11 @@ export class MemberService {
 		}
 	}
 
-
-	async getAllMembers(){
+	async getAllMembers() {
 		let url = this.globalsService.baseUrl + `/dyn/users`;
 		try {
-			let { users } = await lastValueFrom(this.httpClient.get<{users: memberObjects[]}>(url));
-			this.logger.log('all users', users)
+			let { users } = await lastValueFrom(this.httpClient.get<{ users: memberObjects[] }>(url));
+			this.logger.log('all users', users);
 			return users;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
@@ -127,12 +124,11 @@ export class MemberService {
 		}
 	}
 
-
-	async getUserRolesById(userId : number){
+	async getUserRolesById(userId: number) {
 		let url = this.globalsService.baseUrl + `/dyn/roles?userId=${userId}`;
 		try {
-			let {results} = await lastValueFrom(this.httpClient.get<any>(url));
-			this.logger.log('all users',  results.roles)
+			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
+			this.logger.log('all users', results.roles);
 			return results.roles;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
@@ -141,37 +137,36 @@ export class MemberService {
 		}
 	}
 
-	async getAllUsersFullExport(){
+	async getAllUsersFullExport() {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/users?fullExport=true`;
 			let { users } = await lastValueFrom(this.httpClient.get<{ users: UsersFullExport[] }>(url));
 			return users;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+			this.popupHelper.showToast('Failed to get users for export.', 'danger');
 		}
 	}
 
-	async convertUsersToExcel(){
-		let list = await this.getAllUsersFullExport()
-		let excelFile: any[]= []
-		for(const item of list){
+	async convertUsersToExcel() {
+		let list = await this.getAllUsersFullExport();
+		let excelFile: any[] = [];
+		for (const item of list) {
 			excelFile.push({
-				'Title': item.title,
+				Title: item.title,
 				'First Name': item.fname,
 				'Last Name': item.lname,
 				'Council Registration Number': item.councilRegistrationNo,
-				'Email': item.email,
+				Email: item.email,
 				'Mobile Number': item.mobileNo,
 				'Passport Number': item.idPassport,
-				'Active': item.active
-			})
+				Active: item.active,
+			});
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `bulkUpload`);
-		XLSX.write(workbook,{bookType:'xlsx', type:'buffer'})
-		XLSX.write(workbook,{bookType:'xlsx', type:'binary'})
+		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
 		XLSX.writeFile(workbook, `bulkUpload.xlsx`);
 	}
-
 }

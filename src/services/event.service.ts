@@ -321,9 +321,9 @@ export class EventService {
 	async getRoles() {
 		let url = this.globalsService.baseUrl + `/dyn/roles`;
 		try {
-			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
-			this.logger.log('all users', results);
-			return results;
+			let { result } = await lastValueFrom(this.httpClient.get<any>(url));
+			this.logger.log('all users', result);
+			return result;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
 			this.popupHelper.showToast('Interal Error, failed to roles', 'danger');
@@ -340,6 +340,7 @@ export class EventService {
 			let { users } = await lastValueFrom(this.httpClient.get<{ users: contactList[] }>(url));
 			return users;
 		} catch (error) {
+			this.logger.error('event service - getContactList - error', error);
 			this.popupHelper.showToast('Failed to get contacts list', 'danger');
 		}
 	}
@@ -352,12 +353,17 @@ export class EventService {
 
 			let response = await lastValueFrom(this.httpClient.post<any>(url, {}));
 
-			this.popupHelper.showToast('You have been registered for the event.', 'success');
+			this.popupHelper.showToast(response?.message, 'success');
 
 			return response;
 		} catch (error) {
 			this.logger.log('The user registration failed' + error);
-			this.popupHelper.showToast('Failed to register you for the event.', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Failed to register you for the event.', 'danger');
+			}
+
 			throw error;
 		}
 	}
@@ -445,7 +451,7 @@ export class EventService {
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
 			return result;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+			this.popupHelper.showToast('Failed to get RSVPed users.', 'danger');
 		}
 	}
 
@@ -456,7 +462,7 @@ export class EventService {
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
 			return result;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+			this.popupHelper.showToast('Failed to get event attendees.', 'danger');
 		}
 	}
 
