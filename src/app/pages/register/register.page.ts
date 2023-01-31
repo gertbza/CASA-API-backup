@@ -2,14 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { RestService } from '@services/rest.service';
 import { Router } from '@angular/router';
 import { AlertController, MenuController, PopoverController } from '@ionic/angular';
-import { catchError, finalize, map } from 'rxjs/operators';
-import { NewUserObj } from '@models/newUserObj.model';
 import { PopupHelper } from '@utils/popup-helper';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
-import parsePhoneNumber from 'libphonenumber-js';
+import parsePhoneNumber, { isValidPhoneNumber } from 'libphonenumber-js';
 import { GetPinComponent } from '@components/get-pin/get-pin.component';
+import * as e from 'cors';
 
 @Component({
 	selector: 'app-register',
@@ -19,23 +18,28 @@ import { GetPinComponent } from '@components/get-pin/get-pin.component';
 export class RegisterPage implements OnInit {
 	registerForm: FormGroup;
 	successfullySubmitted: boolean = false;
-
+	isTelValid: boolean = false;
 	togglePP: Boolean = false;
-	toggleTandCs: Boolean = false;
+	toggleTAndCs: Boolean = false;
 
-	// TODO - Split messages and users services
+	mobileNumber: any = null;
 
 	constructor(
-		private restService: RestService,
-		private popup: PopupHelper,
 		private router: Router,
 		public alertController: AlertController,
 		private formBuilder: FormBuilder,
 		private logger: LoggerService,
 		private popoverController: PopoverController,
-		private authService: AuthService,
-		private menu: MenuController
+		private authService: AuthService
 	) {}
+
+	ionViewWillEnter() {
+		//  reset values
+		this.successfullySubmitted = false;
+		this.isTelValid = false;
+		this.togglePP = false;
+		this.toggleTAndCs = false;
+	}
 
 	ngOnInit() {
 		this.registerForm = this.formBuilder.group({
@@ -88,7 +92,6 @@ export class RegisterPage implements OnInit {
 			privacyPolicyAccepted: [false, Validators.compose([Validators.requiredTrue])],
 			tAndCAccepted: [false, Validators.compose([Validators.requiredTrue])],
 		});
-		this.validatePhone();
 	}
 
 	async onRegister() {
@@ -126,47 +129,59 @@ export class RegisterPage implements OnInit {
 	}
 
 	async toggleTermsAndConditions() {
-		this.toggleTandCs = !this.toggleTandCs;
+		this.toggleTAndCs = !this.toggleTAndCs;
 	}
 
-	validatePhone() {
-		if (this.registerForm.controls['mobileNum'].value === null) {
-			this.isTelValid = false;
-			return this.isTelValid;
-		}
+	validatePhone(ev) {
+		// set mobile number
+		this.registerForm.controls.mobileNum.setValue(ev?.e164Number);
+		// check if it is valid
+		if (ev?.e164Number && ev?.countryCode) {
+			this.isTelValid = isValidPhoneNumber(ev?.e164Number, ev?.countryCode);
+		} else this.isTelValid = false;
 
-		if (
-			this.registerForm.controls['mobileNum'].value !== null &&
-			Number(this.registerForm.controls['mobileNum'].value['number']) < 2
-		) {
-			this.isTelValid = false;
-			return this.isTelValid;
-		}
+		// let parsedPhoneNumber = parsePhoneNumber(
+		// 		regData.mobileNum['nationalNumber'],
+		// 		regData.mobileNum['countryCode']
+		// 	);
 
-		if (
-			this.registerForm.controls['mobileNum'].value !== null &&
-			this.registerForm.controls.mobileNum.value['number'] &&
-			this.registerForm.controls.mobileNum.value['nationalNumber']
-		) {
-			this.registerForm.valueChanges.subscribe((regData) => {
-				if (regData.mobileNum !== null) {
-					let parsedPhoneNumber = parsePhoneNumber(
-						regData.mobileNum['nationalNumber'],
-						regData.mobileNum['countryCode']
-					);
+		// if (this.registerForm.controls['mobileNum'].value === null) {
+		// 	this.isTelValid = false;
+		// 	return this.isTelValid;
+		// }
 
-					if (parsedPhoneNumber) {
-						this.isTelValid = parsedPhoneNumber.isValid();
-						return this.isTelValid;
-					}
-				} else {
-					this.isTelValid = false;
-					return this.isTelValid;
-				}
-			});
-		} else {
-			this.isTelValid = false;
-			return this.isTelValid;
-		}
+		// if (
+		// 	this.registerForm.controls['mobileNum'].value !== null &&
+		// 	Number(this.registerForm.controls['mobileNum'].value['number']) < 2
+		// ) {
+		// 	this.isTelValid = false;
+		// 	return this.isTelValid;
+		// }
+
+		// if (
+		// 	this.registerForm.controls['mobileNum'].value !== null &&
+		// 	this.registerForm.controls.mobileNum.value['number'] &&
+		// 	this.registerForm.controls.mobileNum.value['nationalNumber']
+		// ) {
+		// 	this.registerForm.valueChanges.subscribe((regData) => {
+		// 		if (regData.mobileNum !== null) {
+		// 			let parsedPhoneNumber = parsePhoneNumber(
+		// 				regData.mobileNum['nationalNumber'],
+		// 				regData.mobileNum['countryCode']
+		// 			);
+
+		// 			if (parsedPhoneNumber) {
+		// 				this.isTelValid = parsedPhoneNumber.isValid();
+		// 				return this.isTelValid;
+		// 			}
+		// 		} else {
+		// 			this.isTelValid = false;
+		// 			return this.isTelValid;
+		// 		}
+		// 	});
+		// } else {
+		// 	this.isTelValid = false;
+		// 	return this.isTelValid;
+		// }
 	}
 }

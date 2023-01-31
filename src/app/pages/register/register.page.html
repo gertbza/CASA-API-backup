@@ -113,13 +113,14 @@
 								[selectFirstCountry]="true"
 								[maxLength]="12"
 								[phoneValidation]="true"
-								formControlName="mobileNum"
+								[(ngModel)]="mobileNumber"
+								[ngModelOptions]="{ standalone: true }"
 								type="text"
-								(ngModelChange)="validatePhone()"
+								(ngModelChange)="validatePhone($event)"
 							>
 							</ngx-intl-tel-input>
 							<ng-container
-								*ngIf="!registerForm.controls.mobileNum.valid    && registerForm.controls.mobileNum.touched && this.registerForm.enabled"
+								*ngIf="!isTelValid && !registerForm.controls.mobileNum.valid && registerForm.controls.mobileNum.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">Please enter a valid mobile number</p>
 							</ng-container>
@@ -208,7 +209,7 @@
 						</ion-fab>
 					</ion-item>
 
-					<ion-item *ngIf="this.toggleTandCs">
+					<ion-item *ngIf="this.toggleTAndCs">
 						<app-terms-and-conditions></app-terms-and-conditions>
 					</ion-item>
 
@@ -220,7 +221,11 @@
 					<!-- Save button -->
 					<ion-row *ngIf="!this.successfullySubmitted">
 						<ion-col style="text-align: center">
-							<ion-button [disabled]="!registerForm.valid" (click)="onRegister()">Submit</ion-button>
+							<ion-button
+								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || !this.isTelValid"
+								(click)="onRegister()"
+								>Submit</ion-button
+							>
 						</ion-col>
 					</ion-row>
 					<!-- resend OTP -->
