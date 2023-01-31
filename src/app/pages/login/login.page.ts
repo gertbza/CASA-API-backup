@@ -6,6 +6,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { Location } from '@angular/common';
+import { ValidatorsService } from 'app/core/services/validators.service';
 // import { OnlineStatusService, OnlineStatusType } from 'ngx-online-status';
 @Component({
 	selector: 'app-login',
@@ -35,7 +36,8 @@ export class LoginPage implements OnInit {
 		private logger: LoggerService,
 		public globalService: GlobalsService,
 		public popupHelper: PopupHelper,
-		private location: Location
+		private location: Location,
+		private validatorsService: ValidatorsService
 	) {}
 
 	ngOnInit() {
@@ -51,8 +53,8 @@ export class LoginPage implements OnInit {
 				Validators.compose([
 					Validators.maxLength(100),
 					Validators.minLength(8),
-					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
+					this.validatorsService.passwordStrengthValidator(),
 				]),
 			],
 		});

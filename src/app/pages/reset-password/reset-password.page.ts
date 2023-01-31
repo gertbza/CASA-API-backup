@@ -52,8 +52,8 @@ export class ResetPasswordPage implements OnInit {
 					Validators.compose([
 						Validators.maxLength(20),
 						Validators.minLength(8),
-						Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 						Validators.required,
+						this.validatorsService.passwordStrengthValidator(),
 					]),
 				],
 				confirmPassword: [
@@ -61,8 +61,8 @@ export class ResetPasswordPage implements OnInit {
 					Validators.compose([
 						Validators.maxLength(20),
 						Validators.minLength(8),
-						Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 						Validators.required,
+						this.validatorsService.passwordStrengthValidator(),
 					]),
 				],
 			},

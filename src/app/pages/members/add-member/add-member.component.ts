@@ -55,22 +55,12 @@ export class AddMemberComponent implements OnInit {
 			],
 			mobileNo: [
 				{ value: '', disabled: true },
-				[
-					Validators.required,
-					Validators.pattern(this.validatorsService.REGEX_MOBILE),
-					Validators.maxLength(15),
-					Validators.minLength(10),
-				],
+				[Validators.required, Validators.email, Validators.maxLength(15), Validators.minLength(10)],
 			],
 			councilRegistrationNo: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
 			email: [
 				{ value: '', disabled: true },
-				[
-					Validators.maxLength(50),
-					Validators.pattern(this.validatorsService.REGEX_EMAIL),
-					Validators.email,
-					Validators.required,
-				],
+				[Validators.maxLength(50), Validators.email, Validators.email, Validators.required],
 			],
 		});
 

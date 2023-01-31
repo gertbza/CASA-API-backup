@@ -57,16 +57,16 @@ export class EditItemComponent implements OnInit {
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private globalsService: GlobalsService,
-		private validatorsService: ValidatorsService,
+		public validatorsService: ValidatorsService,
 		private decimalPipe: DecimalPipe
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null, [Validators.min(1)]],
 			productCategoryId: [0],
 			name: ['', [Validators.required, Validators.maxLength(50)]],
-			price: ['', [Validators.required, Validators.min(0), Validators.pattern(validatorsService.REGEX_CURRENCY)]],
+			price: ['', [Validators.required, Validators.min(0), this.validatorsService.currencyValidator()]],
 			description: ['', [Validators.required, Validators.maxLength(4000)]],
-			stockCount: [null, [Validators.required, Validators.min(0)]],
+			stockCount: [null, [Validators.required, Validators.min(0), this.validatorsService.integerValidator()]],
 			delivery: [false, [Validators.required]],
 			collectAtEvent: [false, [Validators.required]],
 		}) as basicInfoFormGroup;
@@ -138,12 +138,6 @@ export class EditItemComponent implements OnInit {
 			this.itemForm.controls.id.setValue(result.id);
 		}
 		this.itemForm.markAsPristine();
-	}
-
-	roundCurrency() {
-		this.itemForm.controls.price.setValue(
-			this.decimalPipe.transform(this.itemForm.value.price, '1.2-2')?.replace(/,/g, '')
-		);
 	}
 
 	// ======================= images  ============================
@@ -332,16 +326,6 @@ export class EditItemComponent implements OnInit {
 			return true;
 		} else {
 			return false;
-		}
-	}
-
-	numberOnlyValidation(event: any) {
-		const pattern = /[0-9.,]/;
-		let inputChar = String.fromCharCode(event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			event.preventDefault();
 		}
 	}
 }

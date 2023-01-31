@@ -178,7 +178,8 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(ionBlur)="roundCurrencyMember()"
+			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForMember)"
+			(keypress)="this.validatorsService.numberOnlyInput($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -191,7 +192,8 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(ionBlur)="roundCurrencyNonMember()"
+			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForNonMember)"
+			(keypress)="this.validatorsService.numberOnlyInput($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -204,7 +206,8 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(ionBlur)="roundCurrencyStudent()"
+			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForStudents)"
+			(keypress)="this.validatorsService.numberOnlyInput($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -217,7 +220,8 @@
 			type="number"
 			autocomplete="off"
 			placeholder="Please enter cost"
-			(ionBlur)="roundCurrencyWebinar()"
+			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForWebinar)"
+			(keypress)="this.validatorsService.numberOnlyInput($event)"
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
@@ -271,13 +275,13 @@
 					!this.eventService.eventDetails.value?.meetingIdSignIn ||
 					!this.eventService.eventDetails.value?.meetingIdSignOut ||
 					!this.basicInfoForm.value.startDate ||
-					!this.basicInfoForm.value.eventName||
+					!this.basicInfoForm.value.eventName ||
 					!this.basicInfoForm.value.rsvpDate
 				"
 				(click)="downloadQRCode(this.basicInfoForm.value.id)"
 				expand="block"
 			>
-			<!-- <ion-button
+				<!-- <ion-button
 				[disabled]="
 					!this.basicInfoForm.valid ||
 					!this.basicInfoForm.value.id ||

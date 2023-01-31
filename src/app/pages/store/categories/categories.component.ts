@@ -17,8 +17,12 @@ export class CategoriesComponent implements OnInit {
 
 	categories: categoriesType[] = [];
 	addingCategory = '';
+	dataLoaded: boolean = false;
 
-	ngOnInit() {}
+	async ngOnInit() {
+		this.categories = await this.storeService.getCategories(false);
+		this.dataLoaded = true;
+	}
 
 	ionViewWillEnter() {}
 
@@ -45,22 +49,22 @@ export class CategoriesComponent implements OnInit {
 	}
 
 	async save() {
-		let categoriesOld = await this.storeService.getCategories();
+		let categoriesOld = await this.storeService.getCategories(false);
 		//check for items you will add
-		for(const item of this.categories){
-			if(!categoriesOld.some(e=> e.name == item.name)){
+		for (const item of this.categories) {
+			if (!categoriesOld.some((e) => e.name == item.name)) {
 				this.logger.log('adding new category', item);
-                await this.storeService.addCategories(item);
-            }
+				await this.storeService.addCategories(item);
+			}
 		}
 		//check for items you will remove
-		for(let item of categoriesOld){
-			if(!this.categories.some(e=> e.name == item.name)){
+		for (let item of categoriesOld) {
+			if (!this.categories.some((e) => e.name == item.name)) {
 				this.logger.log('removing category', item);
 				item = await this.storeService.deleteCategories(item);
 			}
 		}
-		
-		this.popoverController.dismiss({ updatedCategories: this.categories });
+
+		this.popoverController.dismiss({ updatedCategories: true });
 	}
 }

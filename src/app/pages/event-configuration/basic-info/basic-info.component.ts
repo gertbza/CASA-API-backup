@@ -77,7 +77,7 @@ export class BasicInfoComponent implements OnInit {
 	constructor(
 		private formBuilder: FormBuilder,
 		public eventService: EventService,
-		private validatorsService: ValidatorsService,
+		public validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
 		private logger: LoggerService,
 		public _cdr: ChangeDetectorRef,
@@ -87,10 +87,10 @@ export class BasicInfoComponent implements OnInit {
 		private decimalPipe: DecimalPipe
 	) {
 		this.basicInfoForm = this.formBuilder.group({
-			id: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]], //TODO change the event id
-			parentEventId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
+			id: [null, [this.validatorsService.integerValidator()]], //TODO change the event id
+			parentEventId: [null, [this.validatorsService.integerValidator()]],
 
-			eventStatusId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
+			eventStatusId: [null, [this.validatorsService.integerValidator()]],
 
 			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
@@ -100,21 +100,17 @@ export class BasicInfoComponent implements OnInit {
 
 			maxAttendees: [
 				null,
-				[
-					Validators.required,
-					Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER),
-					Validators.maxLength(10),
-				],
+				[Validators.required, this.validatorsService.integerValidator(), Validators.maxLength(10)],
 			],
-			userId: [null, [Validators.pattern(validatorsService.REGEX_POSITIVE_INTEGER)]],
+			userId: [null, [this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
-			meetingLink: ['', [Validators.pattern(validatorsService.REGEX_URL), Validators.maxLength(2000)]],
+			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
 			rsvpDate: ['', [Validators.required, Validators.maxLength(50)]],
-			costForMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
-			costForNonMember: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
-			costForStudents: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
-			costForWebinar: [null, [Validators.pattern(validatorsService.REGEX_CURRENCY), Validators.maxLength(10)]],
+			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+			costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 		}) as basicInfoFormGroup;
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {

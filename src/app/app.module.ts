@@ -37,7 +37,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 		// OnlineStatusModule,
 		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
 		NgxIntlTelInputModule,
-		BrowserAnimationsModule
+		BrowserAnimationsModule,
 	],
 	providers: [
 		Geolocation,

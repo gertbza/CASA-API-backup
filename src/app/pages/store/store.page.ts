@@ -163,9 +163,7 @@ export class StorePage implements OnInit {
 	async showCategories() {
 		this.popover = await this.popoverController.create({
 			component: CategoriesComponent,
-			componentProps: {
-				categories: this.categories,
-			},
+			componentProps: {},
 			showBackdrop: false,
 			cssClass: 'popover-width-large',
 			backdropDismiss: false,
@@ -173,9 +171,9 @@ export class StorePage implements OnInit {
 		});
 
 		this.popover.present();
-		await this.popover.onDidDismiss().then((data) => {
+		await this.popover.onDidDismiss().then(async (data) => {
 			if (data.data?.updatedCategories) {
-				this.categories = data.data.updatedCategories;
+				this.categories = await this.storeService.getCategories();
 			}
 		});
 	}

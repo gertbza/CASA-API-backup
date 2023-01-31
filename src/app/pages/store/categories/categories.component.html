@@ -22,7 +22,7 @@
 
 	<!-- save button -->
 	<ion-button
-		[disabled]="categoryLimitReached() || !allCategoriesHaveNames()"
+		[disabled]="categoryLimitReached() || !allCategoriesHaveNames() || !this.dataLoaded"
 		(click)="save()"
 		expand="block"
 		shape="round"

@@ -6,6 +6,7 @@ import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import { GetPinComponent } from '@components/get-pin/get-pin.component';
+import { ValidatorsService } from 'app/core/services/validators.service';
 
 @Component({
 	selector: 'app-register',
@@ -27,7 +28,8 @@ export class RegisterPage implements OnInit {
 		private formBuilder: FormBuilder,
 		private logger: LoggerService,
 		private popoverController: PopoverController,
-		private authService: AuthService
+		private authService: AuthService,
+		private validatorsService: ValidatorsService
 	) {}
 
 	ionViewWillEnter() {
@@ -73,8 +75,8 @@ export class RegisterPage implements OnInit {
 				Validators.compose([
 					Validators.maxLength(100),
 					Validators.minLength(8),
-					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
+					this.validatorsService.passwordStrengthValidator(),
 				]),
 			],
 			password2: [
@@ -82,8 +84,8 @@ export class RegisterPage implements OnInit {
 				Validators.compose([
 					Validators.maxLength(100),
 					Validators.minLength(8),
-					Validators.pattern('^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$'),
 					Validators.required,
+					this.validatorsService.passwordStrengthValidator(),
 				]),
 			],
 			councilRegNum: ['', Validators.compose([Validators.maxLength(50)])],

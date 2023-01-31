@@ -1,30 +1,32 @@
+import { DecimalPipe } from '@angular/common';
 import { Injectable } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { parsePhoneNumber } from 'libphonenumber-js';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
+import { CountryCode, parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
+import validator from 'validator';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class ValidatorsService {
 	// Standardized REGEX validators
-	REGEX_COMPANY_NAME = '^[a-zA-Z0-9 ().]*';
-	REGEX_COMPANY_NUMBER = '^[a-zA-Z0-9/ ]*';
+	// REGEX_COMPANY_NAME = '^[a-zA-Z0-9 ().]*';
+	// REGEX_COMPANY_NUMBER = '^[a-zA-Z0-9/ ]*';
 	REGEX_NAME = '^[a-zA-Z0-9 .-]*';
-	// REGEX_EMAIL = '[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+';
-	REGEX_EMAIL = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
-	REGEX_PASSWORD = '^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$';
-	REGEX_MOBILE = /^0(	6|7|8){1}[0-9]{1}[0-9]{7}$/;
-	REGEX_POSITIVE_INTEGER = '^[0-9+]*';
-	REGEX_ADDRESS = '^[a-zA-Z0-9 .,-]*';
-	REGEX_ID_NUMBER = '^[0-9 ]*';
-	REGEX_URL = new RegExp(
-		'(http(s)?:\\/\\/.)?(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)'
-	);
-	// http required  https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,4}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)
-	// or if no http required (http(s)?:\\/\\/.)?(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)
-	REGEX_CURRENCY = new RegExp('^(0{1}|([1-9]{1}\\d{0,9}))(\\.\\d{1,2})?$');
+	// // REGEX_EMAIL = '[^@ \t\r\n]+@[^@ \t\r\n]+.[^@ \t\r\n]+';
+	// REGEX_EMAIL = /^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+	// REGEX_PASSWORD = '^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$';
+	// REGEX_MOBILE = /^0(	6|7|8){1}[0-9]{1}[0-9]{7}$/;
+	// REGEX_POSITIVE_INTEGER = '^[0-9+]*';
+	// REGEX_ADDRESS = '^[a-zA-Z0-9 .,-]*';
+	// REGEX_ID_NUMBER = '^[0-9 ]*';
+	// REGEX_URL = new RegExp(
+	// 	'(http(s)?:\\/\\/.)?(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)'
+	// );
+	// // http required  https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,4}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)
+	// // or if no http required (http(s)?:\\/\\/.)?(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%_\\+.~#?&//=]*)
+	// REGEX_CURRENCY = new RegExp('^(0{1}|([1-9]{1}\\d{0,9}))(\\.\\d{1,2})?$');
 
-	constructor() {}
+	constructor(private decimalPipe: DecimalPipe) {}
 
 	passwordsMatch(formGroup: FormGroup) {
 		const password = formGroup.get('password');
@@ -41,10 +43,173 @@ export class ValidatorsService {
 		}
 	}
 
-	validateZaPhone(inputMobile: any): boolean {
+	validatePhoneNumber(inputMobile: string, countryCode: CountryCode = 'ZA'): boolean {
 		const phoneNumber = parsePhoneNumber(inputMobile, 'ZA');
-		if (!phoneNumber.isValid()) return false;
+		return phoneNumber.isValid();
+	}
 
-		return true;
+	// for ion input
+	numberOnlyInput(event: KeyboardEvent) {
+		const pattern = /[0-9.,]/;
+		let inputChar = String.fromCharCode(event.charCode);
+
+		if (!pattern.test(inputChar)) {
+			// invalid character, prevent input
+			event.preventDefault();
+		}
+	}
+
+	intOnlyInput(event: KeyboardEvent) {
+		const pattern = /[0-9]/;
+		let inputChar = String.fromCharCode(event.charCode);
+
+		if (!pattern.test(inputChar)) {
+			// invalid character, prevent input
+			event.preventDefault();
+		}
+	}
+
+	//========================================= for currency correction =========================================
+	roundCurrency(number: number) {
+		return this.decimalPipe.transform(number, '1.2-2')?.replace(/,/g, '');
+	}
+	roundCurrencyForm(value: FormControl | AbstractControl) {
+		value.setValue(this.decimalPipe.transform(value.value, '1.2-2')?.replace(/,/g, ''));
+	}
+
+	//========================================= angular form validators =========================================
+	passwordStrengthValidator(
+		options: validator.StrongPasswordOptions & {
+			returnScore?: false;
+		} = null
+	): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			if (!options) {
+				options = {
+					minLength: 8,
+					minLowercase: 1,
+					minUppercase: 1,
+					minNumbers: 1,
+					minSymbols: 1,
+					//   returnScore: false,
+					//   pointsPerUnique: 1,
+					//   pointsPerRepeat: 0.5,
+					//   pointsForContainingLower: 10,
+					//   pointsForContainingUpper: 10,
+					//   pointsForContainingNumber: 10,
+					//   pointsForContainingSymbol: 10,
+				};
+			}
+
+			const valid = validator.isStrongPassword(value, options);
+			return valid ? null : { passwordStrengthValidationError: true };
+		};
+	}
+
+	currencyValidator(options: validator.IsCurrencyOptions = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			if (!options) {
+				options = {
+					symbol: 'R',
+				};
+			}
+
+			const valid = validator.isCurrency(value?.toString(), options);
+			return valid ? null : { currencyValidationError: true };
+		};
+	}
+
+	booleanValidator(): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			const valid = validator.isBoolean(value);
+			return valid ? null : { booleanValidationError: true };
+		};
+	}
+
+	isoDateValidator(options: validator.IsISO8601Options = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			if (!options) {
+				options = {};
+			}
+
+			const valid = validator.isISO8601(value, options);
+			return valid ? null : { isoDateValidationError: true };
+		};
+	}
+
+	phoneNumberValidator(options: { countryCode: CountryCode } = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			if (!options) {
+				options = { countryCode: 'ZA' };
+			}
+
+			const valid = isValidPhoneNumber(value, options.countryCode);
+
+			return valid ? null : { phoneNumberValidationError: true };
+		};
+	}
+
+	urlValidator(options: validator.IsURLOptions = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			if (!options) {
+				options = {};
+			}
+
+			const valid = validator.isURL(value, options);
+			return valid ? null : { urlValidationError: true };
+		};
+	}
+
+	integerValidator(options: validator.IsIntOptions = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			if (!options) {
+				options = {};
+			}
+
+			const valid = validator.isInt(value?.toString(), options);
+			return valid ? null : { integerValidationError: true };
+		};
 	}
 }

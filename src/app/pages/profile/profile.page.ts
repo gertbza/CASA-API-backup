@@ -57,21 +57,13 @@ export class ProfilePage implements OnInit {
 				{ value: '', disabled: true },
 				[
 					Validators.required,
-					Validators.pattern(validatorsService.REGEX_MOBILE),
+					this.validatorsService.phoneNumberValidator(),
 					Validators.maxLength(15),
 					Validators.minLength(10),
 				],
 			],
 			councilRegistrationNo: [{ value: '', disabled: true }, [Validators.maxLength(20), Validators.required]],
-			email: [
-				{ value: '', disabled: true },
-				[
-					Validators.maxLength(50),
-					Validators.pattern(this.validatorsService.REGEX_EMAIL),
-					Validators.email,
-					Validators.required,
-				],
-			],
+			email: [{ value: '', disabled: true }, [Validators.maxLength(50), Validators.email, Validators.required]],
 		});
 	}
 
