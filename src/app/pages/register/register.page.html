@@ -115,8 +115,8 @@
 								[phoneValidation]="true"
 								formControlName="mobileNum"
 								type="text"
-								(keyup.enter)="onRegister()"
-								>
+								(ngModelChange)="validatePhone()"
+							>
 							</ngx-intl-tel-input>
 							<ng-container
 								*ngIf="!registerForm.controls.mobileNum.valid    && registerForm.controls.mobileNum.touched && this.registerForm.enabled"
@@ -125,7 +125,6 @@
 							</ng-container>
 						</ion-col>
 					</ion-row>
-
 
 					<app-info-blurb
 						text="Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1

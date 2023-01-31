@@ -88,6 +88,7 @@ export class RegisterPage implements OnInit {
 			privacyPolicyAccepted: [false, Validators.compose([Validators.requiredTrue])],
 			tAndCAccepted: [false, Validators.compose([Validators.requiredTrue])],
 		});
+		this.validatePhone();
 	}
 
 	async onRegister() {
@@ -128,25 +129,44 @@ export class RegisterPage implements OnInit {
 		this.toggleTandCs = !this.toggleTandCs;
 	}
 
-	validatePhone(): boolean {
-		const phoneNumber = parsePhoneNumber(this.registerForm.controls['mobileNum'].value, 'ZA');
-		if (!phoneNumber?.isValid()) return false;
+	validatePhone() {
+		if (this.registerForm.controls['mobileNum'].value === null) {
+			this.isTelValid = false;
+			return this.isTelValid;
+		}
 
-		return true;
-	}
+		if (
+			this.registerForm.controls['mobileNum'].value !== null &&
+			Number(this.registerForm.controls['mobileNum'].value['number']) < 2
+		) {
+			this.isTelValid = false;
+			return this.isTelValid;
+		}
 
-	checkValue() {
-		this.registerForm.valueChanges.subscribe((regData) => {
-			if (regData.mobileNum === null) {
-				this.isTelValid = false;
-				return;
-			}
-			let phoneRegex = /^(\+\d{1,3}[- ]?)?\d{10}$/;
-			if (phoneRegex.test(regData.mobileNum['e164Number'])) {
-				this.isTelValid = true;
-			} else {
-				this.isTelValid = false;
-			}
-		});
+		if (
+			this.registerForm.controls['mobileNum'].value !== null &&
+			this.registerForm.controls.mobileNum.value['number'] &&
+			this.registerForm.controls.mobileNum.value['nationalNumber']
+		) {
+			this.registerForm.valueChanges.subscribe((regData) => {
+				if (regData.mobileNum !== null) {
+					let parsedPhoneNumber = parsePhoneNumber(
+						regData.mobileNum['nationalNumber'],
+						regData.mobileNum['countryCode']
+					);
+
+					if (parsedPhoneNumber) {
+						this.isTelValid = parsedPhoneNumber.isValid();
+						return this.isTelValid;
+					}
+				} else {
+					this.isTelValid = false;
+					return this.isTelValid;
+				}
+			});
+		} else {
+			this.isTelValid = false;
+			return this.isTelValid;
+		}
 	}
 }
