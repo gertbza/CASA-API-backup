@@ -131,19 +131,14 @@ export class ProfilePage implements OnInit {
 	async saveImage(image: string | File, selector: string) {
 		this.logger.log('The image info is here', this.userProfileForm.value);
 
-		let imageBase64: string = null;
 		if (image instanceof File) {
 			if (!(image.type === 'image/jpeg' || image.type === 'image/png')) {
-				this.popupHelper.showToast('Invalid file type' + image.type, 'danger');
-				return;
+				return this.popupHelper.showToast('Invalid file type' + image.type, 'danger');
 			}
-			imageBase64 = await this.fileService.blobToBase64(image);
-		} else {
-			imageBase64 = image;
 		}
 
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64, {
+		let croppedImage = await this.pictureSketchHelper.showCropper(image, {
 			enableAspectRatio: true,
 			resizeImageToHeight: 250,
 			resizeImageToWidth: 250,
@@ -156,7 +151,6 @@ export class ProfilePage implements OnInit {
 			}
 		}
 		this.logger.log('clearing the image');
-		this.fileInputProfile.nativeElement.value = null;
 		this.fileInputProfile.nativeElement.value = null;
 	}
 
