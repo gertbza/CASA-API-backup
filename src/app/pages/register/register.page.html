@@ -1,22 +1,14 @@
-<!-- <ion-header>
-	<ion-toolbar color="var(--ion-color-light)">
-		<img slot="start" class="logo" src="/assets/icons/icon-50x50.png" />
-		<ion-title>Register</ion-title>
-	</ion-toolbar>
-</ion-header> -->
 <app-toolbar [showBackButton]="true"></app-toolbar>
 
 <ion-content>
 	<div style="text-align: center; align-items: center; padding: 15px 15px">
-		<!-- <ion-img src='/assets/icons/logo-192x192.png' style="width:100px; height: auto; margin: auto auto;"></ion-img> -->
-
 		<form [formGroup]="registerForm">
 			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
 				<ion-grid style="margin: auto">
 					<ion-row>
 						<ion-col>
 							<app-info-blurb
-								text="Please enter the following information to create your account. Your ID/Passport is required for future login. You will receive a one time pin (OTP) on your email linked to your ID/Passport."
+								text="Please enter the following information to create your account. Your ID/Passport is required for future login."
 							></app-info-blurb>
 						</ion-col>
 					</ion-row>
@@ -68,6 +60,7 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="idPassport"
 								type="text"
+								name="username"
 								placeholder="Enter ID/Passport number"
 							></ion-input>
 							<ng-container
@@ -88,13 +81,39 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="councilRegNum"
 								type="text"
-								(keyup.enter)="onRegister()"
 								placeholder="Enter registration number"
 							></ion-input>
 							<ng-container
 								*ngIf="!registerForm.controls.councilRegNum.valid  && registerForm.controls.councilRegNum.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">Council registration number is required</p>
+							</ng-container>
+						</ion-col>
+					</ion-row>
+
+					<ion-row>
+						<ion-col>
+							<app-info-blurb
+								text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
+							></app-info-blurb>
+						</ion-col>
+					</ion-row>
+
+					<ion-row>
+						<ion-col>
+							<ion-label position="floating" class="form-label">E-mail</ion-label>
+							<ion-input
+								class="form-input"
+								style="border: 1px solid lightgray; border-radius: 5px"
+								formControlName="email"
+								type="email"
+								name="email"
+								placeholder="Enter email address"
+							></ion-input>
+							<ng-container
+								*ngIf="!registerForm.controls.email.valid  && registerForm.controls.email.touched && this.registerForm.enabled"
+							>
+								<p class="invalid">Please enter a valid email address, max 50 characters</p>
 							</ng-container>
 						</ion-col>
 					</ion-row>
@@ -142,7 +161,6 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="password"
 								type="password"
-								(keyup.enter)="onRegister()"
 								placeholder="Enter password"
 							></ion-input>
 							<ng-container
@@ -166,7 +184,6 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="password2"
 								type="password"
-								(keyup.enter)="onRegister()"
 								placeholder="Re enter password"
 							></ion-input>
 							<ng-container

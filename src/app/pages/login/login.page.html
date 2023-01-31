@@ -25,6 +25,7 @@
 								style="border: 1px solid lightgray; border-radius: 5px"
 								formControlName="idPassport"
 								type="text"
+								name="username"
 								(keyup.enter)="onLogin()"
 								placeholder="Enter ID/Passport number"
 							></ion-input>
@@ -62,24 +63,29 @@
 					<app-disclaimer></app-disclaimer>
 
 					<!-- Login button -->
-					<div class="btns ion-text-center">
+					<div class="ion-text-center" style="margin: auto; width: 200px">
 						<ion-row *ngIf="this.loginSpinner">
 							<ion-col size="12" class="ion-text-center">
 								<ion-spinner name="circular"></ion-spinner>
 							</ion-col>
 						</ion-row>
 
-						<ion-button *ngIf="!this.loginSpinner" [disabled]="!loginForm.valid" (click)="onLogin()">
+						<ion-button
+							expand="block"
+							*ngIf="!this.loginSpinner"
+							[disabled]="!loginForm.valid"
+							(click)="onLogin()"
+						>
 							Login
 						</ion-button>
 
-						<ion-button color="secondary" routerLink="/register">Register</ion-button>
+						<ion-button expand="block" color="secondary" routerLink="/register">Register</ion-button>
 
-						<ion-button color="secondary" routerLink="/reset-password">Reset password</ion-button>
+						<ion-button expand="block" color="secondary" routerLink="/reset-password"
+							>Reset password</ion-button
+						>
 					</div>
 				</ion-grid>
-
-				<br />
 			</ion-card>
 		</form>
 

@@ -1,14 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { RestService } from '@services/rest.service';
 import { Router } from '@angular/router';
 import { AlertController, MenuController, PopoverController } from '@ionic/angular';
-import { PopupHelper } from '@utils/popup-helper';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
-import parsePhoneNumber, { isValidPhoneNumber } from 'libphonenumber-js';
+import { isValidPhoneNumber } from 'libphonenumber-js';
 import { GetPinComponent } from '@components/get-pin/get-pin.component';
-import * as e from 'cors';
 
 @Component({
 	selector: 'app-register',
@@ -69,7 +66,8 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				]),
 			],
-			mobileNum: ['', Validators.compose([Validators.maxLength(13), Validators.required])],
+			email: [null, Validators.compose([Validators.maxLength(50), Validators.email])],
+			mobileNum: ['', Validators.compose([Validators.maxLength(50), Validators.required])],
 			password: [
 				'',
 				Validators.compose([
@@ -139,49 +137,5 @@ export class RegisterPage implements OnInit {
 		if (ev?.e164Number && ev?.countryCode) {
 			this.isTelValid = isValidPhoneNumber(ev?.e164Number, ev?.countryCode);
 		} else this.isTelValid = false;
-
-		// let parsedPhoneNumber = parsePhoneNumber(
-		// 		regData.mobileNum['nationalNumber'],
-		// 		regData.mobileNum['countryCode']
-		// 	);
-
-		// if (this.registerForm.controls['mobileNum'].value === null) {
-		// 	this.isTelValid = false;
-		// 	return this.isTelValid;
-		// }
-
-		// if (
-		// 	this.registerForm.controls['mobileNum'].value !== null &&
-		// 	Number(this.registerForm.controls['mobileNum'].value['number']) < 2
-		// ) {
-		// 	this.isTelValid = false;
-		// 	return this.isTelValid;
-		// }
-
-		// if (
-		// 	this.registerForm.controls['mobileNum'].value !== null &&
-		// 	this.registerForm.controls.mobileNum.value['number'] &&
-		// 	this.registerForm.controls.mobileNum.value['nationalNumber']
-		// ) {
-		// 	this.registerForm.valueChanges.subscribe((regData) => {
-		// 		if (regData.mobileNum !== null) {
-		// 			let parsedPhoneNumber = parsePhoneNumber(
-		// 				regData.mobileNum['nationalNumber'],
-		// 				regData.mobileNum['countryCode']
-		// 			);
-
-		// 			if (parsedPhoneNumber) {
-		// 				this.isTelValid = parsedPhoneNumber.isValid();
-		// 				return this.isTelValid;
-		// 			}
-		// 		} else {
-		// 			this.isTelValid = false;
-		// 			return this.isTelValid;
-		// 		}
-		// 	});
-		// } else {
-		// 	this.isTelValid = false;
-		// 	return this.isTelValid;
-		// }
 	}
 }

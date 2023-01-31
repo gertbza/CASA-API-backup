@@ -25,26 +25,25 @@
 		<ion-icon name="book"></ion-icon>&nbsp;Book
 	</ion-button>
 
-	<ion-item class="ion-item-with-button">
+	<ion-item *ngIf="user?.mobileNo" class="ion-item-with-button">
 		<ion-label position="stacked">Mobile Number</ion-label>
 		<ion-text>{{ user?.mobileNo }}</ion-text>
-		<ion-button
-			tabindex="-1"
-			type="button"
-			slot="end"
-			fill="none"
-			[disabled]="!user?.mobileNo"
-			href="tel:{{ user.mobileNo }}"
-		>
+		<ion-button tabindex="-1" slot="end" fill="none" [disabled]="!user?.mobileNo" href="tel:{{ user.mobileNo }}">
 			<ion-icon name="call-outline"></ion-icon>
 		</ion-button>
 	</ion-item>
 
-	<ion-item class="ion-item-with-button">
+	<ion-item *ngIf="user?.email" class="ion-item-with-button">
 		<ion-label position="stacked">Email Address</ion-label>
 		<ion-text>{{ user?.email | decodeHtmlString }}</ion-text>
 
-		<ion-button [disabled]="!user.email" slot="end" href="mailto:{{ user.email }}?subject=Message from CASA Events app" fill="none">
+		<ion-button
+			[disabled]="!user.email"
+			slot="end"
+			tabindex="-1"
+			href="mailto:{{ user.email }}?subject=Message from CASA Events app"
+			fill="none"
+		>
 			<ion-icon name="mail-outline"></ion-icon>
 		</ion-button>
 	</ion-item>
