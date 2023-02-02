@@ -30,7 +30,6 @@ export class GooglePlacesSearchComponent implements OnInit {
 	}
 
 	private getPlaceAutocomplete() {
-		console.log('MARK ONE TWO');
 		const autocomplete = new google.maps.places.Autocomplete(this.addressText.nativeElement, {
 			componentRestrictions: { country: 'ZA' },
 			types: [this.adressType], // 'establishment' / 'address' / 'geocode'

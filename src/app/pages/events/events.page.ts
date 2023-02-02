@@ -44,7 +44,7 @@ export class EventsPage implements OnInit {
 			excludedStatues: [],
 		},
 		{
-			id: 'Authenticator',
+			id: 'Attendance',
 			icon: 'barcode-outline',
 			name: 'Attendance',
 			authIndex: '2d',
@@ -149,7 +149,7 @@ export class EventsPage implements OnInit {
 	}
 
 	async buttonRowClick(ev, eventData: eventType) {
-		if (ev.clickedButtonData.id === 'Authenticator') {
+		if (ev.clickedButtonData.id === 'Attendance') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 
 			let scanResult: any = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);

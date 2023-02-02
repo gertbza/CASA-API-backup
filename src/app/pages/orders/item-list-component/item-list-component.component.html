@@ -11,10 +11,20 @@
 		<ion-grid>
 			<div class="listGridWithIcons">
 				<!-- user -->
-				<ion-row>
+				<ion-row *ngIf="displayType !== 'user'">
 					<ion-col style="padding: 0px" size="8">
 						<h3 [innerHTML]="order?.user?.fname + ' ' + order?.user?.lname | highlight: searchString"></h3>
 					</ion-col>
+					<!-- date -->
+					<ion-col style="padding-right: 0px; margin-right: 0px">
+						<p
+							[innerHTML]="order?.createdAt | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+						></p>
+					</ion-col>
+				</ion-row>
+
+				<!-- date -->
+				<ion-row *ngIf="displayType === 'user'">
 					<ion-col style="padding-right: 0px; margin-right: 0px">
 						<p
 							[innerHTML]="order?.createdAt | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"

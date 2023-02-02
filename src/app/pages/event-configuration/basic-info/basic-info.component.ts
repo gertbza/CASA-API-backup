@@ -98,10 +98,7 @@ export class BasicInfoComponent implements OnInit {
 
 			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			maxAttendees: [
-				null,
-				[Validators.required, this.validatorsService.integerValidator(), Validators.maxLength(10)],
-			],
+			maxAttendees: [null, [this.validatorsService.integerValidator(), Validators.maxLength(10)]],
 			userId: [null, [this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
@@ -114,21 +111,27 @@ export class BasicInfoComponent implements OnInit {
 		}) as basicInfoFormGroup;
 
 		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
-			console.log('test point', value);
-
 			this.eventService.eventName = value;
 		});
+		console.log('test point2');
 	}
 
-	ngOnInit() {}
+	ngOnInit() {
+		console.log('test point');
+		// on page load
+		this.onPageLoad();
+	}
+
+	ngOnDestroy() {
+		console.log('test point 3');
+	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
-	ngOnChanges(changes: SimpleChanges) {
-		if (changes.reloadPageData?.currentValue) {
-			// on page load
-			this.onPageLoad();
-		}
-	}
+	// ngOnChanges(changes: SimpleChanges) {
+	// 	if (changes.reloadPageData?.currentValue) {
+
+	// 	}
+	// }
 
 	async onPageLoad() {
 		this.resetVariable();
@@ -202,25 +205,6 @@ export class BasicInfoComponent implements OnInit {
 		await popover.present();
 
 		await popover.onDidDismiss().then((data) => {});
-	}
-
-	numberOnlyValidation(event: any) {
-		const pattern = /[0-9.,]/;
-		let inputChar = String.fromCharCode(event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			event.preventDefault();
-		}
-	}
-	IntegerOnlyValidation($event: any) {
-		const pattern = /[0-9]/;
-		let inputChar = String.fromCharCode($event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			$event.preventDefault();
-		}
 	}
 
 	async congressChange() {
@@ -331,28 +315,5 @@ export class BasicInfoComponent implements OnInit {
 			this.logger.log('form is invalid');
 			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
 		}
-	}
-
-	roundCurrencyMember() {
-		this.basicInfoForm.controls.costForMember.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForMember, '1.2-2')?.replace(/,/g, '')
-		);
-	}
-
-	roundCurrencyNonMember() {
-		this.basicInfoForm.controls.costForNonMember.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForNonMember, '1.2-2')?.replace(/,/g, '')
-		);
-	}
-
-	roundCurrencyStudent() {
-		this.basicInfoForm.controls.costForStudents.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForStudents, '1.2-2')?.replace(/,/g, '')
-		);
-	}
-	roundCurrencyWebinar() {
-		this.basicInfoForm.controls.costForWebinar.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForWebinar, '1.2-2')?.replace(/,/g, '')
-		);
 	}
 }

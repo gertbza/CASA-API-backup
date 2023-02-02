@@ -1,5 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { imageObj } from '@components/image-display/image-display.component';
 import { CartService } from '@services/cart.service';
 import { FileService } from '@services/file.service';
@@ -24,13 +25,19 @@ export class ViewItemComponent implements OnInit {
 		private fileService: FileService,
 		private logger: LoggerService,
 		private globalsService: GlobalsService,
-		private cartService: CartService
+		private cartService: CartService,
+		private router: Router
 	) {}
 
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
 		this.passedProductData = <any>this.location.getState();
+
+		// if no id then go back to the store page
+		if (!this.passedProductData?.id) {
+			return this.router.navigate(['/app/tabs/store']);
+		}
 		await this.getImages();
 		this.dataReady = true;
 	}

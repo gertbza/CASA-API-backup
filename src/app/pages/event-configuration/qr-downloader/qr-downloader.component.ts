@@ -25,7 +25,6 @@ export interface qrCodeObjType {
 	styleUrls: ['./qr-downloader.component.scss'],
 })
 export class QrDownloaderComponent implements OnInit {
-
 	@Input() eventId: number;
 
 	basicInfoForm: basicInfoFormType = null;
@@ -130,7 +129,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
 		doc.text(this.basicInfoForm.venueAddress, 25 + doc.getTextWidth(text), yPosition, {
-			maxWidth: 140 - doc.getTextWidth(text),
+			maxWidth: 130 - doc.getTextWidth(text),
 		});
 
 		yPosition = yPosition + 30;

@@ -10,6 +10,7 @@ import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
 import { GlobalsService } from '@services/globals.service';
 import { ValidatorsService } from 'app/core/services/validators.service';
+import { Router } from '@angular/router';
 
 export interface basicInfoFormType {
 	id: number;
@@ -58,7 +59,8 @@ export class EditItemComponent implements OnInit {
 		private popupHelper: PopupHelper,
 		private globalsService: GlobalsService,
 		public validatorsService: ValidatorsService,
-		private decimalPipe: DecimalPipe
+		private decimalPipe: DecimalPipe,
+		private router: Router
 	) {
 		this.itemForm = this.formBuilder.group({
 			id: [null, [Validators.min(1)]],
@@ -81,6 +83,11 @@ export class EditItemComponent implements OnInit {
 		this.dataReady = false;
 		this.firstPass = true;
 		this.passedProductData = <stockType>this.location.getState();
+
+		// if no id then go back to the store page
+		if (!this.passedProductData?.id) {
+			return this.router.navigate(['/app/tabs/store']);
+		}
 
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories(false);
@@ -218,18 +225,13 @@ export class EditItemComponent implements OnInit {
 	async saveImage(image: string | File, selector: string) {
 		this.logger.log('The image info is here', this.itemForm.value.id);
 
-		let imageBase64: string = null;
 		if (image instanceof File) {
 			if (!(image.type === 'image/jpeg' || image.type === 'image/png')) {
-				this.popupHelper.showToast('Invalid file type' + image.type, 'danger');
-				return;
+				return this.popupHelper.showToast('Invalid file type' + image.type, 'danger');
 			}
-			imageBase64 = await this.fileService.blobToBase64(image);
-		} else {
-			imageBase64 = image;
 		}
 		// crop image
-		let croppedImage = await this.pictureSketchHelper.showCropper(imageBase64);
+		let croppedImage = await this.pictureSketchHelper.showCropper(image);
 		if (selector === 'main') {
 			if (croppedImage) {
 				this.mainImage = croppedImage;

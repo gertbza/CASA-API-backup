@@ -49,11 +49,12 @@
 
 		<ion-item>
 			<ion-label position="stacked">CPD points&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-			<ion-input type="number"
-			 placeholder="Enter CPD points"
-			 formControlName="cpd_points"
-			 (keypress)="IntegerOnlyValidation($event)"
-			 ></ion-input>
+			<ion-input
+				type="number"
+				placeholder="Enter CPD points"
+				formControlName="cpd_points"
+				(keypress)="this.validatorsService.intOnlyInput($event)"
+			></ion-input>
 		</ion-item>
 
 		<ion-item class="ion-item-with-button">
@@ -125,11 +126,21 @@
 		<ion-grid>
 			<ion-row>
 				<ion-col>
-					<ion-button [disabled]="!this.CPDform.valid || this.signature=='' || this.eventLogo==''" expand="block" (click)="downloadPreview()">PREVIEW</ion-button>
+					<ion-button
+						[disabled]="!this.CPDform.valid || this.signature == '' || this.eventLogo == ''"
+						expand="block"
+						(click)="downloadPreview()"
+						>PREVIEW</ion-button
+					>
 				</ion-col>
 
 				<ion-col>
-					<ion-button [disabled]="!this.CPDform.valid || this.signature==''" expand="block" (click)="saveInfo()">SAVE</ion-button>
+					<ion-button
+						[disabled]="!this.CPDform.valid || this.signature == ''"
+						expand="block"
+						(click)="saveInfo()"
+						>SAVE</ion-button
+					>
 				</ion-col>
 			</ion-row>
 		</ion-grid>

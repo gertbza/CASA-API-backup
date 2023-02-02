@@ -83,12 +83,12 @@
 
 	<!-- number of attendees -->
 	<ion-item>
-		<ion-label position="stacked">Maximum attendees&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+		<ion-label position="stacked">Maximum attendees</ion-label>
 		<ion-input
 			formControlName="maxAttendees"
 			type="number"
 			autocomplete="off"
-			(keypress)="IntegerOnlyValidation($event)"
+			(keypress)="this.validatorsService.intOnlyInput($event)"
 			placeholder="Enter maximum No. of attendees"
 		></ion-input>
 	</ion-item>

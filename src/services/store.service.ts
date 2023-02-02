@@ -170,7 +170,7 @@ export class StoreService {
 	async deleteCategories(category: categoriesType) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/product-categories?id=${category.id}`;
-			let { result } = await lastValueFrom(this.httpClient.delete<any>(url));
+			let { result } = await lastValueFrom(this.httpClient.delete<{ result: categoriesType }>(url));
 			this.popupHelper.showToast(`Removed ${category?.name} from categories`, 'success');
 			return result;
 		} catch (error) {

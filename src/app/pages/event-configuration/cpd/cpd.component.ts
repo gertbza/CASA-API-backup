@@ -11,6 +11,7 @@ import { FormGroup, FormBuilder, FormArray, Validators } from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
+import { ValidatorsService } from 'app/core/services/validators.service';
 
 type selectorType = 'signature' | 'logo';
 
@@ -44,7 +45,8 @@ export class CpdComponent implements OnInit {
 		public pictureSketchHelper: PictureSketchHelper,
 		public profileService: ProfileService,
 		public certificateService: CertificateService,
-		private location: Location
+		private location: Location,
+		public validatorsService: ValidatorsService
 	) {
 		this.CPDform = this.formBuilder.group({
 			event_name: ['', []],
@@ -268,15 +270,5 @@ export class CpdComponent implements OnInit {
 			}
 		}
 		this.popupHelper.showToast('Information Successfully Saved ', 'success');
-	}
-
-	IntegerOnlyValidation($event: any) {
-		const pattern = /[0-9]/;
-		let inputChar = String.fromCharCode($event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			$event.preventDefault();
-		}
 	}
 }
