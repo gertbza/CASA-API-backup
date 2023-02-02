@@ -1,7 +1,9 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { imageObj } from '@components/image-display/image-display.component';
+import { PopoverController } from '@ionic/angular';
 import { CartService } from '@services/cart.service';
 import { FileService } from '@services/file.service';
 import { GlobalsService } from '@services/globals.service';
@@ -26,7 +28,8 @@ export class ViewItemComponent implements OnInit {
 		private logger: LoggerService,
 		private globalsService: GlobalsService,
 		private cartService: CartService,
-		private router: Router
+		private router: Router,
+		private popoverController: PopoverController
 	) {}
 
 	ngOnInit() {}
@@ -44,6 +47,22 @@ export class ViewItemComponent implements OnInit {
 
 	async addToCart(productId: number) {
 		await this.cartService.postProductToCart({ productId, quantity: 1, newItem: true });
+		this.showCart();
+	}
+
+	//Popover Cart
+	async showCart() {
+		let popover = await this.popoverController.create({
+			component: CartPopoverComponent,
+			componentProps: {},
+			showBackdrop: false,
+			cssClass: 'popover-width-large',
+			backdropDismiss: false,
+			translucent: true,
+		});
+
+		popover.present();
+		await popover.onDidDismiss().then((data) => {});
 	}
 
 	enlargeMainImage() {

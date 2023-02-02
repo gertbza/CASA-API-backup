@@ -19,6 +19,7 @@ import { AuthGuard } from '@guards/auth.guard';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { DecimalPipe } from '@angular/common';
+import { Subscription } from 'rxjs';
 
 export interface basicInfoFormType {
 	id: number;
@@ -68,7 +69,6 @@ export class BasicInfoComponent implements OnInit {
 	basicInfoForm: basicInfoFormGroup;
 
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
-	@Input() reloadPageData: boolean;
 
 	congressList: eventCongressType[] = [];
 	selectedCongress: eventCongressType = null;
@@ -80,6 +80,8 @@ export class BasicInfoComponent implements OnInit {
 
 	minDate = new Date().toISOString();
 	maxDate = (new Date().getFullYear() + 10).toString();
+
+	basicInfoFormEventNameSub: Subscription;
 
 	constructor(
 		private formBuilder: FormBuilder,
@@ -117,34 +119,26 @@ export class BasicInfoComponent implements OnInit {
 			costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 		}) as basicInfoFormGroup;
 
-		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
+		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.eventService.eventName = value;
 		});
-		console.log('test point2');
 	}
 
 	ngOnInit() {
-		console.log('test point');
 		// on page load
 		this.onPageLoad();
 	}
 
 	ngOnDestroy() {
-		console.log('test point 3');
+		this.basicInfoFormEventNameSub?.unsubscribe();
 	}
-
-	// use to check if the page has been loaded, if true the it will refresh the data in the page
-	// ngOnChanges(changes: SimpleChanges) {
-	// 	if (changes.reloadPageData?.currentValue) {
-
-	// 	}
-	// }
 
 	async onPageLoad() {
 		this.resetVariable();
 		let getCongressListFN = async () => {
 			this.eventService.getCongressList(this.eventService.eventDetails.value?.parentEventId).then((result) => {
-				this.congressList = result.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
+				// filter this event from the list
+				this.congressList = result?.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
 			});
 		};
 		this.logger.info('assigning the congress list done');
@@ -195,7 +189,7 @@ export class BasicInfoComponent implements OnInit {
 		// if a new event is created then an id will be returned. this can be used to reload the required data
 		if (results?.id) {
 			this.basicInfoForm.controls.id.setValue(results.id);
-			this.eventService.getEventDetails(results.id, true);
+			this.eventService.eventDetails.next(await this.eventService.getEventDetails(results.id));
 		}
 	}
 

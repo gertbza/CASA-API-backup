@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { eventQuestions, EventService } from '@services/event.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { ActionSheetController } from '@ionic/angular';
@@ -21,18 +21,16 @@ type selectorType = 'signature' | 'logo';
 	styleUrls: ['./cpd.component.scss'],
 })
 export class CpdComponent implements OnInit {
-	@Input() reloadPageData: boolean;
-
 	public eventLogo: string = '';
 	public targetImage: any;
 
 	public CPDform: FormGroup;
 	public userQuestions: Array<any> = [];
 
-	// eventId = 1;
 	filetype = 'eventCpd';
-
 	signature: string = '';
+
+	eventDetailsSub: Subscription;
 
 	constructor(
 		private logger: LoggerService,
@@ -86,11 +84,15 @@ export class CpdComponent implements OnInit {
 	}
 
 	ngOnInit() {
-		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
+		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails?.id) {
 				this.onPageLoad();
 			}
 		});
+	}
+
+	ngOnDestroy() {
+		this.eventDetailsSub?.unsubscribe();
 	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page

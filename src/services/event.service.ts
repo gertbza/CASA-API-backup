@@ -195,10 +195,10 @@ export class EventService {
 		private decodeHtmlStringPipe: DecodeHtmlStringPipe
 	) {}
 
-	async getEventDetails(eventId: number, updateEventDetailVariable: boolean = false) {
+	async getEventDetails(eventId: number) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}`;
-			//test;
+
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 
 			// clean the blog code
@@ -210,8 +210,6 @@ export class EventService {
 			for (let i = 1; i < 6; i++) {
 				this.eventAnswers = events.eventQuestions.map((answer) => answer.answer1);
 			}
-			// this is to update the variable that can be subscribed to
-			if (updateEventDetailVariable) this.eventDetails.next(events);
 
 			return events;
 		} catch (error) {
@@ -233,12 +231,12 @@ export class EventService {
 					this.popupHelper.showToast('Information Successfully Saved ', 'success');
 				}
 			} else {
-				this.popupHelper.showToast('failed to Save Information', 'danger');
+				this.popupHelper.showToast('Failed to Save Information', 'danger');
 			}
 			return result;
 		} catch (error) {
 			this.logger.error('event service - postBasicInfo - error', error);
-			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to Save Information', 'danger');
 			throw error;
 		}
 	}
@@ -326,19 +324,18 @@ export class EventService {
 
 	async getCongressList(includeParentId: number = null) {
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/events?congressList=true`;
+			let url = this.globalsService.baseUrl + `/dyn/events-congress-list`;
 			// this is to get a parent event details when the parent has moved into the past
 			if (includeParentId) {
 				url += `&includeParentId=${includeParentId}`;
 			}
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventCongressType[] }>(url));
-			let list = [];
-			list.push(null);
-			list.push([...events]);
+
 			return events;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
+			throw error;
 		}
 	}
 	async getRoles() {
@@ -349,7 +346,7 @@ export class EventService {
 			return result;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
-			this.popupHelper.showToast('Interal Error, failed to roles', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to roles', 'danger');
 			throw error;
 		}
 	}
@@ -365,6 +362,7 @@ export class EventService {
 		} catch (error) {
 			this.logger.error('event service - getContactList - error', error);
 			this.popupHelper.showToast('Failed to get contacts list', 'danger');
+			throw error;
 		}
 	}
 

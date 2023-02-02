@@ -7,7 +7,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef }
 	styleUrls: ['./google-places-search.component.scss'],
 })
 export class GooglePlacesSearchComponent implements OnInit {
-	@Input() adressType: string = 'geocode';
+	@Input() addressType: string = 'geocode'; // 'establishment' / 'address' / 'geocode'
 	@Input() valueInParentComponent: string;
 	@Input() readOnly: boolean;
 	@Input() forceGoogleSelection: boolean = false;
@@ -21,9 +21,14 @@ export class GooglePlacesSearchComponent implements OnInit {
 	placeSelected = false;
 	firstLoad = true;
 
+	GoogleAutocomplete: google.maps.places.AutocompleteService;
+	predictionList: google.maps.places.AutocompletePrediction[] = [];
+
 	constructor() {}
 
-	ngOnInit() {}
+	ngOnInit() {
+		this.GoogleAutocomplete = new google.maps.places.AutocompleteService();
+	}
 
 	ngAfterViewInit() {
 		this.getPlaceAutocomplete();
@@ -32,7 +37,7 @@ export class GooglePlacesSearchComponent implements OnInit {
 	private getPlaceAutocomplete() {
 		const autocomplete = new google.maps.places.Autocomplete(this.addressText.nativeElement, {
 			componentRestrictions: { country: 'ZA' },
-			types: [this.adressType], // 'establishment' / 'address' / 'geocode'
+			types: [this.addressType], // 'establishment' / 'address' / 'geocode'
 		});
 		google.maps.event.addListener(autocomplete, 'place_changed', () => {
 			const place = autocomplete.getPlace();
@@ -78,5 +83,15 @@ export class GooglePlacesSearchComponent implements OnInit {
 			this.setAddress.emit(place);
 		}
 		this.onValueInParentComponentChanged.emit(place);
+	}
+
+	async getAddressList(ev) {
+		this.predictionList = (
+			await this.GoogleAutocomplete.getPlacePredictions({
+				input: ev.detail.value,
+				componentRestrictions: { country: 'ZA' },
+				types: [this.addressType],
+			})
+		).predictions;
 	}
 }

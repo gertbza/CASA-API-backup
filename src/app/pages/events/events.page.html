@@ -21,7 +21,7 @@
 					<!-- shows Loading -->
 					<app-loading-component
 						[enableLoadingSpinner]="this.loadingEvents"
-						[noData]="this.eventListPresent?.length === 0"
+						[noData]="this.eventListPast?.length === 0"
 						[error]="this.errorLoadingData"
 						[customNoDataMessage]="'No upcoming events.'"
 					></app-loading-component>

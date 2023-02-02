@@ -8,6 +8,7 @@ import { EditorComponent } from '@tinymce/tinymce-angular';
 import { EventService } from '@services/event.service';
 import { LoggerService } from '@services/logger.service';
 import DOMPurify from 'dompurify';
+import { Subscription } from 'rxjs';
 
 @Component({
 	selector: 'app-description',
@@ -15,12 +16,13 @@ import DOMPurify from 'dompurify';
 	styleUrls: ['./description.component.scss'],
 })
 export class DescriptionComponent implements OnInit {
-	@Input() reloadPageData: boolean;
 	@ViewChild('editor') editor: EditorComponent;
 	pageLoaded: boolean = false;
 	eventDesc: string;
 	tinyMCESettings = {};
 	initialValue: any;
+
+	eventDetailsSub: Subscription;
 
 	constructor(
 		private popupHelper: PopupHelper,
@@ -32,11 +34,15 @@ export class DescriptionComponent implements OnInit {
 	) {}
 
 	ngOnInit() {
-		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
+		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails?.id) {
 				this.onPageLoad();
 			}
 		});
+	}
+
+	ngOnDestroy() {
+		this.eventDetailsSub?.unsubscribe();
 	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
