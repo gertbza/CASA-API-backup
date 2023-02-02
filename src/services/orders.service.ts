@@ -9,14 +9,14 @@ import { LoggerService } from './logger.service';
 
 export interface IOrder {
 	id: number;
-	checkedOut: boolean;
-	paid: boolean;
-	delivered: boolean;
-	packed: boolean;
+	cartCheckOut: string;
+	paid: string;
+	delivered: string;
+	packed: string;
 	address: string;
 	createdAt: string;
 	updatedAt: string;
-	userId: number;
+	totalAmountAtCheckout: string;
 	products: [
 		{
 			id: number;
@@ -25,7 +25,10 @@ export interface IOrder {
 			price: number;
 			delivery: boolean;
 			collectAtEvent: boolean;
-			orderedQuantity: number;
+			// orderedQuantity: number;
+			cart_products: {
+				quantity: number;
+			};
 		}
 	];
 	user: {
@@ -75,10 +78,10 @@ export class OrdersService {
 					'Mobile No': item.user.mobileNo,
 					Address: item.address,
 					'Product Name': product.name,
-					Quantity: product.orderedQuantity,
+					Quantity: product.cart_products?.quantity,
 					'Date Placed': item.createdAt,
 					Paid: item.paid,
-					Completed: item.checkedOut,
+					Completed: item.cartCheckOut,
 				});
 			}
 		}

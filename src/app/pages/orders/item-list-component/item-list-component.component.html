@@ -27,7 +27,11 @@
 				<ion-row *ngIf="displayType === 'user'">
 					<ion-col style="padding-right: 0px; margin-right: 0px">
 						<p
-							[innerHTML]="order?.createdAt | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+							[innerHTML]="
+								(order?.createdAt | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString) +
+								' - R' +
+								order?.totalAmountAtCheckout
+							"
 						></p>
 					</ion-col>
 				</ion-row>
@@ -38,7 +42,7 @@
 						<ion-text [innerHTML]="product?.name | highlight: searchString"></ion-text><br />
 						Qty:
 						<ion-text
-							[innerHTML]="product?.orderedQuantity.toString() | highlight: searchString"
+							[innerHTML]="product?.cart_products?.quantity?.toString() | highlight: searchString"
 						></ion-text>
 					</p>
 				</ion-item>
@@ -91,7 +95,7 @@
 				</ion-item>
 
 				<!-- complete button -->
-				<div class="middle" *ngIf="order?.checkedOut && displayType === 'manager-paid'">
+				<div class="middle" *ngIf="order?.cartCheckOut && displayType === 'manager-paid'">
 					<div>
 						<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
 						<br />
