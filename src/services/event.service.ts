@@ -28,8 +28,6 @@ export interface BasicInfoType {
 
 export interface eventType {
 	id: number;
-	isChild: boolean;
-	childrenEvents: eventType[];
 	eventName: string;
 	startDate: string;
 	parentEventId: number;
@@ -47,6 +45,38 @@ export interface eventType {
 	currentUserRegistered: boolean;
 	currentUserSignedIn: boolean;
 	currentUserSignedOut: boolean;
+
+	childEvents: {
+		id: number;
+		eventName: string;
+		startDate: string;
+		parentEventId: number;
+		endDate: string;
+		maxAttendees: number;
+		meetingLink: string;
+		userId: number;
+		rsvpDate: string;
+		venueAddress: string;
+		createdAt: string;
+		event_status: {
+			id: number;
+			status: string;
+			html_colour: string;
+		};
+		currentUserRegistered: boolean;
+		currentUserSignedIn: boolean;
+		currentUserSignedOut: boolean;
+	}[];
+}
+
+export interface eventCongressType {
+	id: number;
+	eventName: string;
+	startDate: string;
+	endDate: string;
+	userId: number;
+	rsvpDate: string;
+	venueAddress: string;
 }
 
 export interface contactListType {
@@ -272,26 +302,19 @@ export class EventService {
 		}
 	}
 
-	async getEventList(page: number, rows: number, events: eventPeriodOptions, search: string = null) {
-		let url = this.globalsService.baseUrl + `/dyn/events?page=${page}&rows=${rows}`;
-		if (events) {
-			url += `&events=${events}`;
-		}
-		if (search) {
-			url += `&search=${search}`;
-		}
-
-		this.logger.info('event service - getEventList -request URL', url);
+	async getEventList(page: number, rows: number, eventPeriod: eventPeriodOptions, search: string = null) {
 		try {
-			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
-
-			for (const item of events) {
-				// this.logger.log('checking bools' + item.currentUserRegistered)
-				// this is needed so apple devices don't throw an error for changing the date format
-				item.startDate = item.startDate.replace(' ', 'T');
-				this.logger.info('event', item);
-				//Pass the Meeting ID to use in the QR Code
+			let url = this.globalsService.baseUrl + `/dyn/events?page=${page}&rows=${rows}`;
+			if (eventPeriod) {
+				url += `&events=${eventPeriod}`;
 			}
+			if (search) {
+				url += `&search=${search}`;
+			}
+
+			this.logger.info('event service - getEventList -request URL', url);
+
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
 
 			return events;
 		} catch (error) {
@@ -309,7 +332,7 @@ export class EventService {
 				url += `&includeParentId=${includeParentId}`;
 			}
 
-			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventType[] }>(url));
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventCongressType[] }>(url));
 			let list = [];
 			list.push(null);
 			list.push([...events]);

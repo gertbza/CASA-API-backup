@@ -1,7 +1,14 @@
 import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.component';
 import { IonInput, PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
-import { BasicInfoType, congressList, contactList, EventService, eventType } from '@services/event.service';
+import {
+	BasicInfoType,
+	congressList,
+	contactList,
+	eventCongressType,
+	EventService,
+	eventType,
+} from '@services/event.service';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
@@ -63,8 +70,8 @@ export class BasicInfoComponent implements OnInit {
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	@Input() reloadPageData: boolean;
 
-	congressList: eventType[] = [];
-	selectedCongress: eventType = null;
+	congressList: eventCongressType[] = [];
+	selectedCongress: eventCongressType = null;
 	contactList: contactList[] = [];
 
 	filesLoaded: boolean = false;

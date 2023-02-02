@@ -70,6 +70,8 @@ export class EventsPage implements OnInit {
 
 	loadingEvents: boolean = true;
 	showLoading: boolean = true;
+	errorLoadingData: boolean = false;
+
 	constructor(
 		private router: Router,
 		public logger: LoggerService,
@@ -95,52 +97,34 @@ export class EventsPage implements OnInit {
 		this.pagePresent = 0;
 		this.receivedAllEventsPast = false;
 		this.receivedAllEventsPresent = false;
-	}
-
-	async setEventChildrenForEvent(events: eventType[]) {
-		let newList = [];
-		let eventInDetails = [];
-		for (const item of events) {
-			item.childrenEvents = [];
-		}
-		for (const item of events) {
-			if (item.parentEventId != null) {
-				item.isChild = true;
-			} else {
-				item.isChild = false;
-				for (const item2 of events) {
-					if (item2.parentEventId == item.id) {
-						item.childrenEvents.push(item2);
-					}
-				}
-			}
-			if (item.isChild == false) {
-				newList.push(item);
-			}
-		}
-		return newList;
+		this.errorLoadingData = false;
 	}
 
 	async doRefresh(ev) {
 		this.loadingEvents = true;
 		this.resetValues();
 		this.logger.info('event page - ionViewWillEnter');
-		let pastEvents = await this.eventService.getEventList(this.pagePast, this.rowsPast, 'past');
-		this.logger.log('pastEvents', pastEvents);
-		let list = await this.setEventChildrenForEvent(pastEvents);
-		this.logger.log('pastEvents-list', list);
-		this.eventListPast = [...list];
-		this.logger.log('past events', this.eventListPast);
-		let presentEvents = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
-		this.eventListPresent = [...(await this.setEventChildrenForEvent(presentEvents))];
-		// this.eventListPresent = presentEvents;
-		// this.eventListPresent = await this.eventService.getEventList(this.pagePresent, this.rowsPresent, 'present');
-		this.logger.info(
-			'event page - ionViewWillEnter - event list',
-			this.eventListPast,
-			'present events',
-			presentEvents
-		);
+
+		try {
+			// getting data
+			let pastFn = async () => {
+				this.eventListPast = await this.eventService.getEventList(this.pagePast, this.rowsPast, 'past');
+			};
+			let presentFn = async () => {
+				this.eventListPresent = await this.eventService.getEventList(
+					this.pagePresent,
+					this.rowsPresent,
+					'present'
+				);
+			};
+
+			await Promise.all([pastFn(), presentFn()]);
+		} catch (error) {
+			this.loadingEvents = false;
+			this.errorLoadingData = true;
+			throw error;
+		}
+
 		//TODO: update MeetingID from API (api has sign in and sign out meetingID, form only has one meetingID)
 		if (ev) ev.target.complete();
 
@@ -148,7 +132,62 @@ export class EventsPage implements OnInit {
 		this.showLoading = false;
 	}
 
-	async buttonRowClick(ev, eventData: eventType) {
+	// this will search the events based on the search text
+	async search(ev: any, eventTime: eventPeriodOptions) {
+		if (eventTime === 'past') this.pagePast = 0;
+		if (eventTime === 'present') this.pagePresent = 0;
+
+		try {
+			// get data
+			let tempData = await this.eventService.getEventList(
+				this.pagePast,
+				this.rowsPast,
+				eventTime,
+				ev.detail.value
+			);
+			// save data
+			if (eventTime === 'past') this.eventListPast = tempData;
+			if (eventTime === 'present') this.eventListPresent = tempData;
+		} catch (error) {
+			this.loadingEvents = false;
+			this.errorLoadingData = true;
+			throw error;
+		}
+	}
+
+	// when the user scrolls more data will load
+	async loadDataOnScroll(ev, eventTime: eventPeriodOptions) {
+		let page = 0;
+		let search = null;
+		if (eventTime === 'past') {
+			page = this.pagePast += 1;
+			search = this.searchTextPAST;
+		}
+		if (eventTime === 'present') {
+			page = this.pagePresent += 1;
+			search = this.searchTextPLANNED;
+		}
+		try {
+			// get data
+			let tempArray = await this.eventService.getEventList(page, this.rowsPast, eventTime, search);
+			if (tempArray?.length > 0) {
+				// save data
+				if (eventTime === 'past') this.eventListPast.push(...tempArray);
+				if (eventTime === 'present') this.eventListPresent.push(...tempArray);
+			} else {
+				this.popupHelper.showToast('All items have been loaded', 'success');
+			}
+		} catch (error) {
+			ev.target.complete();
+			this.loadingEvents = false;
+			this.errorLoadingData = true;
+			throw error;
+		}
+
+		ev.target.complete();
+	}
+
+	async buttonRowClick(ev, eventData: eventType | eventType['childEvents'][0]) {
 		if (ev.clickedButtonData.id === 'Attendance') {
 			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
 
@@ -183,15 +222,6 @@ export class EventsPage implements OnInit {
 		});
 	}
 
-	//If the user does not have right to configure the event the should be redirected to event view
-	eventDetailOrConfiguration(event: any) {
-		if (this.authGuard.canDisplay('2b')) {
-			return '/app/tabs/event-configuration';
-		} else {
-			return '/app/tabs/events/event-detail';
-		}
-	}
-
 	//after scanning the qr code for the event
 	async scannedQRCode(event: any, scanResult: any) {
 		if (event.currentUserRegistered) {
@@ -211,74 +241,6 @@ export class EventsPage implements OnInit {
 		} else {
 			this.popupHelper.showToast('You have not been registered for the event. Please register first.', 'warning');
 		}
-	}
-
-	// this will search the events based on the search text
-	async search(ev: any, eventTime: eventPeriodOptions) {
-		if (eventTime === 'past') {
-			this.pagePast = 0;
-			this.receivedAllEventsPast = false;
-			let pastEvents = await this.eventService.getEventList(
-				this.pagePast,
-				this.rowsPast,
-				'past',
-				ev.detail.value
-			);
-			if (ev.detail.value == '') {
-				this.eventListPast = [...(await this.setEventChildrenForEvent(pastEvents))];
-			} else {
-				this.eventListPast = [...pastEvents];
-			}
-		}
-		if (eventTime === 'present') {
-			this.pagePresent = 0;
-			this.receivedAllEventsPresent = false;
-			let presentEvents = await this.eventService.getEventList(
-				this.pagePresent,
-				this.rowsPresent,
-				'present',
-				ev.detail.value
-			);
-			if (ev.detail.value == '') {
-				this.eventListPresent = [...(await this.setEventChildrenForEvent(presentEvents))];
-			} else {
-				this.eventListPresent = [...presentEvents];
-			}
-		}
-	}
-
-	// when the user scrolls more data will load
-	async loadDataOnScroll(ev, eventTime: eventPeriodOptions) {
-		if (eventTime === 'past') {
-			this.pagePast += 1;
-			let tempArray = await this.eventService.getEventList(
-				this.pagePast,
-				this.rowsPast,
-				'past',
-				this.searchTextPAST
-			);
-			if (tempArray.length < this.rowsPast) {
-				this.receivedAllEventsPast = true;
-			}
-			let list = [...(await this.setEventChildrenForEvent(tempArray))];
-			this.eventListPast.push(...list);
-		}
-		if (eventTime === 'present') {
-			this.pagePresent += 1;
-			let tempArray = await this.eventService.getEventList(
-				this.pagePresent,
-				this.rowsPresent,
-				'present',
-				this.searchTextPLANNED
-			);
-			if (tempArray.length < this.rowsPresent) {
-				this.receivedAllEventsPresent = true;
-			}
-			let list = [...(await this.setEventChildrenForEvent(tempArray))];
-			this.eventListPresent.push(...list);
-		}
-
-		ev.target.complete();
 	}
 
 	async openMaterialDownloadPopover(eventId) {
@@ -302,18 +264,6 @@ export class EventsPage implements OnInit {
 		//call the rsvpUser from event service
 		let registered = await this.eventService.rsvpUser(eventId, userId);
 		return registered;
-	}
-
-	async goToLink(url) {
-		this.logger.log('GO TO LINK', url);
-		if (url == null || url == '' || url == undefined) {
-			this.popupHelper.showToast('No link available', 'warning');
-			return;
-		}
-		if (!url.includes('http://') && !url.includes('https://')) {
-			url = 'http://' + url;
-		}
-		window.open(url, '_blank', 'noopener');
 	}
 
 	async rsvpClicked(event: any) {

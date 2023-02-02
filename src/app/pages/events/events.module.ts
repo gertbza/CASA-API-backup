@@ -8,9 +8,10 @@ import { EventsPageRoutingModule } from './events-routing.module';
 
 import { EventsPage } from './events.page';
 import { SharedModule } from '@shared/SharedModules/shared.module';
+import { EventListBodyComponent } from './event-list-body/event-list-body.component';
 
 @NgModule({
 	imports: [CommonModule, FormsModule, IonicModule, SharedModule, EventsPageRoutingModule],
-	declarations: [EventsPage],
+	declarations: [EventsPage, EventListBodyComponent],
 })
 export class EventsPageModule {}
