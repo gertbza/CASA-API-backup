@@ -149,7 +149,7 @@ export class OrdersComponent implements OnInit {
 	}
 
 	isManager() {
-		return this.globalsService.configData.userRoles.some((e) => e.id === 2);
+		return this.globalsService.configData.userRoles.some((e) => e.id === 5);
 	}
 
 	exportOrdersToExcel(type: string = 'all') {
