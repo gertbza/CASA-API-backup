@@ -38,6 +38,7 @@
 			</ion-input>
 		</ion-item>
 
+		<!-- CPA number -->
 		<ion-item>
 			<ion-label position="stacked"
 				>CPA/CEU Reference Number&nbsp; <span class="requiredAsterisk">*</span></ion-label
@@ -45,6 +46,7 @@
 			<ion-input placeholder="Enter CPA/CEU Reference Number" formControlName="cpdRefNo"></ion-input>
 		</ion-item>
 
+		<!-- CPD points -->
 		<ion-item>
 			<ion-label position="stacked">CPD points&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 			<ion-input
@@ -81,6 +83,19 @@
 		<div class="ion-text-center">
 			<img [src]="this.signature" style="max-height: 250px" />
 		</div>
+
+		<ion-item>
+			<ion-label position="stacked"
+				>Minimum score needed to pass&nbsp; <span class="requiredAsterisk">*</span></ion-label
+			>
+			<ion-input
+				type="number"
+				placeholder="Enter minimum score"
+				formControlName="minimumScore"
+				(keypress)="this.validatorsService.intOnlyInput($event)"
+			></ion-input>
+		</ion-item>
+
 		<ion-grid>
 			<ion-row>
 				<ion-col>

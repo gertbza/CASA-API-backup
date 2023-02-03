@@ -153,6 +153,7 @@ export interface eventCPD {
 	id: number;
 	cpdRefNo: string;
 	cpdPoints: number;
+	minimumScore: number;
 }
 export interface eventQuestions {
 	id: number;
