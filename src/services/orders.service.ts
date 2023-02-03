@@ -79,9 +79,9 @@ export class OrdersService {
 					Address: item.address,
 					'Product Name': product.name,
 					Quantity: product.cart_products?.quantity,
-					'Date Placed': item.createdAt,
-					Paid: item.paid,
-					Completed: item.cartCheckOut,
+					'Date Placed': formatDate(item.cartCheckOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
+					Paid: formatDate(item.paid, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
+					Completed: formatDate(item.packed, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 				});
 			}
 		}
