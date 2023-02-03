@@ -116,6 +116,7 @@ export class StoreService {
 					if (page > 0) {
 						this.popupHelper.showToast('All products loaded', 'success');
 					} else {
+						this.shopList = [];
 						this.popupHelper.showToast('No products available', 'warning');
 					}
 				} else {

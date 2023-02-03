@@ -41,6 +41,7 @@ export class EventConfigurationPage implements OnInit {
 	}
 
 	ionViewDidLeave() {
+		// needs to be undefined so the subscribed function don't run certain code
 		this.eventService.eventDetails.next(undefined);
 	}
 }
