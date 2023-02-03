@@ -109,7 +109,7 @@ export class BasicInfoComponent implements OnInit {
 			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
 			maxAttendees: [null, [this.validatorsService.integerValidator(), Validators.maxLength(10)]],
-			userId: [null, [this.validatorsService.integerValidator()]],
+			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
@@ -127,7 +127,7 @@ export class BasicInfoComponent implements OnInit {
 
 	ngOnInit() {
 		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id) {
+			if (eventDetails !== undefined) {
 				// on page load
 				this.onPageLoad();
 			}
@@ -315,12 +315,19 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async publishEvent(eventId: number) {
-		this.logger.log('publishing event', this.basicInfoForm.value);
-		if (this.basicInfoForm.valid) {
-			await this.eventService.publishEvent(eventId);
-		} else {
-			this.logger.log('form is invalid');
-			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
-		}
+		await this.eventService.publishEvent(eventId);
+		this.basicInfoForm.disable();
+		this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		this.basicInfoForm.enable();
+	}
+
+	async disableEvent(eventId: number) {
+		await this.eventService.disableEvent(
+			eventId,
+			this.eventService.eventDetails.value?.eventStatusId === 3 ? false : true
+		);
+		this.basicInfoForm.disable();
+		this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		this.basicInfoForm.enable();
 	}
 }

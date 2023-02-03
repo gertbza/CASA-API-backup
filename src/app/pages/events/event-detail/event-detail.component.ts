@@ -106,7 +106,5 @@ export class EventDetailComponent implements OnInit {
 			}
 		}
 	}
-	ionViewWillLeave() {
-		this.eventService.eventDetails.next(null);
-	}
+	ionViewWillLeave() {}
 }

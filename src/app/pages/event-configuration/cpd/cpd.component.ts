@@ -56,6 +56,7 @@ export class CpdComponent implements OnInit {
 	}
 
 	ngOnInit() {
+		this.resetValues();
 		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
 			if (eventDetails?.id) {
 				this.onPageLoad();
@@ -64,7 +65,7 @@ export class CpdComponent implements OnInit {
 	}
 
 	ngOnDestroy() {
-		this.eventDetailsSub?.unsubscribe();
+		// this.eventDetailsSub?.unsubscribe();
 	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
@@ -77,7 +78,14 @@ export class CpdComponent implements OnInit {
 		}
 	}
 
+	resetValues() {
+		// reset values
+		this.CPDQuestionForm = [];
+	}
+
 	async onPageLoad() {
+		this.resetValues();
+
 		// load values into form
 		this.CPDform.patchValue(this.eventService.eventDetails.value);
 

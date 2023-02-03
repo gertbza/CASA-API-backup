@@ -41,7 +41,7 @@ export class EventsPage implements OnInit {
 			icon: 'reader-outline',
 			name: 'Register <br />/RSVP',
 			authIndex: '2c',
-			excludedStatues: [],
+			allowedStatues: [2],
 		},
 		{
 			id: 'Attendance',
@@ -266,7 +266,7 @@ export class EventsPage implements OnInit {
 		return registered;
 	}
 
-	async rsvpClicked(event: any) {
+	async rsvpClicked(event: eventType | eventType['childEvents'][0]) {
 		if (event.currentUserRegistered == true) {
 			this.popupHelper.showToast('You have registered for this event already', 'success');
 		} else {

@@ -45,6 +45,7 @@ export interface eventType {
 	currentUserRegistered: boolean;
 	currentUserSignedIn: boolean;
 	currentUserSignedOut: boolean;
+	currentUserPassedTest: boolean;
 
 	childEvents: {
 		id: number;
@@ -66,6 +67,7 @@ export interface eventType {
 		currentUserRegistered: boolean;
 		currentUserSignedIn: boolean;
 		currentUserSignedOut: boolean;
+		currentUserPassedTest: boolean;
 	}[];
 }
 
@@ -128,6 +130,7 @@ export interface eventInfo {
 	currentUserRegistered: boolean;
 	currentUserSignedIn: boolean;
 	currentUserSignedOut: boolean;
+	currentUserPassedTest: boolean;
 	bulkUpload: boolean;
 	eventQuestions: [
 		{
@@ -187,7 +190,7 @@ export interface contactList {
 export class EventService {
 	eventName: string = '';
 	meetingId: string = '';
-	eventDetails: BehaviorSubject<eventInfo> = new BehaviorSubject(null);
+	eventDetails: BehaviorSubject<eventInfo> = new BehaviorSubject(undefined);
 	postBasicInfoResults: BasicInfoType;
 	eventQuestions: any;
 	eventAnswers: string[];
@@ -299,17 +302,36 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/publish-event?eventId=${eventId}`;
 			let result = await lastValueFrom(this.httpClient.post<any>(url, null));
 
-			if (result.message == 'Successfully published event.') {
-				this.popupHelper.showToast('Event Successfully Published', 'success');
-			} else {
-				this.popupHelper.showToast('Failed to publish event', 'danger');
-			}
+			this.popupHelper.showToast(result.message, 'success');
 
 			return result;
 		} catch (error) {
-			this.logger.log('error', error);
 			this.logger.error('event service - publishEvent - error', error);
-			this.popupHelper.showToast('Internal Error, failed to publish event', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Internal Error, failed to publish event', 'danger');
+			}
+			throw error;
+		}
+	}
+
+	async disableEvent(eventId: number, disable: boolean) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/disable-event?eventId=${eventId}&disable=${disable}`;
+			let result = await lastValueFrom(this.httpClient.post<any>(url, null));
+
+			this.popupHelper.showToast(result.message, 'success');
+
+			return result;
+		} catch (error) {
+			this.logger.error('event service - disableEvent - error', error);
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Internal Error, failed to disable event', 'danger');
+			}
+
 			throw error;
 		}
 	}
@@ -366,11 +388,7 @@ export class EventService {
 	}
 	async getContactList() {
 		try {
-			let roles = await this.getRoles();
-			let roleId = roles.filter((a) => a.name == 'Events manager')[0].id;
-			this.logger.log('the chosen id', roleId);
-			let url = this.globalsService.baseUrl + `/dyn/users?roleId=${roleId}`;
-			this.logger.log('contact endpoint 1');
+			let url = this.globalsService.baseUrl + `/dyn/users?eventManagers=true`;
 			let { users } = await lastValueFrom(this.httpClient.get<{ users: contactList[] }>(url));
 			return users;
 		} catch (error) {
@@ -398,7 +416,6 @@ export class EventService {
 			} else {
 				this.popupHelper.showToast('Failed to register you for the event.', 'danger');
 			}
-
 			throw error;
 		}
 	}
@@ -434,7 +451,7 @@ export class EventService {
 					'You could not be signed in. Please make sure you are online and try again.',
 					'danger'
 				);
-				throw error.message;
+				throw error;
 			},
 		});
 	}
@@ -453,30 +470,23 @@ export class EventService {
 					'You could not be signed out. Please make sure you are online and try again.',
 					'danger'
 				);
-				throw error.message;
+				throw error;
 			},
 		});
 	}
 
-	//TODO:Trigger API to process event invitation
 	async processEventInvitation(id: number, name: string) {
-		let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
-		let data = { eventId: id, fileName: name };
-		let value = false;
-		let message = await this.httpClient.post<any>(url, data).subscribe({
-			next: (message) => {
-				this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
-				this.logger.log(message, message.message, message.message == 'Successfully uploaded invites');
-			},
-			error: (error) => {
-				this.popupHelper.showToast(
-					"Processing invite list failed, Note: you can't add a person twice",
-					'danger'
-				);
-				throw error.message;
-			},
-		});
-		return true;
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
+			let data = { eventId: id, fileName: name };
+			let message = await lastValueFrom(this.httpClient.post<any>(url, data));
+
+			this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
+		} catch (error) {
+			this.logger.error('event service - processEventInvitation - error', error);
+			this.popupHelper.showToast('Processing invite list failed', 'danger');
+			throw error;
+		}
 	}
 
 	//get all the users who rsvp'd for an event
@@ -487,6 +497,7 @@ export class EventService {
 			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get RSVPed users.', 'danger');
+			throw error;
 		}
 	}
 
@@ -498,6 +509,7 @@ export class EventService {
 			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get event attendees.', 'danger');
+			throw error;
 		}
 	}
 
