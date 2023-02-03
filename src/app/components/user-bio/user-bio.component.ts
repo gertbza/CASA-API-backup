@@ -43,27 +43,33 @@ export class UserBioComponent implements OnInit {
 	}
 
 	async sendMessage(userId: number) {
-			let selectedUsers = [];
-			selectedUsers.push(userId);
-			this.logger.info('The passed in id', userId);
-			this.logger.info('The default user info', this.user.id, this.user.fname);
-			const popover = await this.popoverController.create({
-				component: SendMessageComponent,
-				translucent: true,
-				animated: false,
-				componentProps: { 
-					toUser: userId,
-					// selectedUsers: selectedUsers
-				},
-				cssClass: 'popover-width-large'
-			});
-			await popover.present();
-			await popover.onDidDismiss().then((data) => {});
+		let selectedUsers = [];
+		selectedUsers.push(userId);
+		this.logger.info('The passed in id', userId);
+		this.logger.info('The default user info', this.user.id, this.user.fname);
+		const popover = await this.popoverController.create({
+			component: SendMessageComponent,
+			translucent: true,
+			animated: false,
+			componentProps: {
+				toUser: userId,
+				// selectedUsers: selectedUsers
+			},
+			cssClass: 'popover-width-large',
+		});
+		await popover.present();
+		let data = await popover.onDidDismiss();
+		if (data?.data?.autoDismiss) {
+			this.closeModalRefreshPage();
+		}
 	}
 
 	async navigate() {}
 
 	closeModalDoNothing() {
 		this.popoverController.dismiss(null);
+	}
+	closeModalRefreshPage() {
+		this.popoverController.dismiss({ reloadPage: true });
 	}
 }

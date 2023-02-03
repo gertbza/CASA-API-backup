@@ -54,6 +54,10 @@ export class MessagesComponentComponent implements OnInit {
 		});
 
 		await popover.present();
+		let data = await popover.onDidDismiss();
+		if (data?.data?.reloadPage) {
+			await this.messageService.getMessages(true);
+		}
 	}
 
 	async doRefresh(event) {

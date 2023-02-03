@@ -41,8 +41,14 @@
 		<ion-col size="1">
 			<ion-icon name="headset-outline"></ion-icon>
 		</ion-col>
-		<ion-col size="11">
-			<a (click)="goToLink(event?.meetingLink)" target="_blank" rel="noopener" class="underline">Meeting link</a>
+		<ion-col style="pointer-events: auto" size="11">
+			<a
+				(click)="goToLink(event?.meetingLink); $event.stopPropagation()"
+				target="_blank"
+				rel="noopener"
+				class="underline"
+				>Meeting link</a
+			>
 		</ion-col>
 	</ion-row>
 </div>

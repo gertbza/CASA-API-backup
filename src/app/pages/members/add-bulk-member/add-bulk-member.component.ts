@@ -7,7 +7,7 @@ import { saveAs as fileDownloader } from 'file-saver';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
-import { MemberService } from '@services/memeber.service';
+import { MemberService } from '@services/member.service';
 
 @Component({
 	selector: 'app-add-bulk-member',

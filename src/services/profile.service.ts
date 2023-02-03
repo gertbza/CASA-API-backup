@@ -89,17 +89,6 @@ export class ProfileService {
 		}
 	}
 
-	// this is used to get all user roles for the drop down option
-	async getAllUserRoles() {
-		try {
-			let results = await this.httpClient.get<any>(this.url + '/auth/get-roles', this.options).toPromise();
-			this.allUserRoles = results.roles;
-		} catch (error) {
-			this.popupHelper.showToast('Failed to get manufacturers list', 'danger');
-			throw error;
-		}
-	}
-
 	// this will send vehicle details to the server to be stored
 	async postVehicleDetails(vehicleDetails) {
 		try {

@@ -13,11 +13,10 @@
 
 		<super-tabs-container>
 			<!-- past events -->
-			<super-tab>
+			<super-tab style="overflow: hidden">
+				<!-- search -->
+				<ion-searchbar [(ngModel)]="searchTextPAST" (ionChange)="search($event,'past')"></ion-searchbar>
 				<ion-content>
-					<!-- search -->
-					<ion-searchbar [(ngModel)]="searchTextPAST" (ionChange)="search($event,'past')"></ion-searchbar>
-
 					<!-- shows Loading -->
 					<app-loading-component
 						[enableLoadingSpinner]="this.loadingEvents"
@@ -31,8 +30,7 @@
 						<ion-refresher-content></ion-refresher-content>
 					</ion-refresher>
 
-					<!--  | simpleFilter:searchTextPAST:'event_name,date,meeting_id,RSVP_code,status' -->
-					<div *ngIf="!loadingEvents">
+					<div style="padding-top: 10px" *ngIf="!loadingEvents">
 						<div *ngFor="let event of eventListPast ;let i = index">
 							<ion-item>
 								<div
@@ -150,14 +148,10 @@
 				</ion-content>
 			</super-tab>
 			<!-- current events -->
-			<super-tab>
+			<super-tab style="overflow: hidden">
+				<!-- search -->
+				<ion-searchbar [(ngModel)]="searchTextPLANNED" (ionChange)="search($event,'present')"></ion-searchbar>
 				<ion-content>
-					<!-- search -->
-					<ion-searchbar
-						[(ngModel)]="searchTextPLANNED"
-						(ionChange)="search($event,'present')"
-					></ion-searchbar>
-
 					<!-- shows Loading -->
 					<app-loading-component
 						[enableLoadingSpinner]="this.loadingEvents"

@@ -1,29 +1,40 @@
 <app-toolbar></app-toolbar>
+<ion-searchbar
+	(ionChange)="searchMember($event)"
+	[(ngModel)]="searchField"
+	debounce="500"
+	placeholder="Search member"
+></ion-searchbar>
+<ion-content>
+	<!-- used for pull down refresh  -->
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
 
-<ion-content class="ion-padding">
-	<ion-searchbar [formControl]="searchField" debounce="500" placeholder="Search member"></ion-searchbar>
-	<ion-item *ngFor="let member of filterMemberList; let idx = index" overflow-y="auto">
-		<ion-label position="stacked">
-			<ion-icon name="person"></ion-icon>
-			&nbsp;&nbsp;<b>{{member.fname}} {{member.lname}}</b>
-		</ion-label>
-		<ion-label position="stacked">
-			<ion-icon name="mail"></ion-icon>
-			&nbsp;&nbsp;{{member.email}}
-		</ion-label>
-		<ion-label position="stacked">Select Roles: </ion-label>
-		<ion-select *ngIf="roles" 
-			placeholder="Please select a role"
-			[multiple]="true"
-			[(ngModel)]="member.roles"
-			(ionChange)="roleChange($event, idx)"
-		>
-			<ion-select-option *ngFor="let role of this.roles" [value]="role.id"> {{ role.name }} </ion-select-option>
-		</ion-select>
-		<!-- <ion-button (click)="assignRoles(member,idx)" expand="block" fill="none"> Assign Roles </ion-button> -->
-	</ion-item>
-
-	<span *ngIf="noSearchRes">No results returned</span>
+	<div style="padding-bottom: 40px">
+		<ion-item *ngFor="let member of memberList; let idx = index">
+			<ion-label position="stacked">
+				<ion-icon name="person"></ion-icon>
+				&nbsp;&nbsp;<b>{{member?.fname}} {{member?.lname}}</b>
+			</ion-label>
+			<ion-label position="stacked" style="display: flex; align-items: center">
+				<ion-icon name="mail"></ion-icon>
+				&nbsp;&nbsp;<a href="mailto:{{ member?.email }}">{{member?.email}}</a>
+			</ion-label>
+			<ion-label position="stacked">Select Roles: </ion-label>
+			<ion-select
+				*ngIf="roles"
+				placeholder="Please select a role"
+				[multiple]="true"
+				[(ngModel)]="member.rolesArray"
+				(ionChange)="roleChange($event, idx)"
+			>
+				<ion-select-option *ngFor="let role of this.roles" [value]="role.id">
+					{{ role.name }}
+				</ion-select-option>
+			</ion-select>
+		</ion-item>
+	</div>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
 		<ion-button
