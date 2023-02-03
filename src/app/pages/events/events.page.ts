@@ -49,14 +49,14 @@ export class EventsPage implements OnInit {
 			name: 'Attendance',
 			authIndex: '2d',
 			routerLink: '',
-			excludedStatues: [],
+			excludedStatues: [1],
 		},
 		{
 			id: 'materialDownload',
 			icon: 'download-outline',
 			name: 'Material <br />Download',
 			authIndex: '2e',
-			excludedStatues: [],
+			excludedStatues: [1],
 		},
 
 		{
@@ -64,7 +64,7 @@ export class EventsPage implements OnInit {
 			icon: 'folder-outline',
 			name: 'CPD<br />Certificate',
 			authIndex: '2f',
-			excludedStatues: [],
+			excludedStatues: [1],
 		},
 	];
 

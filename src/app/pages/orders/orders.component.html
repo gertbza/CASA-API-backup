@@ -23,6 +23,7 @@
 						[searchString]="this.paidSearchString"
 						[displayType]="'manager-paid'"
 						[orders]="paidOrders"
+						(confirmButton)="completePacking($event)"
 					>
 					</app-item-list-component>
 

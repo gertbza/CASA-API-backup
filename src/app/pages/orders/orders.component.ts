@@ -149,7 +149,7 @@ export class OrdersComponent implements OnInit {
 	}
 
 	isManager() {
-		return this.globalsService.configData.userRoles.some((e) => e.id === 5);
+		return this.globalsService.configData.userRoles.some((e) => e.id === 2);
 	}
 
 	exportOrdersToExcel(type: string = 'all') {
@@ -157,5 +157,12 @@ export class OrdersComponent implements OnInit {
 		//TODO: find out what the pages are for and if paid should be false at any point?
 		this.logger.log('the selected type is', type);
 		this.ordersService.getExportData(type);
+	}
+
+	async completePacking(id: number) {
+		await this.ordersService.completePacking(id);
+		// refresh date
+		this.getOrders(true, 'manager-paid');
+		this.getOrders(true, 'manager-complete');
 	}
 }

@@ -174,4 +174,24 @@ export class OrdersService {
 			this.logger.log('error', error);
 		}
 	}
+
+	async completePacking(cartId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/cart-packed?cartId=${cartId}`;
+			let result = await lastValueFrom(this.httpClient.post<any>(url, null));
+
+			this.popupHelper.showToast(result.message, 'success');
+
+			return result;
+		} catch (error) {
+			this.logger.error('event service - disableEvent - error', error);
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Internal Error, failed to disable event', 'danger');
+			}
+
+			throw error;
+		}
+	}
 }

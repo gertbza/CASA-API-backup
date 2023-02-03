@@ -12,7 +12,7 @@ export class ItemListComponentComponent implements OnInit {
 	@Input() orders: IOrder[] = null;
 	@Input() searchString: string = null;
 	@Input() displayType: displayType = null;
-	@Output() confirmButton: EventEmitter<any> = new EventEmitter();
+	@Output() confirmButton: EventEmitter<number> = new EventEmitter();
 
 	constructor(
 		private ordersService: OrdersService,

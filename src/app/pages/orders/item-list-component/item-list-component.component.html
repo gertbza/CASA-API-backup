@@ -95,12 +95,14 @@
 				</ion-item>
 
 				<!-- complete button -->
-				<div class="middle" *ngIf="order?.cartCheckOut && displayType === 'manager-paid'">
-					<div>
-						<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
-						<br />
-						<p>Completed</p>
-					</div>
+				<div class="ion-text-center" *ngIf="order?.paid && displayType === 'manager-paid'">
+					<ion-button style="height: auto" (click)="confirmButton.emit(order.id)" fill="none">
+						<div>
+							<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
+							<br />
+							Completed
+						</div>
+					</ion-button>
 				</div>
 			</div>
 		</ion-grid>
