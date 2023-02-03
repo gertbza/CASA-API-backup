@@ -119,6 +119,12 @@ export interface eventInfo {
 		status: string;
 		html_colour: string;
 	};
+	user?: {
+		id: number;
+		title: string;
+		fname: string;
+		lname: string;
+	};
 	currentUserRegistered: boolean;
 	currentUserSignedIn: boolean;
 	currentUserSignedOut: boolean;
