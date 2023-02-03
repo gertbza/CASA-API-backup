@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { eventQuestions, EventService } from '@services/event.service';
 import { lastValueFrom, Subscription } from 'rxjs';
-import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
@@ -21,10 +21,13 @@ type selectorType = 'signature' | 'logo';
 	styleUrls: ['./cpd.component.scss'],
 })
 export class CpdComponent implements OnInit {
+	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
+
 	public eventLogo: string = '';
 	public targetImage: any;
 
 	public CPDform: FormGroup;
+	public CPDQuestionForm: FormGroup[] = [];
 	public userQuestions: Array<any> = [];
 
 	filetype = 'eventCpd';
@@ -43,44 +46,13 @@ export class CpdComponent implements OnInit {
 		public pictureSketchHelper: PictureSketchHelper,
 		public profileService: ProfileService,
 		public certificateService: CertificateService,
-		private location: Location,
 		public validatorsService: ValidatorsService
 	) {
 		this.CPDform = this.formBuilder.group({
-			event_name: ['', []],
-			event_number: ['', [Validators.required, Validators.maxLength(50)]],
-			cpd_points: ['', [Validators.required, Validators.min(1)]],
-			questions: this.formBuilder.array([]),
+			id: [null, [Validators.required]],
+			cpdRefNo: ['', [Validators.required, Validators.maxLength(50)]],
+			cpdPoints: ['', [Validators.required, Validators.min(1)]],
 		});
-	}
-
-	get questions() {
-		return this.CPDform.controls.questions as FormArray;
-	}
-
-	addQuestion() {
-		if (this.questions.length > 4) {
-			this.logger.log('question blocked');
-		} else {
-			this.logger.log('question added');
-			this.questions.push(
-				this.formBuilder.group({
-					id: [null, []],
-					question: ['', [Validators.required, Validators.maxLength(1000)]],
-
-					answer1: ['', [Validators.maxLength(150)]],
-					answer2: ['', [Validators.maxLength(150)]],
-					answer3: ['', [Validators.maxLength(150)]],
-					answer4: ['', [Validators.maxLength(150)]],
-					answer5: ['', [Validators.maxLength(150)]],
-					correct: [null, [Validators.required]],
-				})
-			);
-		}
-	}
-
-	deleteQuestion(index: number) {
-		this.questions.removeAt(index);
 	}
 
 	ngOnInit() {
@@ -106,50 +78,97 @@ export class CpdComponent implements OnInit {
 	}
 
 	async onPageLoad() {
-		// removes added questions on load from previous page load
-		while (this.CPDform.value.questions.length !== 0) {
-			this.deleteQuestion(0);
-		}
+		// load values into form
+		this.CPDform.patchValue(this.eventService.eventDetails.value);
 
-		this.logger.log('q&a test:', this.CPDform.controls.questions);
-		this.CPDform.controls.event_name.setValue(this.eventService.eventDetails.value.eventName);
-		this.CPDform.controls.event_number.setValue(this.eventService.eventDetails.value.cpdRefNo);
-		this.CPDform.controls.cpd_points.setValue(this.eventService.eventDetails.value.cpdPoints);
-
+		// setup questions form
 		for (const [index, item] of this.eventService.eventDetails.value.eventQuestions.entries()) {
 			// add questions to array
 			this.addQuestion();
-			this.questions.controls[index].patchValue(item);
+			this.CPDQuestionForm[index].patchValue(item);
 		}
 
-		// this is to make sure there are 5 questions in the form
-		// let noOfQuestion = this.questions.controls.length;
-		// for (let i = 0; i < 5 - noOfQuestion; i++) {
-		// 	// add questions to array
-		// 	this.addQuestion();
-		// }
+		// get files
+		this.getFile();
+	}
 
-		// get file List
-		let fileList = await this.fileService.getFileList(this.filetype, this.eventService.eventDetails.value.id);
-		// get logo
-		let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
-		if (matchedImageNames.length !== 0) {
-			this.eventLogo = await this.fileService.getFile(
-				true,
-				matchedImageNames[0],
-				this.filetype,
-				this.eventService.eventDetails.value.id
+	async saveInfo() {
+		// upload CPDform information
+		await this.eventService.postCPD(this.CPDform.value);
+		this.popupHelper.showToast('CPD information Successfully Saved ', 'success');
+	}
+
+	// create new question
+	addQuestion() {
+		if (this.CPDQuestionForm?.length > 4) {
+		} else {
+			this.CPDQuestionForm.push(
+				this.formBuilder.group({
+					id: [null, []],
+					question: ['', [Validators.required, Validators.maxLength(1000)]],
+					eventId: [this.eventService.eventDetails.value?.id, [Validators.required]],
+					answer1: ['', [Validators.maxLength(150)]],
+					answer2: ['', [Validators.maxLength(150)]],
+					answer3: ['', [Validators.maxLength(150)]],
+					answer4: ['', [Validators.maxLength(150)]],
+					answer5: ['', [Validators.maxLength(150)]],
+					correct: [null, [Validators.required]],
+				})
 			);
 		}
-		// get signature
-		matchedImageNames = fileList.filter((item) => item.includes('signature') === true);
-		if (matchedImageNames.length !== 0) {
-			this.signature = await this.fileService.getFile(
-				true,
-				matchedImageNames[0],
-				this.filetype,
-				this.eventService.eventDetails.value.id
-			);
+	}
+
+	// remove question
+	async deleteQuestion(index: number) {
+		if (
+			await this.popupHelper.showConfirmReturnTrueFalse(
+				'Delete question',
+				'Would you like to delete this question?',
+				'Accept',
+				'Decline'
+			)
+		) {
+			if (this.CPDQuestionForm[index].controls.id.value)
+				await this.eventService.deleteQuestion(this.CPDQuestionForm[index].controls.id.value);
+			this.CPDQuestionForm.splice(index, 1);
+		}
+	}
+
+	// save the correct answer
+	checkboxChange(questionIndex: number, answerIndex: number) {
+		this.CPDQuestionForm[questionIndex].controls.correct.setValue(answerIndex + 1);
+		this.CPDQuestionForm[questionIndex].controls.correct.markAsDirty();
+	}
+
+	async onQuestionSubmit(index: number) {
+		//  save the question
+		let result = await this.eventService.postQuestion(this.CPDQuestionForm[index].value);
+		// save id if returned
+		if (result?.id) this.CPDQuestionForm[index].controls.id.setValue(result?.id);
+		// mark as pristine
+		this.CPDQuestionForm[index].markAsPristine();
+		// message
+		this.popupHelper.showToast('Question save successfully.', 'success');
+	}
+
+	// ================================ file functions====================================
+
+	async getFile() {
+		if (this.eventService.eventDetails.value?.id) {
+			// this is to stop an error happening if the user leave the page before all the data is loaded and the this.eventService.eventDetails.value?.id get cleared
+			let eventId = this.eventService.eventDetails.value?.id;
+			// get file List
+			let fileList = await this.fileService.getFileList(this.filetype, eventId);
+			// get logo
+			let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
+			if (matchedImageNames.length !== 0) {
+				this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
+			}
+			// get signature
+			matchedImageNames = fileList.filter((item) => item.includes('signature') === true);
+			if (matchedImageNames.length !== 0) {
+				this.signature = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
+			}
 		}
 	}
 
@@ -161,41 +180,33 @@ export class CpdComponent implements OnInit {
 		}
 	}
 
-	checkboxChange(questionIndex: number, answerIndex: number) {
-		this.questions.controls[questionIndex].get('correct').setValue(answerIndex + 1);
-	}
-
 	async saveFile(image: string | File, selector: selectorType) {
-		//false means to show
-		// const files: Array<File> = ev.target.files;
-		let tempImage: string = '';
-		// for (const item of files) {
 		if (image instanceof File) {
-			if (image.type === 'image/jpeg' || image.type === 'image/png') {
-				tempImage = await this.fileService.blobToBase64(image);
-			} else {
-				this.popupHelper.showToast('Please only upload images in .png, .jpg and .jpeg formats', 'warning');
+			if (!(image.type === 'image/jpeg' || image.type === 'image/png')) {
+				return this.popupHelper.showToast('Invalid file type' + image.type, 'danger');
 			}
-		} else {
-			tempImage = image;
 		}
 
-		//if selection of image was cancelled
-		if (tempImage == null) {
-			return false;
+		let croppedImage = null;
+		if (selector === 'logo') {
+			// crop image
+			croppedImage = await this.pictureSketchHelper.showCropper(image);
+		} else {
+			croppedImage = image;
 		}
+
+		this.imageInput.nativeElement.value = null;
 
 		// selector for variables
 		if (selector === 'logo') {
-			this.eventLogo = tempImage;
+			this.eventLogo = croppedImage;
 		} else if (selector === 'signature') {
-			this.logger.log('We still arrived here', tempImage);
-			this.signature = tempImage;
+			this.signature = croppedImage;
 		}
 
 		// upload image
 		let results: any = await lastValueFrom(
-			this.fileService.postFile(tempImage, selector, this.filetype, this.eventService.eventDetails.value.id)
+			this.fileService.postFile(croppedImage, selector, this.filetype, this.eventService.eventDetails.value.id)
 		);
 
 		if (results?.response?.results[0]?.message === 'Success') {
@@ -239,38 +250,5 @@ export class CpdComponent implements OnInit {
 		this.eventService.eventDetails.value.cpdRefNo = this.CPDform.value.event_number;
 		this.logger.log('preview clicked', this.eventService.eventDetails.value);
 		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
-	}
-
-	async saveInfo() {
-		let postArray = [];
-
-		// upload CPDform information
-		postArray.push(this.eventService.postCPD(this.CPDform.value));
-
-		// upload all the questions
-		for (const [index, question] of this.CPDform.value.questions.entries()) {
-			let eventQuestions: eventQuestions = question;
-			eventQuestions.eventId = this.eventService.eventDetails.value.id;
-			postArray.push(
-				this.eventService.postQuestion(eventQuestions).then((result) => {
-					// this is to update the question id so it doesn't create a new question every time
-					if (result?.id) {
-						this.questions.controls[index].get('id').setValue(result.id);
-					}
-					return result;
-				})
-			);
-		}
-
-		// send all functions at the same time
-		let results = await Promise.all(postArray);
-
-		for (const result of results) {
-			if (!result?.id && result[0] !== 1) {
-				this.popupHelper.showToast('Failed to save CPD information', 'danger');
-				return;
-			}
-		}
-		this.popupHelper.showToast('Information Successfully Saved ', 'success');
 	}
 }

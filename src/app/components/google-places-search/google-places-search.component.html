@@ -1,24 +1,21 @@
-<input
+<ion-input
 	#addressText
-	class="input"
 	type="text"
-	[placeholder]="'Please enter addr' + '\u0435' + 'ss'"
-	[readonly]="readOnly"
-	(ngModelChange)="this.onValueInParentComponentChanged.emit($event)"
-	[ngModel]="valueInParentComponent"
-	(blur)="loseFocus()"
 	autocomplete="off"
-/>
+	[readonly]="readOnly"
+	[placeholder]="'Please enter addr' + '\u0435' + 'ss'"
+	(ionBlur)="loseFocus()"
+></ion-input>
 
 <!-- <ion-input
 	#addressText
 	type="text"
 	[placeholder]="'Please enter addr' + '\u0435' + 'ss'"
 	(ionChange)="getAddressList($event)"
-></ion-input>
+></ion-input> -->
 
-<ion-list *ngIf="this.predictionList?.length > 0">
+<!-- <ion-list *ngIf="this.predictionList?.length > 0">
 	<ion-item *ngFor="let item of this.predictionList">
-		<ion-label>{{ item.description }}</ion-label>
+		<ion-label style="word-wrap: normal">{{ item.description }}</ion-label>
 	</ion-item>
 </ion-list> -->

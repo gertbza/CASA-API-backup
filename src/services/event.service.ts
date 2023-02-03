@@ -240,17 +240,12 @@ export class EventService {
 			throw error;
 		}
 	}
-	async postCPD(cpdFormData) {
+	async postCPD(cpdFormData: eventCPD) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events-cpd`;
-			let eventcpd: eventCPD = {
-				id: this.eventDetails.value.id,
-				cpdRefNo: cpdFormData.event_number,
-				cpdPoints: cpdFormData.cpd_points,
-			};
 
 			// save CPD information
-			let { result } = await lastValueFrom(this.httpClient.post<{ result: Array<number> }>(url, eventcpd));
+			let { result } = await lastValueFrom(this.httpClient.post<{ result: Array<number> }>(url, cpdFormData));
 
 			if (result[0] !== 1) {
 				throw new Error('CPD information or One or more questions failed to save');
@@ -274,8 +269,21 @@ export class EventService {
 
 			return result;
 		} catch (error) {
-			this.logger.error('event service - getEventDetails - error', error);
+			this.logger.error('event service - postQuestion - error', error);
 			this.popupHelper.showToast('Failed to post question', 'danger');
+			throw error;
+		}
+	}
+
+	async deleteQuestion(id: number) {
+		try {
+			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question?questionId=${id}`;
+
+			let { message } = await lastValueFrom(this.httpClient.delete<{ message: string }>(questionsUrl));
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('event service - deleteQuestion - error', error);
+			this.popupHelper.showToast('Failed to deleteQuestion', 'danger');
 			throw error;
 		}
 	}

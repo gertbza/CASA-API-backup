@@ -23,9 +23,6 @@ export class EventConfigurationPage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		// reset any previous data
-		if (!this.eventService.eventDetails.value) this.eventService.eventDetails.next(null);
-
 		// get passed event id
 		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
 		if (!eventId) {
@@ -34,6 +31,9 @@ export class EventConfigurationPage implements OnInit {
 		// get event information if there is an event id
 		if (eventId) {
 			this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		} else {
+			// set to null so the subscriptions are called knowing there is no event to load
+			this.eventService.eventDetails.next(null);
 		}
 	}
 

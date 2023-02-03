@@ -1,10 +1,10 @@
 .menu-logo {
-    width: auto;
-    height: auto;
-	max-width: 150px;
 	max-height: 150px;
-	margin: auto auto;
-	background: rgba(255, 255, 255, 0.85);
-	border-radius: 8px;
-	overflow: auto;
+	margin: auto;
+	width: fit-content;
+	img {
+		width: auto;
+		max-width: 95vw;
+		max-height: 150px;
+	}
 }

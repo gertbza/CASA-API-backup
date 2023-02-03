@@ -82,6 +82,7 @@ export class BasicInfoComponent implements OnInit {
 	maxDate = (new Date().getFullYear() + 10).toString();
 
 	basicInfoFormEventNameSub: Subscription;
+	eventDetailsSub: Subscription;
 
 	constructor(
 		private formBuilder: FormBuilder,
@@ -125,11 +126,16 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	ngOnInit() {
-		// on page load
-		this.onPageLoad();
+		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails?.id) {
+				// on page load
+				this.onPageLoad();
+			}
+		});
 	}
 
 	ngOnDestroy() {
+		this.eventDetailsSub?.unsubscribe();
 		this.basicInfoFormEventNameSub?.unsubscribe();
 	}
 
