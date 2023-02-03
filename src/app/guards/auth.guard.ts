@@ -22,7 +22,7 @@ export class AuthGuard implements CanActivate {
 
 	async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean | UrlTree> {
 		return new Promise(async (resolve, reject) => {
-			// resolve(true);; //uncomment for debugging testing
+			// resolve(true); //uncomment for debugging testing
 			try {
 				// if user isn't authenticated then go to login page
 				if (!this.globalsService.configData.authenticated && this.globalsService.configData.appInitialized) {
