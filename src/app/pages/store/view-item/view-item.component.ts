@@ -1,6 +1,9 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { imageObj } from '@components/image-display/image-display.component';
+import { PopoverController } from '@ionic/angular';
 import { CartService } from '@services/cart.service';
 import { FileService } from '@services/file.service';
 import { GlobalsService } from '@services/globals.service';
@@ -24,19 +27,42 @@ export class ViewItemComponent implements OnInit {
 		private fileService: FileService,
 		private logger: LoggerService,
 		private globalsService: GlobalsService,
-		private cartService: CartService
+		private cartService: CartService,
+		private router: Router,
+		private popoverController: PopoverController
 	) {}
 
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
 		this.passedProductData = <any>this.location.getState();
+
+		// if no id then go back to the store page
+		if (!this.passedProductData?.id) {
+			return this.router.navigate(['/app/tabs/store']);
+		}
 		await this.getImages();
 		this.dataReady = true;
 	}
 
 	async addToCart(productId: number) {
 		await this.cartService.postProductToCart({ productId, quantity: 1, newItem: true });
+		this.showCart();
+	}
+
+	//Popover Cart
+	async showCart() {
+		let popover = await this.popoverController.create({
+			component: CartPopoverComponent,
+			componentProps: {},
+			showBackdrop: false,
+			cssClass: 'popover-width-large',
+			backdropDismiss: false,
+			translucent: true,
+		});
+
+		popover.present();
+		await popover.onDidDismiss().then((data) => {});
 	}
 
 	enlargeMainImage() {

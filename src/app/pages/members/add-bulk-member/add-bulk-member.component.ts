@@ -7,7 +7,7 @@ import { saveAs as fileDownloader } from 'file-saver';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
-import { MemberService } from '@services/memeber.service';
+import { MemberService } from '@services/member.service';
 
 @Component({
 	selector: 'app-add-bulk-member',
@@ -51,8 +51,6 @@ export class AddBulkMemberComponent implements OnInit {
 		const files: Array<File> = ev.target.files;
 		for (const item of files) {
 			// save file to API
-			//TODO: Find a way to download the file and check it contains correct information
-
 			if (this.context == 'invitations') {
 				let results: any = await lastValueFrom(
 					this.fileService.postFile(
@@ -63,10 +61,9 @@ export class AddBulkMemberComponent implements OnInit {
 					)
 				);
 				if (results?.response?.results[0]?.message === 'Success') {
-					//TODO: After uploading file trigger the importation of event list
 					results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
 				} else {
-					this.popupHelper.showToast(`import failed. Please try again`, 'danger');
+					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
 				}
 			} else if (this.context == 'members') {
 				this.logger.log('members1');

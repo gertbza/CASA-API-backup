@@ -37,13 +37,12 @@ export class CertificateService {
 
 		//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
 
-		let myUser = await this.profileService.getMyProfileInfo().then();
-		let eventDetails = await this.eventService.getEventDetails(eventId).then();
-		// let eventDetails = this.eventService.eventDetails.value
+		let myUser = await this.profileService.getMyProfileInfo();
+		let eventDetails = await this.eventService.getEventDetails(eventId);
+
 		this.logger.log('my User', myUser);
 		this.logger.log('event details to download', eventDetails);
 
-		// let today = new Date().toLocaleString('en-uk', { day: '2-digit', month: 'long', year: 'numeric' });
 		//DOCUMENT STRUCTURE
 		const doc = new jsPDF({
 			orientation: 'p', //portrait
@@ -58,8 +57,8 @@ export class CertificateService {
 		doc.rect(10, 5, 190, 267);
 		//SET LOGO INTO DOCUMENT
 		let logoAspectRatio = await this.getImageDetails(this.eventLogo);
-		this.logger.log('logo aspect ratio', logoAspectRatio, ' size: ', 40*logoAspectRatio,);
-		doc.addImage(this.eventLogo, 'PNG', 105 - (40 * logoAspectRatio)/ 2, 25, 40 * logoAspectRatio, 40, 'center'); //7mm from left, 5mm from top, 40mmX40mm dimensions
+		this.logger.log('logo aspect ratio', logoAspectRatio, ' size: ', 40 * logoAspectRatio);
+		doc.addImage(this.eventLogo, 'PNG', 105 - (40 * logoAspectRatio) / 2, 25, 40 * logoAspectRatio, 40, 'center'); //7mm from left, 5mm from top, 40mmX40mm dimensions
 
 		doc.setFontSize(7);
 		doc.setFont('Helvetica', 'normal');
@@ -93,7 +92,7 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text(`On ${eventDetails?.endDate?.slice(0,10)}`, 105, 145, { align: 'center' });
+		doc.text(`On ${eventDetails?.endDate?.slice(0, 10)}`, 105, 145, { align: 'center' });
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'normal');
@@ -121,7 +120,12 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'bold');
-		doc.text('Dr Bridget Bromfield \n Secretary General - CASA', 105, 235, { align: 'center' });
+		doc.text(
+			eventDetails?.user?.title + ' ' + eventDetails?.user?.fname + ' ' + eventDetails?.user?.lname,
+			105,
+			235,
+			{ align: 'center' }
+		);
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'normal');

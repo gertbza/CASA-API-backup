@@ -1,0 +1,40 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AuthGuard } from '@guards/auth.guard';
+import { eventType } from '@services/event.service';
+import { LoggerService } from '@services/logger.service';
+import { PopupHelper } from '@utils/popup-helper';
+
+@Component({
+	selector: 'app-event-list-body',
+	templateUrl: './event-list-body.component.html',
+	styleUrls: ['./event-list-body.component.scss'],
+})
+export class EventListBodyComponent implements OnInit {
+	@Input() event: eventType | eventType['childEvents'][0] = null;
+	@Input() search: eventType = null;
+
+	constructor(private logger: LoggerService, private popupHelper: PopupHelper, private authGuard: AuthGuard) {}
+
+	ngOnInit() {}
+
+	//If the user does not have right to configure the event the should be redirected to event view
+	eventDetailOrConfiguration(event: any) {
+		if (this.authGuard.canDisplay('2b')) {
+			return '/app/tabs/event-configuration';
+		} else {
+			return '/app/tabs/events/event-detail';
+		}
+	}
+
+	async goToLink(url) {
+		this.logger.log('GO TO LINK', url);
+		if (url == null || url == '' || url == undefined) {
+			this.popupHelper.showToast('No link available', 'warning');
+			return;
+		}
+		if (!url.includes('http://') && !url.includes('https://')) {
+			url = 'http://' + url;
+		}
+		window.open(url, '_blank', 'noopener');
+	}
+}

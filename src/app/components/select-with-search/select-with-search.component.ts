@@ -48,8 +48,6 @@ export class SelectWithSearchComponent implements OnInit {
 	async ionViewWillEnter() {
 		// this is so the click background dismiss can be used that the data will still be emitted
 		(await this.popoverController.getTop()).onWillDismiss().then((data) => {
-			console.log(this.selectedData);
-
 			this.selectedDataChange.emit(this.selectedData);
 			this.updatedValues.emit(this.selectedData);
 		});

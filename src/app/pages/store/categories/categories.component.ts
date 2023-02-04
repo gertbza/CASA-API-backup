@@ -2,6 +2,7 @@ import { PopoverController } from '@ionic/angular';
 import { Component, OnInit } from '@angular/core';
 import { categoriesType, StoreService } from '@services/store.service';
 import { LoggerService } from '@services/logger.service';
+import { PopupHelper } from '@utils/popup-helper';
 
 @Component({
 	selector: 'app-categories',
@@ -12,7 +13,8 @@ export class CategoriesComponent implements OnInit {
 	constructor(
 		private popoverController: PopoverController,
 		private storeService: StoreService,
-		private logger: LoggerService
+		private logger: LoggerService,
+		private popupHelper: PopupHelper
 	) {}
 
 	categories: categoriesType[] = [];
@@ -27,44 +29,38 @@ export class CategoriesComponent implements OnInit {
 	ionViewWillEnter() {}
 
 	// limits the number of categories to 10
-	categoryLimitReached() {
-		return this.categories.length >= 10;
-	}
-
-	// checks that all categories have a name
-	allCategoriesHaveNames() {
-		return this.categories.every((category) => category.name);
+	categoryLimitReached(add: number = 0) {
+		return this.categories.length >= 10 + add;
 	}
 
 	// adds a new category to the list
-	addCategory() {
-		if (this.addingCategory.length > 0) {
-			this.categories.push({ id: null, name: this.addingCategory });
-			this.addingCategory = '';
+	async addCategory() {
+		// check if it has been added already
+		if (this.categories.some((e) => e.name == this.addingCategory)) {
+			return this.popupHelper.showToast(`${this.addingCategory} already added.`, 'warning');
 		}
+		// add category
+		let category = await this.storeService.addCategories({ id: null, name: this.addingCategory });
+		this.categories.push({ id: category?.id, name: category?.name });
+		this.addingCategory = '';
 	}
 
+	async removeCategory(index) {
+		// check if it must be removed
+		if (
+			await this.popupHelper.showConfirmReturnTrueFalse(
+				'Delete category',
+				'Removing a category will unlink all products that are linked to this category.',
+				'Accept',
+				'Decline'
+			)
+		) {
+			// remove category
+			await this.storeService.deleteCategories(this.categories[index]);
+			this.categories.splice(index, 1);
+		}
+	}
 	closePopover() {
 		this.popoverController.dismiss();
-	}
-
-	async save() {
-		let categoriesOld = await this.storeService.getCategories(false);
-		//check for items you will add
-		for (const item of this.categories) {
-			if (!categoriesOld.some((e) => e.name == item.name)) {
-				this.logger.log('adding new category', item);
-				await this.storeService.addCategories(item);
-			}
-		}
-		//check for items you will remove
-		for (let item of categoriesOld) {
-			if (!this.categories.some((e) => e.name == item.name)) {
-				this.logger.log('removing category', item);
-				item = await this.storeService.deleteCategories(item);
-			}
-		}
-
-		this.popoverController.dismiss({ updatedCategories: true });
 	}
 }

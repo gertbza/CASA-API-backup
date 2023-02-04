@@ -1,12 +1,11 @@
 <app-popover-modal-toolbar headerTitle="Categories" (closeButton)="closePopover()"></app-popover-modal-toolbar>
-
-<ion-content>
+<ion-content style="height: 70vh">
 	<ion-list>
 		<!-- existing categories-->
 		<ion-item *ngFor="let category of categories; let i = index">
 			<ion-input type="text" [(ngModel)]="category.name" placeholder="Add category"></ion-input>
 			<!-- <ion-label>{{ category.name }}</ion-label> -->
-			<ion-button fill="none" (click)="categories.splice(i, 1)">
+			<ion-button fill="none" (click)="removeCategory(i)">
 				<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 			</ion-button>
 		</ion-item>
@@ -15,18 +14,8 @@
 	<!-- add category -->
 	<ion-item *ngIf="!categoryLimitReached()">
 		<ion-input type="text" [(ngModel)]="addingCategory" placeholder="Add category"></ion-input>
-		<ion-button fill="none" (click)="addCategory()">
+		<ion-button fill="none" [disabled]="!this.addingCategory" (click)="addCategory()">
 			<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
 		</ion-button>
 	</ion-item>
-
-	<!-- save button -->
-	<ion-button
-		[disabled]="categoryLimitReached() || !allCategoriesHaveNames() || !this.dataLoaded"
-		(click)="save()"
-		expand="block"
-		shape="round"
-	>
-		Save
-	</ion-button>
 </ion-content>

@@ -1,7 +1,14 @@
 import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.component';
 import { IonInput, PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
-import { BasicInfoType, congressList, contactList, EventService, eventType } from '@services/event.service';
+import {
+	BasicInfoType,
+	congressList,
+	contactList,
+	eventCongressType,
+	EventService,
+	eventType,
+} from '@services/event.service';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
@@ -12,6 +19,7 @@ import { AuthGuard } from '@guards/auth.guard';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { DecimalPipe } from '@angular/common';
+import { Subscription } from 'rxjs';
 
 export interface basicInfoFormType {
 	id: number;
@@ -61,10 +69,9 @@ export class BasicInfoComponent implements OnInit {
 	basicInfoForm: basicInfoFormGroup;
 
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
-	@Input() reloadPageData: boolean;
 
-	congressList: eventType[] = [];
-	selectedCongress: eventType = null;
+	congressList: eventCongressType[] = [];
+	selectedCongress: eventCongressType = null;
 	contactList: contactList[] = [];
 
 	filesLoaded: boolean = false;
@@ -73,6 +80,9 @@ export class BasicInfoComponent implements OnInit {
 
 	minDate = new Date().toISOString();
 	maxDate = (new Date().getFullYear() + 10).toString();
+
+	basicInfoFormEventNameSub: Subscription;
+	eventDetailsSub: Subscription;
 
 	constructor(
 		private formBuilder: FormBuilder,
@@ -98,11 +108,8 @@ export class BasicInfoComponent implements OnInit {
 
 			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			maxAttendees: [
-				null,
-				[Validators.required, this.validatorsService.integerValidator(), Validators.maxLength(10)],
-			],
-			userId: [null, [this.validatorsService.integerValidator()]],
+			maxAttendees: [null, [this.validatorsService.integerValidator(), Validators.maxLength(10)]],
+			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
@@ -113,28 +120,31 @@ export class BasicInfoComponent implements OnInit {
 			costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 		}) as basicInfoFormGroup;
 
-		this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
-			console.log('test point', value);
-
+		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.eventService.eventName = value;
 		});
 	}
 
-	ngOnInit() {}
+	ngOnInit() {
+		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails !== undefined) {
+				// on page load
+				this.onPageLoad();
+			}
+		});
+	}
 
-	// use to check if the page has been loaded, if true the it will refresh the data in the page
-	ngOnChanges(changes: SimpleChanges) {
-		if (changes.reloadPageData?.currentValue) {
-			// on page load
-			this.onPageLoad();
-		}
+	ngOnDestroy() {
+		this.eventDetailsSub?.unsubscribe();
+		this.basicInfoFormEventNameSub?.unsubscribe();
 	}
 
 	async onPageLoad() {
 		this.resetVariable();
 		let getCongressListFN = async () => {
 			this.eventService.getCongressList(this.eventService.eventDetails.value?.parentEventId).then((result) => {
-				this.congressList = result.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
+				// filter this event from the list
+				this.congressList = result?.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
 			});
 		};
 		this.logger.info('assigning the congress list done');
@@ -185,7 +195,7 @@ export class BasicInfoComponent implements OnInit {
 		// if a new event is created then an id will be returned. this can be used to reload the required data
 		if (results?.id) {
 			this.basicInfoForm.controls.id.setValue(results.id);
-			this.eventService.getEventDetails(results.id, true);
+			this.eventService.eventDetails.next(await this.eventService.getEventDetails(results.id));
 		}
 	}
 
@@ -202,25 +212,6 @@ export class BasicInfoComponent implements OnInit {
 		await popover.present();
 
 		await popover.onDidDismiss().then((data) => {});
-	}
-
-	numberOnlyValidation(event: any) {
-		const pattern = /[0-9.,]/;
-		let inputChar = String.fromCharCode(event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			event.preventDefault();
-		}
-	}
-	IntegerOnlyValidation($event: any) {
-		const pattern = /[0-9]/;
-		let inputChar = String.fromCharCode($event.charCode);
-
-		if (!pattern.test(inputChar)) {
-			// invalid character, prevent input
-			$event.preventDefault();
-		}
 	}
 
 	async congressChange() {
@@ -324,35 +315,19 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async publishEvent(eventId: number) {
-		this.logger.log('publishing event', this.basicInfoForm.value);
-		if (this.basicInfoForm.valid) {
-			await this.eventService.publishEvent(eventId);
-		} else {
-			this.logger.log('form is invalid');
-			this.popup.showToast('Something went wrong. Please fill in all data fields', 'danger');
-		}
+		await this.eventService.publishEvent(eventId);
+		this.basicInfoForm.disable();
+		this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		this.basicInfoForm.enable();
 	}
 
-	roundCurrencyMember() {
-		this.basicInfoForm.controls.costForMember.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForMember, '1.2-2')?.replace(/,/g, '')
+	async disableEvent(eventId: number) {
+		await this.eventService.disableEvent(
+			eventId,
+			this.eventService.eventDetails.value?.eventStatusId === 3 ? false : true
 		);
-	}
-
-	roundCurrencyNonMember() {
-		this.basicInfoForm.controls.costForNonMember.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForNonMember, '1.2-2')?.replace(/,/g, '')
-		);
-	}
-
-	roundCurrencyStudent() {
-		this.basicInfoForm.controls.costForStudents.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForStudents, '1.2-2')?.replace(/,/g, '')
-		);
-	}
-	roundCurrencyWebinar() {
-		this.basicInfoForm.controls.costForWebinar.setValue(
-			this.decimalPipe.transform(this.basicInfoForm.value.costForWebinar, '1.2-2')?.replace(/,/g, '')
-		);
+		this.basicInfoForm.disable();
+		this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		this.basicInfoForm.enable();
 	}
 }

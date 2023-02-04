@@ -1,31 +1,51 @@
 ion-card {
 	max-width: 500px;
-  }
-  
-  .logo {
-   // background: rgba(255, 255, 255);
+}
+
+.logo {
+	// background: rgba(255, 255, 255);
 	border-radius: 4px;
 	margin: 0 5px;
-  }
+}
 
-  ::ng-deep .custom-input {
-    border-radius: var(--border-radius);
-    padding-left: var(--padding-start);
-    padding-right: var(--padding-end);
-    padding-top: var(--padding-top);
-    padding-bottom: var(--padding-bottom);
-    display: inline-block;
-    -ms-flex: 1;
-    flex: 1;
-    width: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    border: 0;
-    outline: none;
-    background: transparent;
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
+//   ::ng-deep .custom-input {
+//     border-radius: var(--border-radius);
+//     padding-left: var(--padding-start);
+//     padding-right: var(--padding-end);
+//     padding-top: var(--padding-top);
+//     padding-bottom: var(--padding-bottom);
+//     display: inline-block;
+//     -ms-flex: 1;
+//     flex: 1;
+//     width: 100%;
+//     max-width: 100%;
+//     max-height: 100%;
+//     border: 0;
+//     outline: none;
+//     background: transparent;
+//     -webkit-box-sizing: border-box;
+//     box-sizing: border-box;
+//     -webkit-appearance: none;
+//     -moz-appearance: none;
+//     appearance: none;
+// }
+
+::ng-deep ngx-intl-tel-input {
+	// height: 44px;
+	// margin-bottom: 20px;
+	display: inline-block;
+	width: 100%;
+	padding: 5px;
+	margin: 5px;
+	font-size: 18px;
+	border: 1px solid lightgray;
+	border-radius: 5px;
+}
+
+::ng-deep ngx-intl-tel-input input {
+	font-size: 14px;
+	display: inline-block;
+	width: 100%;
+	border-width: 0px;
+	background: var(--ion-card-background, var(--ion-item-background, var(--ion-background-color, #fff)));
 }

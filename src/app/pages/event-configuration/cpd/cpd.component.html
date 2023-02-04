@@ -13,7 +13,10 @@
 		></app-info-blurb>
 
 		<!--Upload Logo-->
-		<ion-img *ngIf="eventLogo" id="logo" class="menu-logo" [src]="eventLogo"></ion-img>
+		<div class="menu-logo">
+			<img *ngIf="eventLogo" id="logo" [src]="eventLogo" />
+		</div>
+
 		<div style="text-align: center">
 			<ion-button (click)="imageInput.click()">
 				<ion-icon name="camera-outline"></ion-icon>
@@ -31,15 +34,11 @@
 		<!--Event Name-->
 		<ion-item>
 			<ion-label position="stacked">Event name</ion-label>
-			<ion-input
-				[readonly]="true"
-				placeholder="Enter Event name"
-				[value]="this.eventService.eventName"
-				formControlName="event_name"
-			>
+			<ion-input [readonly]="true" placeholder="Enter Event name" [value]="this.eventService.eventName">
 			</ion-input>
 		</ion-item>
 
+		<!-- CPA number -->
 		<ion-item>
 			<ion-label position="stacked"
 				>CPD/CEU Reference Number&nbsp; <span class="requiredAsterisk">*</span></ion-label
@@ -47,13 +46,15 @@
 			<ion-input placeholder="Enter CPD/CEU Reference Number" formControlName="event_number"></ion-input>
 		</ion-item>
 
+		<!-- CPD points -->
 		<ion-item>
 			<ion-label position="stacked">CPD points&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-			<ion-input type="number"
-			 placeholder="Enter CPD points"
-			 formControlName="cpd_points"
-			 (keypress)="IntegerOnlyValidation($event)"
-			 ></ion-input>
+			<ion-input
+				type="number"
+				placeholder="Enter CPD points"
+				formControlName="cpdPoints"
+				(keypress)="this.validatorsService.intOnlyInput($event)"
+			></ion-input>
 		</ion-item>
 
 		<ion-item class="ion-item-with-button">
@@ -83,55 +84,90 @@
 			<img [src]="this.signature" style="max-height: 250px" />
 		</div>
 
-		<app-info-blurb
-			text="Please provide 5 questions relevant to your event. This will be used to ensure attendance of attendees viewing a recorded session. Also tick the correct answer"
-		>
-		</app-info-blurb>
-		<!-- questions array -->
-		<ng-container formArrayName="questions">
-			<div style="border-bottom: 1px solid" *ngFor="let question of questions.controls; let i = index">
-				<ng-container [formGroupName]="i">
-					<ion-item>
-						<ion-label position="stacked"
-							>Question {{ i + 1 }}&nbsp; <span class="requiredAsterisk">*</span></ion-label
-						>
-						<ion-input placeholder="Please enter your question" formControlName="question"></ion-input>
-					</ion-item>
-					<ng-container *ngFor="let answer of [].constructor(5); let j = index">
-						<ion-item>
-							<ion-label position="stacked">Provide answer {{ j + 1 }}</ion-label>
-							<ion-checkbox
-								(ngModelChange)="checkboxChange(i, j)"
-								[ngModel]="this.questions.controls[i].get('correct').value === j + 1"
-								[ngModelOptions]="{ standalone: true }"
-								style="margin-bottom: auto; margin-top: auto"
-								slot="start"
-							></ion-checkbox>
-							<ion-input
-								placeholder="Please enter a possible answer"
-								[formControlName]="'answer' + (j + 1)"
-							></ion-input>
-						</ion-item>
-					</ng-container>
-				</ng-container>
-			</div>
-		</ng-container>
+		<ion-item>
+			<ion-label position="stacked"
+				>Minimum score needed to pass&nbsp; <span class="requiredAsterisk">*</span></ion-label
+			>
+			<ion-input
+				type="number"
+				placeholder="Enter minimum score"
+				formControlName="minimumScore"
+				(keypress)="this.validatorsService.intOnlyInput($event)"
+			></ion-input>
+		</ion-item>
 
-		<div class="ion-text-center" (click)="this.addQuestion()" *ngIf="this.CPDform.value.questions.length < 5">
-			<ion-icon style="font-size: 46px" name="add-circle-outline"></ion-icon><br />
-			<ion-text> Add question </ion-text>
-			<ion-ripple-effect></ion-ripple-effect>
-		</div>
 		<ion-grid>
 			<ion-row>
 				<ion-col>
-					<ion-button [disabled]="!this.CPDform.valid || this.signature=='' || this.eventLogo==''" expand="block" (click)="downloadPreview()">PREVIEW</ion-button>
+					<ion-button
+						[disabled]="!this.CPDform.valid || this.signature == '' || this.eventLogo == ''"
+						expand="block"
+						(click)="downloadPreview()"
+						>PREVIEW</ion-button
+					>
 				</ion-col>
 
 				<ion-col>
-					<ion-button [disabled]="!this.CPDform.valid || this.signature==''" expand="block" (click)="saveInfo()">SAVE</ion-button>
+					<ion-button
+						[disabled]="!this.CPDform.valid || this.signature == ''"
+						expand="block"
+						(click)="saveInfo()"
+						>SAVE</ion-button
+					>
 				</ion-col>
 			</ion-row>
 		</ion-grid>
 	</form>
+
+	<app-info-blurb
+		text="Please provide 5 questions relevant to your event. This will be used to ensure attendance of attendees viewing a recorded session. Also tick the correct answer"
+	>
+	</app-info-blurb>
+
+	<!-- question array -->
+	<ng-container *ngFor="let question of this.CPDQuestionForm; let i = index">
+		<form (ngSubmit)="onQuestionSubmit(i)" #form="ngForm" [formGroup]="question">
+			<ion-item class="ion-item-with-button">
+				<ion-label position="stacked"
+					>Question {{ i + 1 }}&nbsp; <span class="requiredAsterisk">*</span></ion-label
+				>
+				<ion-input placeholder="Please enter your question" formControlName="question"></ion-input>
+				<ion-button
+					*ngIf="this.CPDQuestionForm[i].dirty"
+					[disabled]="!this.CPDQuestionForm[i].valid"
+					slot="end"
+					type="submit"
+					fill="none"
+				>
+					<ion-icon slot="icon-only" name="save-outline"></ion-icon>
+				</ion-button>
+				<ion-button slot="end" type="button" (click)="deleteQuestion(i)" fill="none">
+					<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+				</ion-button>
+			</ion-item>
+			<!-- shows a list of possible answers -->
+			<ng-container *ngFor="let answer of [].constructor(5); let j = index">
+				<ion-item>
+					<ion-label position="stacked">Provide answer {{ j + 1 }}</ion-label>
+					<ion-checkbox
+						(ngModelChange)="checkboxChange(i, j)"
+						[ngModel]="this.CPDQuestionForm[i].get('correct').value === j + 1"
+						[ngModelOptions]="{ standalone: true }"
+						style="margin-bottom: auto; margin-top: auto"
+						slot="start"
+					></ion-checkbox>
+					<ion-input
+						placeholder="Please enter a possible answer"
+						[formControlName]="'answer' + (j + 1)"
+					></ion-input>
+				</ion-item>
+			</ng-container>
+		</form>
+	</ng-container>
+
+	<div class="ion-text-center" (click)="this.addQuestion()" *ngIf="this.CPDQuestionForm?.length < 5">
+		<ion-icon style="font-size: 46px" name="add-circle-outline"></ion-icon><br />
+		<ion-text> Add question </ion-text>
+		<ion-ripple-effect></ion-ripple-effect>
+	</div>
 </ng-container>

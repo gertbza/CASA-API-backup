@@ -83,12 +83,12 @@
 
 	<!-- number of attendees -->
 	<ion-item>
-		<ion-label position="stacked">Maximum attendees&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+		<ion-label position="stacked">Maximum attendees</ion-label>
 		<ion-input
 			formControlName="maxAttendees"
 			type="number"
 			autocomplete="off"
-			(keypress)="IntegerOnlyValidation($event)"
+			(keypress)="this.validatorsService.intOnlyInput($event)"
 			placeholder="Enter maximum No. of attendees"
 		></ion-input>
 	</ion-item>
@@ -101,13 +101,12 @@
 
 	<!-- contact name -->
 	<ion-item>
-		<ion-label position="stacked">Select contact</ion-label>
+		<ion-label position="stacked">Select contact&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-select
 			(ionChange)="contactChange($any($event).detail.value)"
 			interface="popover"
 			placeholder="Select contact"
 			formControlName="userId"
-			ngDefaultControl="userId"
 		>
 			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
 				{{ contact.fname }}
@@ -315,6 +314,7 @@
 			</ion-button>
 
 			<ion-button
+				*ngIf="this.basicInfoForm.value.eventStatusId === 1"
 				[disabled]="
 					this.basicInfoForm.disabled ||
 					!this.basicInfoForm.value.id ||
@@ -324,6 +324,16 @@
 				(click)="this.publishEvent(this.basicInfoForm.value.id)"
 			>
 				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp; Publish
+			</ion-button>
+
+			<ion-button
+				*ngIf="this.basicInfoForm.value.eventStatusId !== 1"
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
+				expand="block"
+				(click)="this.disableEvent(this.basicInfoForm.value.id)"
+			>
+				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp;
+				{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}
 			</ion-button>
 		</ion-col>
 	</ion-row>

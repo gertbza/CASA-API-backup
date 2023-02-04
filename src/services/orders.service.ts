@@ -9,14 +9,14 @@ import { LoggerService } from './logger.service';
 
 export interface IOrder {
 	id: number;
-	checkedOut: boolean;
-	paid: boolean;
-	delivered: boolean;
-	packed: boolean;
+	cartCheckOut: string;
+	paid: string;
+	delivered: string;
+	packed: string;
 	address: string;
 	createdAt: string;
 	updatedAt: string;
-	userId: number;
+	totalAmountAtCheckout: string;
 	products: [
 		{
 			id: number;
@@ -25,7 +25,10 @@ export interface IOrder {
 			price: number;
 			delivery: boolean;
 			collectAtEvent: boolean;
-			orderedQuantity: number;
+			// orderedQuantity: number;
+			cart_products: {
+				quantity: number;
+			};
 		}
 	];
 	user: {
@@ -75,10 +78,10 @@ export class OrdersService {
 					'Mobile No': item.user.mobileNo,
 					Address: item.address,
 					'Product Name': product.name,
-					Quantity: product.orderedQuantity,
-					'Date Placed': item.createdAt,
-					Paid: item.paid,
-					Completed: item.checkedOut,
+					Quantity: product.cart_products?.quantity,
+					'Date Placed': formatDate(item.cartCheckOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
+					Paid: formatDate(item.paid, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
+					Completed: formatDate(item.packed, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 				});
 			}
 		}
@@ -169,6 +172,26 @@ export class OrdersService {
 		} catch (error) {
 			this.popupHelper.showToast('Error getting orders to export', 'danger');
 			this.logger.log('error', error);
+		}
+	}
+
+	async completePacking(cartId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/cart-packed?cartId=${cartId}`;
+			let result = await lastValueFrom(this.httpClient.post<any>(url, null));
+
+			this.popupHelper.showToast(result.message, 'success');
+
+			return result;
+		} catch (error) {
+			this.logger.error('event service - disableEvent - error', error);
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Internal Error, failed to disable event', 'danger');
+			}
+
+			throw error;
 		}
 	}
 }

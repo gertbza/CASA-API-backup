@@ -13,7 +13,6 @@ interface passedDataType {
 	styleUrls: ['./event-configuration.page.scss'],
 })
 export class EventConfigurationPage implements OnInit {
-	reloadPageData: boolean = false;
 	constructor(
 		private location: Location,
 		private activatedRoute: ActivatedRoute,
@@ -24,27 +23,25 @@ export class EventConfigurationPage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		// reset any previous data
-		this.eventService.eventDetails.next(null);
+		// reset values
+		this.eventService.eventName = '';
+
 		// get passed event id
 		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
 		if (!eventId) {
-			this.logger.log('new event selected');
 			eventId = (this.location.getState() as passedDataType).eventId;
-			this.logger.log('the new id is ' + eventId);
 		}
 		// get event information if there is an event id
 		if (eventId) {
-			this.logger.log('old event selected');
-			await this.eventService.getEventDetails(eventId, true);
+			this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		} else {
+			// set to null so the subscriptions are called knowing there is no event to load
+			this.eventService.eventDetails.next(null);
 		}
-
-		// used to refresh page in the components for the tabs
-		this.reloadPageData = true;
 	}
 
-	ionViewWillLeave() {
-		this.eventService.eventDetails.next(null);
-		this.reloadPageData = false;
+	ionViewDidLeave() {
+		// needs to be undefined so the subscribed function don't run certain code
+		this.eventService.eventDetails.next(undefined);
 	}
 }

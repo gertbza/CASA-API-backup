@@ -11,13 +11,32 @@
 		<ion-grid>
 			<div class="listGridWithIcons">
 				<!-- user -->
-				<ion-row>
+				<ion-row *ngIf="displayType !== 'user'">
 					<ion-col style="padding: 0px" size="8">
 						<h3 [innerHTML]="order?.user?.fname + ' ' + order?.user?.lname | highlight: searchString"></h3>
 					</ion-col>
+					<!-- date -->
 					<ion-col style="padding-right: 0px; margin-right: 0px">
 						<p
-							[innerHTML]="order?.createdAt | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+							*ngIf="displayType === 'manager-paid'"
+							[innerHTML]="order?.paid | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+						></p>
+						<p
+							*ngIf="displayType === 'manager-complete'"
+							[innerHTML]="order?.packed | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+						></p>
+					</ion-col>
+				</ion-row>
+
+				<!-- date -->
+				<ion-row *ngIf="displayType === 'user'">
+					<ion-col style="padding-right: 0px; margin-right: 0px">
+						<p
+							[innerHTML]="
+								(order?.cartCheckOut | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString) +
+								' - R' +
+								order?.totalAmountAtCheckout
+							"
 						></p>
 					</ion-col>
 				</ion-row>
@@ -28,7 +47,7 @@
 						<ion-text [innerHTML]="product?.name | highlight: searchString"></ion-text><br />
 						Qty:
 						<ion-text
-							[innerHTML]="product?.orderedQuantity.toString() | highlight: searchString"
+							[innerHTML]="product?.cart_products?.quantity?.toString() | highlight: searchString"
 						></ion-text>
 					</p>
 				</ion-item>
@@ -81,12 +100,14 @@
 				</ion-item>
 
 				<!-- complete button -->
-				<div class="middle" *ngIf="order?.checkedOut && displayType === 'manager-paid'">
-					<div>
-						<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
-						<br />
-						<p>Completed</p>
-					</div>
+				<div class="ion-text-center" *ngIf="order?.paid && displayType === 'manager-paid'">
+					<ion-button style="height: auto" (click)="confirmButton.emit(order.id)" fill="none">
+						<div>
+							<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
+							<br />
+							Completed
+						</div>
+					</ion-button>
 				</div>
 			</div>
 		</ion-grid>

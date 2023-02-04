@@ -1,6 +1,8 @@
 <app-toolbar [showBackButton]="true"></app-toolbar>
 
-<ion-content *ngIf="this.dataReady" class="ion-padding">
+<ion-content class="ion-padding">
+	<app-info-blurb text="Please provide the following information to configure the shop item"></app-info-blurb>
+
 	<!-- item image -->
 	<div class="ion-text-center" style="padding-top: 18px">
 		<img style="max-height: 30vh" [src]="this.mainImage" alt="" />

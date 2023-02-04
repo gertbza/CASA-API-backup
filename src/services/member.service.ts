@@ -1,6 +1,5 @@
-import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { imageObj } from '@components/image-display/image-display.component';
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
@@ -21,18 +20,8 @@ export interface memberObjects {
 	councilRegistrationNo: string;
 	email: string;
 	mobileNo: string;
-	roles: number[];
-}
-export interface userRoles {
-	id: 2;
-	name: 'CASA Management';
-	description: 'Unrestricted access to Vikela functions';
-	user_roles: {
-		createdAt: '2022-08-19 15:26:31';
-		updatedAt: '2022-08-19 15:26:31';
-		roleId: 2;
-		userId: 12;
-	};
+	roles: { id: number }[];
+	rolesArray?: number[];
 }
 
 export interface UsersFullExport {
@@ -60,15 +49,13 @@ export class MemberService {
 	) {}
 
 	async getRoles() {
-		let url = this.globalsService.baseUrl + `/auth/get-roles`;
+		let url = this.globalsService.baseUrl + `/dyn/roles`;
 		try {
-			// let { roles } = await lastValueFrom(this.httpClient.get<{ roles: roleType[] }>(url));
-			let { roles } = await lastValueFrom(this.httpClient.get<any>(url));
-			this.logger.log('roles...............', roles);
-			return roles;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: roleType[] }>(url));
+			return result;
 		} catch (error) {
-			this.logger.error('event service - getStockList - error', error);
-			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
+			this.logger.error('member service - getStockList - error', error);
+			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
 			throw error;
 		}
 	}
@@ -77,16 +64,11 @@ export class MemberService {
 		let url = this.globalsService.baseUrl + `/dyn/user-roles?userId=${userId}&roleId=${roleId}`;
 		try {
 			let { result } = await lastValueFrom(this.httpClient.delete<any>(url));
-			if (result == 1) {
-				// this.popupHelper.showToast('Failed delete role', 'danger');
-				this.logger.log(`${userId} ${roleId} has been deleted`);
-				return true;
-			} else {
-				this.logger.log(`${userId} ${roleId} has not been deleted`);
-				return false;
-			}
+			return result;
 		} catch (error) {
-			this.popupHelper.showToast('Failed delete role', 'danger');
+			this.logger.error('member service - deleteUserRole - error', error);
+
+			this.popupHelper.showToast('Failed to delete role.', 'danger');
 			throw error;
 		}
 	}
@@ -95,31 +77,26 @@ export class MemberService {
 		let url = this.globalsService.baseUrl + `/dyn/insert-user-role?userId=${userId}&roleId=${roleId}`;
 		try {
 			let { result } = await lastValueFrom(this.httpClient.post<any>(url, {}));
-			if (result) {
-				// this.popupHelper.showToast('Role Successfully Added ', 'success');
-				this.logger.log(`${userId} ${roleId} has been added`);
-				return result;
-			} else {
-				// this.popupHelper.showToast('failed to Add Item', 'danger');
-				this.logger.log(`${userId} ${roleId} has not been added`);
-				return false;
-			}
+			return result;
 		} catch (error) {
-			this.logger.error('event service - PostItem - error', error);
-			this.popupHelper.showToast('Interal Error, failed to Save Information', 'danger');
+			this.logger.error('member service - addUserRole - error', error);
+			this.popupHelper.showToast('Failed to add role.', 'danger');
 			throw error;
 		}
 	}
 
-	async getAllMembers() {
-		let url = this.globalsService.baseUrl + `/dyn/users`;
+	async getAllMembers(search: string = '') {
+		let url = this.globalsService.baseUrl + `/dyn/user-roles?search=${search}`;
 		try {
-			let { users } = await lastValueFrom(this.httpClient.get<{ users: memberObjects[] }>(url));
-			this.logger.log('all users', users);
-			return users;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: memberObjects[] }>(url));
+			for (let member of result) {
+				member.rolesArray = member?.roles?.map((obj) => obj?.id);
+			}
+			this.logger.log('all users', result);
+			return result;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
-			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
 			throw error;
 		}
 	}
@@ -132,7 +109,7 @@ export class MemberService {
 			return results.roles;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
-			this.popupHelper.showToast('Interal Error, failed to get stock list', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
 			throw error;
 		}
 	}

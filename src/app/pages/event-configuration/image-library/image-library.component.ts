@@ -79,8 +79,9 @@ export class ImageLibraryComponent implements OnInit {
 
 		for (const item of files) {
 			if (item.type === 'image/jpeg' || item.type === 'image/png') {
-				let compressedImage = await this.pictureSketchHelper.checkIfImageNeedsCompressFile(item);
-				let imageObject = new imageObj(await this.fileService.blobToBase64(compressedImage));
+				let croppedImage = await this.pictureSketchHelper.showCropper(item);
+
+				let imageObject = new imageObj(croppedImage);
 
 				this.picImages.push(imageObject);
 				this.imageUpload(
@@ -97,7 +98,10 @@ export class ImageLibraryComponent implements OnInit {
 
 	// brings up the camera to take a picture
 	async takePicture() {
-		let imageObject = new imageObj(await this.pictureSketchHelper.takePicture());
+		// crop image
+		let croppedImage = await this.pictureSketchHelper.showCropper(await this.pictureSketchHelper.takePicture());
+
+		let imageObject = new imageObj(croppedImage);
 
 		this.picImages.push(imageObject);
 		this.imageUpload(

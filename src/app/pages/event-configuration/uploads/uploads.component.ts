@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { EventService } from '@services/event.service';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { PopupHelper } from '@utils/popup-helper';
 import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '@angular/core';
@@ -23,7 +23,6 @@ interface fileType {
 	styleUrls: ['./uploads.component.scss'],
 })
 export class UploadsComponent implements OnInit {
-	@Input() reloadPageData: boolean;
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 
 	fileList: fileType[] = [];
@@ -33,6 +32,8 @@ export class UploadsComponent implements OnInit {
 	popoverMode = false;
 	error = false;
 	allowedFileTypes = '';
+
+	eventDetailsSub: Subscription;
 
 	constructor(
 		public fileService: FileService,
@@ -45,12 +46,16 @@ export class UploadsComponent implements OnInit {
 	) {}
 
 	ngOnInit() {
-		this.eventService.eventDetails.subscribe((eventDetails) => {
-			if (eventDetails?.id && this.location.path().includes('event-configuration')) {
+		this.eventDetailsSub = this.eventService.eventDetails.subscribe((eventDetails) => {
+			if (eventDetails?.id) {
 				this.eventId = eventDetails?.id;
 				this.onPageLoad();
 			}
 		});
+	}
+
+	ngOnDestroy() {
+		this.eventDetailsSub?.unsubscribe();
 	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
