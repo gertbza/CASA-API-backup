@@ -39,6 +39,11 @@ export class CartPopoverComponent implements OnInit {
 			this.errorLoadingData = true;
 			throw error;
 		});
+		// set address
+		if (this.cart?.deliverAddress) {
+			this.deliveryAddress.setValue(this.cart.deliverAddress);
+			this._cdr.detectChanges();
+		}
 		// check validation requirements
 		this.addAddressRequired();
 		this.loadingData = false;
@@ -94,9 +99,6 @@ export class CartPopoverComponent implements OnInit {
 	}
 
 	async checkOut() {
-		this.popupHelper.showToast('Successful checkout', 'success');
-		this.popCtrl.dismiss();
-
 		let cartReference = await this.cartService.postCartCheckOut(this.cart.id, this.deliveryAddress.value);
 
 		let stateData: paymentPassedDataType = {
@@ -105,6 +107,7 @@ export class CartPopoverComponent implements OnInit {
 			AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
 		};
 
+		this.popCtrl.dismiss();
 		this.router.navigate(['/app/tabs/payment'], {
 			state: stateData,
 		});

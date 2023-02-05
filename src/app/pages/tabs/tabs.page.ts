@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { TabBarPopoverComponent } from '@components/tab-bar-popover/tab-bar-popover.component';
 import { AuthGuard } from '@guards/auth.guard';
@@ -20,7 +21,8 @@ export class TabsPage implements OnInit {
 		public globalsService: GlobalsService,
 		private logger: LoggerService,
 		private popoverController: PopoverController,
-		public authGuard: AuthGuard
+		public authGuard: AuthGuard,
+		public location: Location
 	) {}
 
 	ngOnInit() {

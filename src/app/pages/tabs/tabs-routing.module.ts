@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { AuthGuard } from '@guards/auth.guard';
+import { CanDeactivateGuard } from '@guards/canDeactivate.guard';
+import { PaymentPage } from '@pages/payment/payment.page';
 
 import { TabsPage } from './tabs.page';
 
@@ -77,8 +79,9 @@ const routes: Routes = [
 			{
 				path: 'payment-terms',
 				canActivate: [AuthGuard],
-				loadChildren: () => import('../payment-terms/payment-terms.module').then((m) => m.PaymentTermsPageModule)
-			  },
+				loadChildren: () =>
+					import('../payment-terms/payment-terms.module').then((m) => m.PaymentTermsPageModule),
+			},
 			{
 				path: 'help',
 				canActivate: [AuthGuard],
@@ -92,6 +95,8 @@ const routes: Routes = [
 			{
 				path: 'payment',
 				canActivate: [AuthGuard],
+				// canDeactivate: [CanDeactivateGuard],
+				// component: PaymentPage,
 				loadChildren: () => import('../payment/payment.module').then((m) => m.PaymentPageModule),
 			},
 		],

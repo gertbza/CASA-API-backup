@@ -1,4 +1,7 @@
-<app-toolbar [showBackButton]="true" [disableNavigationButtons]="this.paymentAmountApproved"></app-toolbar>
+<app-toolbar
+	[showBackButton]="true"
+	[disableNavigationButtons]="(this.paymentAmountApproved && !this.error)"
+></app-toolbar>
 
 <ion-content>
 	<ng-container *ngIf="!paymentAmountApproved">
@@ -42,11 +45,13 @@
 				#iframe
 			></iframe>
 
-			<ion-row>
+			<app-info-blurb text="Please do not reload the page or click the back button!"></app-info-blurb>
+
+			<!-- <ion-row>
 				<ion-col>
 					<ion-button style="width: 80%" (click)="cancelPayment()">Cancel</ion-button>
 				</ion-col>
-			</ion-row>
+			</ion-row> -->
 			<app-payment-options></app-payment-options>
 		</div>
 

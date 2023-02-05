@@ -10,7 +10,7 @@ export interface cartType {
 	id: number;
 	collectAtEvent: boolean;
 	paid: boolean;
-	address: string;
+	deliverAddress: string;
 	createdAt: string;
 	updatedAt: string;
 	userId: number;
@@ -157,7 +157,6 @@ export class CartService {
 				})
 			);
 
-			this.popupHelper.showToast(result.message, 'success');
 			return result.cartReference;
 		} catch (error) {
 			this.logger.error('cart service - postCartCheckOut - error', error);

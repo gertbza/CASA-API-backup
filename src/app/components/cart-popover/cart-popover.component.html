@@ -1,132 +1,129 @@
-<ion-content class="cart" style="height: 90vh">
-	<app-popover-modal-toolbar headerTitle="Maintain Cart" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+<app-popover-modal-toolbar headerTitle="Maintain Cart" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+<ion-content class="cart" style="height: 50vh; overflow: auto">
+	<!-- shows Loading -->
+	<app-loading-component
+		[enableLoadingSpinner]="this.loadingData"
+		[noData]="this.cart?.products?.length + this.cart?.events?.length === 0"
+		[error]="this.errorLoadingData"
+		[customNoDataMessage]="'No items in the cart.'"
+	></app-loading-component>
 
-	<div class="box">
-		<div class="content">
-			<!-- shows Loading -->
-			<app-loading-component
-				[enableLoadingSpinner]="this.loadingData"
-				[noData]="this.cart?.products?.length + this.cart?.events?.length === 0"
-				[error]="this.errorLoadingData"
-				[customNoDataMessage]="'No items in the cart.'"
-			></app-loading-component>
-
-			<div *ngIf="this.cart?.products?.length + this.cart?.events?.length !== 0" style="padding-top: 10px">
-				<!-- show all products -->
-				<ion-title style="padding: 5px" class="ion-text-center">Products</ion-title>
-				<div *ngIf="this.cart?.products?.length === 0">
-					<h6 class="ion-text-center">No products in cart.</h6>
-				</div>
-				<ion-item *ngFor="let product of this.cart?.products; let i = index">
-					<ion-grid>
-						<ion-row>
-							<!-- product details -->
-							<ion-col size="9">
-								<ion-text>
-									{{ product?.name }}
-								</ion-text>
-								<!-- quantity -->
-								<ion-item style="--padding-start: 0px; --min-height: 20px">
-									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
-									<ion-input
-										[formControl]="product.cart_products.quantityFC"
-										style="max-width: 50px"
-										type="number"
-										placeholder="Enter item quantity"
-									></ion-input>
-									<ion-button
-										*ngIf="
-											product.cart_products.quantityFC.value !== product.cart_products.quantity &&
-											product.cart_products.quantityFC.valid
-										"
-										(click)="updateQty(i)"
-										fill="none"
-									>
-										<ion-icon slot="icon-only" name="save-outline"></ion-icon>
-									</ion-button>
-								</ion-item>
-							</ion-col>
-							<!-- button trash can -->
-							<ion-col
-								style="display: flex; align-items: center; justify-content: flex-end"
-								class="ion-text-center"
-								size="3"
-							>
-								<ion-button fill="none" (click)="removeProduct(i)">
-									<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-								</ion-button>
-							</ion-col>
-						</ion-row>
-						<ion-row
-							><div class="ion-text-center" style="width: 100%">
-								Item total: &nbsp;{{
-									product?.price * product?.cart_products?.quantityFC.value | currency: 'R'
-								}}
-							</div>
-						</ion-row>
-					</ion-grid>
-					<!-- total -->
-				</ion-item>
-
-				<!-- show all events -->
-				<ion-title style="padding: 5px" class="ion-text-center">Events</ion-title>
-				<div *ngIf="this.cart?.events?.length === 0"><h6 class="ion-text-center">No events in cart.</h6></div>
-
-				<ion-item *ngFor="let event of this.cart?.events; let i = index">
-					<ion-grid>
-						<ion-row>
-							<!-- product details -->
-							<ion-col size="9">
-								<ion-text>
-									{{ event?.eventName }}
-								</ion-text>
-								<!-- quantity -->
-								<ion-item style="--padding-start: 0px; --min-height: 20px">
-									<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
-									<ion-input
-										style="max-width: 50px"
-										type="number"
-										placeholder="Enter item quantity"
-										[ngModel]="1"
-										[readonly]="true"
-									></ion-input>
-								</ion-item>
-							</ion-col>
-							<!-- button trash can -->
-							<ion-col
-								style="display: flex; align-items: center; justify-content: flex-end"
-								class="ion-text-center"
-								size="3"
-							>
-								<ion-button fill="none" (click)="removeEvent(i)">
-									<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-								</ion-button>
-							</ion-col>
-						</ion-row>
-						<ion-row
-							><div class="ion-text-center" style="width: 100%">
-								Item total: &nbsp;{{ event?.cart_events?.price | currency: 'R' }}
-							</div>
-						</ion-row>
-					</ion-grid>
-					<!-- total -->
-				</ion-item>
-			</div>
+	<div *ngIf="this.cart?.products?.length + this.cart?.events?.length !== 0" style="padding-top: 10px">
+		<!-- show all products -->
+		<ion-title style="padding: 5px" class="ion-text-center">Products</ion-title>
+		<div *ngIf="this.cart?.products?.length === 0">
+			<h6 class="ion-text-center">No products in cart.</h6>
 		</div>
+		<ion-item *ngFor="let product of this.cart?.products; let i = index">
+			<ion-grid>
+				<ion-row>
+					<!-- product details -->
+					<ion-col size="9">
+						<ion-text>
+							{{ product?.name }}
+						</ion-text>
+						<!-- quantity -->
+						<ion-item style="--padding-start: 0px; --min-height: 20px">
+							<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
+							<ion-input
+								[formControl]="product.cart_products.quantityFC"
+								style="max-width: 50px"
+								type="number"
+								placeholder="Enter item quantity"
+							></ion-input>
+							<ion-button
+								*ngIf="
+									product.cart_products.quantityFC.value !== product.cart_products.quantity &&
+									product.cart_products.quantityFC.valid
+								"
+								(click)="updateQty(i)"
+								fill="none"
+							>
+								<ion-icon slot="icon-only" name="save-outline"></ion-icon>
+							</ion-button>
+						</ion-item>
+					</ion-col>
+					<!-- button trash can -->
+					<ion-col
+						style="display: flex; align-items: center; justify-content: flex-end"
+						class="ion-text-center"
+						size="3"
+					>
+						<ion-button fill="none" (click)="removeProduct(i)">
+							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+						</ion-button>
+					</ion-col>
+				</ion-row>
+				<ion-row
+					><div class="ion-text-center" style="width: 100%">
+						Item total: &nbsp;{{
+							product?.price * product?.cart_products?.quantityFC.value | currency: 'R'
+						}}
+					</div>
+				</ion-row>
+			</ion-grid>
+			<!-- total -->
+		</ion-item>
+
+		<!-- show all events -->
+		<ion-title style="padding: 5px" class="ion-text-center">Events</ion-title>
+		<div *ngIf="this.cart?.events?.length === 0"><h6 class="ion-text-center">No events in cart.</h6></div>
+
+		<ion-item *ngFor="let event of this.cart?.events; let i = index">
+			<ion-grid>
+				<ion-row>
+					<!-- product details -->
+					<ion-col size="9">
+						<ion-text>
+							{{ event?.eventName }}
+						</ion-text>
+						<!-- quantity -->
+						<ion-item style="--padding-start: 0px; --min-height: 20px">
+							<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
+							<ion-input
+								style="max-width: 50px"
+								type="number"
+								placeholder="Enter item quantity"
+								[ngModel]="1"
+								[readonly]="true"
+							></ion-input>
+						</ion-item>
+					</ion-col>
+					<!-- button trash can -->
+					<ion-col
+						style="display: flex; align-items: center; justify-content: flex-end"
+						class="ion-text-center"
+						size="3"
+					>
+						<ion-button fill="none" (click)="removeEvent(i)">
+							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+						</ion-button>
+					</ion-col>
+				</ion-row>
+				<ion-row
+					><div class="ion-text-center" style="width: 100%">
+						Item total: &nbsp;{{ event?.cart_events?.price | currency: 'R' }}
+					</div>
+				</ion-row>
+			</ion-grid>
+		</ion-item>
 	</div>
+</ion-content>
 
-	<ion-item style="overflow: visible" *ngIf="checkIfItemIsToBeDelivered()">
-		<ion-label position="stacked">Delivery address&nbsp; <span class="requiredAsterisk">*</span> </ion-label>
-		<GooglePlacesSearchComponent
-			style="width: 100%"
-			(setAddress)="this.deliveryAddress.setValue($event?.formatted_address); this._cdr.detectChanges()"
-			[valueInParentComponent]="this.deliveryAddress.value"
-		>
-		</GooglePlacesSearchComponent>
-	</ion-item>
-
-	<!-- total -->
+<ion-footer>
 	<ion-card>
+		<ion-item style="overflow: visible" *ngIf="checkIfItemIsToBeDelivered()">
+			<ion-label position="stacked">Delivery address&nbsp; <span class="requiredAsterisk">*</span> </ion-label>
+			<GooglePlacesSearchComponent
+				style="width: 100%"
+				(setAddress)="this.deliveryAddress.setValue($event?.formatted_address); this._cdr.detectChanges()"
+				[valueInParentComponent]="this.deliveryAddress.value"
+			>
+			</GooglePlacesSearchComponent>
+		</ion-item>
+
+		<!-- total -->
+
 		<div class="ion-text-center" style="width: 100%; padding-top: 10px">
 			Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'R' }}
 		</div>
@@ -138,4 +135,4 @@
 			</ion-button>
 		</div>
 	</ion-card>
-</ion-content>
+</ion-footer>
