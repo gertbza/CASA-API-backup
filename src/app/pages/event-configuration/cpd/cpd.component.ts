@@ -51,7 +51,7 @@ export class CpdComponent implements OnInit {
 		this.CPDform = this.formBuilder.group({
 			id: [null, [Validators.required]],
 			cpdRefNo: ['', [Validators.required, Validators.maxLength(50)]],
-			cpdPoints: [null, [Validators.required, Validators.min(0)]],
+			cpdPoints: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
 			minimumScore: [null, [Validators.min(0), Validators.max(5)]],
 		});
 	}
