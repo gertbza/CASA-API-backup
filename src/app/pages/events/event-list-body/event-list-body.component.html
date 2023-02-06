@@ -37,7 +37,7 @@
 	</ion-row>
 
 	<!-- Meeting link -->
-	<ion-row class="rowWithIcon">
+	<ion-row class="rowWithIcon" *ngIf="event?.meetingLink">
 		<ion-col size="1">
 			<ion-icon name="headset-outline"></ion-icon>
 		</ion-col>

@@ -189,17 +189,10 @@ export class EventsPage implements OnInit {
 
 	async buttonRowClick(ev, eventData: eventType | eventType['childEvents'][0]) {
 		if (ev.clickedButtonData.id === 'Attendance') {
-			// TODO for the scanner helper the boolean variable needs to change based on if the user is going into the event or leaving the event
-
-			let scanResult: any = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
-			this.logger.info('result', scanResult, scanResult.success, scanResult.type);
-			if (scanResult.success == true) {
-				this.logger.log('we updating the event');
-				this.scannedQRCode(eventData, scanResult);
-			}
-		}
-		//TODO 3065 CPD Certificate button to download my CPD certificate
-		else if (ev.clickedButtonData.id === 'Certificate') {
+			let scanResult = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
+			this.logger.info('sign in/sign out result', scanResult, scanResult.success);
+			this.doRefresh(null);
+		} else if (ev.clickedButtonData.id === 'Certificate') {
 			// generate certificate
 			this.certificateService.generateCertificate(eventData.id);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
@@ -220,27 +213,6 @@ export class EventsPage implements OnInit {
 			state: event,
 			queryParams: { eventId: event.id },
 		});
-	}
-
-	//after scanning the qr code for the event
-	async scannedQRCode(event: any, scanResult: any) {
-		if (event.currentUserRegistered) {
-			if (scanResult.type == 'SIGN OUT' && event.currentUserSignedOut) {
-				this.popupHelper.showToast('You have been signed out already', 'warning');
-			} else if (scanResult.type == 'SIGN IN' && event.currentUserSignedIn) {
-				this.popupHelper.showToast('You have been signed in already', 'warning');
-			} else {
-				if (scanResult.type == 'SIGN IN') {
-					this.eventService.signInUser(event.id, this.globalsService.configData.userId);
-					this.popupHelper.showToast('You have signed in successfully', 'success');
-				} else {
-					this.eventService.signOutUser(event.id, this.globalsService.configData.userId);
-					this.popupHelper.showToast('You have signed out successfully', 'success');
-				}
-			}
-		} else {
-			this.popupHelper.showToast('You have not been registered for the event. Please register first.', 'warning');
-		}
 	}
 
 	async openMaterialDownloadPopover(eventId) {
