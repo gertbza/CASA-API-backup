@@ -33,7 +33,7 @@ export class EventConfigurationPage implements OnInit {
 		}
 		// get event information if there is an event id
 		if (eventId) {
-			this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+			this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(eventId));
 		} else {
 			// set to null so the subscriptions are called knowing there is no event to load
 			this.eventService.eventDetails.next(null);

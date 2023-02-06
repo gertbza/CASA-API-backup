@@ -86,7 +86,8 @@
 
 		<ion-item>
 			<ion-label position="stacked"
-				>Minimum score needed to pass&nbsp; <span class="requiredAsterisk">*</span></ion-label
+				>Minimum score needed to pass&nbsp;
+				<span *ngIf="this.CPDQuestionForm?.length" class="requiredAsterisk">*</span></ion-label
 			>
 			<ion-input
 				type="number"

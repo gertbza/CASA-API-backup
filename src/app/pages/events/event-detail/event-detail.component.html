@@ -15,9 +15,13 @@
 		</div>
 	</div>
 
-	<ion-item *ngIf="parentEvent?.eventName">
+	<ion-item *ngIf="this.eventDetails?.parentEvent?.eventName">
 		<ion-label position="stacked">Parent Congress</ion-label>
-		<ion-input readonly placeholder="Parent Congress" [value]="parentEvent?.eventName"></ion-input>
+		<ion-input
+			readonly
+			placeholder="Parent Congress"
+			[value]="this.eventDetails?.parentEvent?.eventName"
+		></ion-input>
 	</ion-item>
 
 	<ion-item *ngIf="eventDetails?.eventName">
@@ -48,22 +52,22 @@
 		<ion-input readonly placeholder="Maximum attendees" [value]="eventDetails?.maxAttendees"></ion-input>
 	</ion-item>
 
-	<ion-item *ngIf="eventContact?.fname">
+	<ion-item *ngIf="this.eventDetails?.user?.fname">
 		<ion-label position="stacked">Contact name</ion-label>
-		<ion-input readonly placeholder="Contact name" [value]="eventContact?.fname"></ion-input>
+		<ion-input readonly placeholder="Contact name" [value]="this.eventDetails?.user?.fname"></ion-input>
 	</ion-item>
 
-	<ion-item class="ion-item-with-button" *ngIf="eventContact?.mobileNo">
+	<ion-item class="ion-item-with-button" *ngIf="this.eventDetails?.user?.mobileNo">
 		<ion-label position="stacked">Contact number</ion-label>
-		<ion-input readonly placeholder="Contact number" [value]="eventContact?.mobileNo"></ion-input>
+		<ion-input readonly placeholder="Contact number" [value]="this.eventDetails?.user?.mobileNo"></ion-input>
 
 		<ion-button
-			*ngIf="eventContact?.mobileNo"
+			*ngIf="this.eventDetails?.user?.mobileNo"
 			tabindex="-1"
 			fill="none"
-			[disabled]="!eventContact?.mobileNo"
+			[disabled]="!this.eventDetails?.user?.mobileNo"
 			slot="end"
-			href="tel:{{ eventContact?.mobileNo }}"
+			href="tel:{{ this.eventDetails?.user?.mobileNo }}"
 		>
 			<ion-icon name="call-outline"></ion-icon>
 		</ion-button>
@@ -99,7 +103,7 @@
 	<div style="padding: 20px; text-align: center">
 		<ion-row>
 			<ion-col size="6">
-				<ion-button (click)="onAvatar(eventDetails?.userId)" expand="block"> Contact </ion-button>
+				<ion-button (click)="onAvatar(this.eventDetails?.user?.id)" expand="block"> Contact </ion-button>
 			</ion-col>
 
 			<!-- RSVP Button -->

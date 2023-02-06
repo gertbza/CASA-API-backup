@@ -181,7 +181,7 @@ export class CodeScannerComponent implements OnInit {
 	}
 
 	async validateMeetingIdAndUser(meetingId: string, type: selectorType) {
-		let event = await this.eventService.getEventDetails(this.eventId);
+		let event = await this.eventService.getEventDetailsEditOnly(this.eventId);
 		if (event.currentUserRegistered) {
 			if (type === 'SIGN IN') {
 				if (event.meetingIdSignIn === meetingId) return true;

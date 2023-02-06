@@ -52,7 +52,7 @@ export class CpdComponent implements OnInit {
 			id: [null, [Validators.required]],
 			cpdRefNo: ['', [Validators.required, Validators.maxLength(50)]],
 			cpdPoints: [null, [Validators.required, Validators.min(0)]],
-			minimumScore: [null, [Validators.required, Validators.min(0), Validators.max(5)]],
+			minimumScore: [null, [Validators.min(0), Validators.max(5)]],
 		});
 	}
 
@@ -124,6 +124,7 @@ export class CpdComponent implements OnInit {
 					correct: [null, [Validators.required]],
 				})
 			);
+			this.changeMinimumScoreValidation();
 		}
 	}
 
@@ -140,7 +141,18 @@ export class CpdComponent implements OnInit {
 			if (this.CPDQuestionForm[index].controls.id.value)
 				await this.eventService.deleteQuestion(this.CPDQuestionForm[index].controls.id.value);
 			this.CPDQuestionForm.splice(index, 1);
+			this.changeMinimumScoreValidation();
 		}
+	}
+
+	changeMinimumScoreValidation() {
+		if (this.CPDQuestionForm?.length > 0) {
+			this.CPDform.controls.minimumScore.addValidators(Validators.required);
+		} else {
+			this.CPDform.controls.minimumScore.removeValidators(Validators.required);
+		}
+
+		this.CPDform.controls.minimumScore.updateValueAndValidity();
 	}
 
 	// save the correct answer

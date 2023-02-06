@@ -42,10 +42,10 @@ export interface eventType {
 		status: string;
 		html_colour: string;
 	};
-	currentUserRegistered: boolean;
-	currentUserSignedIn: boolean;
-	currentUserSignedOut: boolean;
-	currentUserPassedTest: boolean;
+	currentUserRegistered: string;
+	currentUserSignedIn: string;
+	currentUserSignedOut: string;
+	currentUserPassedTest: string;
 
 	childEvents: {
 		id: number;
@@ -149,6 +149,59 @@ export interface eventInfo {
 	];
 }
 
+export interface eventInfoViewOnly {
+	id: number;
+	eventName: string;
+	// Note: use safe HTML as this have been through a dom purifier
+	eventDescriptionHtml: string;
+	eventDescriptionHtmlSafe: any;
+	startDate: string;
+	endDate: string;
+	meetingLink: string;
+	venueAddress: string;
+	rsvpDate: string;
+	maxAttendees: number;
+
+	cpdRefNo: string;
+	cpdPoints: number;
+	createdAt: string;
+	updatedAt: string;
+	eventStatusId: number;
+	parentEventId: null;
+
+	currentUserRegistered: boolean;
+	currentUserSignedIn: boolean;
+	currentUserSignedOut: boolean;
+	currentUserPassedTest: boolean;
+	event_status: {
+		id: number;
+		status: string;
+		html_colour: string;
+	};
+	user?: {
+		id: number;
+		title: string;
+		fname: string;
+		lname: string;
+		mobileNo: string;
+	};
+	parentEvent?: {
+		id: number;
+		eventName: string;
+	};
+	eventQuestions: [
+		{
+			id: number;
+			question: string;
+			answer1: string;
+			answer2: string;
+			answer3: string;
+			answer4: string;
+			answer5: string;
+		}
+	];
+}
+
 export interface eventCPD {
 	id: number;
 	cpdRefNo: string;
@@ -190,12 +243,7 @@ export interface contactList {
 })
 export class EventService {
 	eventName: string = '';
-	meetingId: string = '';
 	eventDetails: BehaviorSubject<eventInfo> = new BehaviorSubject(undefined);
-	postBasicInfoResults: BasicInfoType;
-	eventQuestions: any;
-	eventAnswers: string[];
-	errorCode: any;
 	constructor(
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
@@ -205,7 +253,7 @@ export class EventService {
 		private decodeHtmlStringPipe: DecodeHtmlStringPipe
 	) {}
 
-	async getEventDetails(eventId: number) {
+	async getEventDetailsEditOnly(eventId: number) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}`;
 
@@ -216,10 +264,24 @@ export class EventService {
 				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(events.eventDescriptionHtml))
 			);
 
-			this.eventQuestions = events.eventQuestions.map((question) => question.question);
-			for (let i = 1; i < 6; i++) {
-				this.eventAnswers = events.eventQuestions.map((answer) => answer.answer1);
-			}
+			return events;
+		} catch (error) {
+			this.logger.error('event service - getEventDetails - error', error);
+			this.popupHelper.showToast('Failed to get event details', 'danger');
+			throw error;
+		}
+	}
+
+	async getEventDetailsViewOnly(eventId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}&viewOnly=true`;
+
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfoViewOnly }>(url));
+
+			// clean the blog code
+			events.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
+				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(events.eventDescriptionHtml))
+			);
 
 			return events;
 		} catch (error) {
@@ -364,7 +426,7 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/events-congress-list`;
 			// this is to get a parent event details when the parent has moved into the past
 			if (includeParentId) {
-				url += `&includeParentId=${includeParentId}`;
+				url += `?includeParentId=${includeParentId}`;
 			}
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventCongressType[] }>(url));
