@@ -252,7 +252,11 @@ export class EventsPage implements OnInit {
 
 			if (confirm) {
 				let result = await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId);
-				event.currentUserRegistered = true;
+				if (event?.currentUserPrice && Number(event.currentUserPrice) > 0) {
+					event.currentUserEventInCart = true;
+				} else {
+					event.currentUserRegistered = true;
+				}
 			}
 		}
 	}

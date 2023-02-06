@@ -38,13 +38,14 @@ export interface cartType {
 		eventName: string;
 		maxAttendees: number;
 		cart_events: {
-			price: number;
+			// price: number;
 			createdAt: string;
 			updatedAt: string;
 			cartId: number;
 			eventId: number;
 		};
 		bookedQty: number;
+		currentUserPrice: string;
 	}[];
 }
 

@@ -57,7 +57,7 @@
 				<ion-row
 					><div class="ion-text-center" style="width: 100%">
 						Item total: &nbsp;{{
-							product?.price * product?.cart_products?.quantityFC.value | currency: 'R'
+							product?.price * product?.cart_products?.quantityFC.value | currency: 'ZAR':'R'
 						}}
 					</div>
 				</ion-row>
@@ -102,7 +102,7 @@
 				</ion-row>
 				<ion-row
 					><div class="ion-text-center" style="width: 100%">
-						Item total: &nbsp;{{ event?.cart_events?.price | currency: 'R' }}
+						Item total: &nbsp;{{ event?.currentUserPrice | currency: 'ZAR':'R' }}
 					</div>
 				</ion-row>
 			</ion-grid>
@@ -125,7 +125,7 @@
 		<!-- total -->
 
 		<div class="ion-text-center" style="width: 100%; padding-top: 10px">
-			Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'R' }}
+			Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'ZAR':'R' }}
 		</div>
 
 		<div class="ion-text-center">

@@ -83,7 +83,7 @@ export class CartPopoverComponent implements OnInit {
 
 	calculateTotalCartPrice() {
 		let totalCost = this.cart?.products?.reduce((a, b) => a + b?.price * b?.cart_products?.quantityFC.value, 0);
-		totalCost += this.cart?.events?.reduce((a, b) => a + b?.cart_events?.price, 0);
+		totalCost += this.cart?.events?.reduce((a, b) => a + Number(b?.currentUserPrice), 0);
 
 		return totalCost;
 	}

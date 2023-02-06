@@ -36,7 +36,7 @@ export class StorePage implements OnInit {
 			id: 'addShoppingCart',
 			icon: 'cart-outline',
 			name: 'Add to cart',
-			authIndex: ['3a'],
+			authIndex: 'allowed',
 			excludedStatues: [1],
 		},
 		{
