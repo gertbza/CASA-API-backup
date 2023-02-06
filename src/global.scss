@@ -152,6 +152,9 @@
 .popover-width-large {
 	--min-width: 80%;
 	padding: 20px 20px;
+	.popover-viewport {
+		--background: var(--ion-background-color, #fff);
+	}
 }
 
 // this is uesed when the content inside the popover changes size

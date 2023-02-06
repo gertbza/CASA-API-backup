@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 // var md5 = require('md5');
 // import md5 from 'md5';
 import { environment } from 'environments/environment';
+// import { CanComponentDeactivate } from '@guards/canDeactivate.guard';
 
 @Component({
 	selector: 'app-payment',
@@ -76,7 +77,8 @@ export class PaymentPage implements OnInit {
 		let passedData: paymentPassedDataType = this.location.getState() as paymentPassedDataType;
 
 		// if (!environment.production)
-		// 	this.payGateInit.controls.RETURN_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
+		// this.payGateInit.controls.RETURN_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
+		// this.payGateInit.controls.NOTIFY_URL.setValue('http://dev.smartmob:8100/dyn/paygate-redirect');
 
 		this.cartId = passedData.cartId;
 		if (passedData.REFERENCE && passedData.AMOUNT) {
@@ -107,41 +109,52 @@ export class PaymentPage implements OnInit {
 		}
 	}
 
+	canDeactivate() {
+		if (this.paymentAmountApproved && !this.error) {
+			this.popupHelper.showAlert(
+				'Not allowed',
+				'Please do not navigate away from this page while payment is in progress.'
+			);
+			return false;
+		}
+		return true;
+	}
+
 	async PaymentStart() {
 		this.paymentAmountApproved = true;
 
-		// the check sum is calculated off the sum of all the values in the form
-		let checksumString = '';
-		for (const [key, value] of Object.entries(this.payGateInit.value)) {
-			if (key !== 'CHECKSUM') {
-				checksumString += value;
+		try {
+			// start of the payment Init, used to check amount
+			await this.paymentService.postTotalAmountCheck(this.cartId, this.payGateInit.value.AMOUNT);
+
+			// the check sum is calculated off the sum of all the values in the form
+			let checksumString = '';
+			for (const [key, value] of Object.entries(this.payGateInit.value)) {
+				if (key !== 'CHECKSUM') {
+					checksumString += value;
+				}
 			}
+			// add the secret key to the checksum string
+			checksumString += environment.paygateSecret.toString();
+			// calculate the md5 hash of the checksum string
+
+			this.payGateInit.controls['CHECKSUM'].setValue(md5(checksumString));
+			// submit payment information to paygate
+			let results = await this.paymentService.initiatePaygatePayment(this.payGateInit.value);
+
+			await this.paymentService.postCartPaygateInit(this.cartId, results.PAY_REQUEST_ID);
+
+			// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
+			this.form.nativeElement.PAY_REQUEST_ID.value = results.PAY_REQUEST_ID;
+			this.form.nativeElement.CHECKSUM.value = md5(
+				results.PAYGATE_ID + results.PAY_REQUEST_ID + results.REFERENCE + environment.paygateSecret.toString()
+			).toString();
+		} catch (error) {
+			// closes the loading screen
+			this.paymentSetupDone = true;
+			this.error = true;
+			throw error;
 		}
-		// add the secret key to the checksum string
-		checksumString += environment.paygateSecret.toString();
-		// calculate the md5 hash of the checksum string
-
-		this.payGateInit.controls['CHECKSUM'].setValue(md5(checksumString));
-		// submit payment information to paygate
-		let results = await this.paymentService.initiatePaygatePayment(this.payGateInit.value).catch((error) => {
-			// closes the loading screen
-			this.paymentSetupDone = true;
-			this.error = true;
-			throw error;
-		});
-
-		await this.paymentService.postCartPaygateInit(this.cartId, results.PAY_REQUEST_ID).catch((error) => {
-			// closes the loading screen
-			this.paymentSetupDone = true;
-			this.error = true;
-			throw error;
-		});
-
-		// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
-		this.form.nativeElement.PAY_REQUEST_ID.value = results.PAY_REQUEST_ID;
-		this.form.nativeElement.CHECKSUM.value = md5(
-			results.PAYGATE_ID + results.PAY_REQUEST_ID + results.REFERENCE + environment.paygateSecret.toString()
-		).toString();
 
 		// closes the loading screen
 		this.paymentSetupDone = true;
@@ -149,27 +162,26 @@ export class PaymentPage implements OnInit {
 		this.form.nativeElement.submit();
 	}
 
-	cancelPayment() {
-		if (this.error) {
-			window.onbeforeunload = null;
-			this.router.navigate(['/app/tabs/store'], {
-				state: {},
-			});
-			return;
-		}
-
-		this.popupHelper.showConfirm(
-			'Cancel payment',
-			'If you proceed, the current payment will be canceled. Do you want to proceed?',
-			'Accept',
-			() => {
-				window.onbeforeunload = null;
-				this.router.navigate(['/app/tabs/store'], {
-					state: {},
-				});
-			},
-			'Decline',
-			() => {}
-		);
+	async cancelPayment() {
+		// if (this.error) {
+		// 	window.onbeforeunload = null;
+		// 	this.router.navigate(['/app/tabs/store'], {
+		// 		state: {},
+		// 	});
+		// 	return;
+		// }
+		// this.popupHelper.showConfirm(
+		// 	'Cancel payment',
+		// 	'If you proceed, the current payment will be canceled. Do you want to proceed?',
+		// 	'Accept',
+		// 	() => {
+		// 		window.onbeforeunload = null;
+		// 		this.router.navigate(['/app/tabs/store'], {
+		// 			state: {},
+		// 		});
+		// 	},
+		// 	'Decline',
+		// 	() => {}
+		// );
 	}
 }

@@ -1,20 +1,22 @@
 <ion-tabs>
-	<ion-tab-bar *ngIf="this.tabMenu.length <= 4" slot="bottom">
-		<ion-tab-button *ngFor="let t of this.tabMenu" [tab]="t.url">
-			<ion-icon [name]="t.icon"></ion-icon>
-			<ion-label>{{ t.title }}</ion-label>
-		</ion-tab-button>
-	</ion-tab-bar>
+	<ng-container *ngIf="this.location.path()!=='/app/tabs/payment'">
+		<ion-tab-bar *ngIf="this.tabMenu.length <= 4" slot="bottom">
+			<ion-tab-button *ngFor="let t of this.tabMenu" [tab]="t.url">
+				<ion-icon [name]="t.icon"></ion-icon>
+				<ion-label>{{ t.title }}</ion-label>
+			</ion-tab-button>
+		</ion-tab-bar>
 
-	<ion-tab-bar *ngIf="this.tabMenu.length > 4" slot="bottom">
-		<ion-tab-button *ngFor="let t of firstFive" [tab]="t.url">
-			<ion-icon [name]="t.icon"></ion-icon>
-			<ion-label>{{ t.title }}</ion-label>
-		</ion-tab-button>
+		<ion-tab-bar *ngIf="this.tabMenu.length > 4" slot="bottom">
+			<ion-tab-button *ngFor="let t of firstFive" [tab]="t.url">
+				<ion-icon [name]="t.icon"></ion-icon>
+				<ion-label>{{ t.title }}</ion-label>
+			</ion-tab-button>
 
-		<ion-tab-button (click)="showPopOver($event)">
-			<ion-icon [name]="tabMenu[3].icon"></ion-icon>
-			<ion-label>{{tabMenu[3].title}}</ion-label>
-		</ion-tab-button>
-	</ion-tab-bar>
+			<ion-tab-button (click)="showPopOver($event)">
+				<ion-icon [name]="tabMenu[3].icon"></ion-icon>
+				<ion-label>{{tabMenu[3].title}}</ion-label>
+			</ion-tab-button>
+		</ion-tab-bar>
+	</ng-container>
 </ion-tabs>

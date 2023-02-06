@@ -157,6 +157,20 @@ export class PaymentService {
 			throw error;
 		}
 	}
+	async postTotalAmountCheck(id: number, amount: string): Promise<void> {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/total-amount-check-cart`;
+			let result = await lastValueFrom(
+				this.httpClient.post<{ message: string }>(url, { cartId: id, amount: amount })
+			);
+
+			// this.popupHelper.showToast(result.message, 'success');
+		} catch (error) {
+			this.logger.error('payment service - postTotalAmountCheck - error', error);
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
 
 	// async getPaygatePaymentStatues(paymentInformation: paygateQueryType) {
 	// 	let TempForm = new FormData();

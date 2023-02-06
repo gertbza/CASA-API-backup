@@ -19,6 +19,7 @@ import { GoogleMapsModule } from '@angular/google-maps';
 // import { OnlineStatusModule } from 'ngx-online-status';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { CanDeactivateGuard } from '@guards/canDeactivate.guard';
 
 @NgModule({
 	declarations: [AppComponent],
@@ -42,6 +43,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 	providers: [
 		Geolocation,
 		DecimalPipe,
+		CanDeactivateGuard,
 		{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
 		{ provide: HTTP_INTERCEPTORS, useClass: HttpErrorInterceptor, multi: true },
 	],
