@@ -17,6 +17,11 @@ export class buttonRowObj {
 	constructor() {}
 }
 
+export interface addToButtonNameById {
+	id: string;
+	name: string;
+}
+
 @Component({
 	selector: 'app-button-row',
 	templateUrl: './button-row.component.html',
@@ -27,6 +32,7 @@ export class ButtonRowComponent implements OnInit {
 	@Input() index: number = null;
 	@Input() currentStatues: number = null;
 	@Input() disableButtonById: Array<any> = [];
+	@Input() addToButtonNameById: Array<addToButtonNameById> = [];
 
 	@Output() iconClick: EventEmitter<any> = new EventEmitter();
 
@@ -42,6 +48,12 @@ export class ButtonRowComponent implements OnInit {
 
 	ngOnInit() {
 		// this.lastMenu = this.buttonArray.slice(4, this.buttonArray.length).reverse();
+	}
+
+	// return name by id
+	nameById(id: string) {
+		let string = this.addToButtonNameById.find((obj) => obj.id === id)?.name;
+		return string ? string : '';
 	}
 
 	checkAllowedStatues(allowedStatues, excludedStatues) {

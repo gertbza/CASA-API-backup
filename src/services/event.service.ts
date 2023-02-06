@@ -46,6 +46,8 @@ export interface eventType {
 	currentUserSignedIn: string;
 	currentUserSignedOut: string;
 	currentUserPassedTest: string;
+	currentUserPrice: string;
+	currentUserEventInCart: boolean;
 
 	childEvents: {
 		id: number;
@@ -68,6 +70,8 @@ export interface eventType {
 		currentUserSignedIn: boolean;
 		currentUserSignedOut: boolean;
 		currentUserPassedTest: boolean;
+		currentUserPrice: string;
+		currentUserEventInCart: boolean;
 	}[];
 }
 

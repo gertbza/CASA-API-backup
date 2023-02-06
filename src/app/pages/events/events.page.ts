@@ -256,4 +256,14 @@ export class EventsPage implements OnInit {
 			}
 		}
 	}
+
+	RSVPString(event: eventType | eventType['childEvents'][0]) {
+		let string = '<br>';
+		if (event?.currentUserEventInCart) {
+			string += '(In Cart)';
+		} else if (event?.currentUserRegistered) {
+			string += '(Registered)';
+		}
+		return string;
+	}
 }

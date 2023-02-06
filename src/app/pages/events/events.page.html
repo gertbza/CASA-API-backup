@@ -190,11 +190,18 @@
 										[index]="i"
 										[currentStatues]="event?.event_status?.id"
 										(iconClick)="buttonRowClick($event,event)"
+										[addToButtonNameById]="[									
+													{
+														id:'RSVP',
+														name:RSVPString(event)
+													}
+											
+												]"
 										[disableButtonById]="
 												[
 													{
 														id:'RSVP',
-														disable:event.currentUserRegistered
+														disable:event.currentUserRegistered || event.currentUserEventInCart
 													},
 													{
 														id:'Attendance',
@@ -249,11 +256,18 @@
 											[index]="j"
 											[currentStatues]="childEvent?.event_status?.id"
 											(iconClick)="buttonRowClick($event,childEvent)"
+											[addToButtonNameById]="[									
+											{
+												id:'RSVP',
+												name:RSVPString(event)
+											}
+									
+										]"
 											[disableButtonById]="
 														[
 															{
 																id:'RSVP',
-																disable:event.currentUserRegistered
+																disable:event.currentUserRegistered || event.currentUserEventInCart
 															},
 															{
 																id:'Attendance',
