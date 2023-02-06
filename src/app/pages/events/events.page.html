@@ -69,7 +69,7 @@
 														},
 														{
 															id:'Certificate',
-															disable: !event?.currentUserPassedTest
+															disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
 														}
 													]"
 									></app-button-row>
@@ -127,7 +127,7 @@
 																	},
 																	{
 																		id:'Certificate',
-																		disable: !event?.currentUserPassedTest
+																		disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
 																	}
 																]"
 										></app-button-row>
@@ -206,7 +206,7 @@
 													},
 													{
 														id:'Certificate',
-														disable: !event?.currentUserPassedTest
+														disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
 													}
 												]"
 									></app-button-row>
@@ -265,7 +265,7 @@
 															},
 															{
 																id:'Certificate',
-																disable: !event?.currentUserPassedTest
+																disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
 															}
 														]"
 										></app-button-row>

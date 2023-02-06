@@ -5,7 +5,7 @@
 	></app-popover-modal-toolbar>
 
 	<ng-container>
-		<div id="reader" style="width: 50vh; margin: auto"></div>
+		<div #reader id="reader" [style.width]="this.scannerWidth" style="margin: auto"></div>
 	</ng-container>
 
 	<div class="ion-text-center" *ngIf="loadingScanner && !error" style="margin-top: 12px">
@@ -40,7 +40,9 @@
 			<ion-input [(ngModel)]="manualCode"></ion-input>
 		</ion-item>
 
-		<ion-button (click)="validateManualCode()" expand="block"> Validate code </ion-button>
+		<ion-button (click)="this.validateMeetingId(this.manualCode, this.manualSelect)" expand="block">
+			Validate code
+		</ion-button>
 	</div>
 
 	<div *ngIf="!loadingScanner && !error && !this.checkingQRCode" class="ion-text-center">

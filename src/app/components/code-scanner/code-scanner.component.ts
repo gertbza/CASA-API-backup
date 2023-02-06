@@ -36,6 +36,10 @@ export class scannerObj {
 	}
 }
 
+export interface scanResultType {
+	success?: boolean;
+}
+
 @Component({
 	selector: 'app-code-scanner',
 	templateUrl: './code-scanner.component.html',
@@ -43,6 +47,7 @@ export class scannerObj {
 })
 export class CodeScannerComponent implements OnInit {
 	@ViewChild('qr-canvas') hiddenCanvas: ElementRef;
+	@ViewChild('reader') readerElement: ElementRef;
 	@ViewChild(BarcodeScannerLivestreamComponent) barcodeScanner: BarcodeScannerLivestreamComponent;
 	constructor(
 		private popoverController: PopoverController,
@@ -63,6 +68,13 @@ export class CodeScannerComponent implements OnInit {
 
 	// scanner
 	html5QrCode: Html5Qrcode;
+	scannerRatio: number = 1;
+	scannerWidth: string =
+		window.innerWidth && window.innerHeight
+			? window.innerHeight * 0.5 > window.innerWidth * 0.9
+				? window.innerWidth * 0.9 + 'px'
+				: window.innerHeight * 0.5 + 'px'
+			: '40vh';
 
 	verified: boolean = false;
 	loadingScanner: boolean = true;
@@ -71,41 +83,66 @@ export class CodeScannerComponent implements OnInit {
 	ngOnInit() {}
 
 	ionViewDidEnter() {
-		this.html5QrCode = new Html5Qrcode('reader', {
-			formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-			verbose: false,
-		});
+		this.setupScanner();
+	}
 
-		// start the scanner
-		this.html5QrCode
-			.start(
+	// // this function will wait until the page is ready to load the scanner
+	// checkIfDivIsRendered() {
+	// 	try {
+	// 		if (this.readerElement?.nativeElement?.clientWidth === 0) {
+	// 			setTimeout(() => {
+	// 				this.checkIfDivIsRendered();
+	// 			}, 50); /* this checks the clientWidth every 50 milliseconds*/
+	// 		} else {
+	// 			this.setupScanner();
+	// 		}
+	// 	} catch (error) {
+	// 		// to show error message
+	// 		this.error = true;
+	// 		throw error;
+	// 	}
+	// }
+
+	async setupScanner() {
+		try {
+			this.html5QrCode = new Html5Qrcode('reader', {
+				formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+				verbose: false,
+				useBarCodeDetectorIfSupported: true,
+			});
+
+			let scanner = await this.html5QrCode.start(
 				{ facingMode: 'environment' },
 				{
 					fps: 30, // Optional, frame per seconds for qr code scanning
-					aspectRatio: 1,
-					qrbox: this.qrboxFunction, // Optional, if you want bounded box UI
+					aspectRatio: this.scannerRatio,
+					qrbox: this.qrBoxFunction, // Optional, if you want bounded box UI
 				},
 				this.onScanSuccess.bind(this),
 				(onFail) => {}
-			)
-			.then((results) => {
-				// ends the loading screen
-				this.loadingScanner = false;
-			})
-			.catch((err) => {
-				// Start failed, handle it.
-				this.logger.log('Error occurred loading the scanner', err);
+			);
 
-				// to show error message
-				this.error = true;
-
+			// ends the loading screen
+			this.loadingScanner = false;
+		} catch (error) {
+			// Start failed, handle it.
+			this.logger.log('Error occurred loading the scanner', error);
+			// to show error message
+			this.error = true;
+			if (error?.includes('Permission denied')) {
 				// check if camera permissions is an issue
 				this.pictureSketchHelper.checkForCameraPermissions();
-			});
+			} else {
+				this.popupHelper.showToast(
+					'Failed to open scanner, please make sure no other apps are using the camera.',
+					'danger'
+				);
+			}
+		}
 	}
 
 	// Square QR box with edge size = 70% of the smaller edge of the viewfinder.
-	qrboxFunction(viewfinderWidth, viewfinderHeight) {
+	qrBoxFunction(viewfinderWidth, viewfinderHeight) {
 		let minEdgePercentage = 0.7; // 70%
 		let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
 		let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
@@ -130,23 +167,11 @@ export class CodeScannerComponent implements OnInit {
 
 				// confirm the variable are available
 				if (tempObj.eventId && (tempObj.meetingIdSignIn || tempObj.meetingIdSignOut)) {
-					let type: selectorType = null;
-					let meetingId: string = null;
-
-					if (tempObj?.meetingIdSignIn) {
-						type = 'SIGN IN';
-						meetingId = tempObj?.meetingIdSignIn;
-					} else {
-						type = 'SIGN OUT';
-						meetingId = tempObj?.meetingIdSignOut;
-					}
-
 					if (tempObj.eventId === this.eventId) {
-						// validate event information
-						if (await this.validateMeetingIdAndUser(meetingId, type)) {
-							this.verified = true;
-							// close if the event information is valid
-							this.closePopover(true, type);
+						if (tempObj?.meetingIdSignIn) {
+							await this.validateMeetingId(tempObj?.meetingIdSignIn, 'SIGN IN');
+						} else {
+							await this.validateMeetingId(tempObj?.meetingIdSignOut, 'SIGN OUT');
 						}
 					} else {
 						this.logger.log('failed incorrect qr');
@@ -173,46 +198,22 @@ export class CodeScannerComponent implements OnInit {
 		this.checkingQRCode = false;
 	}
 
-	closePopover(success: boolean = false, scanType: string = '') {
+	closePopover(success: boolean = false) {
 		this.popoverController.dismiss({
 			success: success,
-			type: scanType,
 		});
 	}
 
-	async validateMeetingIdAndUser(meetingId: string, type: selectorType) {
-		let event = await this.eventService.getEventDetailsEditOnly(this.eventId);
-		if (event.currentUserRegistered) {
-			if (type === 'SIGN IN') {
-				if (event.meetingIdSignIn === meetingId) return true;
-				else {
-					this.popupHelper.showToast('Incorrect QR code for event', 'danger');
-					return false;
-				}
-			} else {
-				if (event.currentUserSignedIn) {
-					if (event.meetingIdSignOut === meetingId) return true;
-					else {
-						this.popupHelper.showToast('Incorrect QR code for event', 'danger');
-						return false;
-					}
-				} else {
-					this.popupHelper.showToast('Please sign into the event before trying signing out.', 'danger');
-				}
-			}
+	async validateMeetingId(meetingId: string, type: selectorType) {
+		if (type === 'SIGN IN') {
+			await this.eventService.signInUser(this.eventId, this.globalsService.configData.userId, meetingId);
 		} else {
-			this.popupHelper.showToast("You aren't register for event", 'danger');
-			return false;
+			await this.eventService.signOutUser(this.eventId, this.globalsService.configData.userId, meetingId);
 		}
+		this.closePopover(true);
 	}
 
-	async validateManualCode() {
-		if (await this.validateMeetingIdAndUser(this.manualCode, this.manualSelect)) {
-			this.closePopover(true, this.manualSelect);
-		}
-	}
-
-	ionViewWillLeave() {
+	async ngOnDestroy() {
 		if (this.html5QrCode) {
 			let scannerState = this.html5QrCode.getState();
 			if (scannerState === 2 || scannerState === 3) {
@@ -224,6 +225,8 @@ export class CodeScannerComponent implements OnInit {
 					.catch((err) => {
 						// Stop failed, handle it.
 					});
+			} else if (!this.error) {
+				this.popupHelper.showToast('Failed to close scanner correctly.', 'warning');
 			}
 		}
 	}
