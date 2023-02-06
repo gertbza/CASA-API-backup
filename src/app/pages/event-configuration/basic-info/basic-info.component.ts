@@ -195,7 +195,7 @@ export class BasicInfoComponent implements OnInit {
 		// if a new event is created then an id will be returned. this can be used to reload the required data
 		if (results?.id) {
 			this.basicInfoForm.controls.id.setValue(results.id);
-			this.eventService.eventDetails.next(await this.eventService.getEventDetails(results.id));
+			this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(results.id));
 		}
 	}
 
@@ -317,7 +317,7 @@ export class BasicInfoComponent implements OnInit {
 	async publishEvent(eventId: number) {
 		await this.eventService.publishEvent(eventId);
 		this.basicInfoForm.disable();
-		this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(eventId));
 		this.basicInfoForm.enable();
 	}
 
@@ -327,7 +327,7 @@ export class BasicInfoComponent implements OnInit {
 			this.eventService.eventDetails.value?.eventStatusId === 3 ? false : true
 		);
 		this.basicInfoForm.disable();
-		this.eventService.eventDetails.next(await this.eventService.getEventDetails(eventId));
+		this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(eventId));
 		this.basicInfoForm.enable();
 	}
 }
