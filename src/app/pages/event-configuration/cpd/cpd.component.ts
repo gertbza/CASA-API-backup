@@ -267,9 +267,6 @@ export class CpdComponent implements OnInit {
 
 	async downloadPreview() {
 		//for preview before saving
-		this.eventService.eventDetails.value.cpdPoints = this.CPDform.value.cpd_points;
-		this.eventService.eventDetails.value.cpdRefNo = this.CPDform.value.event_number;
-		this.logger.log('preview clicked', this.eventService.eventDetails.value);
 		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
 	}
 }
