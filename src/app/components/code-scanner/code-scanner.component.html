@@ -40,7 +40,11 @@
 			<ion-input [(ngModel)]="manualCode"></ion-input>
 		</ion-item>
 
-		<ion-button (click)="this.validateMeetingId(this.manualCode, this.manualSelect)" expand="block">
+		<ion-button
+			(click)="this.validateMeetingId(this.manualCode, this.manualSelect)"
+			[disabled]="!this.manualCode || !this.manualSelect"
+			expand="block"
+		>
 			Validate code
 		</ion-button>
 	</div>
