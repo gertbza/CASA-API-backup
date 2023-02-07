@@ -71,7 +71,7 @@ export class MembersPage implements OnInit {
 			}
 		}
 
-		//add new seleccted roles
+		//add new selected roles
 		for (const item of this.memberList[index].rolesArray) {
 			if (!this.memberList[index].roles.some((e) => e.id === item)) {
 				await this.memberService.addUserRole(this.memberList[index].id, item);

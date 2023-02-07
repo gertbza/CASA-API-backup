@@ -231,7 +231,7 @@ super-tab {
 // used for list pages that have a grid with icons
 .listGridWithIcons {
 	ion-row:not(:first-child) {
-		ion-col:first-of-type {
+		ion-col:first-of-type:not(.ignoreCol) {
 			max-width: 30px !important;
 		}
 	}

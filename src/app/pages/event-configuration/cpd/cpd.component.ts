@@ -66,7 +66,7 @@ export class CpdComponent implements OnInit {
 	}
 
 	ngOnDestroy() {
-		// this.eventDetailsSub?.unsubscribe();
+		this.eventDetailsSub?.unsubscribe();
 	}
 
 	// use to check if the page has been loaded, if true the it will refresh the data in the page
