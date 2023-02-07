@@ -252,7 +252,12 @@ export class AuthService {
 
 			this.popupHelper.showAlert('Congratulations', result.message);
 		} catch (err) {
-			this.popupHelper.showError(err?.errors[0]?.msg);
+			if (Array.isArray(err?.errors)) {
+				this.popupHelper.showError(err?.errors[0]?.msg);
+			} else {
+				this.popupHelper.showError(err?.errors?.message);
+			}
+
 			throw err;
 		}
 	}
