@@ -96,7 +96,7 @@ export class CertificateService {
 
 		doc.setFontSize(8);
 		doc.setFont('Helvetica', 'normal');
-		doc.text('CPA/CEU Reference number', 105, 155, { align: 'center' });
+		doc.text('CPD/CEU Reference number', 105, 155, { align: 'center' });
 
 		doc.setFont('Helvetica', 'bold');
 		doc.text(eventDetails?.cpdRefNo, 105, 160, { align: 'center' });
