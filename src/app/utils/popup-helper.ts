@@ -31,11 +31,11 @@ export class PopupHelper {
 		}
 	}
 
-	showAlert(title: string, subTitle: string): Promise<boolean> {
+	showAlert(title: string, message: string): Promise<boolean> {
 		return new Promise<boolean>(async (resolve) => {
 			const alert = await this.alertCtrl.create({
 				header: title,
-				subHeader: subTitle,
+				message: message,
 				buttons: ['OK'],
 				translucent: false,
 				backdropDismiss: false,
@@ -95,10 +95,10 @@ export class PopupHelper {
 		return await popover.present();
 	}
 
-	async showAlertWithCallback(title: string, subTitle: string, callback: () => void) {
+	async showAlertWithCallback(title: string, message: string, callback: () => void) {
 		const alert = await this.alertCtrl.create({
 			header: title,
-			subHeader: subTitle,
+			message: message,
 			buttons: [
 				{
 					text: 'OK',
