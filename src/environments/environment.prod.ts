@@ -24,9 +24,10 @@ export const environment = {
 	loggerLevel: loggerLevels.TRACE,
 
 	// Paygate configuration
-	paygateId: '10011072130',			// Test site
-	paygateSecret: 'secret',
+	paygateId: '10011072130', // Test site
 	// paygateId: '1047823100016',			// CASA live site
+	paygateSecret: 'secret',
+	// paygateSecret: 'b3bqQBc9MH57eXKL5iAq6jT3',
 
 	// update check interval
 	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production
