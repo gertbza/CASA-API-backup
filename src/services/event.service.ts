@@ -514,7 +514,11 @@ export class EventService {
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
 			this.logger.error('event service - signInUser - error', error);
-			this.popupHelper.showToast('You could not be signed in', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('You could not be signed in', 'danger');
+			}
 			throw error;
 		}
 	}
@@ -529,7 +533,11 @@ export class EventService {
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
 			this.logger.error('event service - signOutUser - error', error);
-			this.popupHelper.showToast('You could not be signed out', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('You could not be signed out', 'danger');
+			}
 			throw error;
 		}
 	}

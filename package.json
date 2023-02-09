@@ -55,7 +55,7 @@
     "express": "^4.17.1",
     "file-saver": "^2.0.5",
     "hammerjs": "^2.0.8",
-    "html5-qrcode": "^2.2.8",
+    "html5-qrcode": "^2.3.4",
     "http": "0.0.1-security",
     "intl-tel-input": "^17.0.3",
     "ionic-selectable": "^4.9.0",
