@@ -30,6 +30,7 @@
 								style="max-width: 50px"
 								type="number"
 								placeholder="Enter item quantity"
+								(keypress)="this.validatorsService.intOnlyInput($event)"
 							></ion-input>
 							<ion-button
 								*ngIf="

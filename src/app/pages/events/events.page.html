@@ -123,11 +123,11 @@
 																	},
 																	{
 																		id:'materialDownload',
-																		disable: !event?.currentUserRegistered
+																		disable: !childEvent?.currentUserRegistered
 																	},
 																	{
 																		id:'Certificate',
-																		disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
+																		disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
 																	}
 																]"
 										></app-button-row>
@@ -201,7 +201,7 @@
 												[
 													{
 														id:'RSVP',
-														disable:event.currentUserRegistered || event.currentUserEventInCart
+														disable:event.currentUserRegistered || event.currentUserEventInCart || event?.totalRegisteredUsers >= event?.maxAttendees
 													},
 													{
 														id:'Attendance',
@@ -259,7 +259,7 @@
 											[addToButtonNameById]="[									
 											{
 												id:'RSVP',
-												name:RSVPString(event)
+												name:RSVPString(childEvent)
 											}
 									
 										]"
@@ -267,19 +267,19 @@
 														[
 															{
 																id:'RSVP',
-																disable:event.currentUserRegistered || event.currentUserEventInCart
+																disable:childEvent.currentUserRegistered || childEvent.currentUserEventInCart || childEvent?.totalRegisteredUsers >= childEvent?.maxAttendees
 															},
 															{
 																id:'Attendance',
-																disable: !event.currentUserRegistered || (event.currentUserSignedIn && event.currentUserSignedOut)
+																disable: !childEvent.currentUserRegistered || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
 															},
 															{
 																id:'materialDownload',
-																disable: !event?.currentUserRegistered
+																disable: !childEvent?.currentUserRegistered
 															},
 															{
 																id:'Certificate',
-																disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
+																disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
 															}
 														]"
 										></app-button-row>

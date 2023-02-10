@@ -48,6 +48,7 @@ export interface eventType {
 	currentUserPassedTest: string;
 	currentUserPrice: string;
 	currentUserEventInCart: boolean;
+	totalRegisteredUsers: number;
 
 	childEvents: {
 		id: number;
@@ -72,6 +73,7 @@ export interface eventType {
 		currentUserPassedTest: boolean;
 		currentUserPrice: string;
 		currentUserEventInCart: boolean;
+		totalRegisteredUsers: number;
 	}[];
 }
 

@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { GlobalsService } from '@services/globals.service';
 import { FormControl, Validators } from '@angular/forms';
 import { paymentPassedDataType } from '@services/payment.service';
+import { ValidatorsService } from 'app/core/services/validators.service';
 
 @Component({
 	selector: 'app-cart-popover',
@@ -25,7 +26,8 @@ export class CartPopoverComponent implements OnInit {
 		public _cdr: ChangeDetectorRef,
 		private cartService: CartService,
 		private logger: LoggerService,
-		private router: Router
+		private router: Router,
+		public validatorsService: ValidatorsService
 	) {}
 
 	async ngOnInit() {}
