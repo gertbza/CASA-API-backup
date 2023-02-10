@@ -238,14 +238,14 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 13,
 		},
-		// {
-		// 	title: 'Settings',
-		// 	url: '/app/tabs/settings',
-		// 	icon: 'settings-outline',
-		// 	permissionsIndex: 'allowed',
-		// 	visible: true,
-		// 	helpIndex: 14,
-		// },
+		{
+			title: 'Settings',
+			url: '/app/tabs/settings',
+			icon: 'settings-outline',
+			permissionsIndex: 'allowed',
+			visible: true,
+			helpIndex: 14,
+		},
 		{
 			title: 'Support',
 			url: '/app/tabs/support',
