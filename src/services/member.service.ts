@@ -20,7 +20,14 @@ export interface memberObjects {
 	councilRegistrationNo: string;
 	email: string;
 	mobileNo: string;
-	roles: { id: number }[];
+	roles: { 
+		id: number;
+		parentId: number;
+		name: string;
+		description: string;
+		createdAt: string;
+		updatedAt: string;
+	 }[];
 	rolesArray?: number[];
 }
 
@@ -54,7 +61,7 @@ export class MemberService {
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: roleType[] }>(url));
 			return result;
 		} catch (error) {
-			this.logger.error('member service - getStockList - error', error);
+			this.logger.error('member service - getRoles - error', error);
 			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
 			throw error;
 		}
@@ -77,6 +84,7 @@ export class MemberService {
 		let url = this.globalsService.baseUrl + `/dyn/insert-user-role?userId=${userId}&roleId=${roleId}`;
 		try {
 			let { result } = await lastValueFrom(this.httpClient.post<any>(url, {}));
+			this.popupHelper.showToast('User roles updated', 'success');
 			return result;
 		} catch (error) {
 			this.logger.error('member service - addUserRole - error', error);
@@ -95,7 +103,7 @@ export class MemberService {
 			this.logger.log('all users', result);
 			return result;
 		} catch (error) {
-			this.logger.error('event service - getStockList - error', error);
+			this.logger.error('event service - getAllMembers - error', error);
 			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
 			throw error;
 		}
@@ -104,11 +112,11 @@ export class MemberService {
 	async getUserRolesById(userId: number) {
 		let url = this.globalsService.baseUrl + `/dyn/roles?userId=${userId}`;
 		try {
-			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
-			this.logger.log('all users', results.roles);
-			return results.roles;
+			let results = await lastValueFrom(this.httpClient.get<any>(url));
+			this.logger.log('user roles', results);
+			return results.result;
 		} catch (error) {
-			this.logger.error('event service - getStockList - error', error);
+			this.logger.error('event service - getUserRolesById - error', error);
 			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
 			throw error;
 		}

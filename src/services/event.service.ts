@@ -448,7 +448,7 @@ export class EventService {
 			this.logger.log('all users', result);
 			return result;
 		} catch (error) {
-			this.logger.error('event service - getStockList - error', error);
+			this.logger.error('event service - getRoles - error', error);
 			this.popupHelper.showToast('Internal Error, failed to roles', 'danger');
 			throw error;
 		}

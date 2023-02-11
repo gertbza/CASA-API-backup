@@ -20,6 +20,8 @@ export class SelectWithSearchItemComponent implements OnInit {
 	@Input() multiple: boolean = false;
 	@Input() defaultOpts: string;
 	@Input() readonly: boolean = false;
+	@Input() withFooter: boolean = true;
+	@Input() includeDescription: boolean = false;
 
 	@Output() selectedDataChange: EventEmitter<any> = new EventEmitter();
 	@Output() updatedValues: EventEmitter<any> = new EventEmitter();
@@ -50,10 +52,12 @@ export class SelectWithSearchItemComponent implements OnInit {
 				selectedData: this.selectedData,
 				propertyToDisplay: this.propertyToDisplay,
 				multiple: this.multiple,
+				includeDescription: this.includeDescription,
 				selectedDataChange: this.selectedDataChange,
 				updatedValues: this.updatedValues,
 				event: ev,
 				uniqueId: this.uniqueId,
+				withFooter: this.withFooter,
 			},
 		});
 

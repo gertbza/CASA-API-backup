@@ -34,20 +34,22 @@
 						</ion-label>
 					</ion-col>
 				</ion-row>
-				<ion-row>
+				<!-- role select -->
+				<ion-row *ngIf="roles" class="rowWithIcon">
 					<ion-col class="ignoreCol" size="12">
-						<ion-select
-							*ngIf="roles"
-							style="padding-left: 0px"
-							placeholder="Please select a role"
-							[multiple]="true"
-							[(ngModel)]="member.rolesArray"
-							(ionChange)="roleChange($event, idx)"
-						>
-							<ion-select-option *ngFor="let role of this.roles" [value]="role.id">
-								{{ role.name }}
-							</ion-select-option>
-						</ion-select>
+						<ion-item lines="none" class="leftPadding" style="--padding-start: 0px">
+							<ion-label style="margin-top: 0px">Role:</ion-label>
+							<app-select-with-search-item
+								style="max-width: 55vw"
+								[dataArray]="this.roles"
+								[propertyToDisplay]="'name'"
+								[multiple]="true"
+								[includeDescription]="true"
+								[(selectedData)]="member.roles"
+								(selectedDataChange)="roleChange(member)"
+							>
+							</app-select-with-search-item>
+						</ion-item>
 					</ion-col>
 				</ion-row>
 			</ion-grid>
