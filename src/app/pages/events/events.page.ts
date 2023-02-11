@@ -14,6 +14,7 @@ import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 import { GlobalsService } from '@services/globals.service';
 import { AuthGuard } from '@guards/auth.guard';
+import { QuestionPopoverComponent } from '@components/question-popover/question-popover.component';
 
 @Component({
 	selector: 'app-events',
@@ -193,8 +194,7 @@ export class EventsPage implements OnInit {
 			this.logger.info('sign in/sign out result', scanResult, scanResult.success);
 			this.doRefresh(null);
 		} else if (ev.clickedButtonData.id === 'Certificate') {
-			// generate certificate
-			this.certificateService.generateCertificate(eventData.id);
+			this.getCertificate(eventData);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			// RSVP user
 			this.rsvpClicked(eventData);
@@ -259,6 +259,31 @@ export class EventsPage implements OnInit {
 				}
 			}
 		}
+	}
+
+	async getCertificate(event: eventType | eventType['childEvents'][0]) {
+		// if (event.noOfEventQuestions > 0) {
+		const popover = await this.popoverController.create({
+			component: QuestionPopoverComponent,
+			cssClass: 'popover-width-large-with-transform',
+			backdropDismiss: false,
+			translucent: true,
+			animated: false,
+			componentProps: {
+				eventId: event.id,
+			},
+		});
+		popover.present();
+
+		let result = await popover.onDidDismiss();
+
+		if (!result?.data?.passed) return;
+
+		// this.eventService.postMarkQuestion()
+		// }
+
+		// generate certificate
+		// this.certificateService.generateCertificate(event.id);
 	}
 
 	RSVPString(event: eventType | eventType['childEvents'][0]) {

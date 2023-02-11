@@ -156,8 +156,16 @@ export class CpdComponent implements OnInit {
 	}
 
 	// save the correct answer
-	checkboxChange(questionIndex: number, answerIndex: number) {
-		this.CPDQuestionForm[questionIndex].controls.correct.setValue(answerIndex + 1);
+	checkboxChange(ev, questionIndex: number, answerIndex: number) {
+		// if checked
+		if (ev) {
+			this.CPDQuestionForm[questionIndex].controls.correct.setValue(answerIndex + 1);
+		}
+		// if unchecked
+		else {
+			this.CPDQuestionForm[questionIndex].controls.correct.setValue(null);
+		}
+		// mark as dirty
 		this.CPDQuestionForm[questionIndex].controls.correct.markAsDirty();
 	}
 
