@@ -400,10 +400,10 @@ export class EventService {
 			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question-mark`;
 
 			let result = await lastValueFrom(
-				this.httpClient.post<{ result: { passed: boolean }; message: string }>(questionsUrl, markQuestion)
+				this.httpClient.post<{ result: { passedTest: boolean }; message: string }>(questionsUrl, markQuestion)
 			);
 
-			if (result.result.passed) {
+			if (result.result.passedTest) {
 				this.popupHelper.showToast(result.message, 'success');
 			} else {
 				this.popupHelper.showToast(result.message, 'warning');

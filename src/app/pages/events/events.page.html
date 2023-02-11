@@ -69,7 +69,7 @@
 														},
 														{
 															id:'Certificate',
-															disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
+															disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut && (event.noOfEventQuestions<1 || event.currentUserPassedTest))
 														}
 													]"
 									></app-button-row>
@@ -127,7 +127,7 @@
 																	},
 																	{
 																		id:'Certificate',
-																		disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
+																		disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut && (childEvent.noOfEventQuestions<1 || childEvent.currentUserPassedTest))
 																	}
 																]"
 										></app-button-row>
@@ -213,7 +213,7 @@
 													},
 													{
 														id:'Certificate',
-														disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
+														disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut && (event.noOfEventQuestions<1 || event.currentUserPassedTest))
 													}
 												]"
 									></app-button-row>
@@ -279,7 +279,7 @@
 															},
 															{
 																id:'Certificate',
-																disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
+																disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut && (childEvent.noOfEventQuestions<1 || childEvent.currentUserPassedTest))
 															}
 														]"
 										></app-button-row>

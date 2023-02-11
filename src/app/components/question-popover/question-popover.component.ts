@@ -38,7 +38,7 @@ export class QuestionPopoverComponent implements OnInit {
 			answers: this.answerForm.map((obj) => obj.value),
 		});
 		// close popover
-		this.closePopover(result.passed);
+		this.closePopover(result.passedTest);
 	}
 
 	closePopover(passed: boolean = false) {
