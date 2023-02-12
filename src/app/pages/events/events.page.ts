@@ -279,11 +279,11 @@ export class EventsPage implements OnInit {
 			let result = await popover.onDidDismiss();
 
 			if (!result?.data?.passed) return;
+			this.doRefresh(null);
 		}
 
 		// generate certificate
 		await this.certificateService.generateCertificate(event.id);
-		this.doRefresh(null);
 	}
 
 	RSVPString(event: eventType | eventType['childEvents'][0]) {
