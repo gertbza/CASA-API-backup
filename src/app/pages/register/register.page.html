@@ -268,7 +268,7 @@
 					<ion-row *ngIf="!this.successfullySubmitted">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || (!this.isTelValid && checkIfFieldIsRequired(this.registerForm.controls.mobileNo))"
+								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || (!this.isTelValid && (checkIfFieldIsRequired(this.registerForm.controls.mobileNo)||this.registerForm.controls.mobileNo.value?.length))"
 								(click)="onRegister()"
 								>Submit</ion-button
 							>
