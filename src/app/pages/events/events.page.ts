@@ -218,7 +218,7 @@ export class EventsPage implements OnInit {
 	async openMaterialDownloadPopover(eventId) {
 		const popover = await this.popoverController.create({
 			component: UploadsComponent,
-			cssClass: 'popover-width-large-with-transform',
+			cssClass: 'popover-width-large',
 			backdropDismiss: true,
 			translucent: true,
 			animated: false,
@@ -262,28 +262,28 @@ export class EventsPage implements OnInit {
 	}
 
 	async getCertificate(event: eventType | eventType['childEvents'][0]) {
-		// if (event.noOfEventQuestions > 0) {
-		const popover = await this.popoverController.create({
-			component: QuestionPopoverComponent,
-			cssClass: 'popover-width-large-with-transform',
-			backdropDismiss: false,
-			translucent: true,
-			animated: false,
-			componentProps: {
-				eventId: event.id,
-			},
-		});
-		popover.present();
+		// check if the user needs to do the test
+		if (!event.currentUserPassedTest && event.noOfEventQuestions > 0) {
+			const popover = await this.popoverController.create({
+				component: QuestionPopoverComponent,
+				cssClass: 'popover-width-large',
+				backdropDismiss: false,
+				translucent: false,
+				animated: false,
+				componentProps: {
+					eventId: event.id,
+				},
+			});
+			popover.present();
 
-		let result = await popover.onDidDismiss();
+			let result = await popover.onDidDismiss();
 
-		if (!result?.data?.passed) return;
-
-		// this.eventService.postMarkQuestion()
-		// }
+			if (!result?.data?.passed) return;
+		}
 
 		// generate certificate
-		// this.certificateService.generateCertificate(event.id);
+		await this.certificateService.generateCertificate(event.id);
+		this.doRefresh(null);
 	}
 
 	RSVPString(event: eventType | eventType['childEvents'][0]) {

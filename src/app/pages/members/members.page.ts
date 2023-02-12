@@ -93,7 +93,7 @@ export class MembersPage implements OnInit {
 			component: AddMemberComponent,
 			translucent: true,
 			backdropDismiss: false,
-			cssClass: 'popover-width-large-with-transform',
+			cssClass: 'popover-width-large',
 		});
 
 		await popover.present();
@@ -116,7 +116,7 @@ export class MembersPage implements OnInit {
 			component: AddBulkMemberComponent,
 			translucent: true,
 			backdropDismiss: false,
-			cssClass: 'popover-width-large-with-transform',
+			cssClass: 'popover-width-large',
 		});
 
 		await popover.present();

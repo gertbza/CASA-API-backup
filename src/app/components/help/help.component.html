@@ -1,9 +1,10 @@
 <app-popover-modal-toolbar headerTitle="Help" (closeButton)="closeModalDoNothing()"></app-popover-modal-toolbar>
-<div class="ion-padding">
-  <!-- <p>
+<ion-content>
+	<div class="ion-padding">
+		<!-- <p>
     Specific help information to be presented from backend
   </p>
   <p>{{helpText}}</p> -->
-  <div [innerHTML]="helpText"></div>
-</div>
-
+		<div [innerHTML]="helpText"></div>
+	</div>
+</ion-content>

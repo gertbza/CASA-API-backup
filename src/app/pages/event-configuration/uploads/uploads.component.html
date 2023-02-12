@@ -5,14 +5,14 @@
 	></app-info-blurb>
 </ng-container>
 
-<ng-container *ngIf="this.eventService.eventDetails.value?.id || this.popoverMode">
-	<ion-content>
-		<app-popover-modal-toolbar
-			*ngIf="this.popoverMode"
-			headerTitle="Material downloads"
-			(closeButton)="closePopover()"
-		></app-popover-modal-toolbar>
+<app-popover-modal-toolbar
+	*ngIf="this.popoverMode"
+	headerTitle="Material downloads"
+	(closeButton)="closePopover()"
+></app-popover-modal-toolbar>
 
+<ion-content [ngStyle]="{ height: this.popoverMode ? '50vh' : '' }">
+	<ng-container *ngIf="this.eventService.eventDetails.value?.id || this.popoverMode">
 		<!-- <ng-container *ngIf="!this.variables.userIsClient || this.variables.isQuoteSubmitted"> -->
 		<div class="ion-text-center" *ngIf="!this.filesLoaded">
 			<ion-spinner class="iconSpinner" name="bubbles"></ion-spinner>
@@ -112,5 +112,5 @@
 		/>
 
 		<!-- <ion-button type="button" expand="block"> <ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Save </ion-button> -->
-	</ion-content>
-</ng-container>
+	</ng-container>
+</ion-content>

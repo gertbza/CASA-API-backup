@@ -1,46 +1,48 @@
 <app-popover-modal-toolbar headerTitle="New Message" (closeButton)="closePopover()"></app-popover-modal-toolbar>
 
-<div *ngIf="!users">
-	<ion-item>
-		<ion-label><strong>To: </strong></ion-label>
-		<ion-skeleton-text animated></ion-skeleton-text>
-	</ion-item>
-	<ion-item>
-		<ion-label><strong>Message: </strong></ion-label>
-		<ion-textarea>
-			<ion-skeleton-text animated></ion-skeleton-text>
-		</ion-textarea>
-	</ion-item>
-	<div style="text-align: center">
-		<ion-button type="send">
-			<ion-skeleton-text animated></ion-skeleton-text>
-		</ion-button>
-	</div>
-</div>
-
-<div *ngIf="users" style="margin: 20px 10px; padding: 20px 10px">
-	<form (ngSubmit)="sendMessage()">
-		<app-select-with-search-item
-			label="<strong>To:</strong></ion-label>"
-			title="Users"
-			[propertyToDisplay]="'fullName'"
-			placeholder="Please select contact"
-			[dataArray]="this.users"
-			[multiple]="true"
-			[(selectedData)]="this.selectedUsers"
-			(updatedValues)="onSelect($event)"
-			style="width: 100%"
-		>
-		</app-select-with-search-item>
-
+<ion-content st>
+	<ion-card *ngIf="!users">
 		<ion-item>
-			<ion-label position="stacked"><strong>Message:</strong></ion-label
-			><br />
-			<ion-textarea name="message" [(ngModel)]="newMessage.text" (keydown)="checkKey($event)"></ion-textarea>
+			<ion-label><strong>To: </strong></ion-label>
+			<ion-skeleton-text animated></ion-skeleton-text>
 		</ion-item>
-		<app-info-blurb text="Use Control-Enter to send the message."></app-info-blurb>
-		<div style="text-align: center; margin: 20px">
-			<ion-button type="send">Send</ion-button>
+		<ion-item>
+			<ion-label><strong>Message: </strong></ion-label>
+			<ion-textarea>
+				<ion-skeleton-text animated></ion-skeleton-text>
+			</ion-textarea>
+		</ion-item>
+		<div style="text-align: center">
+			<ion-button type="send">
+				<ion-skeleton-text animated></ion-skeleton-text>
+			</ion-button>
 		</div>
-	</form>
-</div>
+	</ion-card>
+
+	<ion-card *ngIf="users">
+		<form (ngSubmit)="sendMessage()">
+			<app-select-with-search-item
+				label="<strong>To:</strong></ion-label>"
+				title="Users"
+				[propertyToDisplay]="'fullName'"
+				placeholder="Please select contact"
+				[dataArray]="this.users"
+				[multiple]="true"
+				[(selectedData)]="this.selectedUsers"
+				(updatedValues)="onSelect($event)"
+				style="width: 100%"
+			>
+			</app-select-with-search-item>
+
+			<ion-item>
+				<ion-label position="stacked"><strong>Message:</strong></ion-label
+				><br />
+				<ion-textarea name="message" [(ngModel)]="newMessage.text" (keydown)="checkKey($event)"></ion-textarea>
+			</ion-item>
+			<app-info-blurb text="Use Control-Enter to send the message."></app-info-blurb>
+			<div style="text-align: center; margin: 20px">
+				<ion-button type="send">Send</ion-button>
+			</div>
+		</form>
+	</ion-card>
+</ion-content>

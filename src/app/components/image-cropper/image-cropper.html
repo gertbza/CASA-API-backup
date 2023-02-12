@@ -1,31 +1,29 @@
 <app-popover-modal-toolbar headerTitle="Crop Image" (closeButton)="closeModalDoNothing()"></app-popover-modal-toolbar>
 <ion-content style="text-align: center">
-	<div class="ion-padding">
-		<ion-grid>
-			<div style="padding: 5px; height: 60vh">
-				<image-cropper
-					[imageBase64]="imageBase64"
-					[imageFile]="imageFile"
-					[imageQuality]="this.options.imageQuality"
-					format="jpeg"
-					[maintainAspectRatio]="this.options.enableAspectRatio"
-					[aspectRatio]="this.options.aspectRatio"
-					(imageCropped)="imageCropped($event)"
-					style="padding: 0"
-					[resizeToWidth]="this.options.resizeImageToWidth"
-					[resizeToHeight]="this.options.resizeImageToHeight"
-				>
-				</image-cropper>
-			</div>
-
-			<ion-row>
-				<ion-col>
-					<ion-button expand="block" (click)="CancelCrop()" color="danger"> CANCEL </ion-button>
-				</ion-col>
-				<ion-col class="ion-text-right">
-					<ion-button expand="block" (click)="SaveCrop()" color="success"> SAVE </ion-button>
-				</ion-col>
-			</ion-row>
-		</ion-grid>
+	<div class="ion-padding" style="height: 60vh">
+		<image-cropper
+			[imageBase64]="imageBase64"
+			[imageFile]="imageFile"
+			[imageQuality]="this.options.imageQuality"
+			format="jpeg"
+			[maintainAspectRatio]="this.options.enableAspectRatio"
+			[aspectRatio]="this.options.aspectRatio"
+			(imageCropped)="imageCropped($event)"
+			style="padding: 0"
+			[resizeToWidth]="this.options.resizeImageToWidth"
+			[resizeToHeight]="this.options.resizeImageToHeight"
+		>
+		</image-cropper>
 	</div>
 </ion-content>
+
+<ion-footer>
+	<ion-row>
+		<ion-col>
+			<ion-button expand="block" (click)="CancelCrop()" color="danger"> CANCEL </ion-button>
+		</ion-col>
+		<ion-col class="ion-text-right">
+			<ion-button expand="block" (click)="SaveCrop()" color="success"> SAVE </ion-button>
+		</ion-col>
+	</ion-row>
+</ion-footer>
