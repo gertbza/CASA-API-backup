@@ -111,6 +111,13 @@
 				<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
 					<ion-button
 						*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
+						[disabled]="
+							eventDetails.eventStatusId === 1 ||
+							eventDetails.eventStatusId === 3 ||
+							eventDetails.currentUserRegistered ||
+							eventDetails.currentUserEventInCart ||
+							eventDetails?.totalRegisteredUsers >= eventDetails?.maxAttendees
+						"
 						expand="block"
 						(click)="rsvpClicked()"
 					>

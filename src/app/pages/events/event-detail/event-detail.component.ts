@@ -86,7 +86,11 @@ export class EventDetailComponent implements OnInit {
 					this.eventDetails.id,
 					this.globalsService.configData.userId
 				);
-				this.eventDetails.currentUserRegistered = result;
+				if (this.eventDetails?.currentUserPrice && Number(this.eventDetails.currentUserPrice) > 0) {
+					this.eventDetails.currentUserEventInCart = true;
+				} else {
+					this.eventDetails.currentUserRegistered = true;
+				}
 			}
 		}
 	}
