@@ -46,6 +46,7 @@ export class CartPopoverComponent implements OnInit {
 			this.deliveryAddress.setValue(this.cart.deliverAddress);
 			this._cdr.detectChanges();
 		}
+
 		// check validation requirements
 		this.addAddressRequired();
 		this.loadingData = false;
@@ -62,15 +63,14 @@ export class CartPopoverComponent implements OnInit {
 		});
 		// remove index from array
 		this.cart.products.splice(itemIndex, 1);
+		this.addAddressRequired();
 	}
 	async removeEvent(itemIndex: number) {
 		// API call
-
 		await this.cartService.deleteItemFromCart({
 			eventId: this.cart.events[itemIndex].id,
 		});
 		// remove index from array
-
 		this.cart.events.splice(itemIndex, 1);
 	}
 
@@ -120,11 +120,10 @@ export class CartPopoverComponent implements OnInit {
 	}
 	addAddressRequired() {
 		if (this.checkIfItemIsToBeDelivered()) {
-			this.deliveryAddress.addValidators([Validators.required, Validators.maxLength(255)]);
-			this.deliveryAddress.updateValueAndValidity();
+			this.deliveryAddress.addValidators(Validators.required);
 		} else {
-			this.deliveryAddress.addValidators([Validators.maxLength(255)]);
-			this.deliveryAddress.updateValueAndValidity();
+			this.deliveryAddress.removeValidators(Validators.required);
 		}
+		this.deliveryAddress.updateValueAndValidity();
 	}
 }

@@ -9,6 +9,9 @@ import { LoggerService } from './logger.service';
 export interface cartType {
 	id: number;
 	deliverAddress: string;
+	cartCheckOut: string;
+	cartStatusId: number;
+	reference: string;
 	products: {
 		id: 3;
 		name: string;

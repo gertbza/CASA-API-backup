@@ -288,10 +288,10 @@ export class EventsPage implements OnInit {
 
 	RSVPString(event: eventType | eventType['childEvents'][0]) {
 		let string = '<br>';
-		if (event?.currentUserEventInCart) {
-			string += '(In Cart)';
-		} else if (event?.currentUserRegistered) {
+		if (event?.currentUserRegistered) {
 			string += '(Registered)';
+		} else if (event?.currentUserEventInCart) {
+			string += '(In Cart)';
 		} else if (event?.totalRegisteredUsers >= event?.maxAttendees) {
 			string += '(No Space <br>available)';
 		}
