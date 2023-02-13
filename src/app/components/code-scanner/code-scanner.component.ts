@@ -69,16 +69,11 @@ export class CodeScannerComponent implements OnInit {
 	// scanner
 	html5QrCode: Html5Qrcode;
 	scannerRatio: number = 1;
-	scannerWidth: string =
-		window.innerWidth && window.innerHeight
-			? window.innerHeight * 0.5 > window.innerWidth * 0.9
-				? window.innerWidth * 0.9 + 'px'
-				: window.innerHeight * 0.5 + 'px'
-			: '40vh';
 
 	verified: boolean = false;
 	loadingScanner: boolean = true;
 	error: boolean = false;
+	manualCodeEntry: boolean = false;
 
 	ngOnInit() {}
 
@@ -86,7 +81,7 @@ export class CodeScannerComponent implements OnInit {
 		this.setupScanner();
 	}
 
-	// // this function will wait until the page is ready to load the scanner
+	// // this function will wait until the page is ready to load the scanner (if this component is used in a html and not in a popover)
 	// checkIfDivIsRendered() {
 	// 	try {
 	// 		if (this.readerElement?.nativeElement?.clientWidth === 0) {
@@ -111,7 +106,7 @@ export class CodeScannerComponent implements OnInit {
 				useBarCodeDetectorIfSupported: true,
 			});
 
-			let scanner = await this.html5QrCode.start(
+			await this.html5QrCode.start(
 				{ facingMode: 'environment' },
 				{
 					fps: 30, // Optional, frame per seconds for qr code scanning
@@ -129,6 +124,7 @@ export class CodeScannerComponent implements OnInit {
 			this.logger.log('Error occurred loading the scanner', error);
 			// to show error message
 			this.error = true;
+
 			if (error?.includes('Permission denied')) {
 				// check if camera permissions is an issue
 				this.pictureSketchHelper.checkForCameraPermissions();
@@ -211,6 +207,12 @@ export class CodeScannerComponent implements OnInit {
 			await this.eventService.signOutUser(this.eventId, this.globalsService.configData.userId, meetingId);
 		}
 		this.closePopover(true);
+	}
+
+	disableCloseButtonUtilScannerIsOpenOrErrored(): boolean {
+		if (!(this.html5QrCode?.getState() === 2 || this.html5QrCode?.getState() === 3) && !this.error) {
+			return true;
+		} else return false;
 	}
 
 	async ngOnDestroy() {

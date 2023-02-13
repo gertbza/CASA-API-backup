@@ -49,6 +49,7 @@ export interface stockType {
 	itemImageLink: string;
 	itemDescriptionLimitedLength: string;
 	itemAlternativeImagesObj?: imageObj[];
+	bookedQty: string;
 }
 
 export interface categoriesType {

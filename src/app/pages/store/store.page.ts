@@ -7,7 +7,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { IonSlides, PopoverController } from '@ionic/angular';
-import { categoriesType, shopListType, StoreService } from '@services/store.service';
+import { categoriesType, productType, shopListType, stockType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { AuthGuard } from '@guards/auth.guard';
 import { CartService } from '@services/cart.service';
@@ -247,5 +247,17 @@ export class StorePage implements OnInit {
 	// Method that shows the previous slide
 	public slidePrev(): void {
 		this.slides.slidePrev();
+	}
+
+	checkQty(product: stockType) {
+		return Number(product?.bookedQty) >= product?.stockCount;
+	}
+
+	addToCartString(product: stockType) {
+		let string = '<br>';
+		if (this.checkQty(product)) {
+			string += '(Sold out)';
+		}
+		return string;
 	}
 }

@@ -42,13 +42,11 @@
 				</ion-row>
 
 				<!-- items -->
-				<ion-item *ngFor="let product of order?.products" lines="none">
+				<ion-item *ngFor="let product of order?.cart_products" lines="none">
 					<p>
-						<ion-text [innerHTML]="product?.name | highlight: searchString"></ion-text><br />
+						<ion-text [innerHTML]="product?.product?.name | highlight: searchString"></ion-text><br />
 						Qty:
-						<ion-text
-							[innerHTML]="product?.cart_products?.quantity?.toString() | highlight: searchString"
-						></ion-text>
+						<ion-text [innerHTML]="product?.quantity?.toString() | highlight: searchString"></ion-text>
 					</p>
 				</ion-item>
 

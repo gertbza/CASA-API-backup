@@ -11,7 +11,7 @@ export class ScannerHelper {
 	async scanBarcodeUsingCameraForAttendance(eventId): Promise<scanResultType> {
 		const popover = await this.popoverController.create({
 			component: CodeScannerComponent,
-			cssClass: 'popover-width-large-with-transform',
+			cssClass: 'popover-width-large',
 			// event: event,
 			backdropDismiss: false,
 			translucent: true,

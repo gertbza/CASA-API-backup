@@ -7,7 +7,7 @@ export const environment = {
 
 	// Localhost
 	// baseUrl: 'http://localhost:8080/dev',
-	
+
 	// For deployemnt to DEVELOP ENVIRONMENT
 	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',

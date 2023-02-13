@@ -8,13 +8,7 @@ import { LoggerService } from './logger.service';
 
 export interface cartType {
 	id: number;
-	collectAtEvent: boolean;
-	paid: boolean;
 	deliverAddress: string;
-	createdAt: string;
-	updatedAt: string;
-	userId: number;
-	cartStatusId: number;
 	products: {
 		id: 3;
 		name: string;

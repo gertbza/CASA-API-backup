@@ -78,59 +78,6 @@ export class ProfileService {
 		}
 	}
 
-	// this is used to get all manufactures for the drop down option
-	async getAllManufacturers() {
-		try {
-			let results = await this.httpClient.get<any>(this.url + '/stat/manufacturers', this.options).toPromise();
-			this.allManufacturers = results.manufacturers;
-		} catch (error) {
-			this.popupHelper.showToast('Failed to get manufacturers list', 'danger');
-			throw error;
-		}
-	}
-
-	// this will send vehicle details to the server to be stored
-	async postVehicleDetails(vehicleDetails) {
-		try {
-			let results = await this.httpClient
-				.post<any>(this.url + '/dyn/add-vehicle', vehicleDetails, this.options)
-				.toPromise();
-			// this shows toast depending if vehicle details were successfully stored
-			this.postVehicleResults = results.result;
-			if (results.result[0] === 1) {
-				this.popupHelper.showToast('Successfully updated vehicle details', 'success');
-			} else if (results.result[0] === 0 && vehicleDetails.vehicleId !== null) {
-				this.popupHelper.showToast('Failed to update vehicle details', 'danger');
-			} else {
-				this.popupHelper.showToast('Successfully saved vehicle details', 'success');
-			}
-		} catch (error) {
-			this.popupHelper.showToast('Failed to save vehicle details', 'danger');
-			throw error;
-		}
-	}
-
-	// this will remove vehicle details from the server
-	async removeVehicle(vehicleId) {
-		try {
-			let results = await this.httpClient
-				.delete<any>(this.url + `/dyn/vehicles/${vehicleId}`, this.options)
-				.toPromise();
-			// this shows toast depending if vehicle details were successfully removed
-			this.postVehicleResults = results.result;
-			if (results.result === 1) {
-				this.popupHelper.showToast('Successfully removed vehicle details', 'success');
-				return true;
-			} else {
-				this.popupHelper.showToast('failed to remove vehicle details', 'danger');
-				return false;
-			}
-		} catch (error) {
-			this.popupHelper.showToast('Failed to remove vehicle details', 'danger');
-			throw error;
-		}
-	}
-
 	// this will send profile details to the server to be stored
 	async postUserDetails(profileDetails) {
 		try {
@@ -145,26 +92,6 @@ export class ProfileService {
 				this.popupHelper.showToast('Failed to save user details', 'danger');
 			} else {
 				this.popupHelper.showToast('Successfully saved user details', 'success');
-			}
-		} catch (error) {
-			this.popupHelper.showToast('Failed to save profile details', 'danger');
-			throw error;
-		}
-	}
-
-	async postPersonalDetails(profileDetails) {
-		try {
-			let results = await this.httpClient
-				.post<any>(this.url + '/stat/personal', profileDetails, this.options)
-				.toPromise();
-			// this shows toast depending if vehicle details were successfully stored
-			this.postVehicleResults = results.result;
-			if (results.result[0] === 1) {
-				this.popupHelper.showToast('Successfully updated personal details', 'success');
-			} else if (results.result[0] === 0 && profileDetails.id !== null) {
-				this.popupHelper.showToast('Failed to save personal details', 'danger');
-			} else {
-				this.popupHelper.showToast('Successfully saved personal details', 'success');
 			}
 		} catch (error) {
 			this.popupHelper.showToast('Failed to save profile details', 'danger');

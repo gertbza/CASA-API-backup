@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, MenuController, PopoverController } from '@ionic/angular';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 import { isValidPhoneNumber } from 'libphonenumber-js';
@@ -42,55 +42,42 @@ export class RegisterPage implements OnInit {
 
 	ngOnInit() {
 		this.registerForm = this.formBuilder.group({
-			fname: [
-				'',
-				Validators.compose([
-					Validators.maxLength(30),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
-					Validators.required,
-				]),
-			],
-			lname: [
-				'',
-				Validators.compose([
-					Validators.maxLength(30),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
-					Validators.required,
-				]),
-			],
+			fname: ['', [Validators.maxLength(30), Validators.pattern('[a-zA-Z0-9 -]*'), Validators.required]],
+			lname: ['', [Validators.maxLength(30), Validators.pattern('[a-zA-Z0-9 -]*'), Validators.required]],
 
 			idPassport: [
 				'',
-				Validators.compose([
+				[
 					Validators.minLength(6),
 					Validators.maxLength(13),
 					Validators.pattern('[a-zA-Z0-9 -]*'),
 					Validators.required,
-				]),
+				],
 			],
-			email: [null, Validators.compose([Validators.maxLength(50), Validators.email])],
-			mobileNum: ['', Validators.compose([Validators.maxLength(50), Validators.required])],
+			email: [null, [Validators.maxLength(50), Validators.email]],
+			mobileNo: ['', [Validators.maxLength(50), Validators.required]],
+			preferredCommunication: ['mobileNo', [Validators.maxLength(20), Validators.required]],
 			password: [
 				'',
-				Validators.compose([
+				[
 					Validators.maxLength(100),
 					Validators.minLength(8),
 					Validators.required,
 					this.validatorsService.passwordStrengthValidator(),
-				]),
+				],
 			],
 			password2: [
 				'',
-				Validators.compose([
+				[
 					Validators.maxLength(100),
 					Validators.minLength(8),
 					Validators.required,
 					this.validatorsService.passwordStrengthValidator(),
-				]),
+				],
 			],
-			councilRegNum: ['', Validators.compose([Validators.maxLength(50)])],
-			privacyPolicyAccepted: [false, Validators.compose([Validators.requiredTrue])],
-			tAndCAccepted: [false, Validators.compose([Validators.requiredTrue])],
+			councilRegistrationNo: ['', [Validators.maxLength(50)]],
+			privacyPolicyAccepted: [false, [Validators.requiredTrue]],
+			tAndCAccepted: [false, [Validators.requiredTrue]],
 		});
 	}
 
@@ -134,10 +121,38 @@ export class RegisterPage implements OnInit {
 
 	validatePhone(ev) {
 		// set mobile number
-		this.registerForm.controls.mobileNum.setValue(ev?.e164Number);
+		this.registerForm.controls.mobileNo.setValue(ev?.e164Number);
+		if (ev?.e164Number) {
+			this.registerForm.controls.mobileNo.markAsTouched();
+		}
+
 		// check if it is valid
 		if (ev?.e164Number && ev?.countryCode) {
 			this.isTelValid = isValidPhoneNumber(ev?.e164Number, ev?.countryCode);
 		} else this.isTelValid = false;
+	}
+
+	preferredCommunicationChanged(ev) {
+		if (ev?.detail?.value === 'mobileNo') {
+			// correct mobileNo
+			this.registerForm.controls.mobileNo.addValidators(Validators.required);
+			this.registerForm.controls.mobileNo.updateValueAndValidity();
+
+			// correct email
+			this.registerForm.controls.email.removeValidators(Validators.required);
+			this.registerForm.controls.email.updateValueAndValidity();
+		} else if (ev?.detail?.value === 'email') {
+			// correct mobileNo
+			this.registerForm.controls.mobileNo.removeValidators(Validators.required);
+			this.registerForm.controls.mobileNo.updateValueAndValidity();
+
+			// correct email
+			this.registerForm.controls.email.addValidators(Validators.required);
+			this.registerForm.controls.email.updateValueAndValidity();
+		}
+	}
+
+	checkIfFieldIsRequired(formControl: FormControl | AbstractControl) {
+		return formControl.hasValidator(Validators.required);
 	}
 }

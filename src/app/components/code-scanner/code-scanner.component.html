@@ -1,30 +1,35 @@
-<ion-content scrollY="false">
-	<app-popover-modal-toolbar
-		headerTitle="Attendance scanner"
-		(closeButton)="closePopover()"
-	></app-popover-modal-toolbar>
+<app-popover-modal-toolbar
+	headerTitle="Attendance scanner"
+	(closeButton)="closePopover()"
+	[disableButton]="disableCloseButtonUtilScannerIsOpenOrErrored()"
+></app-popover-modal-toolbar>
 
-	<ng-container>
-		<div #reader id="reader" [style.width]="this.scannerWidth" style="margin: auto"></div>
-	</ng-container>
-
-	<div class="ion-text-center" *ngIf="loadingScanner && !error" style="margin-top: 12px">
+<ion-content style="min-height: 60vh" scrollY="false">
+	<!-- loading -->
+	<div class="ion-text-center" *ngIf="loadingScanner && !error && !manualCodeEntry" style="margin-top: 12px">
 		<ion-spinner name="bubbles"></ion-spinner>
 		<ion-text>
 			<p style="margin-top: 2px">Loading scanner</p>
 		</ion-text>
 	</div>
 
+	<!-- scanner -->
+	<ng-container>
+		<div [hidden]="manualCodeEntry" #reader id="reader" style="max-width: 50vh; margin: auto"></div>
+	</ng-container>
+
+	<!-- error message -->
 	<div *ngIf="error" class="ion-text-center" style="margin-top: 12px">
 		<ion-text>
 			<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
 			<p>Failed to load scanner</p>
 		</ion-text>
+	</div>
+
+	<!-- manual entry -->
+	<div *ngIf="error || manualCodeEntry" class="ion-text-center" style="margin-top: 12px">
 		<ion-list>
 			<ion-radio-group [(ngModel)]="this.manualSelect">
-				<ion-list-header>
-					<ion-label>Event</ion-label>
-				</ion-list-header>
 				<ion-item>
 					<ion-label>Sign in</ion-label>
 					<ion-radio value="SIGN IN"></ion-radio>
@@ -42,40 +47,33 @@
 
 		<ion-button
 			(click)="this.validateMeetingId(this.manualCode, this.manualSelect)"
-			[disabled]="!this.manualCode || !this.manualSelect"
+			[disabled]="!this.manualCode || !this.manualSelect || this.manualCode?.length > 20"
 			expand="block"
 		>
 			Validate code
 		</ion-button>
 	</div>
 
-	<div *ngIf="!loadingScanner && !error && !this.checkingQRCode" class="ion-text-center">
+	<!-- spinner with message -->
+	<div *ngIf="!loadingScanner && !error && !this.checkingQRCode && !manualCodeEntry" class="ion-text-center">
 		<h5>Looking for QR Code. Please Place the QR code in the camera view.</h5>
 		<ion-spinner name="dots"></ion-spinner>
 	</div>
 
+	<!-- scanner  -->
 	<div *ngIf="!loadingScanner && !error && this.checkingQRCode" class="ion-text-center">
 		<h5>Found QR Code! Verifying ...</h5>
 	</div>
 
-	<!-- <div *ngIf="!loadingScanner && !error && this.verified" class="ion-text-center">
-		<ion-text *ngIf="firstScan">
-			<h3 style="color: green">Welcome, {{ globalsService.configData.userName }}</h3>
-
-			<p>You have signed in for</p>
-
-			<p>
-				<strong>{{ scannedQRCode }}</strong>
-			</p>
-		</ion-text>
-
-		<ion-text *ngIf="!firstScan">
-			<h3 style="color: green">Thank you, {{ globalsService.configData.userName }}</h3>
-			<p>for attending</p>
-
-			<p>
-				<strong>{{ scannedQRCode }}</strong>
-			</p>
-		</ion-text>
-	</div> -->
+	<!-- change to manual -->
+	<div class="ion-text-center">
+		<ion-button
+			*ngIf="!this.error"
+			[disabled]="disableCloseButtonUtilScannerIsOpenOrErrored()"
+			(click)="this.manualCodeEntry = !this.manualCodeEntry"
+		>
+			<ng-container *ngIf="this.manualCodeEntry">Switch to scanner</ng-container>
+			<ng-container *ngIf="!this.manualCodeEntry">Switch to Manual code</ng-container></ion-button
+		>
+	</div>
 </ion-content>

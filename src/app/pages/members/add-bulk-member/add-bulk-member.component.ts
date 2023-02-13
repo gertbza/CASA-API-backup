@@ -52,31 +52,38 @@ export class AddBulkMemberComponent implements OnInit {
 		for (const item of files) {
 			// save file to API
 			if (this.context == 'invitations') {
-				let results: any = await lastValueFrom(
-					this.fileService.postFile(
-						item,
-						item.name.replace(/\.[^/.]+$/, ''),
-						'eventInvite',
-						this.eventInfo!.id
-					)
-				);
-				if (results?.response?.results[0]?.message === 'Success') {
-					results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
-				} else {
+				try {
+					let results: any = await lastValueFrom(
+						this.fileService.postFile(
+							item,
+							item.name.replace(/\.[^/.]+$/, ''),
+							'eventInvite',
+							this.eventInfo!.id
+						)
+					);
+					if (results?.response?.results[0]?.message === 'Success') {
+						results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
+					} else {
+						this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+					}
+				} catch (error) {
 					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+					this.logger.error('add-bulk-member.component - upload file - error', error);
+					throw error;
 				}
 			} else if (this.context == 'members') {
-				this.logger.log('members1');
-				let results: any = await lastValueFrom(
-					this.fileService.postFile(item, item.name, '', -1, '', '/dyn/import-members')
-				).catch((error) => {
+				try {
+					// post file to API
+					let results: any = await lastValueFrom(
+						this.fileService.postFile(item, item.name, '', -1, '', '/dyn/import-members')
+					);
+					this.popupHelper.showToast('File uploaded successfully', 'success');
+				} catch (error) {
 					this.popupHelper.showToast('Failed to import file.', 'danger');
 					this.logger.error('add-bulk-member.component - upload file - error', error);
 					this.fileInput.nativeElement.value = null;
 					throw error;
-				});
-				this.popupHelper.showToast('File uploaded successfully', 'success');
-				this.logger.log('members1 done');
+				}
 			}
 		}
 		// this is so a file with the same name can be uploaded again

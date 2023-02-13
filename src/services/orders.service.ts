@@ -17,17 +17,16 @@ export interface IOrder {
 	createdAt: string;
 	updatedAt: string;
 	totalAmountAtCheckout: string;
-	products: [
+	cart_products: [
 		{
-			id: number;
-			name: string;
-			description: string;
-			price: number;
-			delivery: boolean;
-			collectAtEvent: boolean;
-			// orderedQuantity: number;
-			cart_products: {
-				quantity: number;
+			quantity: number;
+			product: {
+				id: number;
+				name: string;
+				description: string;
+				price: number;
+				delivery: boolean;
+				collectAtEvent: boolean;
 			};
 		}
 	];
@@ -71,14 +70,14 @@ export class OrdersService {
 	async convertOrdersToExcel(orders: IOrder[]) {
 		let excelFile: any[] = [];
 		for (const item of orders) {
-			for (const product of item.products) {
+			for (const product of item.cart_products) {
 				excelFile.push({
 					Name: item.user.fname + ' ' + item.user.lname,
 					Email: item.user.email,
 					'Mobile No': item.user.mobileNo,
 					Address: item.address,
-					'Product Name': product.name,
-					Quantity: product.cart_products?.quantity,
+					'Product Name': product.product.name,
+					Quantity: product?.quantity,
 					'Date Placed': formatDate(item.cartCheckOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 					Paid: formatDate(item.paid, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 					Completed: formatDate(item.packed, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),

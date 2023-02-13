@@ -14,6 +14,7 @@ import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
 import { GlobalsService } from '@services/globals.service';
 import { AuthGuard } from '@guards/auth.guard';
+import { QuestionPopoverComponent } from '@components/question-popover/question-popover.component';
 
 @Component({
 	selector: 'app-events',
@@ -193,8 +194,7 @@ export class EventsPage implements OnInit {
 			this.logger.info('sign in/sign out result', scanResult, scanResult.success);
 			this.doRefresh(null);
 		} else if (ev.clickedButtonData.id === 'Certificate') {
-			// generate certificate
-			this.certificateService.generateCertificate(eventData.id);
+			this.getCertificate(eventData);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			// RSVP user
 			this.rsvpClicked(eventData);
@@ -218,7 +218,7 @@ export class EventsPage implements OnInit {
 	async openMaterialDownloadPopover(eventId) {
 		const popover = await this.popoverController.create({
 			component: UploadsComponent,
-			cssClass: 'popover-width-large-with-transform',
+			cssClass: 'popover-width-large',
 			backdropDismiss: true,
 			translucent: true,
 			animated: false,
@@ -261,12 +261,39 @@ export class EventsPage implements OnInit {
 		}
 	}
 
+	async getCertificate(event: eventType | eventType['childEvents'][0]) {
+		// check if the user needs to do the test
+		if (!event.currentUserPassedTest && event.noOfEventQuestions > 0) {
+			const popover = await this.popoverController.create({
+				component: QuestionPopoverComponent,
+				cssClass: 'popover-width-large',
+				backdropDismiss: false,
+				translucent: false,
+				animated: false,
+				componentProps: {
+					eventId: event.id,
+				},
+			});
+			popover.present();
+
+			let result = await popover.onDidDismiss();
+
+			if (!result?.data?.passed) return;
+			this.doRefresh(null);
+		}
+
+		// generate certificate
+		await this.certificateService.generateCertificate(event.id);
+	}
+
 	RSVPString(event: eventType | eventType['childEvents'][0]) {
 		let string = '<br>';
 		if (event?.currentUserEventInCart) {
 			string += '(In Cart)';
 		} else if (event?.currentUserRegistered) {
 			string += '(Registered)';
+		} else if (event?.totalRegisteredUsers >= event?.maxAttendees) {
+			string += '(No Space <br>available)';
 		}
 		return string;
 	}

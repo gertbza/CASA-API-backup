@@ -140,33 +140,22 @@
 }
 
 .popover-width-normal {
-	--min-width: 25%;
-	padding: 20px 20px;
+	--width: 25%;
+	--max-width: 500px;
 }
 
 .popover-width-medium {
-	--min-width: 50%;
-	padding: 20px 20px;
+	--width: 50%;
+	--max-width: 500px;
 }
 
 .popover-width-large {
-	--min-width: 80%;
-	padding: 20px 20px;
-	.popover-viewport {
-		--background: var(--ion-background-color, #fff);
+	--width: 80%;
+	--max-width: 500px;
+	ion-content {
+		max-height: 70vh;
+		overflow: auto;
 	}
-}
-
-// this is uesed when the content inside the popover changes size
-.popover-width-large-with-transform {
-	.popover-content {
-		top: 50% !important;
-		left: 50% !important;
-		transform: translate(-50%, -50%) !important;
-	}
-
-	--min-width: 80%;
-	padding: 20px 20px;
 }
 
 //custom class for signature popover

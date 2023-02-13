@@ -46,6 +46,7 @@ import { TermsAndConditionsComponent } from '@components/terms-and-conditions/te
 import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-policy.component';
 import { PaymentOptionsComponent } from '@components/payment-options/payment-options.component';
 import { LoadingComponentComponent } from '@components/loading-component/loading-component.component';
+import { QuestionPopoverComponent } from '@components/question-popover/question-popover.component';
 
 @NgModule({
 	declarations: [
@@ -81,6 +82,7 @@ import { LoadingComponentComponent } from '@components/loading-component/loading
 		PrivacyPolicyComponent,
 		PaymentOptionsComponent,
 		LoadingComponentComponent,
+		QuestionPopoverComponent,
 	],
 	imports: [
 		CommonModule,
@@ -113,6 +115,7 @@ import { LoadingComponentComponent } from '@components/loading-component/loading
 		CodeScannerComponent,
 		InfoBlurbComponent,
 		CartPopoverComponent,
+		QuestionPopoverComponent,
 		PopoverComponent,
 		DisclaimerComponent,
 		PopoverModalToolbarComponent,

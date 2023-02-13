@@ -48,6 +48,8 @@ export interface eventType {
 	currentUserPassedTest: string;
 	currentUserPrice: string;
 	currentUserEventInCart: boolean;
+	totalRegisteredUsers: number;
+	noOfEventQuestions: number;
 
 	childEvents: {
 		id: number;
@@ -72,6 +74,8 @@ export interface eventType {
 		currentUserPassedTest: boolean;
 		currentUserPrice: string;
 		currentUserEventInCart: boolean;
+		totalRegisteredUsers: number;
+		noOfEventQuestions: number;
 	}[];
 }
 
@@ -177,6 +181,11 @@ export interface eventInfoViewOnly {
 	currentUserSignedIn: boolean;
 	currentUserSignedOut: boolean;
 	currentUserPassedTest: boolean;
+	currentUserPrice: string;
+	currentUserEventInCart: boolean;
+	totalRegisteredUsers: number;
+	noOfEventQuestions: number;
+
 	event_status: {
 		id: number;
 		status: string;
@@ -193,17 +202,6 @@ export interface eventInfoViewOnly {
 		id: number;
 		eventName: string;
 	};
-	eventQuestions: [
-		{
-			id: number;
-			question: string;
-			answer1: string;
-			answer2: string;
-			answer3: string;
-			answer4: string;
-			answer5: string;
-		}
-	];
 }
 
 export interface eventCPD {
@@ -224,6 +222,26 @@ export interface eventQuestions {
 	answer5: string;
 }
 [];
+
+export interface getEventQuestions {
+	id: number;
+	question: string;
+	answer1: string;
+	answer2: string;
+	answer3: string;
+	answer4: string;
+	answer5: string;
+}
+[];
+
+export interface postMarkQuestions {
+	eventId: number;
+	answers: {
+		questionId: number;
+		submittedAnswer: number;
+	}[];
+}
+
 interface postEventDescriptionType {
 	id: number;
 	eventDescriptionHtml: string;
@@ -334,6 +352,19 @@ export class EventService {
 			throw error;
 		}
 	}
+	async getEventsQuestion(eventId: number) {
+		try {
+			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question?eventId=${eventId}`;
+
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: getEventQuestions[] }>(questionsUrl));
+
+			return result;
+		} catch (error) {
+			this.logger.error('event service - postQuestion - error', error);
+			this.popupHelper.showToast('Failed to post question', 'danger');
+			throw error;
+		}
+	}
 
 	async postQuestion(question: eventQuestions) {
 		try {
@@ -360,6 +391,28 @@ export class EventService {
 		} catch (error) {
 			this.logger.error('event service - deleteQuestion - error', error);
 			this.popupHelper.showToast('Failed to deleteQuestion', 'danger');
+			throw error;
+		}
+	}
+
+	async postMarkQuestion(markQuestion: postMarkQuestions) {
+		try {
+			let questionsUrl = this.globalsService.baseUrl + `/dyn/events-question-mark`;
+
+			let result = await lastValueFrom(
+				this.httpClient.post<{ result: { passedTest: boolean }; message: string }>(questionsUrl, markQuestion)
+			);
+
+			if (result.result.passedTest) {
+				this.popupHelper.showToast(result.message, 'success');
+			} else {
+				this.popupHelper.showToast(result.message, 'warning');
+			}
+
+			return result.result;
+		} catch (error) {
+			this.logger.error('event service - postQuestion - error', error);
+			this.popupHelper.showToast('Failed to post question', 'danger');
 			throw error;
 		}
 	}
@@ -514,7 +567,11 @@ export class EventService {
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
 			this.logger.error('event service - signInUser - error', error);
-			this.popupHelper.showToast('You could not be signed in', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('You could not be signed in', 'danger');
+			}
 			throw error;
 		}
 	}
@@ -529,7 +586,11 @@ export class EventService {
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
 			this.logger.error('event service - signOutUser - error', error);
-			this.popupHelper.showToast('You could not be signed out', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('You could not be signed out', 'danger');
+			}
 			throw error;
 		}
 	}

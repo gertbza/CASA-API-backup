@@ -1,0 +1,36 @@
+<app-popover-modal-toolbar headerTitle="Questions" (closeButton)="closePopover()"></app-popover-modal-toolbar>
+<ion-content style="max-height: 70vh; overflow: auto">
+	<!-- question array -->
+	<ion-card *ngFor="let question of this.questions; let i = index">
+		<!-- question -->
+		<ion-card-header>
+			<ion-card-subtitle>Question {{ i + 1 }}</ion-card-subtitle>
+			<ion-card-title>
+				{{ question.question }}
+			</ion-card-title>
+		</ion-card-header>
+
+		<ion-card-content style="padding: 8px 0px">
+			<ion-list>
+				<!-- shows a list of possible answers -->
+				<ng-container *ngFor="let answer of [].constructor(5); let j = index">
+					<ion-item *ngIf="question['answer' + (j + 1)]" style="margin-bottom: 5px">
+						<ion-text style="overflow: auto; word-break: break-all">
+							{{ question['answer' + (j + 1)] }}
+						</ion-text>
+						<ion-checkbox
+							(ngModelChange)="checkboxChange($event, i, j)"
+							[ngModel]="this.answerForm[i]?.controls?.submittedAnswer.value === j + 1"
+							style="margin-left: 8px"
+							slot="end"
+						></ion-checkbox>
+					</ion-item>
+				</ng-container>
+			</ion-list>
+		</ion-card-content>
+	</ion-card>
+</ion-content>
+
+<ion-footer>
+	<ion-button (click)="submit()" [disabled]="!this.disableButton()" expand="block" type="submit"> Submit </ion-button>
+</ion-footer>

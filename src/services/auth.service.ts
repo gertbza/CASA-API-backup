@@ -218,7 +218,7 @@ export class AuthService {
 			this.logger.debug('auth.service login error', err);
 			//   await this.popupHelper.dismissLoading();
 			this.logger.log(err);
-			await this.popupHelper.showError(err.error.message);
+			await this.popupHelper.showError(err.error?.message);
 			return false;
 		}
 	}
@@ -233,7 +233,7 @@ export class AuthService {
 		} catch (err) {
 			this.logger.debug('auth.service signup error', err);
 
-			await this.popupHelper.showError(err.error.message);
+			await this.popupHelper.showError(err.error?.message);
 			throw err;
 		}
 	}
@@ -250,12 +250,12 @@ export class AuthService {
 
 			let result: any = await lastValueFrom(this.http.post<{ id: number; message: string }>(sendUrl, payload));
 
-			this.popupHelper.showAlert('Congratulations', result.message);
+			this.popupHelper.showAlert('Congratulations', result?.message);
 		} catch (err) {
 			if (Array.isArray(err?.errors)) {
 				this.popupHelper.showError(err?.errors[0]?.msg);
 			} else {
-				this.popupHelper.showError(err?.errors?.message);
+				this.popupHelper.showError(err?.error?.message);
 			}
 
 			throw err;
@@ -270,7 +270,7 @@ export class AuthService {
 			this.popupHelper.showToast(result.message, 'success');
 		} catch (err) {
 			this.logger.debug('auth.service getResetPin error', err);
-			this.popupHelper.showError(err.error.message);
+			this.popupHelper.showError(err.error?.message);
 
 			throw err;
 		}
@@ -289,7 +289,7 @@ export class AuthService {
 			this.logger.debug('auth.service resetPassword result', result);
 		} catch (err) {
 			this.logger.debug('auth.service resetPassword error', err);
-			this.popupHelper.showError(err.error.message);
+			this.popupHelper.showError(err.error?.message);
 		}
 	}
 

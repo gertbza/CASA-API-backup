@@ -7,6 +7,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 })
 export class PopoverModalToolbarComponent implements OnInit {
 	@Input() headerTitle: string = '';
+	@Input() disableButton: boolean = false;
 
 	@Output() closeButton: EventEmitter<any> = new EventEmitter();
 

@@ -79,12 +79,12 @@
 							<ion-input
 								class="form-input"
 								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="councilRegNum"
+								formControlName="councilRegistrationNo"
 								type="text"
 								placeholder="Enter registration number"
 							></ion-input>
 							<ng-container
-								*ngIf="!registerForm.controls.councilRegNum.valid  && registerForm.controls.councilRegNum.touched && this.registerForm.enabled"
+								*ngIf="!registerForm.controls.councilRegistrationNo.valid  && registerForm.controls.councilRegistrationNo.touched && this.registerForm.enabled"
 							>
 								<p class="invalid">Council registration number is required</p>
 							</ng-container>
@@ -99,52 +99,82 @@
 						</ion-col>
 					</ion-row>
 
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label">E-mail</ion-label>
-							<ion-input
-								class="form-input"
-								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="email"
-								type="email"
-								name="email"
-								placeholder="Enter email address"
-							></ion-input>
-							<ng-container
-								*ngIf="!registerForm.controls.email.valid  && registerForm.controls.email.touched && this.registerForm.enabled"
-							>
-								<p class="invalid">Please enter a valid email address, max 50 characters</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label"
-								>Mobile number&nbsp;
-								<span class="requiredAsterisk">*</span>
-							</ion-label>
-							<ngx-intl-tel-input
-								[preferredCountries]="['za']"
-								[enableAutoCountrySelect]="false"
-								[enablePlaceholder]="true"
-								[searchCountryFlag]="true"
-								[selectFirstCountry]="true"
-								[maxLength]="12"
-								[phoneValidation]="true"
-								[(ngModel)]="mobileNumber"
-								[ngModelOptions]="{ standalone: true }"
-								type="text"
-								(ngModelChange)="validatePhone($event)"
-							>
-							</ngx-intl-tel-input>
-							<ng-container
-								*ngIf="!isTelValid && !registerForm.controls.mobileNum.valid && registerForm.controls.mobileNum.touched && this.registerForm.enabled"
-							>
-								<p class="invalid">Please enter a valid mobile number</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
+					<!-- used for the communication preference -->
+					<ion-radio-group
+						formControlName="preferredCommunication"
+						(ionChange)="preferredCommunicationChanged($event)"
+					>
+						<ion-row>
+							<ion-col>
+								<ion-label position="floating" class="form-label"
+									>E-mail&nbsp;
+									<span
+										*ngIf="checkIfFieldIsRequired(this.registerForm.controls.email)"
+										class="requiredAsterisk"
+										>*</span
+									></ion-label
+								>
+								<div style="display: flex; align-items: center">
+									<ion-input
+										class="form-input"
+										style="border: 1px solid lightgray; border-radius: 5px; margin-right: 5px"
+										formControlName="email"
+										type="email"
+										name="email"
+										placeholder="Enter email address"
+									></ion-input>
+									<div>
+										<ion-radio value="email"></ion-radio>
+									</div>
+								</div>
 
+								<ng-container
+									*ngIf="!registerForm.controls.email.valid  && registerForm.controls.email.touched && this.registerForm.enabled"
+								>
+									<p class="invalid">Please enter a valid email address, max 50 characters</p>
+								</ng-container>
+							</ion-col>
+						</ion-row>
+						<ion-row>
+							<ion-col>
+								<ion-label position="floating" class="form-label"
+									>Mobile number&nbsp;
+									<span
+										*ngIf="checkIfFieldIsRequired(this.registerForm.controls.mobileNo)"
+										class="requiredAsterisk"
+										>*</span
+									>
+								</ion-label>
+								<div style="display: flex; align-items: center">
+									<ngx-intl-tel-input
+										style="margin: 0px; margin-right: 5px"
+										[preferredCountries]="['za']"
+										[enableAutoCountrySelect]="false"
+										[enablePlaceholder]="true"
+										[searchCountryFlag]="true"
+										[selectFirstCountry]="true"
+										[maxLength]="12"
+										[phoneValidation]="true"
+										[(ngModel)]="mobileNumber"
+										[ngModelOptions]="{ standalone: true }"
+										type="text"
+										name="mobile number"
+										(ngModelChange)="validatePhone($event)"
+									>
+									</ngx-intl-tel-input>
+									<div>
+										<ion-radio value="mobileNo"></ion-radio>
+									</div>
+								</div>
+
+								<ng-container
+									*ngIf="(!isTelValid || !registerForm.controls.mobileNo.valid)&& registerForm.controls.mobileNo.value?.length>0 && registerForm.controls.mobileNo.touched && this.registerForm.enabled"
+								>
+									<p class="invalid">Please enter a valid mobile number</p>
+								</ng-container>
+							</ion-col>
+						</ion-row>
+					</ion-radio-group>
 					<app-info-blurb
 						text="Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
 					special character"
@@ -238,7 +268,7 @@
 					<ion-row *ngIf="!this.successfullySubmitted">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || !this.isTelValid"
+								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || (!this.isTelValid && (checkIfFieldIsRequired(this.registerForm.controls.mobileNo)||this.registerForm.controls.mobileNo.value?.length))"
 								(click)="onRegister()"
 								>Submit</ion-button
 							>

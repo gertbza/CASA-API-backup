@@ -151,7 +151,8 @@
 				<ion-item>
 					<ion-label position="stacked">Provide answer {{ j + 1 }}</ion-label>
 					<ion-checkbox
-						(ngModelChange)="checkboxChange(i, j)"
+						[disabled]="!this.CPDQuestionForm[i]?.controls['answer' + (j + 1)]?.value"
+						(ngModelChange)="checkboxChange($event, i, j)"
 						[ngModel]="this.CPDQuestionForm[i].get('correct').value === j + 1"
 						[ngModelOptions]="{ standalone: true }"
 						style="margin-bottom: auto; margin-top: auto"

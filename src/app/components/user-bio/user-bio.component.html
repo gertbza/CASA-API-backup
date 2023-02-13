@@ -1,50 +1,58 @@
 <app-popover-modal-toolbar headerTitle="User info" (closeButton)="closeModalDoNothing()"></app-popover-modal-toolbar>
 
-<div style="text-align: center" class="ion-padding">
-	<app-avatar
-		[userId]="user?.id"
-		[firstName]="user?.fname"
-		[lastName]="user?.lname"
-		[size]="175"
-		[round]="true"
-	></app-avatar>
+<ion-content>
+	<div style="text-align: center" class="ion-padding">
+		<app-avatar
+			[userId]="user?.id"
+			[firstName]="user?.fname"
+			[lastName]="user?.lname"
+			[size]="175"
+			[round]="true"
+		></app-avatar>
 
-	<p>
-		<strong>{{ user?.fname }} {{ user?.lname }}</strong>
-	</p>
+		<p>
+			<strong>{{ user?.fname }} {{ user?.lname }}</strong>
+		</p>
 
-	<ion-button *ngIf="buttons.message" extend="block" color="primary" size="small" (click)="sendMessage(user?.id)">
-		<ion-icon name="mail"></ion-icon>&nbsp;Message
-	</ion-button>
-
-	<ion-button *ngIf="buttons.call" extend="block" color="success" size="small">
-		<ion-icon name="call"></ion-icon>&nbsp;Call
-	</ion-button>
-
-	<ion-button *ngIf="buttons.book" size="small" color="secondary">
-		<ion-icon name="book"></ion-icon>&nbsp;Book
-	</ion-button>
-
-	<ion-item *ngIf="user?.mobileNo" class="ion-item-with-button">
-		<ion-label position="stacked">Mobile Number</ion-label>
-		<ion-text>{{ user?.mobileNo }}</ion-text>
-		<ion-button tabindex="-1" slot="end" fill="none" [disabled]="!user?.mobileNo" href="tel:{{ user.mobileNo }}">
-			<ion-icon name="call-outline"></ion-icon>
+		<ion-button *ngIf="buttons.message" extend="block" color="primary" size="small" (click)="sendMessage(user?.id)">
+			<ion-icon name="mail"></ion-icon>&nbsp;Message
 		</ion-button>
-	</ion-item>
 
-	<ion-item *ngIf="user?.email" class="ion-item-with-button">
-		<ion-label position="stacked">Email Address</ion-label>
-		<ion-text>{{ user?.email | decodeHtmlString }}</ion-text>
-
-		<ion-button
-			[disabled]="!user.email"
-			slot="end"
-			tabindex="-1"
-			href="mailto:{{ user.email }}?subject=Message from CASA Events app"
-			fill="none"
-		>
-			<ion-icon name="mail-outline"></ion-icon>
+		<ion-button *ngIf="buttons.call" extend="block" color="success" size="small">
+			<ion-icon name="call"></ion-icon>&nbsp;Call
 		</ion-button>
-	</ion-item>
-</div>
+
+		<ion-button *ngIf="buttons.book" size="small" color="secondary">
+			<ion-icon name="book"></ion-icon>&nbsp;Book
+		</ion-button>
+
+		<ion-item *ngIf="user?.mobileNo" class="ion-item-with-button">
+			<ion-label position="stacked">Mobile Number</ion-label>
+			<ion-text>{{ user?.mobileNo }}</ion-text>
+			<ion-button
+				tabindex="-1"
+				slot="end"
+				fill="none"
+				[disabled]="!user?.mobileNo"
+				href="tel:{{ user.mobileNo }}"
+			>
+				<ion-icon name="call-outline"></ion-icon>
+			</ion-button>
+		</ion-item>
+
+		<ion-item *ngIf="user?.email" class="ion-item-with-button">
+			<ion-label position="stacked">Email Address</ion-label>
+			<ion-text>{{ user?.email | decodeHtmlString }}</ion-text>
+
+			<ion-button
+				[disabled]="!user.email"
+				slot="end"
+				tabindex="-1"
+				href="mailto:{{ user.email }}?subject=Message from CASA Events app"
+				fill="none"
+			>
+				<ion-icon name="mail-outline"></ion-icon>
+			</ion-button>
+		</ion-item>
+	</div>
+</ion-content>
