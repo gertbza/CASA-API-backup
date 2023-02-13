@@ -40,12 +40,15 @@ ion-card {
 	font-size: 18px;
 	border: 1px solid lightgray;
 	border-radius: 5px;
-}
 
-::ng-deep ngx-intl-tel-input input {
-	font-size: 14px;
-	display: inline-block;
-	width: 100%;
-	border-width: 0px;
-	background: var(--ion-card-background, var(--ion-item-background, var(--ion-background-color, #fff)));
+	input {
+		font-size: 14px;
+		display: inline-block;
+		width: 100%;
+		border-width: 0px;
+		background: var(--ion-card-background, var(--ion-item-background, var(--ion-background-color, #fff)));
+	}
+	input:focus {
+		outline: none !important;
+	}
 }
