@@ -28,7 +28,7 @@ export interface cartType {
 			cartId: number;
 			productId: number;
 		};
-		orderedQty: number;
+		bookedQty: string;
 	}[];
 	events: {
 		id: number;
@@ -83,7 +83,9 @@ export class CartService {
 				for (const iterator of result?.products) {
 					iterator.cart_products.quantityFC = new FormControl(iterator.cart_products.quantity, [
 						Validators.min(1),
-						Validators.max(iterator.stockCount - iterator.orderedQty),
+						Validators.max(
+							iterator.stockCount - Number(iterator.bookedQty) + iterator.cart_products.quantity
+						),
 						Validators.required,
 					]);
 				}
