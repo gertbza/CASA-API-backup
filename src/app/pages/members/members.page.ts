@@ -7,7 +7,6 @@ import { memberObjects, MemberService, roleType } from '@services/member.service
 import { PopupHelper } from '@utils/popup-helper';
 import { AddBulkMemberComponent } from './add-bulk-member/add-bulk-member.component';
 import { AddMemberComponent } from './add-member/add-member.component';
-import { MemberRolesComponent } from './member-roles/member-roles.component';
 
 export interface IMember {
 	name: string;
