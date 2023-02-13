@@ -40,44 +40,19 @@
 						<ion-item lines="none" class="leftPadding" style="--padding-start: 0px">
 							<ion-label style="margin-top: 0px">Role:</ion-label>
 							<app-select-with-search-item
-								style="max-width: 55vw"
 								[dataArray]="this.roles"
 								[propertyToDisplay]="'name'"
 								[multiple]="true"
 								[includeDescription]="true"
 								[(selectedData)]="member.roles"
-								(selectedDataChange)="roleChange(member)"
+								(selectedDataChange)="roleChange(idx)"
 							>
 							</app-select-with-search-item>
 						</ion-item>
 					</ion-col>
 				</ion-row>
 			</ion-grid>
-			<!-- </ion-label> -->
 		</ion-item>
-
-		<!-- <ion-item *ngFor="let member of memberList; let idx = index">
-			<ion-label position="stacked">
-				<ion-icon name="person"></ion-icon>
-				&nbsp;&nbsp;<b [innerHTML]="(member?.fname+' '+member?.lname) | highlight: searchField"></b>
-			</ion-label>
-			<ion-label position="stacked" style="display: flex; align-items: center">
-				<ion-icon name="mail"></ion-icon>
-				&nbsp;&nbsp;<a style="cursor: pointer" href="mailto:{{ member?.email }}">{{member?.email}}</a>
-			</ion-label>
-			<ion-label position="stacked">Select Roles: </ion-label>
-			<ion-select
-				*ngIf="roles"
-				placeholder="Please select a role"
-				[multiple]="true"
-				[(ngModel)]="member.rolesArray"
-				(ionChange)="roleChange($event, idx)"
-			>
-				<ion-select-option *ngFor="let role of this.roles" [value]="role.id">
-					{{ role.name }}
-				</ion-select-option>
-			</ion-select>
-		</ion-item> -->
 	</div>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
