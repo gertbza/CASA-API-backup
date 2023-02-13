@@ -20,11 +20,13 @@ export const environment = {
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	loggerLevel: loggerLevels.TRACE,
 
-	// Paygate configuration
-	paygateId: '10011072130', // Test site
-	// paygateId: '1047823100016',			// CASA live site
-	paygateSecret: 'secret',
-	// paygateSecret: 'b3bqQBc9MH57eXKL5iAq6jT3',
+	// Paygate configuration - TEST SITE
+	// paygateId: '10011072130',
+	// paygateSecret: 'secret',
+	
+	// Paygate configuration - LIVE SITE
+	paygateId: '1047823100016',
+	paygateSecret: 'ngvbmyF1LACP',
 
 
 	// update check interval
