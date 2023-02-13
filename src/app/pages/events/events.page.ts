@@ -292,7 +292,7 @@ export class EventsPage implements OnInit {
 			string += '(Registered)';
 		} else if (event?.currentUserEventInCart) {
 			string += '(In Cart)';
-		} else if (event?.totalRegisteredUsers >= event?.maxAttendees) {
+		} else if (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) {
 			string += '(No Space <br>available)';
 		}
 		return string;

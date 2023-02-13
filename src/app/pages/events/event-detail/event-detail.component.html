@@ -116,7 +116,8 @@
 							eventDetails.eventStatusId === 3 ||
 							eventDetails.currentUserRegistered ||
 							eventDetails.currentUserEventInCart ||
-							eventDetails?.totalRegisteredUsers >= eventDetails?.maxAttendees
+							(eventDetails?.maxAttendees &&
+								eventDetails?.totalRegisteredUsers >= eventDetails?.maxAttendees)
 						"
 						expand="block"
 						(click)="rsvpClicked()"
