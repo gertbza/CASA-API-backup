@@ -24,12 +24,12 @@ export const environment = {
 	loggerLevel: loggerLevels.TRACE,
 
 	// Paygate configuration - TEST SITE
-	// paygateId: '10011072130',
-	// paygateSecret: 'secret',
+	paygateId: '10011072130',
+	paygateSecret: 'secret',
 	
 	// Paygate configuration - LIVE SITE
-	paygateId: '1047823100016',
-	paygateSecret: 'ngvbmyF1LACP',
+	// paygateId: '1047823100016',
+	// paygateSecret: 'ngvbmyF1LACP',
 
 	// update check interval
 	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production
