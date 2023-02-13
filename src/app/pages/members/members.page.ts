@@ -62,26 +62,65 @@ export class MembersPage implements OnInit {
 		}
 	}
 
-	async roleChange(evt, index) {
-		// delete unselected roles
-		for (const item of this.memberList[index].roles) {
-			if (!this.memberList[index].rolesArray.includes(item.id)) {
-				await this.memberService.deleteUserRole(this.memberList[index].id, item.id);
-			}
-		}
+// will update the server with newly selected roles
+async roleChange(member) {
+	this.logger.log('member', member);
 
-		//add new selected roles
-		for (const item of this.memberList[index].rolesArray) {
-			if (!this.memberList[index].roles.some((e) => e.id === item)) {
-				await this.memberService.addUserRole(this.memberList[index].id, item);
-			}
-		}
-
-		// update ordinal list
-		this.memberList[index].roles = this.memberList[index].rolesArray.map((role) => ({ id: role }));
-
-		this.popupHelper.showToast("Successfully updated member's roles", 'success');
+	//if nothing is selected
+	if (member?.roles?.length === 0) {
+		this.popupHelper.showToast('Please select a role', 'warning');
+		return;
 	}
+
+	let currentUserRoles = await this.memberService.getUserRolesById(member.id);
+
+	if(currentUserRoles.length > 0) {
+		for (let i = 0; i < currentUserRoles.length; i++) {
+			let roleId = currentUserRoles[i]['id'];
+			await this.memberService.deleteUserRole(member.id, roleId);
+		}
+	}
+	
+
+	this.logger.log('member roles', member.roles);
+	this.logger.log('current user roles', currentUserRoles);
+
+	for (let i = 0; i < member.roles.length; i++) {
+		let roleId = member.roles[i]['id'];
+
+			await this.memberService.addUserRole(member.id, roleId);
+			return;
+	}
+
+
+	// if (rolesToAdd.length > 0) {
+	// 	await this.memberService.addUserRole(member.id, Number(rolesToAdd));
+	// 	this.popupHelper.showToast('User roles updated', 'success');
+	// }
+
+	// this.refreshUserAndRoles();
+}
+
+	// async roleChange(evt, index) {
+	// 	// delete unselected roles
+	// 	for (const item of this.memberList[index].roles) {
+	// 		if (!this.memberList[index].rolesArray.includes(item.id)) {
+	// 			await this.memberService.deleteUserRole(this.memberList[index].id, item.id);
+	// 		}
+	// 	}
+
+	// 	//add new selected roles
+	// 	for (const item of this.memberList[index].rolesArray) {
+	// 		if (!this.memberList[index].roles.some((e) => e.id === item)) {
+	// 			await this.memberService.addUserRole(this.memberList[index].id, item);
+	// 		}
+	// 	}
+
+	// 	// update ordinal list
+	// 	this.memberList[index].roles = this.memberList[index].rolesArray.map((role) => ({ id: role }));
+
+	// 	this.popupHelper.showToast("Successfully updated member's roles", 'success');
+	// }
 
 	async searchMember(ev: any) {
 		this.memberList = await this.memberService.getAllMembers(ev?.detail?.value);

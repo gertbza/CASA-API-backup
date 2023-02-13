@@ -41,6 +41,18 @@
 					</ion-col>
 				</ion-row>
 
+				<!-- user info -->
+				<ion-item *ngIf="order?.user">
+					<p>
+						<ion-text [innerHTML]="'User ID: ' +  order?.user?.id.toString() | highlight: searchString"></ion-text>
+						<br />
+						<ion-text [innerHTML]="'User: ' + order?.user?.fname + ' ' + order?.user?.lname | highlight: searchString"></ion-text>
+						<br />
+						<ion-text [innerHTML]="'Cart ID: ' + order?.id.toString() | highlight: searchString"></ion-text>
+
+					</p>
+				</ion-item>
+
 				<!-- items -->
 				<ion-item *ngFor="let product of order?.cart_products" lines="none">
 					<p>

@@ -1,4 +1,3 @@
-import { Observable, of } from 'rxjs';
 import { Component, OnInit, EventEmitter, ViewChild } from '@angular/core';
 import { IonCheckbox, IonSearchbar, PopoverController } from '@ionic/angular';
 import { LoggerService } from '@services/logger.service';
@@ -20,11 +19,13 @@ export class SelectWithSearchComponent implements OnInit {
 	uniqueId: string;
 	selectedData: any;
 	multiple: boolean;
+	includeDescription: boolean;
 	selectedDataChange: EventEmitter<any[]>;
 	updatedValues: EventEmitter<any[]>;
 	event: any;
 	// for cancel option
 	originalSelectedData: any[] = [];
+	withFooter: boolean = true;
 
 	constructor(public popoverController: PopoverController, public logger: LoggerService) {}
 
@@ -48,6 +49,8 @@ export class SelectWithSearchComponent implements OnInit {
 	async ionViewWillEnter() {
 		// this is so the click background dismiss can be used that the data will still be emitted
 		(await this.popoverController.getTop()).onWillDismiss().then((data) => {
+			console.log(this.selectedData);
+
 			this.selectedDataChange.emit(this.selectedData);
 			this.updatedValues.emit(this.selectedData);
 		});
@@ -73,7 +76,9 @@ export class SelectWithSearchComponent implements OnInit {
 	}
 
 	isItemSelected(item: any) {
-		return this.selectedData?.some((obj) => obj[this.uniqueId] === item[this.uniqueId]);
+		if (Array.isArray(this.selectedData)) {
+			return this.selectedData?.some((obj) => obj[this.uniqueId] === item[this.uniqueId]);
+		} else return false;
 	}
 
 	doesSelectedDataHaveData() {
