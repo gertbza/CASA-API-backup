@@ -77,9 +77,16 @@ export class CertificateService {
 
 			doc.setFontSize(17);
 			doc.setFont('Helvetica', 'bold');
-			doc.text(`${myUser.title} ${myUser.fname} ${myUser.lname} - ${myUser.councilRegistrationNo}`, 105, 85, {
-				align: 'center',
-			});
+			doc.text(
+				`${myUser.title ? myUser.title : ''} ${myUser.fname} ${myUser.lname} - ${
+					myUser.councilRegistrationNo ? myUser.councilRegistrationNo : ''
+				}`,
+				105,
+				85,
+				{
+					align: 'center',
+				}
+			);
 
 			doc.setDrawColor(226, 226, 226);
 			doc.line(65, 90, 150, 90);
