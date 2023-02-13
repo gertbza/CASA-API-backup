@@ -164,10 +164,14 @@ export class CodeScannerComponent implements OnInit {
 				// confirm the variable are available
 				if (tempObj.eventId && (tempObj.meetingIdSignIn || tempObj.meetingIdSignOut)) {
 					if (tempObj.eventId === this.eventId) {
-						if (tempObj?.meetingIdSignIn) {
-							await this.validateMeetingId(tempObj?.meetingIdSignIn, 'SIGN IN');
-						} else {
-							await this.validateMeetingId(tempObj?.meetingIdSignOut, 'SIGN OUT');
+						try {
+							if (tempObj?.meetingIdSignIn) {
+								await this.validateMeetingId(tempObj?.meetingIdSignIn, 'SIGN IN');
+							} else {
+								await this.validateMeetingId(tempObj?.meetingIdSignOut, 'SIGN OUT');
+							}
+						} catch (error) {
+							// used to catch the error so the showToast isn't shown for this
 						}
 					} else {
 						this.logger.log('failed incorrect qr');
@@ -176,9 +180,9 @@ export class CodeScannerComponent implements OnInit {
 				} else {
 					this.logger.log(
 						'failed to validate',
-						tempObj.eventId,
-						tempObj.meetingIdSignIn,
-						tempObj.meetingIdSignOut
+						tempObj?.eventId,
+						tempObj?.meetingIdSignIn,
+						tempObj?.meetingIdSignOut
 					);
 
 					this.popupHelper.showToast('Failed to validate the QR code.', 'danger');
