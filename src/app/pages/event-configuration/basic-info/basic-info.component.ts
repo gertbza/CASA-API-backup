@@ -108,7 +108,7 @@ export class BasicInfoComponent implements OnInit {
 
 			endDate: ['', [Validators.required, Validators.maxLength(50)]],
 
-			maxAttendees: [null, [this.validatorsService.integerValidator(), Validators.maxLength(10)]],
+			maxAttendees: [null, [this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)]],
 			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],

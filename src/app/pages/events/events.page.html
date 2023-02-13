@@ -201,7 +201,7 @@
 												[
 													{
 														id:'RSVP',
-														disable:event.currentUserRegistered || event.currentUserEventInCart || event?.totalRegisteredUsers >= event?.maxAttendees
+														disable:event.currentUserRegistered || event.currentUserEventInCart || (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees)
 													},
 													{
 														id:'Attendance',
@@ -267,7 +267,7 @@
 														[
 															{
 																id:'RSVP',
-																disable:childEvent.currentUserRegistered || childEvent.currentUserEventInCart || childEvent?.totalRegisteredUsers >= childEvent?.maxAttendees
+																disable:childEvent.currentUserRegistered || childEvent.currentUserEventInCart || (childEvent?.maxAttendees && childEvent?.totalRegisteredUsers >= childEvent?.maxAttendees)
 															},
 															{
 																id:'Attendance',

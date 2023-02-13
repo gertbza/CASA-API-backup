@@ -1,5 +1,9 @@
-<app-popover-modal-toolbar headerTitle="Users" (closeButton)="closePopover()"></app-popover-modal-toolbar>
-<ion-searchbar #searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
+<ion-header>
+	<ion-title>{{ title }}</ion-title>
+	<ion-toolbar>
+		<ion-searchbar #searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
+	</ion-toolbar>
+</ion-header>
 <ion-content>
 	<ion-item *ngIf="multiple" style="--padding-start: 24px">
 		<ion-row style="width: 100%" *ngIf="multiple">
@@ -33,7 +37,11 @@
 							[value]="item"
 							slot="start"
 						></ion-checkbox>
-						<ion-label style="white-space: normal !important">{{ item[this.propertyToDisplay] }}</ion-label>
+						<ion-label style="white-space: normal !important">{{ item[this.propertyToDisplay] }}
+								<p *ngIf="this.includeDescription" style="font-size: 12px; color: #8c8c8c">
+									{{ item['description'] }}
+								</p>
+						</ion-label>
 					</ion-item>
 				</ng-container>
 				<!-- single selection -->
@@ -49,7 +57,7 @@
 	</cdk-virtual-scroll-viewport>
 </ion-content>
 
-<ion-footer>
+<ion-footer *ngIf="withFooter === true">
 	<ion-toolbar>
 		<ion-buttons slot="end">
 			<ion-button (click)="cancelChanges()">Cancel</ion-button>

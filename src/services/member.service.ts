@@ -20,7 +20,7 @@ export interface memberObjects {
 	councilRegistrationNo: string;
 	email: string;
 	mobileNo: string;
-	roles: { id: number }[];
+	roles: { id: number; name?: string }[];
 	rolesArray?: number[];
 }
 
@@ -94,6 +94,19 @@ export class MemberService {
 			}
 			this.logger.log('all users', result);
 			return result;
+		} catch (error) {
+			this.logger.error('event service - getStockList - error', error);
+			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
+			throw error;
+		}
+	}
+
+	async getUserRolesById(userId: number) {
+		let url = this.globalsService.baseUrl + `/dyn/roles?userId=${userId}`;
+		try {
+			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
+			this.logger.log('all users', results.roles);
+			return results.roles;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
 			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');

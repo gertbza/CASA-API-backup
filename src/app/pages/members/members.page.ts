@@ -62,23 +62,23 @@ export class MembersPage implements OnInit {
 		}
 	}
 
-	async roleChange(evt, index) {
+	async roleChange(index) {
 		// delete unselected roles
-		for (const item of this.memberList[index].roles) {
-			if (!this.memberList[index].rolesArray.includes(item.id)) {
-				await this.memberService.deleteUserRole(this.memberList[index].id, item.id);
+		for (const item of this.memberList[index].rolesArray) {
+			if (!this.memberList[index].roles.some((obj) => obj.id === item)) {
+				await this.memberService.deleteUserRole(this.memberList[index].id, item);
 			}
 		}
 
 		//add new selected roles
-		for (const item of this.memberList[index].rolesArray) {
-			if (!this.memberList[index].roles.some((e) => e.id === item)) {
-				await this.memberService.addUserRole(this.memberList[index].id, item);
+		for (const item of this.memberList[index].roles) {
+			if (!this.memberList[index].rolesArray.includes(item.id)) {
+				await this.memberService.addUserRole(this.memberList[index].id, item.id);
 			}
 		}
 
 		// update ordinal list
-		this.memberList[index].roles = this.memberList[index].rolesArray.map((role) => ({ id: role }));
+		this.memberList[index].rolesArray = this.memberList[index].roles.map((role) => role.id);
 
 		this.popupHelper.showToast("Successfully updated member's roles", 'success');
 	}
