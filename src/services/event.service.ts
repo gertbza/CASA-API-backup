@@ -68,10 +68,10 @@ export interface eventType {
 			status: string;
 			html_colour: string;
 		};
-		currentUserRegistered: boolean;
-		currentUserSignedIn: boolean;
-		currentUserSignedOut: boolean;
-		currentUserPassedTest: boolean;
+		currentUserRegistered: string;
+		currentUserSignedIn: string;
+		currentUserSignedOut: string;
+		currentUserPassedTest: string;
 		currentUserPrice: string;
 		currentUserEventInCart: boolean;
 		totalRegisteredUsers: number;
@@ -135,10 +135,6 @@ export interface eventInfo {
 		fname: string;
 		lname: string;
 	};
-	currentUserRegistered: boolean;
-	currentUserSignedIn: boolean;
-	currentUserSignedOut: boolean;
-	currentUserPassedTest: boolean;
 	bulkUpload: boolean;
 	eventQuestions: [
 		{
@@ -177,10 +173,10 @@ export interface eventInfoViewOnly {
 	eventStatusId: number;
 	parentEventId: null;
 
-	currentUserRegistered: boolean;
-	currentUserSignedIn: boolean;
-	currentUserSignedOut: boolean;
-	currentUserPassedTest: boolean;
+	currentUserRegistered: string;
+	currentUserSignedIn: string;
+	currentUserSignedOut: string;
+	currentUserPassedTest: string;
 	currentUserPrice: string;
 	currentUserEventInCart: boolean;
 	totalRegisteredUsers: number;

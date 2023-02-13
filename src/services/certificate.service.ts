@@ -103,7 +103,7 @@ export class CertificateService {
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'bold');
-			doc.text(`On ${eventDetails?.endDate?.slice(0, 10)}`, 105, 145, { align: 'center' });
+			doc.text(`On ${eventDetails?.currentUserSignedOut?.slice(0, 10)}`, 105, 145, { align: 'center' });
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'normal');

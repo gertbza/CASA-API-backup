@@ -70,7 +70,7 @@ export class EventDetailComponent implements OnInit {
 	}
 
 	async rsvpClicked() {
-		if (this.eventDetails.currentUserRegistered == true) {
+		if (this.eventDetails.currentUserRegistered) {
 			this.popupHelper.showToast('You have registered for this event already', 'success');
 		} else {
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
@@ -89,7 +89,7 @@ export class EventDetailComponent implements OnInit {
 				if (this.eventDetails?.currentUserPrice && Number(this.eventDetails.currentUserPrice) > 0) {
 					this.eventDetails.currentUserEventInCart = true;
 				} else {
-					this.eventDetails.currentUserRegistered = true;
+					this.eventDetails.currentUserRegistered = new Date().toISOString();
 				}
 			}
 		}

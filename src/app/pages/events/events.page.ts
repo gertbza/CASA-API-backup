@@ -239,7 +239,7 @@ export class EventsPage implements OnInit {
 	}
 
 	async rsvpClicked(event: eventType | eventType['childEvents'][0]) {
-		if (event.currentUserRegistered == true) {
+		if (event.currentUserRegistered) {
 			this.popupHelper.showToast('You have registered for this event already', 'success');
 		} else {
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
@@ -255,7 +255,7 @@ export class EventsPage implements OnInit {
 				if (event?.currentUserPrice && Number(event.currentUserPrice) > 0) {
 					event.currentUserEventInCart = true;
 				} else {
-					event.currentUserRegistered = true;
+					event.currentUserRegistered = new Date().toISOString();
 				}
 			}
 		}
