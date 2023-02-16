@@ -303,14 +303,10 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async downloadRSVPExcel(eventId: number) {
-		await this.eventService.getDate();
-		this.logger.log(eventId, 'to be downloaded soon');
 		await this.eventService.convertRSVPToExcel(eventId);
 	}
 
 	async downloadAttendeesExcel(eventId: number) {
-		await this.eventService.getDate();
-		this.logger.log(eventId, 'to be downloaded soon');
 		await this.eventService.convertAttendeesToExcel(eventId);
 	}
 

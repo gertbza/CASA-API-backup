@@ -8,6 +8,7 @@ import { lastValueFrom, BehaviorSubject } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import DOMPurify from 'dompurify';
 import * as XLSX from 'xlsx';
+import { formatDate } from '@angular/common';
 
 export interface BasicInfoType {
 	id: number;
@@ -97,6 +98,21 @@ export interface contactListType {
 	councilRegistrationNo: number;
 	email: string;
 	mobileNo: number;
+}
+
+export interface attendanceType {
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: number;
+	email: string;
+	mobileNo: number;
+	event_users: {
+		registered: string;
+		signedIn: string;
+		signedOut: string;
+	}[];
 }
 
 export interface eventInfo {
@@ -314,15 +330,8 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/events-basic-info`;
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: BasicInfoType }>(url, basicInfoData));
 
-			if (result) {
-				if (basicInfoData.eventStatusId == 2) {
-					this.popupHelper.showToast('Event Successfully Published', 'success');
-				} else {
-					this.popupHelper.showToast('Information Successfully Saved ', 'success');
-				}
-			} else {
-				this.popupHelper.showToast('Failed to Save Information', 'danger');
-			}
+			this.popupHelper.showToast('Information Successfully Saved ', 'success');
+
 			return result;
 		} catch (error) {
 			this.logger.error('event service - postBasicInfo - error', error);
@@ -621,7 +630,7 @@ export class EventService {
 	async getAllEventAttendees(eventId: number) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/attended-users-event?eventId=${eventId}`;
-			let { result } = await lastValueFrom(this.httpClient.get<{ result: contactListType[] }>(url));
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: attendanceType[] }>(url));
 			return result;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get event attendees.', 'danger');
@@ -642,7 +651,6 @@ export class EventService {
 				'Mobile Number': item.mobileNo,
 			});
 		}
-		this.logger.log(excelFile, list);
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `RSVP-${eventId}-${this.getDate()}`);
@@ -662,6 +670,8 @@ export class EventService {
 				'Council Registration Number': item.councilRegistrationNo,
 				Email: item.email,
 				'Mobile Number': item.mobileNo,
+				'Sign in': formatDate(item.event_users[0].signedIn, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
+				'Sign out': formatDate(item.event_users[0].signedOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 			});
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
@@ -673,19 +683,6 @@ export class EventService {
 	}
 
 	getDate() {
-		let date = new Date();
-		let dateString = date.getFullYear().toString();
-		if (date.getMonth() + 1 < 10) {
-			dateString += `0${(date.getMonth() + 1).toString()}`;
-		} else {
-			dateString += `0${date.getMonth() + 1}`;
-		}
-		if (date.getDate() < 10) {
-			dateString += `0${date.getDate()}`;
-		} else {
-			dateString += `${date.getDate()}`;
-		}
-		this.logger.log(dateString, 'uhm');
-		return dateString;
+		return formatDate(new Date(), 'yyyyMMdd', 'en-SA', '+0200');
 	}
 }

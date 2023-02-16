@@ -279,6 +279,7 @@
 				"
 				(click)="downloadQRCode(this.basicInfoForm.value.id)"
 				expand="block"
+				type="button"
 			>
 				<!-- <ion-button
 				[disabled]="
@@ -301,6 +302,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
 			</ion-button>
@@ -309,6 +311,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
 			</ion-button>
@@ -322,6 +325,7 @@
 				"
 				expand="block"
 				(click)="this.publishEvent(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp; Publish
 			</ion-button>
@@ -331,6 +335,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.disableEvent(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp;
 				{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}

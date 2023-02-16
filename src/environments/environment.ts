@@ -7,10 +7,10 @@ export const environment = {
 	production: false,
 
 	// LOCALHOST
-	// baseUrl: 'http://localhost:8080/dev',
+	baseUrl: 'http://localhost:8080/dev',
 
 	// DEVELOPMENT
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// Push notification Public token
@@ -21,12 +21,12 @@ export const environment = {
 	loggerLevel: loggerLevels.TRACE,
 
 	// Paygate configuration - TEST SITE
-	// paygateId: '10011072130',
-	// paygateSecret: 'secret',
-	
+	paygateId: '10011072130',
+	paygateSecret: 'secret',
+
 	// Paygate configuration - LIVE SITE
-	paygateId: '1047823100016',
-	paygateSecret: 'ngvbmyF1LACP',
+	// paygateId: '1047823100016',
+	// paygateSecret: 'ngvbmyF1LACP',
 
 	// update check interval
 	updateCheckInterval: 30000, // 0.5 minute = 0.5*60*1000
