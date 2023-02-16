@@ -277,6 +277,9 @@ export interface contactList {
 })
 export class EventService {
 	eventName: string = '';
+	signature = '';
+	eventLogo = '';
+
 	eventDetails: BehaviorSubject<eventInfo> = new BehaviorSubject(undefined);
 	constructor(
 		private logger: LoggerService,

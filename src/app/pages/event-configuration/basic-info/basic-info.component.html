@@ -321,7 +321,11 @@
 				[disabled]="
 					this.basicInfoForm.disabled ||
 					!this.basicInfoForm.value.id ||
-					this.basicInfoForm.value.eventStatusId == 2
+					this.basicInfoForm.value.eventStatusId == 2 ||
+					!this.eventService.eventDetails.value?.cpdPoints ||
+					!this.eventService.eventDetails.value?.cpdRefNo ||
+					!this.eventService.signature ||
+					!this.eventService.eventLogo
 				"
 				expand="block"
 				(click)="this.publishEvent(this.basicInfoForm.value.id)"

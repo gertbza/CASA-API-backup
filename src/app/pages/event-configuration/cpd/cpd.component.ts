@@ -1,13 +1,12 @@
-import { Location } from '@angular/common';
-import { eventQuestions, EventService } from '@services/event.service';
+import { EventService } from '@services/event.service';
 import { lastValueFrom, Subscription } from 'rxjs';
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { FormGroup, FormBuilder, FormArray, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
@@ -23,15 +22,12 @@ type selectorType = 'signature' | 'logo';
 export class CpdComponent implements OnInit {
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
-	public eventLogo: string = '';
-	public targetImage: any;
-
-	public CPDform: FormGroup;
-	public CPDQuestionForm: FormGroup[] = [];
-	public userQuestions: Array<any> = [];
+	CPDform: FormGroup;
+	CPDQuestionForm: FormGroup[] = [];
 
 	filetype = 'eventCpd';
-	signature: string = '';
+	// signature: string = '';
+	// eventLogo: string = '';
 
 	eventDetailsSub: Subscription;
 
@@ -82,6 +78,10 @@ export class CpdComponent implements OnInit {
 	resetValues() {
 		// reset values
 		this.CPDQuestionForm = [];
+
+		// reset images
+		this.eventService.signature = '';
+		this.eventService.eventLogo = '';
 	}
 
 	async onPageLoad() {
@@ -105,6 +105,10 @@ export class CpdComponent implements OnInit {
 		// upload CPDform information
 		await this.eventService.postCPD(this.CPDform.value);
 		this.popupHelper.showToast('CPD information Successfully Saved ', 'success');
+		// refresh info
+		this.eventService.eventDetails.next(
+			await this.eventService.getEventDetailsEditOnly(this.eventService.eventDetails.value?.id)
+		);
 	}
 
 	// create new question
@@ -191,12 +195,22 @@ export class CpdComponent implements OnInit {
 			// get logo
 			let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
 			if (matchedImageNames.length !== 0) {
-				this.eventLogo = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
+				this.eventService.eventLogo = await this.fileService.getFile(
+					true,
+					matchedImageNames[0],
+					this.filetype,
+					eventId
+				);
 			}
 			// get signature
 			matchedImageNames = fileList.filter((item) => item.includes('signature') === true);
 			if (matchedImageNames.length !== 0) {
-				this.signature = await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
+				this.eventService.signature = await this.fileService.getFile(
+					true,
+					matchedImageNames[0],
+					this.filetype,
+					eventId
+				);
 			}
 		}
 	}
@@ -204,8 +218,8 @@ export class CpdComponent implements OnInit {
 	async getSignature() {
 		let sketch = await this.pictureSketchHelper.getSignature();
 		if (sketch != null) {
-			this.signature = sketch;
-			this.saveFile(this.signature, 'signature');
+			this.eventService.signature = sketch;
+			this.saveFile(this.eventService.signature, 'signature');
 		}
 	}
 
@@ -228,9 +242,9 @@ export class CpdComponent implements OnInit {
 
 		// selector for variables
 		if (selector === 'logo') {
-			this.eventLogo = croppedImage;
+			this.eventService.eventLogo = croppedImage;
 		} else if (selector === 'signature') {
-			this.signature = croppedImage;
+			this.eventService.signature = croppedImage;
 		}
 
 		// upload image
@@ -241,9 +255,9 @@ export class CpdComponent implements OnInit {
 		if (results?.response?.results[0]?.message === 'Success') {
 			// selector for variables
 			if (selector === 'logo') {
-				this.eventLogo = results.fileOrImage;
+				this.eventService.eventLogo = results.fileOrImage;
 			} else if (selector === 'signature') {
-				this.signature = results.fileOrImage;
+				this.eventService.signature = results.fileOrImage;
 			}
 
 			this.popupHelper.showToast(`Successfully imported ${selector}.`, 'success');
@@ -262,9 +276,9 @@ export class CpdComponent implements OnInit {
 		} else {
 			// selector for variables
 			if (selector === 'logo') {
-				this.eventLogo = '';
+				this.eventService.eventLogo = '';
 			} else if (selector === 'signature') {
-				this.signature = '';
+				this.eventService.signature = '';
 			}
 			this.popupHelper.showToast(`Failed to import ${selector}.`, 'danger');
 		}
