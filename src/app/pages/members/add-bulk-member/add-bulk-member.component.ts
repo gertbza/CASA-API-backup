@@ -41,7 +41,10 @@ export class AddBulkMemberComponent implements OnInit {
 		if (this.context == 'invitations') {
 			// this will start a download of the file
 			// Note in the future this library can be replaced with https://web.dev/file-system-access/
-			fileDownloader(this.globalsService.azureDirectImageURL + '/commonfiles/bulkUpload.xlsm', 'bulkUpload');
+			fileDownloader(
+				this.globalsService.azureDirectImageURL + '/commonfiles/eventInviteBulkUpload.xlsx',
+				'bulkUpload'
+			);
 		} else if (this.context == 'members') {
 			this.memberService.convertUsersToExcel();
 		}
@@ -51,44 +54,40 @@ export class AddBulkMemberComponent implements OnInit {
 		const files: Array<File> = ev.target.files;
 		for (const item of files) {
 			// save file to API
+			let uploadType = '';
+			let id = -1;
 			if (this.context == 'invitations') {
-				try {
-					let results: any = await lastValueFrom(
-						this.fileService.postFile(
-							item,
-							item.name.replace(/\.[^/.]+$/, ''),
-							'eventInvite',
-							this.eventInfo!.id
-						)
-					);
-					if (results?.response?.results[0]?.message === 'Success') {
-						results = await this.eventService.processEventInvitation(this.eventInfo!.id, item.name);
-					} else {
-						this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
-					}
-				} catch (error) {
-					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
-					this.logger.error('add-bulk-member.component - upload file - error', error);
-					throw error;
-				}
+				uploadType = 'eventInvite';
+				id = this.eventInfo!.id;
 			} else if (this.context == 'members') {
-				try {
-					// post file to API
-					let results: any = await lastValueFrom(
-						this.fileService.postFile(item, item.name, '', -1, '', '/dyn/import-members')
-					);
-					this.popupHelper.showToast('File uploaded successfully', 'success');
-				} catch (error) {
-					this.popupHelper.showToast('Failed to import file.', 'danger');
-					this.logger.error('add-bulk-member.component - upload file - error', error);
-					this.fileInput.nativeElement.value = null;
-					throw error;
+				uploadType = 'membersImport';
+			}
+
+			try {
+				// get file name
+				let fileName = item.name.replace(/\.[^/.]+$/, '') + new Date().getTime();
+				// upload file
+				let results: any = await lastValueFrom(this.fileService.postFile(item, fileName, uploadType, id));
+				// if successful then process the excel data
+				if (results?.response?.results[0]?.message === 'Success') {
+					if (this.context == 'invitations') {
+						await this.memberService.processBulkUpload({ fileName: fileName, eventId: this.eventInfo.id });
+					} else if (this.context == 'members') {
+						await this.memberService.processBulkUpload({ fileName: fileName });
+					}
+				} else {
+					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
 				}
+			} catch (error) {
+				this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+				this.logger.error('add-bulk-member.component - upload file - error', error);
+				throw error;
 			}
 		}
+
 		// this is so a file with the same name can be uploaded again
 		this.fileInput.nativeElement.value = null;
-		this.closePopover();
+		// this.closePopover();
 	}
 }
 

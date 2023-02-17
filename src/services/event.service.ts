@@ -603,19 +603,7 @@ export class EventService {
 		}
 	}
 
-	async processEventInvitation(id: number, name: string) {
-		try {
-			let url = this.globalsService.baseUrl + `/dyn/process-events-invitation?eventId=${id}&fileName=${name}`;
-			let data = { eventId: id, fileName: name };
-			let message = await lastValueFrom(this.httpClient.post<any>(url, data));
 
-			this.popupHelper.showToast(`Successfully imported uploaded and processed`, 'success');
-		} catch (error) {
-			this.logger.error('event service - processEventInvitation - error', error);
-			this.popupHelper.showToast('Processing invite list failed', 'danger');
-			throw error;
-		}
-	}
 
 	//get all the users who rsvp'd for an event
 	async getAllRSVPdUsers(eventId: number) {

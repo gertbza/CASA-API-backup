@@ -146,4 +146,18 @@ export class MemberService {
 		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
 		XLSX.writeFile(workbook, `bulkUpload.xlsx`);
 	}
+
+	async processBulkUpload(data: { fileName: string; eventId?: number }) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/process-events-invitation`;
+			let result = await lastValueFrom(this.httpClient.post<any>(url, data));
+
+			this.popupHelper.showToast(result?.message, 'success');
+			return result;
+		} catch (error) {
+			this.logger.error('event service - processEventInvitation - error', error);
+			this.popupHelper.showToast('Processing invite list failed', 'danger');
+			throw error;
+		}
+	}
 }
