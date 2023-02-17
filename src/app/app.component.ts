@@ -66,7 +66,7 @@ export class AppComponent {
 					user_id: this.globalsService.configData.userId,
 				};
 
-				gtag('config', 'G-9HPWV3SNQ5', tag);
+				gtag('config', 'G-RKTKK0CCBT', tag);
 				this.logger.debug('app.component Google Analytics tag', tag);
 
 				this.globalsService.previousUrl.next(this.globalsService.currentUrl.getValue());
