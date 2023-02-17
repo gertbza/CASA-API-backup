@@ -84,11 +84,6 @@ export class EditItemComponent implements OnInit {
 		this.firstPass = true;
 		this.passedProductData = <stockType>this.location.getState();
 
-		// if no id then go back to the store page
-		if (!this.passedProductData?.id) {
-			return this.router.navigate(['/app/tabs/store']);
-		}
-
 		this.itemForm.patchValue(this.passedProductData);
 		this.categories = await this.storeService.getCategories(false);
 		if (this.passedProductData?.product_category?.id) {

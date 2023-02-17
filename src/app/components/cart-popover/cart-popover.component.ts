@@ -83,6 +83,15 @@ export class CartPopoverComponent implements OnInit {
 		this.popupHelper.showToast('Successfully updated quantity', 'success');
 	}
 
+	async addPlusOne(index: number) {
+		await this.cartService.postAddPlusOne({
+			cartId: this.cart.id,
+			eventId: this.cart.events[index].id,
+			plusOne: this.cart.events[index].cart_events.plusOneFC.value,
+		});
+		this.cart.events[index].cart_events.plusOne = this.cart.events[index].cart_events.plusOneFC.value;
+	}
+
 	calculateTotalCartPrice() {
 		let totalCost = this.cart?.products?.reduce((a, b) => a + b?.price * b?.cart_products?.quantityFC.value, 0);
 		totalCost += this.cart?.events?.reduce((a, b) => a + Number(b?.currentUserPrice), 0);
@@ -95,6 +104,10 @@ export class CartPopoverComponent implements OnInit {
 			this.cart?.products?.every((obj) => obj?.cart_products?.quantityFC.valid) &&
 			this.cart?.products?.every(
 				(obj) => obj?.cart_products?.quantityFC.value === obj?.cart_products?.quantity
+			) &&
+			this.cart?.events?.every(
+				(obj) =>
+					obj?.cart_events?.plusOneFC.valid && obj?.cart_events?.plusOneFC.value === obj?.cart_events?.plusOne
 			) &&
 			this.deliveryAddress.valid
 		);
