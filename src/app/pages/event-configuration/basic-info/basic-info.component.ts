@@ -37,6 +37,7 @@ export interface basicInfoFormType {
 	costForNonMember: number;
 	costForStudent: number;
 	costForWebinar: number;
+	costForPlusOne: number;
 }
 
 interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
@@ -57,6 +58,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 		costForNonMember: AbstractControl;
 		costForStudents: AbstractControl;
 		costForWebinar: AbstractControl;
+		costForPlusOne: AbstractControl;
 	};
 }
 
@@ -118,6 +120,7 @@ export class BasicInfoComponent implements OnInit {
 			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+			costForPlusOne: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 		}) as basicInfoFormGroup;
 
 		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {

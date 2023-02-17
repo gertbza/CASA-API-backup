@@ -40,6 +40,7 @@ export interface cartType {
 		};
 		bookedQty: number;
 		currentUserPrice: string;
+		costForPlusOne: string;
 	}[];
 }
 

@@ -89,8 +89,13 @@
 					<!-- product details -->
 					<ion-col size="6">
 						<!-- plus one -->
-						<ion-item style="--padding-start: 0px; --padding-end: 0px; --min-height: 20px">
-							<ion-label class="ion-text-wrap">Plus one:</ion-label>&nbsp;
+						<ion-item
+							*ngIf="toNumber(event.costForPlusOne)"
+							style="--padding-start: 0px; --padding-end: 0px; --min-height: 20px"
+						>
+							<ion-label class="ion-text-wrap"
+								>Plus one ({{ event?.costForPlusOne | currency: 'ZAR':'R' }}): </ion-label
+							>&nbsp;
 							<ion-checkbox
 								[ngModel]="event.cart_events.plusOneFC.value"
 								(ionChange)="event.cart_events.plusOneFC.setValue($any($event).detail.checked)"
@@ -120,9 +125,13 @@
 						</ion-button>
 					</ion-col>
 				</ion-row>
-				<ion-row
-					><div class="ion-text-center" style="width: 100%">
-						Item total: &nbsp;{{ event?.currentUserPrice | currency: 'ZAR':'R' }}
+				<ion-row>
+					<div class="ion-text-center" style="width: 100%">
+						Item total: &nbsp;{{
+							toNumber(event?.currentUserPrice) +
+								(event.cart_events.plusOneFC.value ? toNumber(event?.costForPlusOne) : 0)
+								| currency: 'ZAR':'R'
+						}}
 					</div>
 				</ion-row>
 			</ion-grid>

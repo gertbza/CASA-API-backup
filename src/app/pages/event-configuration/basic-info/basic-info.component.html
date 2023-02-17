@@ -224,6 +224,20 @@
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
+	<!-- event cost-->
+	<ion-item>
+		<ion-label position="stacked">Cost for plus one</ion-label>
+		<ion-input
+			min="0"
+			formControlName="costForPlusOne"
+			type="number"
+			autocomplete="off"
+			placeholder="Please enter cost"
+			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForPlusOne)"
+			(keypress)="this.validatorsService.numberOnlyInput($event)"
+			>R&nbsp;</ion-input
+		>
+	</ion-item>
 
 	<!-- heading RSVP -->
 	<h1 class="ion-text-center">RSVP Configuration</h1>

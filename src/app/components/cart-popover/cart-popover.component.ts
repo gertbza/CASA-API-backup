@@ -94,8 +94,10 @@ export class CartPopoverComponent implements OnInit {
 
 	calculateTotalCartPrice() {
 		let totalCost = this.cart?.products?.reduce((a, b) => a + b?.price * b?.cart_products?.quantityFC.value, 0);
-		totalCost += this.cart?.events?.reduce((a, b) => a + Number(b?.currentUserPrice), 0);
-
+		totalCost += this.cart?.events?.reduce(
+			(a, b) => a + Number(b?.currentUserPrice) + (b.cart_events.plusOneFC.value ? Number(b?.costForPlusOne) : 0),
+			0
+		);
 		return totalCost;
 	}
 
@@ -138,5 +140,9 @@ export class CartPopoverComponent implements OnInit {
 			this.deliveryAddress.removeValidators(Validators.required);
 		}
 		this.deliveryAddress.updateValueAndValidity();
+	}
+
+	toNumber(number: string) {
+		return Number(number);
 	}
 }
