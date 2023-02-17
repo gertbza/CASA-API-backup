@@ -297,4 +297,8 @@ export class EventsPage implements OnInit {
 		}
 		return string;
 	}
+
+	checkIfDateIsOlderThanNow(date: string) {
+		return new Date(date).getTime() < new Date().getTime();
+	}
 }

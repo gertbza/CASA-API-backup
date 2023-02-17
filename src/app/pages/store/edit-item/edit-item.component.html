@@ -45,6 +45,21 @@
 			</ion-select>
 		</ion-item>
 
+		<!-- select event -->
+
+		<app-select-with-search-item
+			label="Select event"
+			title="Events"
+			[propertyToDisplay]="'eventName'"
+			placeholder="Please select event"
+			[dataArray]="this.events"
+			[multiple]="true"
+			[(selectedData)]="this.selectedEvents"
+			(updatedValues)="this.itemForm.markAsDirty()"
+			style="width: 100%"
+		>
+		</app-select-with-search-item>
+
 		<!-- item name -->
 		<ion-item>
 			<ion-label position="stacked">Item name&nbsp; <span class="requiredAsterisk">*</span></ion-label>
