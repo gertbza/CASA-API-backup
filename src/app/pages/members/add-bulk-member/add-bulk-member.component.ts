@@ -7,7 +7,7 @@ import { saveAs as fileDownloader } from 'file-saver';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
-import { MemberService } from '@services/member.service';
+import { excelImportFailType, MemberService } from '@services/member.service';
 
 @Component({
 	selector: 'app-add-bulk-member',
@@ -21,6 +21,9 @@ export class AddBulkMemberComponent implements OnInit {
 	type: string = '';
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 	fileList: fileType[] = [];
+
+	errorList: excelImportFailType['result'] = [];
+
 	constructor(
 		private popCtrl: PopoverController,
 		private fileService: FileService,
@@ -65,15 +68,22 @@ export class AddBulkMemberComponent implements OnInit {
 
 			try {
 				// get file name
-				let fileName = item.name.replace(/\.[^/.]+$/, '') + new Date().getTime();
+				let ext = '.' + item.name.split('.').pop();
+				let fileName = item.name.replace(/\.[^/.]+$/, ''); // + new Date().getTime();
 				// upload file
 				let results: any = await lastValueFrom(this.fileService.postFile(item, fileName, uploadType, id));
 				// if successful then process the excel data
 				if (results?.response?.results[0]?.message === 'Success') {
 					if (this.context == 'invitations') {
-						await this.memberService.processBulkUpload({ fileName: fileName, eventId: this.eventInfo.id });
+						let result = await this.memberService.processBulkUpload({
+							fileName: fileName + ext,
+							eventId: this.eventInfo.id,
+						});
+
+						this.errorList = result?.result;
 					} else if (this.context == 'members') {
-						await this.memberService.processBulkUpload({ fileName: fileName });
+						let result = await this.memberService.processBulkUpload({ fileName: fileName + ext });
+						this.errorList = result?.result;
 					}
 				} else {
 					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
@@ -81,7 +91,7 @@ export class AddBulkMemberComponent implements OnInit {
 			} catch (error) {
 				this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
 				this.logger.error('add-bulk-member.component - upload file - error', error);
-				throw error;
+				// throw error;
 			}
 		}
 
