@@ -139,11 +139,7 @@
 							<ion-col>
 								<ion-label position="floating" class="form-label"
 									>Mobile number&nbsp;
-									<span
-										*ngIf="checkIfFieldIsRequired(this.registerForm.controls.mobileNo)"
-										class="requiredAsterisk"
-										>*</span
-									>
+									<span class="requiredAsterisk">*</span>
 								</ion-label>
 								<div style="display: flex; align-items: center">
 									<ngx-intl-tel-input
@@ -269,7 +265,7 @@
 					<ion-row *ngIf="!this.successfullySubmitted">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || (!this.isTelValid && (checkIfFieldIsRequired(this.registerForm.controls.mobileNo)||this.registerForm.controls.mobileNo.value?.length))"
+								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || !this.isTelValid "
 								(click)="onRegister()"
 								>Submit</ion-button
 							>

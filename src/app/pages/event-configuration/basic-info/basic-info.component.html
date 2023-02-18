@@ -261,11 +261,18 @@
 	<ion-row>
 		<ion-col>
 			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+				[disabled]="
+					this.basicInfoForm.disabled ||
+					!this.basicInfoForm.valid ||
+					this.eventService.eventDetails.value?.eventStatusId == 2
+				"
 				expand="block"
 				type="submit"
 			>
 				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
+				<ng-container *ngIf="this.eventService.eventDetails.value?.eventStatusId == 2"
+					>(Published)</ng-container
+				>
 			</ion-button>
 			<ion-button
 				type="button"
