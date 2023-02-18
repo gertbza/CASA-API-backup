@@ -114,11 +114,18 @@
 
 				<ion-col>
 					<ion-button
-						[disabled]="!this.CPDform.valid || this.eventService.signature == ''"
+						[disabled]="
+							!this.CPDform.valid ||
+							this.eventService.signature == '' ||
+							this.eventService.eventDetails.value?.eventStatusId == 2
+						"
 						expand="block"
 						(click)="saveInfo()"
-						>SAVE</ion-button
-					>
+						>SAVE
+						<ng-container *ngIf="this.eventService.eventDetails.value?.eventStatusId == 2"
+							>(Published)</ng-container
+						>
+					</ion-button>
 				</ion-col>
 			</ion-row>
 		</ion-grid>
