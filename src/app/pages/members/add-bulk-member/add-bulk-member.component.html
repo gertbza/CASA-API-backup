@@ -8,7 +8,7 @@
 						[text]="
 							'In order to bulk upload new ' +
 							context +
-							', first download a blank template, then complete the user information on the spreadsheet and lastly upload the updated spreadsheet'
+							', download a blank template, complete the user information on the spreadsheet and upload the updated spreadsheet.'
 						"
 					>
 					</app-info-blurb>
@@ -38,11 +38,16 @@
 	</ion-card>
 
 	<div *ngIf="this.errorList?.length">
-		<h4 style="text-align: center">Errors</h4>
+		<h4 style="text-align: center">Import errors</h4>
+		<app-info-blurb
+						[text]="'Please attend to the issues listed and then upload again.'"
+					>
+					</app-info-blurb>
 		<ion-card *ngFor="let item of this.errorList">
 			<ion-card-header>
-				<ion-card-subtitle>{{ item?.index + 1 }}</ion-card-subtitle>
-				<ion-card-title>idPassport: {{ item?.idPassport }}</ion-card-title>
+				<ion-card-subtitle><strong>Line number: </strong>{{ item?.index + 2 }}</ion-card-subtitle>
+				<ion-card-subtitle><strong>Id/passport number: </strong>{{ item?.idPassport }}</ion-card-subtitle>
+				<!-- <ion-card-title>idPassport: {{ item?.idPassport }}</ion-card-title> -->
 			</ion-card-header>
 			<ion-card-content>
 				<ul>
