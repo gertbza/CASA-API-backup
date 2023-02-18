@@ -134,18 +134,10 @@ export class RegisterPage implements OnInit {
 
 	preferredCommunicationChanged(ev) {
 		if (ev?.detail?.value === 'mobileNo') {
-			// correct mobileNo
-			this.registerForm.controls.mobileNo.addValidators(Validators.required);
-			this.registerForm.controls.mobileNo.updateValueAndValidity();
-
 			// correct email
 			this.registerForm.controls.email.removeValidators(Validators.required);
 			this.registerForm.controls.email.updateValueAndValidity();
 		} else if (ev?.detail?.value === 'email') {
-			// correct mobileNo
-			this.registerForm.controls.mobileNo.removeValidators(Validators.required);
-			this.registerForm.controls.mobileNo.updateValueAndValidity();
-
 			// correct email
 			this.registerForm.controls.email.addValidators(Validators.required);
 			this.registerForm.controls.email.updateValueAndValidity();
