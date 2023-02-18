@@ -224,6 +224,20 @@
 			>R&nbsp;</ion-input
 		>
 	</ion-item>
+	<!-- event cost-->
+	<ion-item>
+		<ion-label position="stacked">Cost for plus one</ion-label>
+		<ion-input
+			min="0"
+			formControlName="costForPlusOne"
+			type="number"
+			autocomplete="off"
+			placeholder="Please enter cost"
+			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForPlusOne)"
+			(keypress)="this.validatorsService.numberOnlyInput($event)"
+			>R&nbsp;</ion-input
+		>
+	</ion-item>
 
 	<!-- heading RSVP -->
 	<h1 class="ion-text-center">RSVP Configuration</h1>
@@ -279,21 +293,8 @@
 				"
 				(click)="downloadQRCode(this.basicInfoForm.value.id)"
 				expand="block"
+				type="button"
 			>
-				<!-- <ion-button
-				[disabled]="
-					!this.basicInfoForm.valid ||
-					!this.basicInfoForm.value.id ||
-					!this.eventService.eventDetails.value?.meetingIdSignIn ||
-					!this.eventService.eventDetails.value?.meetingIdSignOut ||
-					!this.basicInfoForm.value.venueAddress ||
-					!this.basicInfoForm.value.startDate ||
-					!this.basicInfoForm.value.eventName ||
-					!this.basicInfoForm.value.rsvpDate
-				"
-				(click)="downloadQRCode(null)"
-				expand="block"
-			> -->
 				<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code
 			</ion-button>
 
@@ -301,6 +302,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
 			</ion-button>
@@ -309,6 +311,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
 			</ion-button>
@@ -318,10 +321,15 @@
 				[disabled]="
 					this.basicInfoForm.disabled ||
 					!this.basicInfoForm.value.id ||
-					this.basicInfoForm.value.eventStatusId == 2
+					this.basicInfoForm.value.eventStatusId == 2 ||
+					!this.eventService.eventDetails.value?.cpdPoints ||
+					!this.eventService.eventDetails.value?.cpdRefNo ||
+					!this.eventService.signature ||
+					!this.eventService.eventLogo
 				"
 				expand="block"
 				(click)="this.publishEvent(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp; Publish
 			</ion-button>
@@ -331,6 +339,7 @@
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.disableEvent(this.basicInfoForm.value.id)"
+				type="button"
 			>
 				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp;
 				{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}

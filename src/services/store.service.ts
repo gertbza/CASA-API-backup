@@ -28,6 +28,7 @@ export interface productType {
 	stockCount: number;
 	delivery: boolean;
 	collectAtEvent: boolean;
+	eventId: number[];
 }
 
 export interface stockType {
@@ -50,11 +51,20 @@ export interface stockType {
 	itemDescriptionLimitedLength: string;
 	itemAlternativeImagesObj?: imageObj[];
 	bookedQty: string;
+	events: {
+		id: number;
+		eventName: string;
+	}[];
 }
 
 export interface categoriesType {
 	id: number;
 	name: string;
+}
+
+export interface productEventListType {
+	id: number;
+	eventName: string;
 }
 
 @Injectable({
@@ -74,14 +84,14 @@ export class StoreService {
 	) {}
 
 	//Post request: save new item
-	async postItem(product: productType) {
+	async postItem(productData: productType) {
 		let url = this.globalsService.baseUrl + `/dyn/product`;
 
 		try {
-			let { result } = await lastValueFrom(this.httpClient.post<{ result: productType }>(url, product));
+			let { product } = await lastValueFrom(this.httpClient.post<{ product: productType }>(url, productData));
 
 			this.popupHelper.showToast('Item Successfully Added ', 'success');
-			return result;
+			return product;
 		} catch (error) {
 			this.logger.error('event service - PostItem - error', error);
 			this.popupHelper.showToast('Internal Error, failed to Save Information', 'danger');
@@ -212,6 +222,17 @@ export class StoreService {
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: productType }>(url));
 			this.logger.log('the product', result);
 			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get product. please try again.', 'danger');
+			throw error;
+		}
+	}
+
+	async getEventsForProduct() {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/events-list-products`;
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: productEventListType[] }>(url));
+			return events;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get product. please try again.', 'danger');
 			throw error;

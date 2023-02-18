@@ -14,7 +14,7 @@
 
 		<!--Upload Logo-->
 		<div class="menu-logo">
-			<img *ngIf="eventLogo" id="logo" [src]="eventLogo" />
+			<img *ngIf="eventService.eventLogo" id="logo" [src]="eventService.eventLogo" />
 		</div>
 
 		<div style="text-align: center">
@@ -81,7 +81,7 @@
 
 		<!-- signature image -->
 		<div class="ion-text-center">
-			<img [src]="this.signature" style="max-height: 250px" />
+			<img [src]="this.eventService.signature" style="max-height: 250px" />
 		</div>
 
 		<ion-item>
@@ -101,7 +101,11 @@
 			<ion-row>
 				<ion-col>
 					<ion-button
-						[disabled]="!this.CPDform.valid || this.signature == '' || this.eventLogo == ''"
+						[disabled]="
+							!this.CPDform.valid ||
+							this.eventService.signature == '' ||
+							this.eventService.eventLogo == ''
+						"
 						expand="block"
 						(click)="downloadPreview()"
 						>PREVIEW</ion-button
@@ -110,7 +114,7 @@
 
 				<ion-col>
 					<ion-button
-						[disabled]="!this.CPDform.valid || this.signature == ''"
+						[disabled]="!this.CPDform.valid || this.eventService.signature == ''"
 						expand="block"
 						(click)="saveInfo()"
 						>SAVE</ion-button

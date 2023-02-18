@@ -1,5 +1,5 @@
 <app-popover-modal-toolbar headerTitle="Maintain Cart" (closeButton)="closePopover()"></app-popover-modal-toolbar>
-<ion-content style="height: 50vh">
+<ion-content style="min-height: 50vh; max-height: 55vh">
 	<!-- shows Loading -->
 	<app-loading-component
 		[enableLoadingSpinner]="this.loadingData"
@@ -17,13 +17,17 @@
 		<ion-item *ngFor="let product of this.cart?.products; let i = index">
 			<ion-grid>
 				<ion-row>
-					<!-- product details -->
-					<ion-col size="9">
+					<ion-col size="12">
 						<ion-text>
 							{{ product?.name }}
 						</ion-text>
+					</ion-col>
+				</ion-row>
+				<ion-row>
+					<!-- product details -->
+					<ion-col size="6">
 						<!-- quantity -->
-						<ion-item style="--padding-start: 0px; --min-height: 20px">
+						<ion-item style="--padding-start: 0px; --padding-end: 0px; --min-height: 20px">
 							<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
 							<ion-input
 								[formControl]="product.cart_products.quantityFC"
@@ -32,24 +36,26 @@
 								placeholder="Enter item quantity"
 								(keypress)="this.validatorsService.intOnlyInput($event)"
 							></ion-input>
-							<ion-button
-								*ngIf="
-									product.cart_products.quantityFC.value !== product.cart_products.quantity &&
-									product.cart_products.quantityFC.valid
-								"
-								(click)="updateQty(i)"
-								fill="none"
-							>
-								<ion-icon slot="icon-only" name="save-outline"></ion-icon>
-							</ion-button>
 						</ion-item>
 					</ion-col>
 					<!-- button trash can -->
 					<ion-col
 						style="display: flex; align-items: center; justify-content: flex-end"
 						class="ion-text-center"
-						size="3"
+						size="6"
 					>
+						<!-- button save -->
+						<ion-button
+							*ngIf="
+								product.cart_products.quantityFC.value !== product.cart_products.quantity &&
+								product.cart_products.quantityFC.valid
+							"
+							(click)="updateQty(i)"
+							fill="none"
+						>
+							<ion-icon slot="icon-only" name="save-outline"></ion-icon>
+						</ion-button>
+						<!-- button trash can -->
 						<ion-button fill="none" (click)="removeProduct(i)">
 							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 						</ion-button>
@@ -73,37 +79,59 @@
 		<ion-item *ngFor="let event of this.cart?.events; let i = index">
 			<ion-grid>
 				<ion-row>
-					<!-- product details -->
-					<ion-col size="9">
-						<ion-text>
+					<ion-col size="12" class="ion-text-center"
+						><ion-text>
 							{{ event?.eventName }}
-						</ion-text>
-						<!-- quantity -->
-						<ion-item style="--padding-start: 0px; --min-height: 20px">
-							<ion-label style="margin-top: auto; margin-bottom: auto">Qty:</ion-label>&nbsp;
-							<ion-input
-								style="max-width: 50px"
-								type="number"
-								placeholder="Enter item quantity"
-								[ngModel]="1"
-								[readonly]="true"
-							></ion-input>
+						</ion-text></ion-col
+					>
+				</ion-row>
+				<ion-row>
+					<!-- product details -->
+					<ion-col size="6">
+						<!-- plus one -->
+						<ion-item
+							*ngIf="toNumber(event.costForPlusOne)"
+							style="--padding-start: 0px; --padding-end: 0px; --min-height: 20px"
+						>
+							<ion-label class="ion-text-wrap"
+								>Plus one ({{ event?.costForPlusOne | currency: 'ZAR':'R' }}): </ion-label
+							>&nbsp;
+							<ion-checkbox
+								[ngModel]="event.cart_events.plusOneFC.value"
+								(ionChange)="event.cart_events.plusOneFC.setValue($any($event).detail.checked)"
+							></ion-checkbox>
 						</ion-item>
 					</ion-col>
-					<!-- button trash can -->
+
 					<ion-col
 						style="display: flex; align-items: center; justify-content: flex-end"
 						class="ion-text-center"
-						size="3"
+						size="6"
 					>
+						<!-- button save -->
+						<ion-button
+							*ngIf="
+								event.cart_events.plusOneFC.value !== event.cart_events.plusOne &&
+								event.cart_events.plusOneFC.valid
+							"
+							(click)="addPlusOne(i)"
+							fill="none"
+						>
+							<ion-icon slot="icon-only" name="save-outline"></ion-icon>
+						</ion-button>
+						<!-- button trash can -->
 						<ion-button fill="none" (click)="removeEvent(i)">
 							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 						</ion-button>
 					</ion-col>
 				</ion-row>
-				<ion-row
-					><div class="ion-text-center" style="width: 100%">
-						Item total: &nbsp;{{ event?.currentUserPrice | currency: 'ZAR':'R' }}
+				<ion-row>
+					<div class="ion-text-center" style="width: 100%">
+						Item total: &nbsp;{{
+							toNumber(event?.currentUserPrice) +
+								(event.cart_events.plusOneFC.value ? toNumber(event?.costForPlusOne) : 0)
+								| currency: 'ZAR':'R'
+						}}
 					</div>
 				</ion-row>
 			</ion-grid>

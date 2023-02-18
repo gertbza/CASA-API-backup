@@ -1,5 +1,5 @@
 <app-popover-modal-toolbar headerTitle="Bulk Upload" (closeButton)="closePopover()"> </app-popover-modal-toolbar>
-<ion-content class="cart">
+<ion-content style="min-height: 70vh">
 	<ion-card>
 		<ion-grid>
 			<ion-row>
@@ -36,6 +36,21 @@
 			</div>
 		</div>
 	</ion-card>
+
+	<div *ngIf="this.errorList?.length">
+		<h4 style="text-align: center">Errors</h4>
+		<ion-card *ngFor="let item of this.errorList">
+			<ion-card-header>
+				<ion-card-subtitle>{{ item?.index + 1 }}</ion-card-subtitle>
+				<ion-card-title>idPassport: {{ item?.idPassport }}</ion-card-title>
+			</ion-card-header>
+			<ion-card-content>
+				<ul>
+					<li *ngFor="let error of item?.errors">{{ error }}</li>
+				</ul>
+			</ion-card-content>
+		</ion-card>
+	</div>
 
 	<input
 		type="file"

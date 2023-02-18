@@ -5,7 +5,7 @@ import { DecimalPipe, Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService, uploadEventType } from '@services/file.service';
-import { categoriesType, productType, stockType, StoreService } from '@services/store.service';
+import { categoriesType, productEventListType, productType, stockType, StoreService } from '@services/store.service';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { imageObj } from '@components/image-display/image-display.component';
 import { GlobalsService } from '@services/globals.service';
@@ -47,6 +47,8 @@ export class EditItemComponent implements OnInit {
 
 	deliveryOption: string = '';
 	categories: categoriesType[] = [];
+	events: productEventListType[] = [];
+	selectedEvents: productEventListType[] = [];
 
 	constructor(
 		private location: Location,
@@ -84,13 +86,16 @@ export class EditItemComponent implements OnInit {
 		this.firstPass = true;
 		this.passedProductData = <stockType>this.location.getState();
 
-		// if no id then go back to the store page
-		if (!this.passedProductData?.id) {
-			return this.router.navigate(['/app/tabs/store']);
-		}
-
 		this.itemForm.patchValue(this.passedProductData);
-		this.categories = await this.storeService.getCategories(false);
+		let categoriesFn = async () => {
+			this.categories = await this.storeService.getCategories(false);
+			this.selectedEvents = this.passedProductData.events;
+		};
+		let eventsFn = async () => {
+			this.events = await this.storeService.getEventsForProduct();
+		};
+
+		await Promise.all([eventsFn(), categoriesFn()]);
 		if (this.passedProductData?.product_category?.id) {
 			this.itemForm.controls.productCategoryId.setValue(this.passedProductData.product_category.id);
 		}
@@ -130,16 +135,11 @@ export class EditItemComponent implements OnInit {
 	}
 
 	async save() {
-		this.logger.log(this.itemForm.value);
+		let date: productType = { ...this.itemForm.value, eventId: this.selectedEvents.map((obj) => obj.id) };
 
-		let saveData: productType = this.itemForm.value;
+		this.logger.log(date);
 
-		// send null if the productCategoryId is 0 (None)
-		if (saveData.productCategoryId === 0) {
-			saveData.productCategoryId = null;
-		}
-
-		let result = await this.storeService.postItem(this.itemForm.value);
+		let result = await this.storeService.postItem(date);
 		// update id if successful
 		if (result?.id) {
 			this.itemForm.controls.id.setValue(result.id);

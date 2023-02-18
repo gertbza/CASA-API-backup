@@ -35,14 +35,12 @@ export interface cartType {
 		eventName: string;
 		maxAttendees: number;
 		cart_events: {
-			// price: number;
-			createdAt: string;
-			updatedAt: string;
-			cartId: number;
-			eventId: number;
+			plusOne: boolean;
+			plusOneFC: FormControl;
 		};
 		bookedQty: number;
 		currentUserPrice: string;
+		costForPlusOne: string;
 	}[];
 }
 
@@ -50,6 +48,12 @@ interface postProductToCartType {
 	productId: number;
 	quantity: number;
 	newItem?: boolean;
+}
+
+interface postAddPlusOneType {
+	cartId: number;
+	eventId: number;
+	plusOne: boolean;
 }
 
 interface postEventToCartType {
@@ -91,6 +95,14 @@ export class CartService {
 				}
 			}
 
+			if (result?.events) {
+				for (const iterator of result?.events) {
+					iterator.cart_events.plusOneFC = new FormControl(iterator.cart_events.plusOne, [
+						Validators.required,
+					]);
+				}
+			}
+
 			return result;
 		} catch (error) {
 			this.logger.error('cart service - getCart - error', error);
@@ -102,6 +114,20 @@ export class CartService {
 	async postProductToCart(data: postProductToCartType) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/add-product-to-cart`;
+			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, data));
+
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('cart service - postProductToCart - error', error);
+
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
+
+	async postAddPlusOne(data: postAddPlusOneType) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/add-plus-one`;
 			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, data));
 
 			this.popupHelper.showToast(message, 'success');

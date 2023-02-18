@@ -37,4 +37,8 @@ export class EventListBodyComponent implements OnInit {
 		}
 		window.open(url, '_blank', 'noopener');
 	}
+
+	checkPrice(event: eventType | eventType['childEvents'][0]) {
+		return Number(event?.currentUserPrice);
+	}
 }
