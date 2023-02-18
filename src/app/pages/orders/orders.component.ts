@@ -74,6 +74,7 @@ export class OrdersComponent implements OnInit {
 					page: this.pageComplete,
 					searchText: this.completedSearchString,
 					complete: true,
+					packer: true,
 				});
 				if (res) {
 					if (resetList) {
@@ -91,6 +92,7 @@ export class OrdersComponent implements OnInit {
 					page: this.pagePaid,
 					searchText: this.paidSearchString,
 					paid: true,
+					packer: true,
 				});
 				if (res) {
 					if (resetList) {
@@ -149,14 +151,18 @@ export class OrdersComponent implements OnInit {
 	}
 
 	isManager() {
-		return this.globalsService.configData.userRoles.some((e) => e.id === 5);
+		return this.authGuard.canDisplay('5');
 	}
 
-	exportOrdersToExcel(type: string = 'all') {
-		// this.ordersService.convertOrdersToExcel(this.orders);
-		//TODO: find out what the pages are for and if paid should be false at any point?
-		this.logger.log('the selected type is', type);
-		this.ordersService.getExportData(type);
+	async exportOrdersToExcel(type: string) {
+		let res = await this.ordersService.getOrders({
+			page: this.pageComplete,
+			complete: type === 'complete',
+			paid: type === 'paid',
+			export: true,
+			packer: true,
+		});
+		this.ordersService.convertOrdersToExcel(res);
 	}
 
 	async completePacking(id: number) {

@@ -30,6 +30,15 @@ export interface IOrder {
 			};
 		}
 	];
+
+	cart_events: {
+		plusOne: boolean;
+		event: {
+			id: number;
+			eventName: string;
+		};
+	}[];
+
 	user: {
 		id: number;
 		title: string;
@@ -46,10 +55,11 @@ export interface IOrder {
 }
 
 interface getOrdersAPI {
+	packer?: boolean;
 	paid?: boolean;
 	complete?: boolean;
 	export?: boolean;
-	searchText: string;
+	searchText?: string;
 	page: number;
 	rows?: number;
 }
@@ -78,9 +88,11 @@ export class OrdersService {
 					Address: item.address,
 					'Product Name': product.product.name,
 					Quantity: product?.quantity,
-					'Date Placed': formatDate(item.cartCheckOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
-					Paid: formatDate(item.paid, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
-					Completed: formatDate(item.packed, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
+					'Date Placed': item.cartCheckOut
+						? formatDate(item.cartCheckOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200')
+						: '',
+					Paid: item.paid ? formatDate(item.paid, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200') : '',
+					Completed: item.packed ? formatDate(item.packed, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200') : '',
 				});
 			}
 		}
@@ -94,83 +106,52 @@ export class OrdersService {
 	}
 
 	getDate() {
-		let date = new Date();
-		let dateString = date.getFullYear().toString();
-		if (date.getMonth() + 1 < 10) {
-			dateString += `0${(date.getMonth() + 1).toString()}`;
-		} else {
-			dateString += `0${date.getMonth() + 1}`;
-		}
-		if (date.getDate() < 10) {
-			dateString += `0${date.getDate()}`;
-		} else {
-			dateString += `${date.getDate()}`;
-		}
-		this.logger.log(dateString, 'uhm');
-		return dateString;
+		return formatDate(new Date(), 'yyyyMMdd', 'en-SA', '+0200');
 	}
 
 	async getOrders(options: getOrdersAPI) {
-		// default options
-		options = {
-			rows: 25,
-			...options,
-		};
-
-		let url = this.globalsService.baseUrl + `/dyn/orders?page=${options.page}&rows=${options.rows}`;
-
-		const params = new URLSearchParams();
-		if (options?.searchText) {
-			params.append('search', options.searchText.toString());
-		}
-
-		if (options?.paid) {
-			params.append('paid', options.paid.toString());
-		}
-		if (options?.complete) {
-			params.append('packed', options.complete.toString());
-		}
-
-		if (options?.export) {
-			params.append('exportData', options.export.toString());
-		}
-
-		// add params
-		if (params.toString()) {
-			url += '&' + params.toString();
-		}
-
 		try {
+			// default options
+			options = {
+				rows: 25,
+				...options,
+			};
+
+			let url = this.globalsService.baseUrl + `/dyn/orders?page=${options.page}&rows=${options.rows}`;
+
+			const params = new URLSearchParams();
+			if (options?.searchText) {
+				params.append('search', options.searchText.toString());
+			}
+
+			if (options?.paid) {
+				params.append('paid', options.paid.toString());
+			}
+			if (options?.complete) {
+				params.append('packed', options.complete.toString());
+			}
+			if (options?.packer) {
+				params.append('packer', options.packer.toString());
+			}
+			if (options?.export) {
+				params.append('exportData', options.export.toString());
+			}
+
+			// add params
+			if (params.toString()) {
+				url += '&' + params.toString();
+			}
+
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: IOrder[] }>(url));
 
 			return result;
 		} catch (error) {
-			this.logger.log('error', error);
-		}
-	}
-
-	async getExportData(type: string = 'all', page: number = 0, rows: number = 10, paid: boolean = true) {
-		try {
-			let url = '';
-			if (type == 'completed') {
-				url = this.globalsService.baseUrl + `/dyn/orders?packed=true&page=${page}&rows=${rows}`;
-			} else if (type == 'paid') {
-				url =
-					this.globalsService.baseUrl + `/dyn/orders?exportData=true&page=${page}&rows=${rows}&paid=${paid}`;
+			this.logger.error('event service - getOrders - error', error);
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
 			} else {
-				url = this.globalsService.baseUrl + `/dyn/orders?exportData=true&page=${page}&rows=${rows}`;
+				this.popupHelper.showToast('Error getting orders list.', 'danger');
 			}
-			let { result } = await lastValueFrom(this.httpClient.get<{ result: IOrder[] }>(url));
-			for (let order of result) {
-				order.createdAt = formatDate(order.createdAt, 'd MMMM y', 'en-US', '+0200');
-				order.updatedAt = formatDate(order.updatedAt, 'd MMMM y', 'en-US', '+0200');
-			}
-			//call the excel function
-			this.convertOrdersToExcel(result);
-			return result;
-		} catch (error) {
-			this.popupHelper.showToast('Error getting orders to export', 'danger');
-			this.logger.log('error', error);
 		}
 	}
 

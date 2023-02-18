@@ -34,7 +34,13 @@
 						</ion-infinite-scroll-content>
 					</ion-infinite-scroll>
 
-					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+					<ion-fab
+						*ngIf="authGuard.canDisplay('5b')"
+						class="fab-button"
+						vertical="bottom"
+						horizontal="end"
+						slot="fixed"
+					>
 						<ion-button
 							style="max-height: 30px"
 							expand="block"
@@ -70,12 +76,18 @@
 						</ion-infinite-scroll-content>
 					</ion-infinite-scroll>
 
-					<ion-fab class="fab-button" vertical="bottom" horizontal="end" slot="fixed">
+					<ion-fab
+						*ngIf="authGuard.canDisplay('5b')"
+						class="fab-button"
+						vertical="bottom"
+						horizontal="end"
+						slot="fixed"
+					>
 						<ion-button
 							style="max-height: 30px"
 							expand="block"
 							shape="round"
-							(click)="exportOrdersToExcel('completed')"
+							(click)="exportOrdersToExcel('complete')"
 						>
 							<ion-icon name="cart-outline"></ion-icon>&nbsp; Export
 						</ion-button>

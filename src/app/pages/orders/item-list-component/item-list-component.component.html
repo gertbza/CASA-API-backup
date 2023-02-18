@@ -58,14 +58,41 @@
 					</p>
 				</ion-item>
 
-				<!-- items -->
-				<ion-item *ngFor="let product of order?.cart_products" lines="none">
-					<p>
-						<ion-text [innerHTML]="product?.product?.name | highlight: searchString"></ion-text><br />
-						Qty:
-						<ion-text [innerHTML]="product?.quantity?.toString() | highlight: searchString"></ion-text>
-					</p>
-				</ion-item>
+				<!-- products -->
+				<h6 *ngIf="displayType === 'user'">Products</h6>
+				<ul>
+					<li *ngFor="let product of order?.cart_products">
+						<p style="margin-top: 0px">
+							<ion-text [innerHTML]="product?.product?.name | highlight: searchString"></ion-text><br />
+							Qty:
+							<ion-text [innerHTML]="product?.quantity?.toString() | highlight: searchString"></ion-text>
+						</p>
+					</li>
+				</ul>
+
+				<!-- events -->
+				<ng-container *ngIf="displayType === 'user'">
+					<h6>Events</h6>
+					<ul>
+						<li *ngFor="let event of order?.cart_events">
+							<div>
+								<p style="margin-top: 0px; margin-bottom: 5px">
+									<ion-text
+										[innerHTML]="event?.event?.eventName | highlight: searchString"
+									></ion-text>
+								</p>
+								<div style="display: flex; align-items: center; margin-left: 18px">
+									Plus One:
+									<ion-checkbox
+										style="margin: 0px; opacity: 1; margin-left: 18px"
+										[disabled]="true"
+										[ngModel]="event?.plusOne"
+									></ion-checkbox>
+								</div>
+							</div>
+						</li>
+					</ul>
+				</ng-container>
 
 				<!-- email -->
 				<ion-item class="ion-item-with-button" lines="none" *ngIf="order?.user?.email">
@@ -115,7 +142,10 @@
 				</ion-item>
 
 				<!-- complete button -->
-				<div class="ion-text-center" *ngIf="order?.cart_status?.id === 5 && displayType === 'manager-paid'">
+				<div
+					class="ion-text-center"
+					*ngIf="order?.cart_status?.id === 5 && displayType === 'manager-paid' && authGuard.canDisplay('5a')"
+				>
 					<ion-button style="height: auto" (click)="confirmButton.emit(order.id)" fill="none">
 						<div>
 							<ion-icon name="checkmark-circle-outline" style="width: 30px; height: 30px"></ion-icon>
