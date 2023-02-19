@@ -62,10 +62,11 @@ export interface paygateQueryResponseType {
 
 export interface paymentPassedDataType {
 	cartId: number;
-	REFERENCE: string;
-	AMOUNT: string;
+	REFERENCE?: string;
+	AMOUNT?: string;
 	CURRENCY?: string;
 	EMAIL?: string;
+	resumePaymentProcess?: boolean;
 }
 
 @Injectable({

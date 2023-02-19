@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AuthGuard } from '@guards/auth.guard';
 import { LoggerService } from '@services/logger.service';
 import { NavigateService } from '@services/navigate.service';
 import { displayType, IOrder, OrdersService } from '@services/orders.service';
@@ -14,11 +15,7 @@ export class ItemListComponentComponent implements OnInit {
 	@Input() displayType: displayType = null;
 	@Output() confirmButton: EventEmitter<number> = new EventEmitter();
 
-	constructor(
-		private ordersService: OrdersService,
-		public navigateService: NavigateService,
-		private logger: LoggerService
-	) {}
+	constructor(public authGuard: AuthGuard, public navigateService: NavigateService, private logger: LoggerService) {}
 
 	ngOnInit() {}
 
@@ -34,12 +31,5 @@ export class ItemListComponentComponent implements OnInit {
 			return 'Completed';
 		}
 		return 'Ordered';
-	}
-
-	exportOrdersToExcel(type: string = 'all') {
-		// this.ordersService.convertOrdersToExcel(this.orders);
-		//TODO: find out what the pages are for and if paid should be false at any point?
-		this.logger.log('the selected type is', type);
-		this.ordersService.getExportData(type);
 	}
 }

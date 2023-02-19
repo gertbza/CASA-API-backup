@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 // var md5 = require('md5');
 // import md5 from 'md5';
 import { environment } from 'environments/environment';
+import { CartService } from '@services/cart.service';
 // import { CanComponentDeactivate } from '@guards/canDeactivate.guard';
 
 @Component({
@@ -28,6 +29,7 @@ export class PaymentPage implements OnInit {
 	paymentAmountApproved: boolean = false;
 
 	error = false;
+	newPayment: boolean = false;
 
 	constructor(
 		private paymentService: PaymentService,
@@ -36,7 +38,8 @@ export class PaymentPage implements OnInit {
 		public domSanitizer: DomSanitizer,
 		private popupHelper: PopupHelper,
 		private router: Router,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private cartService: CartService
 	) {
 		this.payGateInit = this.formBuilder.group({
 			PAYGATE_ID: [this.globalsService.paygateId, Validators.required],
@@ -67,11 +70,12 @@ export class PaymentPage implements OnInit {
 
 	ngOnInit() {}
 
-	ionViewWillEnter() {
+	async ionViewDidEnter() {
 		// reset values on page load
 		this.paymentSetupDone = false;
 		this.error = false;
 		this.paymentAmountApproved = false;
+		this.newPayment = true;
 
 		// pass payment information for paygate
 		let passedData: paymentPassedDataType = this.location.getState() as paymentPassedDataType;
@@ -89,16 +93,48 @@ export class PaymentPage implements OnInit {
 				TRANSACTION_DATE: new Date().toISOString(),
 				EMAIL: 'support@paygate.co.za',
 			});
-		} else {
-			this.error = true;
-			this.paymentSetupDone = true;
-			this.router.navigate(['/app/tabs/store']);
+		} else if (passedData?.resumePaymentProcess) {
+			// get cart
+			let cart = await this.cartService.getCart();
+
+			if (cart.payRequestId) {
+				this.paymentAmountApproved = true;
+				// didn't use patchValues because the value update took too long to propagate, this meant that no values were sent when the form was submitted
+				this.form.nativeElement.PAY_REQUEST_ID.value = cart.payRequestId;
+				this.form.nativeElement.CHECKSUM.value = md5(
+					this.globalsService.paygateId +
+						cart.payRequestId +
+						cart.reference +
+						environment.paygateSecret.toString()
+				).toString();
+
+				// closes the loading screen
+				this.paymentSetupDone = true;
+				// submit the form to paygate
+				this.form.nativeElement.submit();
+			} else {
+				this.newPayment = false;
+
+				this.payGateInit.patchValue({
+					REFERENCE: cart.reference,
+					AMOUNT: Number(cart.totalAmountAtCheckout) * 100,
+					CURRENCY: 'ZAR',
+					TRANSACTION_DATE: new Date().toISOString(),
+					EMAIL: 'support@paygate.co.za',
+				});
+			}
 		}
 	}
 
-	ionViewDidEnter() {
-		if (!this.error) {
-			// this.PaymentStart();
+	ionViewWillEnter() {
+		// pass payment information for paygate
+		let passedData: paymentPassedDataType = this.location.getState() as paymentPassedDataType;
+
+		// if not all the information is provided the go back to the store
+		if ((!passedData.REFERENCE || !passedData.AMOUNT) && !passedData?.resumePaymentProcess) {
+			this.error = true;
+			this.paymentSetupDone = true;
+			this.router.navigate(['/app/tabs/store']);
 		}
 	}
 
@@ -125,7 +161,9 @@ export class PaymentPage implements OnInit {
 
 		try {
 			// start of the payment Init, used to check amount
-			await this.paymentService.postTotalAmountCheck(this.cartId, this.payGateInit.value.AMOUNT);
+			if (this.newPayment) {
+				await this.paymentService.postTotalAmountCheck(this.cartId, this.payGateInit.value.AMOUNT);
+			}
 
 			// the check sum is calculated off the sum of all the values in the form
 			let checksumString = '';

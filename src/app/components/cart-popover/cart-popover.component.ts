@@ -41,6 +41,7 @@ export class CartPopoverComponent implements OnInit {
 			this.errorLoadingData = true;
 			throw error;
 		});
+
 		// set address
 		if (this.cart?.deliverAddress) {
 			this.deliveryAddress.setValue(this.cart.deliverAddress);
@@ -49,6 +50,23 @@ export class CartPopoverComponent implements OnInit {
 
 		// check validation requirements
 		this.addAddressRequired();
+
+		// check if cart is status is 3
+		if (this.cart?.cartStatusId === 3) {
+			this.popupHelper.showConfirm(
+				'Proceed with payment',
+				'Payment process is incomplete. Would you like to cancel the payment process or proceed with payment?',
+				'Proceed',
+				() => {
+					this.resumePaymentProcess();
+				},
+				'Cancel',
+				() => {
+					this.cancelPayment();
+				}
+			);
+		}
+
 		this.loadingData = false;
 	}
 
@@ -128,6 +146,23 @@ export class CartPopoverComponent implements OnInit {
 		this.router.navigate(['/app/tabs/payment'], {
 			state: stateData,
 		});
+	}
+
+	async resumePaymentProcess() {
+		let stateData: paymentPassedDataType = {
+			cartId: this.cart.id,
+			resumePaymentProcess: true,
+		};
+
+		this.popCtrl.dismiss();
+		this.router.navigate(['/app/tabs/payment'], {
+			state: stateData,
+		});
+	}
+
+	async cancelPayment() {
+		await this.cartService.postCancelCart(this.cart.id);
+		this.closePopover();
 	}
 
 	checkIfItemIsToBeDelivered() {
