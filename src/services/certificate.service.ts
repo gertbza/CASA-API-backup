@@ -134,7 +134,7 @@ export class CertificateService {
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'bold');
-			doc.text(`${eventDetails?.cpdPoints} Clinical`, 105, 180, { align: 'center' });
+			doc.text(`${eventDetails?.cpdPoints}`, 105, 180, { align: 'center' });
 
 			// get image aspect ration
 			let aspectRatio = await this.getImageDetails(this.signature);
