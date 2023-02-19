@@ -35,6 +35,7 @@
 								type="number"
 								placeholder="Enter item quantity"
 								(keypress)="this.validatorsService.intOnlyInput($event)"
+								[disabled]="this.cart?.cartStatusId === 3"
 							></ion-input>
 						</ion-item>
 					</ion-col>
@@ -50,13 +51,14 @@
 								product.cart_products.quantityFC.value !== product.cart_products.quantity &&
 								product.cart_products.quantityFC.valid
 							"
+							[disabled]="this.cart?.cartStatusId === 3"
 							(click)="updateQty(i)"
 							fill="none"
 						>
 							<ion-icon slot="icon-only" name="save-outline"></ion-icon>
 						</ion-button>
 						<!-- button trash can -->
-						<ion-button fill="none" (click)="removeProduct(i)">
+						<ion-button fill="none" (click)="removeProduct(i)" [disabled]="this.cart?.cartStatusId === 3">
 							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 						</ion-button>
 					</ion-col>
@@ -97,6 +99,7 @@
 								>Plus one ({{ event?.costForPlusOne | currency: 'ZAR':'R' }}): </ion-label
 							>&nbsp;
 							<ion-checkbox
+								[disabled]="this.cart?.cartStatusId === 3"
 								[ngModel]="event.cart_events.plusOneFC.value"
 								(ionChange)="event.cart_events.plusOneFC.setValue($any($event).detail.checked)"
 							></ion-checkbox>
@@ -114,13 +117,14 @@
 								event.cart_events.plusOneFC.value !== event.cart_events.plusOne &&
 								event.cart_events.plusOneFC.valid
 							"
+							[disabled]="this.cart?.cartStatusId === 3"
 							(click)="addPlusOne(i)"
 							fill="none"
 						>
 							<ion-icon slot="icon-only" name="save-outline"></ion-icon>
 						</ion-button>
 						<!-- button trash can -->
-						<ion-button fill="none" (click)="removeEvent(i)">
+						<ion-button fill="none" (click)="removeEvent(i)" [disabled]="this.cart?.cartStatusId === 3">
 							<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
 						</ion-button>
 					</ion-col>
@@ -157,10 +161,17 @@
 			Total:&nbsp;{{ calculateTotalCartPrice() | currency: 'ZAR':'R' }}
 		</div>
 
-		<div class="ion-text-center">
+		<div class="ion-text-center" *ngIf="this.cart?.cartStatusId < 3">
 			<ion-button [disabled]="!validCheckOut()" (click)="checkOut()" style="margin: 20px">
 				<ion-icon name="cart-outline"></ion-icon>
 				&nbsp;&nbsp; Checkout
+			</ion-button>
+		</div>
+
+		<div class="ion-text-center" *ngIf="this.cart?.cartStatusId === 3">
+			<ion-button [disabled]="!validCheckOut()" (click)="resumePaymentProcess()" style="margin: 20px">
+				<ion-icon name="cart-outline"></ion-icon>
+				&nbsp;&nbsp; Resume Payment
 			</ion-button>
 		</div>
 	</ion-card>

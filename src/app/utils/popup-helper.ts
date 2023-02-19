@@ -122,7 +122,7 @@ export class PopupHelper {
 		let alert = await this.alertCtrl.create({
 			header: title,
 			message: message,
-
+			backdropDismiss: false,
 			buttons: [
 				{
 					text: buttonCancel,

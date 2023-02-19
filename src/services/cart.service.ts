@@ -12,6 +12,8 @@ export interface cartType {
 	cartCheckOut: string;
 	cartStatusId: number;
 	reference: string;
+	payRequestId: string;
+	totalAmountAtCheckout: string;
 	products: {
 		id: 3;
 		name: string;
@@ -106,7 +108,7 @@ export class CartService {
 			return result;
 		} catch (error) {
 			this.logger.error('cart service - getCart - error', error);
-			this.popupHelper.showToast('Failed to get event details', 'danger');
+			this.popupHelper.showToast('Failed to get cart', 'danger');
 			throw error;
 		}
 	}
@@ -133,6 +135,20 @@ export class CartService {
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
 			this.logger.error('cart service - postProductToCart - error', error);
+
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
+
+	async postCancelCart(cartId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/cancel-cart`;
+			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, { cartId }));
+
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('cart service - postCancelCart - error', error);
 
 			this.popupHelper.showToast(error?.error?.message, 'danger');
 			throw error;
