@@ -12,6 +12,8 @@ export const environment = {
 	// DEVELOPMENT
 	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
+	paygateId: '10011072130',
+	paygateSecret: 'secret',
 
 	// Push notification Public token
 	VAPID_PUBLIC_KEY: 'BHmcuLldWVaaud2lQHOJy0QU7eiCSfR198SdMVxsgZP2NB5wOm0gbv0YUVlLaa1v_uRUgtsLo-Bh7sUqP1Cbh0M',
@@ -21,8 +23,7 @@ export const environment = {
 	loggerLevel: loggerLevels.TRACE,
 
 	// Paygate configuration - TEST SITE
-	paygateId: '10011072130',
-	paygateSecret: 'secret',
+
 
 	// Paygate configuration - LIVE SITE
 	// paygateId: '1047823100016',
