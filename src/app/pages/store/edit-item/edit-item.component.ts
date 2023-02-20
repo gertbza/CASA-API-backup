@@ -89,7 +89,7 @@ export class EditItemComponent implements OnInit {
 		this.itemForm.patchValue(this.passedProductData);
 		let categoriesFn = async () => {
 			this.categories = await this.storeService.getCategories(false);
-			this.selectedEvents = this.passedProductData.events;
+			this.selectedEvents = this.passedProductData?.product_events?.map((obj) => obj.event);
 		};
 		let eventsFn = async () => {
 			this.events = await this.storeService.getEventsForProduct();
@@ -137,7 +137,10 @@ export class EditItemComponent implements OnInit {
 	async save() {
 		let date: productType = { ...this.itemForm.value, eventId: this.selectedEvents.map((obj) => obj.id) };
 
-		this.logger.log(date);
+		// send null if the productCategoryId is 0 (None)
+		if (date.productCategoryId === 0) {
+			date.productCategoryId = null;
+		}
 
 		let result = await this.storeService.postItem(date);
 		// update id if successful

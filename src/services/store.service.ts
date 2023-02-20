@@ -51,9 +51,13 @@ export interface stockType {
 	itemDescriptionLimitedLength: string;
 	itemAlternativeImagesObj?: imageObj[];
 	bookedQty: string;
-	events: {
-		id: number;
-		eventName: string;
+	product_events: {
+		eventId: number;
+		productId: number;
+		event: {
+			id: number;
+			eventName: string;
+		};
 	}[];
 }
 
@@ -149,10 +153,7 @@ export class StoreService {
 				}
 				return result;
 			} catch (error) {
-				this.popupHelper.showToast(
-					'Failed to get stock list, please make sure your internet connection is on',
-					'danger'
-				);
+				this.popupHelper.showToast('Failed to get stock list.', 'danger');
 				throw error;
 			}
 		}

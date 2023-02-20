@@ -36,7 +36,7 @@ export class ResetPasswordPage implements OnInit {
 			idPassport: [
 				'',
 				[
-					Validators.maxLength(13),
+					Validators.maxLength(50),
 					Validators.minLength(6),
 					Validators.pattern(this.validatorsService.REGEX_NAME),
 					Validators.required,

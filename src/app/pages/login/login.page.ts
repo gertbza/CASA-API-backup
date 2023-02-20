@@ -46,7 +46,7 @@ export class LoginPage implements OnInit {
 		this.loginForm = this.formBuilder.group({
 			idPassport: [
 				this.credentials.idPassport,
-				Validators.compose([Validators.maxLength(13), Validators.minLength(6), Validators.required]),
+				Validators.compose([Validators.maxLength(50), Validators.minLength(6), Validators.required]),
 			],
 			password: [
 				this.credentials.password,
