@@ -168,7 +168,7 @@ export class OrdersComponent implements OnInit {
 	async completePacking(id: number) {
 		await this.ordersService.completePacking(id);
 		// refresh date
-		this.getOrders(true, 'manager-paid');
-		this.getOrders(true, 'manager-complete');
+		this.doRefresh(true, 'manager-paid');
+		this.doRefresh(true, 'manager-complete');
 	}
 }
