@@ -15,13 +15,12 @@ import { lastValueFrom } from 'rxjs';
 const helper = new JwtHelperService();
 const TOKEN_KEY = 'jwt-token';
 
-
-export interface IMessage{
-	dateTimePosted: string,
-    text: string,
-    toId: Number[],
-    fromId: number,
-    messageTypeId: number
+export interface IMessage {
+	dateTimePosted: string;
+	text: string;
+	toId: Number[];
+	fromId: number;
+	messageTypeId: number;
 }
 @Injectable({
 	providedIn: 'root',
@@ -103,6 +102,7 @@ export class MessagesService {
 			noOfRows = 50;
 			await this.getMessagePage(pageNumber, noOfRows).then((results) => {
 				this.messagesFromAPI = results.messages;
+				this.Messages = [];
 			});
 
 			// one page will have been loaded
@@ -227,11 +227,11 @@ export class MessagesService {
 
 	// }
 
-	async sendMessage( newMessage: IMessage) {
+	async sendMessage(newMessage: IMessage) {
 		try {
 			const url = this.globals.baseUrl + `/dyn/messages`;
 			const body = newMessage;
-			let response =  await lastValueFrom(this.httpClient.post(url, body));
+			let response = await lastValueFrom(this.httpClient.post(url, body));
 			if (response) {
 				this.popupHelper.showToast('Message sent ...', 'success');
 			}
