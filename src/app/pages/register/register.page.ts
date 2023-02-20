@@ -49,7 +49,7 @@ export class RegisterPage implements OnInit {
 				'',
 				[
 					Validators.minLength(6),
-					Validators.maxLength(13),
+					Validators.maxLength(50),
 					Validators.pattern('[a-zA-Z0-9 -]*'),
 					Validators.required,
 				],

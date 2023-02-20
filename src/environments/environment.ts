@@ -7,10 +7,10 @@ export const environment = {
 	production: false,
 
 	// LOCALHOST
-	// baseUrl: 'http://localhost:8080/dev',
+	baseUrl: 'http://localhost:8080/dev',
 
 	// DEVELOPMENT
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 	paygateId: '10011072130',
 	paygateSecret: 'secret',
@@ -23,7 +23,6 @@ export const environment = {
 	loggerLevel: loggerLevels.TRACE,
 
 	// Paygate configuration - TEST SITE
-
 
 	// Paygate configuration - LIVE SITE
 	// paygateId: '1047823100016',
