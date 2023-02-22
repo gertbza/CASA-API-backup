@@ -25,13 +25,9 @@ export interface qrCodeObjType {
 	styleUrls: ['./qr-downloader.component.scss'],
 })
 export class QrDownloaderComponent implements OnInit {
-	@Input() eventId: number;
-
-	basicInfoForm: basicInfoFormType = null;
 	filetype = 'eventCpd';
 	eventLogo: string = '';
-
-	meetingId: string = '';
+	eventId: number;
 
 	constructor(
 		private httpClient: HttpClient,
@@ -76,6 +72,8 @@ export class QrDownloaderComponent implements OnInit {
 
 		let yPosition = 4;
 
+		// get event info
+		let eventDetails = await this.eventService.getEventDetailsEditOnly(this.eventId);
 		//get logo
 		await this.getLogo();
 		// get image aspect ration
@@ -92,7 +90,7 @@ export class QrDownloaderComponent implements OnInit {
 		let text = 'Event name:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
-		doc.text(this.basicInfoForm.eventName, 12 + doc.getTextWidth(text), yPosition, {
+		doc.text(eventDetails.eventName, 12 + doc.getTextWidth(text), yPosition, {
 			maxWidth: 140 - doc.getTextWidth(text),
 		});
 
@@ -103,7 +101,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
-			formatDate(this.basicInfoForm.startDate, 'd MMMM y', 'en-SA', '+0200'),
+			formatDate(eventDetails.startDate, 'd MMMM y', 'en-SA', '+0200'),
 			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
@@ -116,7 +114,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
 		doc.text(
-			formatDate(this.basicInfoForm.startDate, 'HH:mm', 'en-SA', '+0200'),
+			formatDate(eventDetails.startDate, 'HH:mm', 'en-SA', '+0200'),
 			28 + doc.getTextWidth(text),
 			yPosition,
 			{ maxWidth: 140 - doc.getTextWidth(text) }
@@ -128,7 +126,7 @@ export class QrDownloaderComponent implements OnInit {
 		text = 'Venue:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
-		doc.text(this.basicInfoForm.venueAddress, 25 + doc.getTextWidth(text), yPosition, {
+		doc.text(eventDetails.venueAddress, 25 + doc.getTextWidth(text), yPosition, {
 			maxWidth: 130 - doc.getTextWidth(text),
 		});
 
@@ -142,13 +140,13 @@ export class QrDownloaderComponent implements OnInit {
 
 		// create object to go in QR code
 		let object: qrCodeObjType = {
-			eventId: this.basicInfoForm.id,
+			eventId: this.eventId,
 		};
 
 		if (selector === 'SIGN IN') {
-			object.meetingIdSignIn = this.eventService.eventDetails.value.meetingIdSignIn;
+			object.meetingIdSignIn = eventDetails.meetingIdSignIn;
 		} else {
-			object.meetingIdSignOut = this.eventService.eventDetails.value.meetingIdSignOut;
+			object.meetingIdSignOut = eventDetails.meetingIdSignOut;
 		}
 
 		let qrCode = await QRCode.toDataURL(JSON.stringify(object), { errorCorrectionLevel: 'Q' });
@@ -166,11 +164,7 @@ export class QrDownloaderComponent implements OnInit {
 		doc.setFont('Helvetica', 'bold');
 
 		doc.text(
-			`${
-				selector === 'SIGN IN'
-					? this.eventService.eventDetails.value.meetingIdSignIn
-					: this.eventService.eventDetails.value.meetingIdSignOut
-			}`,
+			`${selector === 'SIGN IN' ? eventDetails.meetingIdSignIn : eventDetails.meetingIdSignOut}`,
 			doc.internal.pageSize.getWidth() / 2,
 			yPosition,
 			{ align: 'center' }
