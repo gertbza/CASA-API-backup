@@ -77,26 +77,30 @@ export class CertificateService {
 
 			doc.setFontSize(17);
 			doc.setFont('Helvetica', 'bold');
-			doc.text(
-				`${myUser.title ? myUser.title : ''} ${myUser.fname} ${myUser.lname} - ${
-					myUser.councilRegistrationNo ? myUser.councilRegistrationNo : ''
-				}`,
-				105,
-				85,
-				{
-					align: 'center',
-				}
-			);
+
+			let text = `${myUser.title ? myUser.title : ''} ${myUser.fname} ${myUser.lname} - ${
+				myUser.councilRegistrationNo ? myUser.councilRegistrationNo : ''
+			}`;
+
+			doc.text(text, 105, 85, {
+				maxWidth: 180,
+				align: 'center',
+			});
+			// get text height
+			let height = doc.getTextDimensions(text, { maxWidth: 180 }).h;
+			console.log(height);
+
+			let yPosition = 85 + height - 3;
 
 			doc.setDrawColor(226, 226, 226);
-			doc.line(65, 90, 150, 90);
+			doc.line(65, yPosition, 150, yPosition);
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'normal');
 			doc.text(
 				'Has participated in the following CPD activity provided by the \n Chiropractic Association of South Africa:',
 				105,
-				95,
+				yPosition + 5,
 				{ align: 'center' }
 			);
 
