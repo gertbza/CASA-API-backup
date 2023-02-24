@@ -4,7 +4,7 @@
 	[disableButton]="disableCloseButtonUtilScannerIsOpenOrErrored()"
 ></app-popover-modal-toolbar>
 
-<ion-content style="min-height: 60vh" scrollY="false">
+<ion-content style="min-height: 80vh">
 	<!-- loading -->
 	<div class="ion-text-center" *ngIf="loadingScanner && !error && !manualCodeEntry" style="margin-top: 12px">
 		<ion-spinner name="bubbles"></ion-spinner>
@@ -26,34 +26,6 @@
 		</ion-text>
 	</div>
 
-	<!-- manual entry -->
-	<div *ngIf="error || manualCodeEntry" class="ion-text-center" style="margin-top: 12px">
-		<ion-list>
-			<ion-radio-group [(ngModel)]="this.manualSelect">
-				<ion-item>
-					<ion-label>Sign in</ion-label>
-					<ion-radio value="SIGN IN"></ion-radio>
-				</ion-item>
-				<ion-item>
-					<ion-label>Sign out</ion-label>
-					<ion-radio value="SIGN OUT"></ion-radio>
-				</ion-item>
-			</ion-radio-group>
-		</ion-list>
-		<ion-item>
-			<ion-label position="stacked">Meeting Code</ion-label>
-			<ion-input [(ngModel)]="manualCode"></ion-input>
-		</ion-item>
-
-		<ion-button
-			(click)="this.validateMeetingId(this.manualCode, this.manualSelect)"
-			[disabled]="!this.manualCode || !this.manualSelect || this.manualCode?.length > 20"
-			expand="block"
-		>
-			Validate code
-		</ion-button>
-	</div>
-
 	<!-- spinner with message -->
 	<div *ngIf="!loadingScanner && !error && !this.checkingQRCode && !manualCodeEntry" class="ion-text-center">
 		<h5>Looking for QR Code. Please Place the QR code in the camera view.</h5>
@@ -65,15 +37,19 @@
 		<h5>Found QR Code! Verifying ...</h5>
 	</div>
 
-	<!-- change to manual -->
-	<div class="ion-text-center">
-		<ion-button
-			*ngIf="!this.error"
-			[disabled]="disableCloseButtonUtilScannerIsOpenOrErrored()"
-			(click)="this.manualCodeEntry = !this.manualCodeEntry"
-		>
-			<ng-container *ngIf="this.manualCodeEntry">Switch to scanner</ng-container>
-			<ng-container *ngIf="!this.manualCodeEntry">Switch to Manual code</ng-container></ion-button
-		>
-	</div>
+	<app-info-blurb text="If the scanner is not available, please enter the meeting code below."></app-info-blurb>
+
+	<code-input
+		#codeInput
+		style="margin-top: 10px"
+		[isCodeHidden]="false"
+		[isNonDigitsCode]="false"
+		[codeLength]="11"
+		(codeCompleted)="this.validateMeetingId($event)"
+	>
+	</code-input>
+
+	<ion-button (click)="this.codeInput.focusOnField(1)" expand="block" fill="clear" shape="round">
+		Click me
+	</ion-button>
 </ion-content>

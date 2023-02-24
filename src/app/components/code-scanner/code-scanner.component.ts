@@ -6,8 +6,8 @@ import { LoggerService } from '@services/logger.service';
 import { PopoverController } from '@ionic/angular';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Html5QrcodeSupportedFormats, Html5Qrcode } from 'html5-qrcode';
-import { BarcodeScannerLivestreamComponent } from 'ngx-barcode-scanner';
 import { qrCodeObjType } from '@pages/event-configuration/qr-downloader/qr-downloader.component';
+import { CodeInputComponent } from 'angular-code-input';
 
 type selectorType = 'SIGN IN' | 'SIGN OUT';
 
@@ -48,7 +48,8 @@ export interface scanResultType {
 export class CodeScannerComponent implements OnInit {
 	@ViewChild('qr-canvas') hiddenCanvas: ElementRef;
 	@ViewChild('reader') readerElement: ElementRef;
-	@ViewChild(BarcodeScannerLivestreamComponent) barcodeScanner: BarcodeScannerLivestreamComponent;
+	@ViewChild('codeInput') codeInput!: CodeInputComponent;
+
 	constructor(
 		private popoverController: PopoverController,
 		private logger: LoggerService,
@@ -63,8 +64,6 @@ export class CodeScannerComponent implements OnInit {
 
 	checkingQRCode: boolean = false;
 	lastScannedQRCode: string = '';
-	manualCode: string = '';
-	manualSelect: selectorType = null;
 
 	// scanner
 	html5QrCode: Html5Qrcode;
@@ -124,7 +123,8 @@ export class CodeScannerComponent implements OnInit {
 			this.logger.log('Error occurred loading the scanner', error);
 			// to show error message
 			this.error = true;
-
+			// change focus to input
+			this.codeInput.focusOnField(0);
 			if (error?.includes('Permission denied')) {
 				// check if camera permissions is an issue
 				this.pictureSketchHelper.checkForCameraPermissions();
@@ -204,8 +204,28 @@ export class CodeScannerComponent implements OnInit {
 		});
 	}
 
-	async validateMeetingId(meetingId: string, type: selectorType) {
-		if (type === 'SIGN IN') {
+	async validateMeetingId(meetingId: string, type?: selectorType) {
+		// removes all spaces
+		meetingId = meetingId.replace(/ /g, '');
+
+		// calculate checksum
+		let checksum = meetingId
+			.substring(0, 7)
+			.split('')
+			.map(Number)
+			.reduce(function (a, b) {
+				return a + b;
+			}, 0);
+
+		// check meeting before submitting to the API
+		if (
+			checksum !== Number(meetingId.substring(8, 11)) ||
+			(meetingId.charAt(7) !== '1' && meetingId.charAt(7) !== '6')
+		) {
+			return this.popupHelper.showToast('Invalid meeting it QR Code Please try again.', 'danger');
+		}
+
+		if (type === 'SIGN IN' || meetingId.charAt(7) === '1') {
 			await this.eventService.signInUser(this.eventId, this.globalsService.configData.userId, meetingId);
 		} else {
 			await this.eventService.signOutUser(this.eventId, this.globalsService.configData.userId, meetingId);
