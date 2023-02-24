@@ -72,13 +72,35 @@ export class CodeScannerComponent implements OnInit {
 	verified: boolean = false;
 	loadingScanner: boolean = true;
 	error: boolean = false;
-	manualCodeEntry: boolean = false;
+	manualCode: string = '';
 
 	ngOnInit() {}
 
 	ionViewDidEnter() {
 		this.setupScanner();
+
+		// this event lister captures paste data
+		const target = document.getElementById('codeInput');
+		target.addEventListener('paste', this.capturePaste, true);
 	}
+
+	ionViewCanLeave() {
+		const target = document.getElementById('codeInput');
+		target.removeEventListener('paste', this.capturePaste, true);
+	}
+
+	capturePaste = (event) => {
+		// Stop data actually being pasted into component
+		event.stopPropagation();
+		event.preventDefault();
+
+		// get paste data
+		let paste = (event.clipboardData || (window as any).clipboardData).getData('text');
+		this.manualCode = paste.replace(/ /g, '');
+		if (this.manualCode?.length === 11) this.codeInput.codeCompleted.emit(this.manualCode);
+
+		return false;
+	};
 
 	// // this function will wait until the page is ready to load the scanner (if this component is used in a html and not in a popover)
 	// checkIfDivIsRendered() {
@@ -130,8 +152,8 @@ export class CodeScannerComponent implements OnInit {
 				this.pictureSketchHelper.checkForCameraPermissions();
 			} else {
 				this.popupHelper.showToast(
-					'Failed to open scanner, please make sure no other apps are using the camera.',
-					'danger'
+					'Cannot open scanner as other apps may be using the camera. Please enter meeting code.',
+					'warning'
 				);
 			}
 		}

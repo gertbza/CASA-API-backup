@@ -6,7 +6,7 @@
 
 <ion-content style="min-height: 80vh">
 	<!-- loading -->
-	<div class="ion-text-center" *ngIf="loadingScanner && !error && !manualCodeEntry" style="margin-top: 12px">
+	<div class="ion-text-center" *ngIf="loadingScanner && !error" style="margin-top: 12px">
 		<ion-spinner name="bubbles"></ion-spinner>
 		<ion-text>
 			<p style="margin-top: 2px">Loading scanner</p>
@@ -15,7 +15,7 @@
 
 	<!-- scanner -->
 	<ng-container>
-		<div [hidden]="manualCodeEntry" #reader id="reader" style="max-width: 50vh; margin: auto"></div>
+		<div #reader id="reader" style="max-width: 50vh; margin: auto"></div>
 	</ng-container>
 
 	<!-- error message -->
@@ -27,7 +27,7 @@
 	</div>
 
 	<!-- spinner with message -->
-	<div *ngIf="!loadingScanner && !error && !this.checkingQRCode && !manualCodeEntry" class="ion-text-center">
+	<div *ngIf="!loadingScanner && !error && !this.checkingQRCode" class="ion-text-center">
 		<h5>Looking for QR Code. Please Place the QR code in the camera view.</h5>
 		<ion-spinner name="dots"></ion-spinner>
 	</div>
@@ -40,16 +40,15 @@
 	<app-info-blurb text="If the scanner is not available, please enter the meeting code below."></app-info-blurb>
 
 	<code-input
+		id="codeInput"
 		#codeInput
 		style="margin-top: 10px"
 		[isCodeHidden]="false"
 		[isNonDigitsCode]="false"
 		[codeLength]="11"
+		[code]="manualCode"
 		(codeCompleted)="this.validateMeetingId($event)"
+		(codeChanged)="this.manualCode = $event"
 	>
 	</code-input>
-
-	<ion-button (click)="this.codeInput.focusOnField(1)" expand="block" fill="clear" shape="round">
-		Click me
-	</ion-button>
 </ion-content>
