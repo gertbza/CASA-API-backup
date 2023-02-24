@@ -102,7 +102,7 @@ export class CertificateService {
 
 			doc.setFontSize(14);
 			doc.setFont('Helvetica', 'bold');
-			doc.text(eventDetails.eventName, 105, 115, { align: 'center' });
+			doc.text(eventDetails.eventName, 105, 115, { align: 'center', maxWidth: 150 });
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'normal');

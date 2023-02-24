@@ -90,12 +90,17 @@ export class QrDownloaderComponent implements OnInit {
 		let text = 'Event name:  ';
 		doc.text(text, 10, yPosition);
 		doc.setFont('Helvetica', 'normal');
+
+		// get max width
+		let maxWidth = 110 - doc.getTextWidth(text);
 		doc.text(eventDetails.eventName, 12 + doc.getTextWidth(text), yPosition, {
-			maxWidth: 140 - doc.getTextWidth(text),
+			maxWidth: maxWidth,
 		});
+		// get text height
+		let height = doc.getTextDimensions(eventDetails.eventName, { maxWidth: maxWidth }).h;
 
 		// start date
-		yPosition = yPosition + 7;
+		yPosition = yPosition + height + 2;
 		doc.setFont('Helvetica', 'bold');
 		text = 'Date:  ';
 		doc.text(text, 10, yPosition);
