@@ -83,7 +83,9 @@ export class AvatarComponent implements OnInit {
 					true,
 					`userAvatar-${this.userId}.jpeg`,
 					'user',
-					this.userId
+					this.userId,
+					'',
+					true
 				);
 			} catch (e) {
 				this.logger.debug('avatar.component getImage error', e);

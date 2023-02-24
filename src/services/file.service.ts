@@ -155,16 +155,21 @@ export class FileService {
 		fileName: string,
 		sectionType: string,
 		passedId: number = -1,
-		folderName: string = ''
+		folderName: string = '',
+		getCacheImages: boolean = false
 	) {
 		let base64Image: any;
 
 		let tempURLString = this.urlStringCreatorForFileAPI(sectionType, passedId, folderName);
 
+		// to bea ble to choose if the images should be cached
+		let cacheString = 'dyn';
+		if (getCacheImages) cacheString = 'stat';
+
 		try {
 			let results: any = await lastValueFrom(
 				this.http.get<any>(
-					this.globalsService.baseUrl + `/stat/file-download${tempURLString}&fileName=${fileName}`,
+					this.globalsService.baseUrl + `/${cacheString}/file-download${tempURLString}&fileName=${fileName}`,
 					{
 						reportProgress: true,
 						observe: 'events',
