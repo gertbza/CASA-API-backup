@@ -88,7 +88,6 @@ export class CertificateService {
 			});
 			// get text height
 			let height = doc.getTextDimensions(text, { maxWidth: 180 }).h;
-			console.log(height);
 
 			let yPosition = 85 + height - 3;
 
