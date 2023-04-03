@@ -43,10 +43,10 @@ export class ValidatorsService {
 		}
 	}
 
-	validatePhoneNumber(inputMobile: string, countryCode: CountryCode = 'ZA'): boolean {
-		const phoneNumber = parsePhoneNumber(inputMobile, 'ZA');
-		return phoneNumber.isValid();
-	}
+	// validatePhoneNumber(inputMobile: string, countryCode: CountryCode = 'ZA'): boolean {
+	// 	const phoneNumber = parsePhoneNumber(inputMobile, 'ZA');
+	// 	return phoneNumber.isValid();
+	// }
 
 	// for ion input
 	numberOnlyInput(event: KeyboardEvent) {

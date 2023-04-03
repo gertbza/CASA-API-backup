@@ -42,15 +42,21 @@ export class RegisterPage implements OnInit {
 
 	ngOnInit() {
 		this.registerForm = this.formBuilder.group({
-			fname: ['', [Validators.maxLength(30), Validators.pattern('[a-zA-Z0-9 -]*'), Validators.required]],
-			lname: ['', [Validators.maxLength(30), Validators.pattern('[a-zA-Z0-9 -]*'), Validators.required]],
+			fname: [
+				'',
+				[Validators.maxLength(30), Validators.pattern(this.validatorsService.REGEX_NAME), Validators.required],
+			],
+			lname: [
+				'',
+				[Validators.maxLength(30), Validators.pattern(this.validatorsService.REGEX_NAME), Validators.required],
+			],
 
 			idPassport: [
 				'',
 				[
 					Validators.minLength(6),
 					Validators.maxLength(50),
-					Validators.pattern('[a-zA-Z0-9 -]*'),
+					Validators.pattern(this.validatorsService.REGEX_NAME),
 					Validators.required,
 				],
 			],
