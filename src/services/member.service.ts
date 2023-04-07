@@ -120,19 +120,6 @@ export class MemberService {
 		}
 	}
 
-	async getUserRolesById(userId: number) {
-		let url = this.globalsService.baseUrl + `/dyn/roles?userId=${userId}`;
-		try {
-			let { results } = await lastValueFrom(this.httpClient.get<any>(url));
-			this.logger.log('all users', results.roles);
-			return results.roles;
-		} catch (error) {
-			this.logger.error('event service - getStockList - error', error);
-			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
-			throw error;
-		}
-	}
-
 	async getAllUsersFullExport() {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/users?fullExport=true`;

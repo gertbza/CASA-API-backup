@@ -142,16 +142,25 @@
 .popover-width-normal {
 	--width: 25%;
 	--max-width: 500px;
+	.sc-ion-popover-ios {
+		background: var(--ion-background-color, #fff) !important;
+	}
 }
 
 .popover-width-medium {
 	--width: 50%;
 	--max-width: 500px;
+	.sc-ion-popover-ios {
+		background: var(--ion-background-color, #fff) !important;
+	}
 }
 
 .popover-width-large {
-	--width: 90%;
+	--width: 80%;
 	--max-width: 500px;
+	.sc-ion-popover-ios {
+		background: var(--ion-background-color, #fff) !important;
+	}
 	ion-content {
 		max-height: 70vh;
 		overflow: auto;
