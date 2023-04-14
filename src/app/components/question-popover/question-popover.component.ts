@@ -46,7 +46,7 @@ export class QuestionPopoverComponent implements OnInit {
 	}
 
 	disableButton() {
-		return this.answerForm.every((obj) => obj.valid && obj.dirty);
+		return this.answerForm.every((obj) => obj.valid);
 	}
 
 	// save the correct answer

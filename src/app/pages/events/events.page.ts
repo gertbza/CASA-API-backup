@@ -268,7 +268,6 @@ export class EventsPage implements OnInit {
 				component: QuestionPopoverComponent,
 				cssClass: 'popover-width-large',
 				backdropDismiss: false,
-				translucent: false,
 				animated: false,
 				componentProps: {
 					eventId: event.id,
