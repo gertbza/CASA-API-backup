@@ -7,7 +7,7 @@ import { UserBio } from '@models/user-bio.model';
 import { ActionSheetController } from '@ionic/angular';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { PopupHelper } from '@utils/popup-helper';
-import { FileService } from '@services/file.service';
+import { FileService, uploadEventType } from '@services/file.service';
 import { GlobalsService } from '@services/globals.service';
 
 @Component({
@@ -150,11 +150,29 @@ export class ProfilePage implements OnInit {
 		let postFile = await this.fileService.postFile(file, name, 'user', this.userProfileForm.value.id).subscribe({
 			next: (results) => {
 				this.logger.log('The results are here', results);
-				this.popupHelper.showToast('Image uploaded successfully', 'success');
+				if (results.type === uploadEventType.fileUploadComplete) {
+					if (results?.response?.results[0]?.message === 'Success') {
+						this.popupHelper.showToast('Image uploaded successfully', 'success');
+					} else {
+						if (results?.response?.results[0]?.error) {
+							this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger');
+						} else {
+							this.popupHelper.showToast('Failed to import file.', 'danger');
+						}
+					}
+				}
 			},
 			error: (error) => {
-				this.logger.log('The results are here. got error', error);
 				this.popupHelper.showToast('Failed to import image.', 'danger');
+
+				if (
+					!(
+						error?.toString()?.includes('File is too large') ||
+						error?.toString()?.includes('File format not supported')
+					)
+				) {
+					this.logger.log('The results are here. got error', error);
+				}
 			},
 		});
 		this.logger.log(

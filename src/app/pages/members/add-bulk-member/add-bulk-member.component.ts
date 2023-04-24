@@ -86,11 +86,23 @@ export class AddBulkMemberComponent implements OnInit {
 						this.errorList = result?.result;
 					}
 				} else {
-					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+					if (results?.response?.results[0]?.error) {
+						this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger');
+					} else {
+						this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+					}
 				}
 			} catch (error) {
-				this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
 				this.logger.error('add-bulk-member.component - upload file - error', error);
+
+				if (
+					!(
+						error?.toString()?.includes('File is too large') ||
+						error?.toString()?.includes('File format not supported')
+					)
+				) {
+					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+				}
 				// throw error;
 			}
 		}

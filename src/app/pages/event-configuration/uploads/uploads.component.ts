@@ -1,7 +1,5 @@
-import { Location } from '@angular/common';
 import { EventService } from '@services/event.service';
-import { lastValueFrom, Subscription } from 'rxjs';
-import { PictureSketchHelper } from '@utils/picture-sketch-helper';
+import { Subscription } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
 import { Component, OnInit, SimpleChanges, Input, ViewChild, ElementRef } from '@angular/core';
 import { FileService, uploadEventType } from '@services/file.service';
@@ -38,10 +36,8 @@ export class UploadsComponent implements OnInit {
 	constructor(
 		public fileService: FileService,
 		private popupHelper: PopupHelper,
-		private pictureSketchHelper: PictureSketchHelper,
 		private popoverController: PopoverController,
 		public eventService: EventService,
-		private location: Location,
 		public authGuard: AuthGuard
 	) {}
 
@@ -136,13 +132,28 @@ export class UploadsComponent implements OnInit {
 						this.fileList[this.fileList.length - 1].name = results?.response?.results[0]?.file;
 						this.fileList[this.fileList.length - 1].uploaded = true;
 					} else {
-						this.popupHelper.showToast('Failed to import file.', 'danger');
+						if (results?.response?.results[0]?.error) {
+							this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger');
+						} else {
+							this.popupHelper.showToast('Failed to import file.', 'danger');
+						}
+
 						this.fileList.pop();
 					}
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('Failed to import file.', 'danger');
+				console.log(error.toString());
+
+				if (
+					!(
+						error?.toString()?.includes('File is too large') ||
+						error?.toString()?.includes('File format not supported')
+					)
+				) {
+					this.popupHelper.showToast('Failed to import file.', 'danger');
+				}
+
 				this.fileList.pop();
 			},
 		});

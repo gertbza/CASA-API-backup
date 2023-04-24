@@ -165,7 +165,11 @@ export class ImageLibraryComponent implements OnInit {
 						object.uploaded = true;
 						return true;
 					} else {
-						this.popupHelper.showToast('Failed to import image.', 'danger');
+						if (results?.response?.results[0]?.error) {
+							this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger');
+						} else {
+							this.popupHelper.showToast('Failed to import file.', 'danger');
+						}
 						object.uploaded = false;
 						object.uploadError = true;
 						object.uploadProgress = 0;
@@ -173,10 +177,17 @@ export class ImageLibraryComponent implements OnInit {
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('Failed to import image.', 'danger');
 				object.uploaded = false;
 				object.uploadError = true;
 				object.uploadProgress = 0;
+				if (
+					!(
+						error?.toString()?.includes('File is too large') ||
+						error?.toString()?.includes('File format not supported')
+					)
+				) {
+					this.popupHelper.showToast('Failed to import file.', 'danger');
+				}
 			},
 		});
 	}

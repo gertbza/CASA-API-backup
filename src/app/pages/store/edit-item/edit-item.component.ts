@@ -271,7 +271,11 @@ export class EditItemComponent implements OnInit {
 							this.otherImages[this.otherImages.length - 1].uploaded = true;
 						}
 					} else {
-						this.popupHelper.showToast('Failed to import image.', 'danger');
+						if (results?.response?.results[0]?.error) {
+							this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger');
+						} else {
+							this.popupHelper.showToast('Failed to import file.', 'danger');
+						}
 						if (selector === 'other') {
 							this.otherImages.pop();
 						}
@@ -289,12 +293,20 @@ export class EditItemComponent implements OnInit {
 				}
 			},
 			error: (error) => {
-				this.popupHelper.showToast('Failed to import image.', 'danger');
 				if (selector === 'other') {
 					this.otherImages.pop();
 				}
 				if (selector === 'main') {
 					this.mainImage = null;
+				}
+
+				if (
+					!(
+						error?.toString()?.includes('File is too large') ||
+						error?.toString()?.includes('File format not supported')
+					)
+				) {
+					this.popupHelper.showToast('Failed to import file.', 'danger');
 				}
 			},
 		});

@@ -219,7 +219,6 @@ export class FileService {
 				let fileType = '';
 				let fileExtension = '';
 				let fileSize = 0;
-				let maxFileSize = this.globalsService.maxFileSizeInBytes;
 
 				// if the passed data is in a string format then run this
 				if (typeof fileOrImage === 'string') {
@@ -271,6 +270,31 @@ export class FileService {
 									this.allowedFileTypes.some((e) => e.fileExt === fileExtension) &&
 									this.allowedFileTypes.some((e) => e.fileType === fileType?.toLocaleLowerCase())
 								) {
+									// check file size
+									let maxFileSize =
+										res.find(
+											(e) =>
+												e.fileExt === fileExtension &&
+												e.fileType === fileType?.toLocaleLowerCase()
+										).maxSizeKb * 1024;
+
+									if (fileSize > maxFileSize) {
+										this.popupHelper.showToast(
+											'Failed upload file (' +
+												fileName +
+												'.' +
+												fileExtension +
+												') as file is too large.',
+											'danger'
+										);
+										throw new Error(
+											'File is too large. File size = ' +
+												fileSize +
+												'	Max file size= ' +
+												maxFileSize
+										);
+									}
+
 									let URL = this.globalsService.baseUrl;
 									if (customURL) {
 										URL += customURL;
@@ -307,18 +331,6 @@ export class FileService {
 												subscriber.error(error);
 											},
 										});
-								} else if (fileSize > maxFileSize) {
-									this.popupHelper.showToast(
-										'Failed upload file (' +
-											fileName +
-											'.' +
-											fileExtension +
-											') as file is too large.',
-										'danger'
-									);
-									throw new Error(
-										'File is too large. File size = ' + fileSize + '	Max file size= ' + maxFileSize
-									);
 								}
 
 								// if the file type isn't accepted then show error

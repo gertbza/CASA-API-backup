@@ -101,6 +101,11 @@
 			</ion-label>
 		</ion-item>
 
+		<app-info-blurb
+			*ngIf="!this.popoverMode"
+			text="File size limit: Images: 0.5MB, others (PDF, Word, Excel and Power Point): 10MB"
+		></app-info-blurb>
+
 		<!-- hidden input function for selecting files -->
 		<input
 			type="file"
