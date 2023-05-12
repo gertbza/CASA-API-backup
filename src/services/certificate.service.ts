@@ -141,25 +141,39 @@ export class CertificateService {
 
 			// get image aspect ration
 			let aspectRatio = await this.getImageDetails(this.signature);
+			// set max width to 80 or max height to 40
+			let heightSig = 40;
+			let widthSig = heightSig * aspectRatio;
+			if (aspectRatio > 2) {
+				widthSig = 80;
+				heightSig = widthSig / aspectRatio;
+			}
+
 			// signature
 			doc.setFontSize(8);
-			doc.addImage(this.signature, 'PNG', 105 - (40 * aspectRatio) / 2, 185, 40 * aspectRatio, 40);
+			doc.addImage(this.signature, 'PNG', 105 - widthSig / 2, 185, widthSig, heightSig);
+
+			let linePosition = 180 + heightSig + 5;
 
 			doc.setDrawColor(226, 226, 226);
-			doc.line(65, 225, 150, 225);
+			doc.line(65, linePosition, 150, linePosition);
 
+			linePosition += 10;
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'bold');
 			doc.text(
 				eventDetails?.user?.title + ' ' + eventDetails?.user?.fname + ' ' + eventDetails?.user?.lname,
 				105,
-				235,
+				linePosition,
 				{ align: 'center' }
 			);
 
+			linePosition += 10;
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'normal');
-			doc.text('Please Keep this Certificate on Record for Audit Purposes', 105, 245, { align: 'center' });
+			doc.text('Please Keep this Certificate on Record for Audit Purposes', 105, linePosition, {
+				align: 'center',
+			});
 
 			//!For deployment/push/development (Downloads the pdf, work for iPhones)
 			//doc.save('Quote from Conveyancing Calculator.pdf');

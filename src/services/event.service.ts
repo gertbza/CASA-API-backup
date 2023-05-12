@@ -603,8 +603,6 @@ export class EventService {
 		}
 	}
 
-
-
 	//get all the users who rsvp'd for an event
 	async getAllRSVPdUsers(eventId: number) {
 		try {

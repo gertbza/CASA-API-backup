@@ -50,7 +50,7 @@ export class EventsPage implements OnInit {
 			name: 'Attendance',
 			authIndex: '2d',
 			routerLink: '',
-			excludedStatues: [1],
+			allowedStatues: [2],
 		},
 		{
 			id: 'materialDownload',
@@ -262,8 +262,14 @@ export class EventsPage implements OnInit {
 	}
 
 	async getCertificate(event: eventType | eventType['childEvents'][0]) {
-		// check if the user needs to do the test
-		if (!event.currentUserPassedTest && event.noOfEventQuestions > 0) {
+		// check if the user has signed in and out or needs to do the test
+		if (!(event.currentUserSignedIn && event.currentUserSignedOut) && !event.currentUserPassedTest) {
+			// check if tests have been set up
+			if (event.noOfEventQuestions < 1) {
+				this.popupHelper.showToast('Certificate / Quiz is not yet available.', 'warning');
+				return;
+			}
+
 			const popover = await this.popoverController.create({
 				component: QuestionPopoverComponent,
 				cssClass: 'popover-width-large',
@@ -293,6 +299,14 @@ export class EventsPage implements OnInit {
 			string += '(In Cart)';
 		} else if (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) {
 			string += '(No Space <br>available)';
+		}
+		return string;
+	}
+
+	CPDString(event: eventType | eventType['childEvents'][0]) {
+		let string = 'CPD<br />Certificate';
+		if (!(event.currentUserSignedIn && event.currentUserSignedOut) && !event.currentUserPassedTest) {
+			string = 'Quiz';
 		}
 		return string;
 	}

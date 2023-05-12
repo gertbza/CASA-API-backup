@@ -53,23 +53,26 @@
 										[index]="i"
 										[currentStatues]="event?.event_status?.id"
 										(iconClick)="buttonRowClick($event,event)"
+										[addToButtonNameById]="[									
+											{
+												id:'RSVP',
+												name:RSVPString(event)
+											},
+											{
+												id:'Certificate',
+												name:CPDString(event),
+												replaceWholeName:true
+											}
+										]"
 										[disableButtonById]="
 													[
-														{
-															id:'RSVP',
-															disable: 'true'
-														},
-														{
-															id:'Attendance',
-															disable: 'true'
-														},
 														{
 															id:'materialDownload',
 															disable: !event?.currentUserRegistered
 														},
 														{
 															id:'Certificate',
-															disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
+															disable: !(event.currentUserRegistered)
 														}
 													]"
 									></app-button-row>
@@ -111,23 +114,27 @@
 											[index]="j"
 											[currentStatues]="childEvent?.event_status?.id"
 											(iconClick)="buttonRowClick($event,childEvent)"
+											[addToButtonNameById]="[									
+											{
+												id:'RSVP',
+												name:RSVPString(childEvent)
+											},
+											{
+												id:'Certificate',
+												name:CPDString(childEvent),
+												replaceWholeName:true
+											}
+									
+										]"
 											[disableButtonById]="
 																[
-																	{
-																		id:'RSVP',
-																		disable: 'true'
-																	},
-																	{
-																		id:'Attendance',
-																		disable: 'true'
-																	},
-																	{
+																		{
 																		id:'materialDownload',
 																		disable: !childEvent?.currentUserRegistered
 																	},
 																	{
 																		id:'Certificate',
-																		disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
+																		disable: !(childEvent.currentUserRegistered)
 																	}
 																]"
 										></app-button-row>

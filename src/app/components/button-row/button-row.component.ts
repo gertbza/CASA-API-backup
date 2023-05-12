@@ -20,6 +20,12 @@ export class buttonRowObj {
 export interface addToButtonNameById {
 	id: string;
 	name: string;
+	replaceWholeName?: boolean;
+}
+
+export interface disableButtonById {
+	id: string;
+	disable: boolean | string;
 }
 
 @Component({
@@ -31,7 +37,7 @@ export class ButtonRowComponent implements OnInit {
 	@Input() buttonArray: Array<buttonRowObj>;
 	@Input() index: number = null;
 	@Input() currentStatues: number = null;
-	@Input() disableButtonById: Array<any> = [];
+	@Input() disableButtonById: Array<disableButtonById> = [];
 	@Input() addToButtonNameById: Array<addToButtonNameById> = [];
 
 	@Output() iconClick: EventEmitter<any> = new EventEmitter();
@@ -51,8 +57,15 @@ export class ButtonRowComponent implements OnInit {
 	}
 
 	// return name by id
-	nameById(id: string) {
-		let string = this.addToButtonNameById.find((obj) => obj.id === id)?.name;
+	nameById(originalName: string, id: string) {
+		let item = this.addToButtonNameById.find((obj) => obj.id === id);
+		let string = originalName;
+		if (item?.replaceWholeName) {
+			string = item?.name;
+		} else {
+			string = originalName + (item?.name ? item?.name : '');
+		}
+
 		return string ? string : '';
 	}
 
@@ -76,11 +89,7 @@ export class ButtonRowComponent implements OnInit {
 
 	disableById(buttonId: string) {
 		for (const item of this.disableButtonById) {
-			if (
-				item.id === buttonId &&
-				item.disable &&
-				(!item?.atSpecificStatues || item?.atSpecificStatues === this.currentStatues)
-			) {
+			if (item.id === buttonId && item.disable) {
 				return true;
 			}
 		}

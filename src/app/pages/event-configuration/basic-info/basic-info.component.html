@@ -50,8 +50,8 @@
 			formControlName="startDate"
 			display-format="DD MMM YYYY, HH:mm"
 			placeholder="Select event start date and time"
-			[min]="this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate"
-			[max]="startDateMax()"
+			[min]="correctDateForMinMax(this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate)"
+			[max]="correctDateForMinMax(startDateMax())"
 			minuteValues="0,15,30,45"
 		></ion-datetime>
 	</ion-item>
@@ -69,8 +69,8 @@
 			formControlName="endDate"
 			display-format="DD MMM YYYY, HH:mm"
 			placeholder="Select event end date and time"
-			[min]="endDateMin()"
-			[max]="this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate"
+			[min]="correctDateForMinMax(endDateMin())"
+			[max]="correctDateForMinMax(this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate)"
 			minuteValues="0,15,30,45"
 		></ion-datetime>
 	</ion-item>
@@ -249,8 +249,8 @@
 			formControlName="rsvpDate"
 			display-format="DD MMM YYYY, HH:mm"
 			placeholder="Select RSVP closing date and time"
-			[min]="minDate"
-			[max]="RSVPDateMax()"
+			[min]="correctDateForMinMax(minDate)"
+			[max]="correctDateForMinMax(RSVPDateMax())"
 			minuteValues="0,15,30,45"
 		></ion-datetime>
 	</ion-item>

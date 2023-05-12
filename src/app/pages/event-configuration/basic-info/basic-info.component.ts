@@ -281,13 +281,19 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	RSVPDateMax() {
-		if (this.selectedCongress?.startDate && this.basicInfoForm.value.startDate) {
-			if (new Date(this.selectedCongress?.startDate) < new Date(this.basicInfoForm.value.startDate))
-				return this.selectedCongress?.startDate;
-			else return this.basicInfoForm.value.startDate;
-		} else if (this.selectedCongress?.startDate) return this.selectedCongress?.startDate;
-		else if (this.basicInfoForm.value.startDate) return this.basicInfoForm.value.startDate;
-		else return this.minDate;
+		// if (this.selectedCongress?.endDate && this.basicInfoForm.value.endDate) {
+		// 	if (new Date(this.selectedCongress?.endDate) < new Date(this.basicInfoForm.value.endDate))
+		// 		return this.selectedCongress?.startDate;
+		// 	else return this.basicInfoForm.value.startDate;
+		// } else if (this.selectedCongress?.startDate) return this.selectedCongress?.startDate;
+		// else
+		if (this.basicInfoForm.value.endDate) return this.basicInfoForm.value.endDate;
+		else return this.maxDate;
+	}
+
+	correctDateForMinMax(date: string) {
+		let tzOffset = new Date().getTimezoneOffset() * 60000; //offset in milliseconds
+		return new Date(new Date(date).getTime() - tzOffset).toISOString().slice(0, -1);
 	}
 
 	async bulkUpload() {
