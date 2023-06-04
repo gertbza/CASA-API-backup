@@ -21,7 +21,7 @@
 		<!-- title -->
 		<ion-item>
 			<ion-label position="stacked">Title</ion-label>
-			<ion-input formControlName="title" placeholder="Please select your title" interface="popover"> </ion-input>
+			<ion-input formControlName="title" placeholder="Please select your title"> </ion-input>
 		</ion-item>
 
 		<!-- first name -->
@@ -64,12 +64,12 @@
 	</form>
 
 	<input
-			type="file"
-			#imageChooserProfile
-			accept="image/png,image/jpeg"
-			(change)="saveImage($any($event).target.files[0], 'user')"
-			[hidden]="true"
-		/>
+		type="file"
+		#imageChooserProfile
+		accept="image/png,image/jpeg"
+		(change)="saveImage($any($event).target.files[0], 'user')"
+		[hidden]="true"
+	/>
 
 	<!-- Info: Contact Support blurb-->
 	<ion-item>

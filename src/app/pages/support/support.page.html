@@ -55,7 +55,7 @@
 		<form (ngSubmit)="onSubmit()" [formGroup]="loggerForm">
 			<ion-item>
 				<ion-label position="stacked">Log level to be sent</ion-label>
-				<ion-select formControlName="loggerLevel" interface="popover" placeholder="Select log level">
+				<ion-select formControlName="loggerLevel" placeholder="Select log level">
 					<ion-select-option [value]="0">TRACE</ion-select-option>
 					<ion-select-option [value]="1">DEBUG</ion-select-option>
 					<ion-select-option [value]="2">INFO</ion-select-option>
@@ -68,7 +68,7 @@
 
 			<ion-item>
 				<ion-label position="stacked">Send log information for</ion-label>
-				<ion-select formControlName="loggerTime" interface="popover" placeholder="Select time period">
+				<ion-select formControlName="loggerTime" placeholder="Select time period">
 					<ion-select-option [value]="5">5 Minutes</ion-select-option>
 					<ion-select-option [value]="15">15 Minutes</ion-select-option>
 					<ion-select-option [value]="30">30 Minutes</ion-select-option>

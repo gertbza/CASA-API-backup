@@ -12,7 +12,6 @@
 		</ion-text>
 		<ion-select
 			*ngIf="this.congressList"
-			interface="popover"
 			formControlName="parentEventId"
 			placeholder="Select Congress"
 			(ngModelChange)="congressChange()"
@@ -104,7 +103,6 @@
 		<ion-label position="stacked">Select contact&nbsp; <span class="requiredAsterisk">*</span></ion-label>
 		<ion-select
 			(ionChange)="contactChange($any($event).detail.value)"
-			interface="popover"
 			placeholder="Select contact"
 			formControlName="userId"
 		>

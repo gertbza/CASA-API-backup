@@ -1,58 +1,55 @@
 <app-toolbar></app-toolbar>
 
 <ion-content>
-  <ion-grid>
-    <ion-row>
-      <ion-col>
-        <p>This is a temporary page for testing app behaviour.</p>
-        <p>Inputs are not validated!</p>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+	<ion-grid>
+		<ion-row>
+			<ion-col>
+				<p>This is a temporary page for testing app behaviour.</p>
+				<p>Inputs are not validated!</p>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
 
-  <ion-list>
-    <ion-list-header>
-      <h2>User related</h2>
-    </ion-list-header>
-    <ion-item>
-      <ion-label>User name: </ion-label>
-      <ion-input type="text" [(ngModel)]='globals.configData.userName'></ion-input>
-    </ion-item>
+	<ion-list>
+		<ion-list-header>
+			<h2>User related</h2>
+		</ion-list-header>
+		<ion-item>
+			<ion-label>User name: </ion-label>
+			<ion-input type="text" [(ngModel)]="globals.configData.userName"></ion-input>
+		</ion-item>
 
-    <!-- <ion-item>
+		<!-- <ion-item>
       <ion-label>Estate: </ion-label>
-      <ion-select interface="popover" [(ngModel)]="selected" (ionChange)="onEstateSelection();">
+      <ion-select  [(ngModel)]="selected" (ionChange)="onEstateSelection();">
         <ion-select-option *ngFor="let e of globals.estateList" [value]="e.name">{{ e.name }}</ion-select-option>
       </ion-select>
     </ion-item> -->
 
-    <ion-list-header>
-      <h2>Copyright related</h2>
-    </ion-list-header>
-    <ion-item>
-      <ion-label>Company name: </ion-label>
-      <ion-input type="text" [(ngModel)]='globals.configData.companyName'></ion-input>
-    </ion-item>         
-    <ion-item>
-      <ion-label>App version: </ion-label>
-      <ion-input type="text" [(ngModel)]='globals.configData.appVersion'></ion-input>
-    </ion-item>   
-    <ion-list-header>
-      <h2>Other</h2>
-    </ion-list-header>      
-        <ion-item>
-          <ion-toggle [(ngModel)]="globals.configData.adsEnabled"></ion-toggle>
-          <ion-label>Allow ads</ion-label>
-        </ion-item>
-        <!-- <ion-item>
+		<ion-list-header>
+			<h2>Copyright related</h2>
+		</ion-list-header>
+		<ion-item>
+			<ion-label>Company name: </ion-label>
+			<ion-input type="text" [(ngModel)]="globals.configData.companyName"></ion-input>
+		</ion-item>
+		<ion-item>
+			<ion-label>App version: </ion-label>
+			<ion-input type="text" [(ngModel)]="globals.configData.appVersion"></ion-input>
+		</ion-item>
+		<ion-list-header>
+			<h2>Other</h2>
+		</ion-list-header>
+		<ion-item>
+			<ion-toggle [(ngModel)]="globals.configData.adsEnabled"></ion-toggle>
+			<ion-label>Allow ads</ion-label>
+		</ion-item>
+		<!-- <ion-item>
 
           <ion-toggle [(ngModel)]="globals.configData.multipleEstates"></ion-toggle>
           <ion-label>Multiple estates</ion-label>
         </ion-item> -->
+	</ion-list>
 
-      
-  </ion-list>
-
-  <ion-button color="primary" (click)='onSubmit()'>Submit</ion-button>
-
+	<ion-button color="primary" (click)="onSubmit()">Submit</ion-button>
 </ion-content>
