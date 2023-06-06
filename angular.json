@@ -1,6 +1,6 @@
 {
 	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
+	"version": 1,
 	"newProjectRoot": "projects",
 	"projects": {
 		"app": {
@@ -38,9 +38,6 @@
 							},
 							{
 								"input": "src/global.scss"
-							},
-							{
-								"input":"./node_modules/intl-tel-input/build/css/intlTelInput.css"
 							}
 						],
 						"scripts": [],
@@ -179,10 +176,8 @@
 			}
 		}
 	},
-  "cli": {
-    "schematicCollections": [
-      "@ionic/angular-toolkit"
-    ]
+	"cli": {
+		"schematicCollections": ["@ionic/angular-toolkit"]
 	},
 	"schematics": {
 		"@ionic/angular-toolkit:component": {
