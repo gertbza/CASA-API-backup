@@ -48,7 +48,6 @@
 		<ion-datetime
 			formControlName="startDate"
 			display-format="DD MMM YYYY, HH:mm"
-			placeholder="Select event start date and time"
 			[min]="correctDateForMinMax(this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate)"
 			[max]="correctDateForMinMax(startDateMax())"
 			minuteValues="0,15,30,45"
@@ -67,7 +66,6 @@
 		<ion-datetime
 			formControlName="endDate"
 			display-format="DD MMM YYYY, HH:mm"
-			placeholder="Select event end date and time"
 			[min]="correctDateForMinMax(endDateMin())"
 			[max]="correctDateForMinMax(this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate)"
 			minuteValues="0,15,30,45"
@@ -246,7 +244,6 @@
 		<ion-datetime
 			formControlName="rsvpDate"
 			display-format="DD MMM YYYY, HH:mm"
-			placeholder="Select RSVP closing date and time"
 			[min]="correctDateForMinMax(minDate)"
 			[max]="correctDateForMinMax(RSVPDateMax())"
 			minuteValues="0,15,30,45"

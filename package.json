@@ -39,7 +39,7 @@
     "@capacitor/status-bar": "4.0.1",
     "@ericblade/quagga2": "^1.4.2",
     "@ionic-super-tabs/angular": "^7.0.8",
-    "@ionic/angular": "^5.9.4",
+    "@ionic/angular": "^6.7.4",
     "@ionic/lab": "^3.2.10",
     "@ionic/pwa-elements": "^3.1.1",
     "@ionic/storage-angular": "^3.0.6",
