@@ -22,7 +22,7 @@ export const environment = {
 
 	// logger configuration
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
-	loggerLevel: loggerLevels.TRACE,
+	loggerLevel: loggerLevels.OFF,
 
 	// update check interval
 	updateCheckInterval: 60000, // 1 minute = 1*60*1000		// TODO - Change back when going to production
