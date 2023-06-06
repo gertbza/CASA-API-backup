@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { NavParams, PopoverController } from '@ionic/angular';
 import { ValidatorsService } from 'app/core/services/validators.service';
 import parsePhoneNumber from 'libphonenumber-js';
@@ -10,7 +10,7 @@ import parsePhoneNumber from 'libphonenumber-js';
 	styleUrls: ['./add-member.component.scss'],
 })
 export class AddMemberComponent implements OnInit {
-	addMemberForm: FormGroup;
+	addMemberForm: UntypedFormGroup;
 	submitted: boolean = false;
 	memberTitles: any;
 	isTelValid: boolean = true;
@@ -18,7 +18,7 @@ export class AddMemberComponent implements OnInit {
 	constructor(
 		private popCtrl: PopoverController,
 		public navParams: NavParams,
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		private validatorsService: ValidatorsService
 	) {
 		this.initForm();

@@ -1,6 +1,6 @@
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { DecimalPipe, Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActionSheetController } from '@ionic/angular';
@@ -18,7 +18,7 @@ export interface basicInfoFormType {
 	description: string;
 	price: number;
 }
-interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
+interface basicInfoFormGroup extends UntypedFormGroup, basicInfoFormType {
 	controls: {
 		id: AbstractControl;
 		name: AbstractControl;
@@ -34,7 +34,7 @@ interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
 export class EditItemComponent implements OnInit {
 	@ViewChild('imageChooserMain') fileInputMain: ElementRef<HTMLInputElement>;
 	@ViewChild('imageChooserOther') fileInputOther: ElementRef<HTMLInputElement>;
-	itemForm: FormGroup;
+	itemForm: UntypedFormGroup;
 
 	mainImage: string = '';
 	otherImages: imageObj[] = [];
@@ -55,7 +55,7 @@ export class EditItemComponent implements OnInit {
 		private pictureSketchHelper: PictureSketchHelper,
 		private fileService: FileService,
 		private actionSheetController: ActionSheetController,
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		private storeService: StoreService,
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,

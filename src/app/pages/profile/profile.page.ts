@@ -1,7 +1,7 @@
 import { ProfileService } from '@services/profile.service';
 import { ValidatorsService } from 'app/core/services/validators.service';
 import { LoggerService } from '@services/logger.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { UserBio } from '@models/user-bio.model';
 import { ActionSheetController } from '@ionic/angular';
@@ -18,11 +18,11 @@ import { GlobalsService } from '@services/globals.service';
 export class ProfilePage implements OnInit {
 	@ViewChild('imageChooserProfile') fileInputProfile: ElementRef<HTMLInputElement>;
 	user: UserBio = {};
-	userProfileForm: FormGroup;
+	userProfileForm: UntypedFormGroup;
 	profileImage: string;
 
 	constructor(
-		public formBuilder: FormBuilder,
+		public formBuilder: UntypedFormBuilder,
 		private logger: LoggerService,
 		private validatorsService: ValidatorsService,
 		public profileService: ProfileService,

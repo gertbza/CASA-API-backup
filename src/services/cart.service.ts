@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { FormControl, Validators } from '@angular/forms';
+import { UntypedFormControl, Validators } from '@angular/forms';
 import { PopupHelper } from '@utils/popup-helper';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
@@ -24,7 +24,7 @@ export interface cartType {
 		stockCount: number;
 		cart_products: {
 			quantity: number;
-			quantityFC: FormControl;
+			quantityFC: UntypedFormControl;
 			createdAt: string;
 			updatedAt: string;
 			cartId: number;
@@ -38,7 +38,7 @@ export interface cartType {
 		maxAttendees: number;
 		cart_events: {
 			plusOne: boolean;
-			plusOneFC: FormControl;
+			plusOneFC: UntypedFormControl;
 		};
 		bookedQty: number;
 		currentUserPrice: string;
@@ -87,7 +87,7 @@ export class CartService {
 
 			if (result?.products) {
 				for (const iterator of result?.products) {
-					iterator.cart_products.quantityFC = new FormControl(iterator.cart_products.quantity, [
+					iterator.cart_products.quantityFC = new UntypedFormControl(iterator.cart_products.quantity, [
 						Validators.min(1),
 						Validators.max(
 							iterator.stockCount - Number(iterator.bookedQty) + iterator.cart_products.quantity
@@ -99,7 +99,7 @@ export class CartService {
 
 			if (result?.events) {
 				for (const iterator of result?.events) {
-					iterator.cart_events.plusOneFC = new FormControl(iterator.cart_events.plusOne, [
+					iterator.cart_events.plusOneFC = new UntypedFormControl(iterator.cart_events.plusOne, [
 						Validators.required,
 					]);
 				}

@@ -5,7 +5,7 @@ import { CartService, cartType } from '@services/cart.service';
 import { LoggerService } from '@services/logger.service';
 import { Router } from '@angular/router';
 import { GlobalsService } from '@services/globals.service';
-import { FormControl, Validators } from '@angular/forms';
+import { UntypedFormControl, Validators } from '@angular/forms';
 import { paymentPassedDataType } from '@services/payment.service';
 import { ValidatorsService } from 'app/core/services/validators.service';
 
@@ -16,7 +16,7 @@ import { ValidatorsService } from 'app/core/services/validators.service';
 })
 export class CartPopoverComponent implements OnInit {
 	cart: cartType = null;
-	deliveryAddress: FormControl = new FormControl(null, [Validators.maxLength(255)]);
+	deliveryAddress: UntypedFormControl = new UntypedFormControl(null, [Validators.maxLength(255)]);
 	errorLoadingData: boolean = false;
 	loadingData: boolean = false;
 

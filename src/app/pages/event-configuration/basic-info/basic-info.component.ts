@@ -9,7 +9,7 @@ import {
 	EventService,
 	eventType,
 } from '@services/event.service';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { saveAs as fileDownloader } from 'file-saver';
 import { GlobalsService } from '@services/globals.service';
@@ -40,7 +40,7 @@ export interface basicInfoFormType {
 	costForPlusOne: number;
 }
 
-interface basicInfoFormGroup extends FormGroup, basicInfoFormType {
+interface basicInfoFormGroup extends UntypedFormGroup, basicInfoFormType {
 	controls: {
 		id: AbstractControl;
 		parentEventId: AbstractControl;
@@ -87,7 +87,7 @@ export class BasicInfoComponent implements OnInit {
 	eventDetailsSub: Subscription;
 
 	constructor(
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		public eventService: EventService,
 		public validatorsService: ValidatorsService,
 		private popoverController: PopoverController,

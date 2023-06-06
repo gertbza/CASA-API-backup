@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from '@services/auth.service';
 import { MenuController } from '@ionic/angular';
-import { FormGroup, Validators, FormBuilder } from '@angular/forms';
+import { UntypedFormGroup, Validators, UntypedFormBuilder } from '@angular/forms';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
@@ -19,7 +19,7 @@ export class LoginPage implements OnInit {
 		password: '',
 	};
 
-	loginForm: FormGroup;
+	loginForm: UntypedFormGroup;
 	loginSubmitted: boolean = false;
 
 	user = null;
@@ -32,7 +32,7 @@ export class LoginPage implements OnInit {
 	constructor(
 		private auth: AuthService,
 		private menu: MenuController,
-		public formBuilder: FormBuilder,
+		public formBuilder: UntypedFormBuilder,
 		private logger: LoggerService,
 		public globalService: GlobalsService,
 		public popupHelper: PopupHelper,

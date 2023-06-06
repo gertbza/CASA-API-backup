@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, MenuController, PopoverController } from '@ionic/angular';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 import { isValidPhoneNumber } from 'libphonenumber-js';
@@ -14,7 +14,7 @@ import { ValidatorsService } from 'app/core/services/validators.service';
 	styleUrls: ['./register.page.scss'],
 })
 export class RegisterPage implements OnInit {
-	registerForm: FormGroup;
+	registerForm: UntypedFormGroup;
 	successfullySubmitted: boolean = false;
 	isTelValid: boolean = false;
 	togglePP: Boolean = false;
@@ -25,7 +25,7 @@ export class RegisterPage implements OnInit {
 	constructor(
 		private router: Router,
 		public alertController: AlertController,
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		private logger: LoggerService,
 		private popoverController: PopoverController,
 		private authService: AuthService,
@@ -158,7 +158,7 @@ export class RegisterPage implements OnInit {
 		}
 	}
 
-	checkIfFieldIsRequired(formControl: FormControl | AbstractControl) {
+	checkIfFieldIsRequired(formControl: UntypedFormControl | AbstractControl) {
 		return formControl.hasValidator(Validators.required);
 	}
 }

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PopoverController } from '@ionic/angular';
 import { AuthService } from '@services/auth.service';
@@ -14,13 +14,13 @@ import { GetPinComponent } from '@components/get-pin/get-pin.component';
 	styleUrls: ['./reset-password.page.scss'],
 })
 export class ResetPasswordPage implements OnInit {
-	resetForm: FormGroup;
-	passwordForm: FormGroup;
+	resetForm: UntypedFormGroup;
+	passwordForm: UntypedFormGroup;
 	showPasswordForm: boolean = false;
 	successfullySubmittedOTPReset: boolean = false;
 
 	constructor(
-		public formBuilder: FormBuilder,
+		public formBuilder: UntypedFormBuilder,
 		public logger: LoggerService,
 		public popoverController: PopoverController,
 		public authService: AuthService,

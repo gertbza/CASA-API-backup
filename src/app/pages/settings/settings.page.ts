@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HelpService } from 'app/core/services/help.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 import { GlobalsService } from '../../../services/globals.service';
 import { NotificationsService } from '@services/notifications.service';
@@ -12,7 +12,7 @@ import { PopupHelper } from '@utils/popup-helper';
 	styleUrls: ['./settings.page.scss'],
 })
 export class SettingsPage implements OnInit {
-	public stationSettings: FormGroup;
+	public stationSettings: UntypedFormGroup;
 	public numDips: number;
 	public pumps: Array<number> = [];
 

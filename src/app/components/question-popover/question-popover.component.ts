@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { PopoverController } from '@ionic/angular';
 import { EventService, getEventQuestions } from '@services/event.service';
 
@@ -9,13 +9,13 @@ import { EventService, getEventQuestions } from '@services/event.service';
 	styleUrls: ['./question-popover.component.scss'],
 })
 export class QuestionPopoverComponent implements OnInit {
-	answerForm: FormGroup[] = [];
+	answerForm: UntypedFormGroup[] = [];
 	eventId: number = null;
 	questions: getEventQuestions[] = null;
 	constructor(
 		private eventService: EventService,
 		private popoverController: PopoverController,
-		private formBuilder: FormBuilder
+		private formBuilder: UntypedFormBuilder
 	) {}
 
 	async ngOnInit() {

@@ -3,7 +3,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { PaymentService, paymentPassedDataType } from '@services/payment.service';
 import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, SecurityContext } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import md5 from 'crypto-js/md5';
 import { PopupHelper } from '@utils/popup-helper';
 import { Router } from '@angular/router';
@@ -21,8 +21,8 @@ import { CartService } from '@services/cart.service';
 export class PaymentPage implements OnInit {
 	@ViewChild('form') form: ElementRef;
 	@ViewChild('iframe') iframe: ElementRef;
-	payGateInit: FormGroup;
-	payGateProcess: FormGroup;
+	payGateInit: UntypedFormGroup;
+	payGateProcess: UntypedFormGroup;
 	cartId: number = null;
 
 	paymentSetupDone: boolean = false;
@@ -34,7 +34,7 @@ export class PaymentPage implements OnInit {
 	constructor(
 		private paymentService: PaymentService,
 		public location: Location,
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		public domSanitizer: DomSanitizer,
 		private popupHelper: PopupHelper,
 		private router: Router,

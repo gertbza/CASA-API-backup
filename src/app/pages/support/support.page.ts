@@ -1,5 +1,5 @@
 import { StorageService } from 'app/core/services/storage.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
@@ -10,12 +10,12 @@ import { LoggerService } from '@services/logger.service';
 	styleUrls: ['./support.page.scss'],
 })
 export class SupportPage implements OnInit {
-	loggerForm: FormGroup;
+	loggerForm: UntypedFormGroup;
 
 	constructor(
 		public globalsService: GlobalsService,
 		private logger: LoggerService,
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		private storageService: StorageService
 	) {
 		this.loggerForm = this.formBuilder.group({

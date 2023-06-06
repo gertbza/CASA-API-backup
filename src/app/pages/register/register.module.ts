@@ -8,20 +8,9 @@ import { RegisterPageRoutingModule } from './register-routing.module';
 
 import { RegisterPage } from './register.page';
 import { SharedModule } from '@shared/SharedModules/shared.module';
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    FormsModule,
-    IonicModule,
-    SharedModule,
-    RegisterPageRoutingModule,
-    NgxIntlTelInputModule,
-  ],
-  declarations: [
-    RegisterPage,
-  ]
+	imports: [CommonModule, ReactiveFormsModule, FormsModule, IonicModule, SharedModule, RegisterPageRoutingModule],
+	declarations: [RegisterPage],
 })
 export class RegisterPageModule {}

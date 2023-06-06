@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Injectable } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
+import { AbstractControl, UntypedFormControl, UntypedFormGroup, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { CountryCode, parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import validator from 'validator';
 
@@ -28,7 +28,7 @@ export class ValidatorsService {
 
 	constructor(private decimalPipe: DecimalPipe) {}
 
-	passwordsMatch(formGroup: FormGroup) {
+	passwordsMatch(formGroup: UntypedFormGroup) {
 		const password = formGroup.get('password');
 		const confirmPassword = formGroup.get('confirmPassword');
 
@@ -73,7 +73,7 @@ export class ValidatorsService {
 	roundCurrency(number: number) {
 		return this.decimalPipe.transform(number, '1.2-2')?.replace(/,/g, '');
 	}
-	roundCurrencyForm(value: FormControl | AbstractControl) {
+	roundCurrencyForm(value: UntypedFormControl | AbstractControl) {
 		value.setValue(this.decimalPipe.transform(value.value, '1.2-2')?.replace(/,/g, ''));
 	}
 

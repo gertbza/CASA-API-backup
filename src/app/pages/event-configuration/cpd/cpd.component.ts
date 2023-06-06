@@ -6,7 +6,7 @@ import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
@@ -22,8 +22,8 @@ type selectorType = 'signature' | 'logo';
 export class CpdComponent implements OnInit {
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
-	CPDform: FormGroup;
-	CPDQuestionForm: FormGroup[] = [];
+	CPDform: UntypedFormGroup;
+	CPDQuestionForm: UntypedFormGroup[] = [];
 
 	filetype = 'eventCpd';
 	// signature: string = '';
@@ -36,7 +36,7 @@ export class CpdComponent implements OnInit {
 		public actionSheetController: ActionSheetController,
 		private popupHelper: PopupHelper,
 		private fileService: FileService,
-		private formBuilder: FormBuilder,
+		private formBuilder: UntypedFormBuilder,
 		public globals: GlobalsService,
 		public eventService: EventService,
 		public pictureSketchHelper: PictureSketchHelper,
