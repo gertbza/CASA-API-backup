@@ -44,14 +44,16 @@
 
 	<!-- start date time -->
 	<ion-item>
-		<ion-label position="stacked">Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<ion-datetime
+		<ion-label>Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+
+		<!-- <ion-datetime
 			formControlName="startDate"
 			display-format="DD MMM YYYY, HH:mm"
 			[min]="correctDateForMinMax(this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate)"
 			[max]="correctDateForMinMax(startDateMax())"
 			minuteValues="0,15,30,45"
-		></ion-datetime>
+		></ion-datetime> -->
+		<ion-datetime-button datetime="datetimeStart"></ion-datetime-button>
 	</ion-item>
 	<ion-item
 		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.controls.startDate.touched"
@@ -60,17 +62,45 @@
 		<ion-text color="danger" class="form-error"> Please enter a valid date. </ion-text>
 	</ion-item>
 
+	<ion-popover [keepContentsMounted]="true">
+		<ng-template>
+			<ion-datetime
+				id="datetimeStart"
+				formControlName="startDate"
+				[min]="
+					correctDateForMinMax(this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate)
+				"
+				[max]="correctDateForMinMax(startDateMax())"
+				minuteValues="0,15,30,45"
+			></ion-datetime>
+		</ng-template>
+	</ion-popover>
+
 	<!-- end date time -->
 	<ion-item>
-		<ion-label position="stacked">End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<ion-datetime
+		<ion-label>End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+		<!-- <ion-datetime
 			formControlName="endDate"
 			display-format="DD MMM YYYY, HH:mm"
 			[min]="correctDateForMinMax(endDateMin())"
 			[max]="correctDateForMinMax(this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate)"
 			minuteValues="0,15,30,45"
-		></ion-datetime>
+		></ion-datetime> -->
+		<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
 	</ion-item>
+
+	<ion-popover [keepContentsMounted]="true">
+		<ng-template>
+			<ion-datetime
+				id="datetimeEnd"
+				formControlName="endDate"
+				[min]="correctDateForMinMax(endDateMin())"
+				[max]="correctDateForMinMax(this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate)"
+				minuteValues="0,15,30,45"
+			></ion-datetime>
+		</ng-template>
+	</ion-popover>
+
 	<ion-item
 		*ngIf="this.basicInfoForm.controls.endDate.invalid && this.basicInfoForm.controls.endDate.touched"
 		lines="none"
@@ -240,15 +270,30 @@
 
 	<!-- closing date time -->
 	<ion-item>
-		<ion-label position="stacked">Closing date and time <span class="requiredAsterisk">*</span></ion-label>
-		<ion-datetime
+		<ion-label>Closing date and time <span class="requiredAsterisk">*</span></ion-label>
+		<!-- <ion-datetime
 			formControlName="rsvpDate"
 			display-format="DD MMM YYYY, HH:mm"
 			[min]="correctDateForMinMax(minDate)"
 			[max]="correctDateForMinMax(RSVPDateMax())"
 			minuteValues="0,15,30,45"
-		></ion-datetime>
+		></ion-datetime> -->
+		<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
 	</ion-item>
+
+	<ion-popover [keepContentsMounted]="true">
+		<ng-template>
+			<ion-datetime
+				id="datetimeRSVP"
+				formControlName="rsvpDate"
+				display-format="DD MMM YYYY, HH:mm"
+				[min]="correctDateForMinMax(minDate)"
+				[max]="correctDateForMinMax(RSVPDateMax())"
+				minuteValues="0,15,30,45"
+			></ion-datetime>
+		</ng-template>
+	</ion-popover>
+
 	<app-info-blurb
 		*ngIf="authGuard.canDisplay('4a')"
 		text="To upload the invite list, save the event first"

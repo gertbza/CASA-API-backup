@@ -106,16 +106,16 @@ export class BasicInfoComponent implements OnInit {
 
 			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
-			startDate: ['', [Validators.required, Validators.maxLength(50)]],
+			startDate: [undefined, [Validators.required, Validators.maxLength(50)]],
 
-			endDate: ['', [Validators.required, Validators.maxLength(50)]],
+			endDate: [undefined, [Validators.required, Validators.maxLength(50)]],
 
 			maxAttendees: [null, [this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)]],
 			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
-			rsvpDate: ['', [Validators.required, Validators.maxLength(50)]],
+			rsvpDate: [undefined, [Validators.required, Validators.maxLength(50)]],
 			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
