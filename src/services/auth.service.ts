@@ -189,7 +189,7 @@ export class AuthService {
 					remoteName: this.globals.configData.appName,
 					remoteVersion: this.globals.deviceInfo?.appVersion,
 					remoteDeviceDateTimeUTC: new Date().toISOString(),
-					remoteDeviceIdentifier: this.globals.deviceInfo?.uuid,
+					remoteDeviceIdentifier: this.globals.deviceInfo?.identifier,
 					remoteDeviceModel: this.globals.deviceInfo?.model,
 					remoteDevicePlatform: this.globals.deviceInfo?.platform,
 					remoteDeviceOperatingSystem: this.globals.deviceInfo?.operatingSystem,

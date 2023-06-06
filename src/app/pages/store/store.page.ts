@@ -1,16 +1,19 @@
 import { CategoriesComponent } from './categories/categories.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { HttpErrorInterceptor } from './../../../services/http-error.interceptor';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
-import { IonSlides, PopoverController } from '@ionic/angular';
+import { PopoverController } from '@ionic/angular';
 import { categoriesType, productType, shopListType, stockType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { AuthGuard } from '@guards/auth.guard';
 import { CartService } from '@services/cart.service';
+import { IonicSlides } from '@ionic/angular';
+
+import { Navigation, SwiperOptions } from 'swiper';
 
 @Component({
 	selector: 'app-store',
@@ -18,6 +21,8 @@ import { CartService } from '@services/cart.service';
 	styleUrls: ['./store.page.scss'],
 })
 export class StorePage implements OnInit {
+	@ViewChild('Slides') swiperRef: ElementRef | undefined;
+
 	public searchText: any = '';
 	private currentPage = 0;
 
@@ -25,7 +30,7 @@ export class StorePage implements OnInit {
 	public popover: any;
 
 	// categories
-	@ViewChild('Slides') slides: IonSlides;
+
 	categories: categoriesType[] = [];
 	selectedCategoryId: number = 0;
 	public showLeftButton: boolean;
@@ -94,7 +99,7 @@ export class StorePage implements OnInit {
 		this.currentPage = 0;
 		// when searching reset category
 		this.selectedCategoryId = 0;
-		this.slides.slideTo(0);
+		this.swiperRef?.nativeElement?.swiper.slideTo(0);
 
 		this.httpErrorInterceptor.disableLoader = true;
 		// call search stock API
@@ -215,6 +220,18 @@ export class StorePage implements OnInit {
 		}
 	}
 
+	checkQty(product: stockType) {
+		return Number(product?.bookedQty) >= product?.stockCount;
+	}
+
+	addToCartString(product: stockType) {
+		let string = '<br>';
+		if (this.checkQty(product)) {
+			string += '(Sold out)';
+		}
+		return string;
+	}
+
 	// ====================slider=====================
 	public async filterData(categoryId: categoriesType) {
 		// Handle what to do when a category is selected
@@ -227,12 +244,12 @@ export class StorePage implements OnInit {
 
 	// Method executed when the slides are changed
 	async slideChanged(ev) {
-		if (await this.slides.isBeginning()) {
+		if (await this.swiperRef?.nativeElement?.swiper.isBeginning) {
 			this.showLeftButton = false;
 		} else {
 			this.showLeftButton = true;
 		}
-		if (await this.slides.isEnd()) {
+		if (await this.swiperRef?.nativeElement?.swiper.isEnd) {
 			this.showRightButton = false;
 		} else {
 			this.showRightButton = true;
@@ -241,23 +258,11 @@ export class StorePage implements OnInit {
 
 	// Method that shows the next slide
 	public slideNext(): void {
-		this.slides.slideNext();
+		this.swiperRef?.nativeElement?.swiper.slideNext();
 	}
 
 	// Method that shows the previous slide
 	public slidePrev(): void {
-		this.slides.slidePrev();
-	}
-
-	checkQty(product: stockType) {
-		return Number(product?.bookedQty) >= product?.stockCount;
-	}
-
-	addToCartString(product: stockType) {
-		let string = '<br>';
-		if (this.checkQty(product)) {
-			string += '(Sold out)';
-		}
-		return string;
+		this.swiperRef?.nativeElement?.swiper.slidePrev();
 	}
 }

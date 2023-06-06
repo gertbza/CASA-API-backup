@@ -22,7 +22,7 @@ export class LoggerService {
 			remoteName: this.globalsService.configData.appName,
 			remoteVersion: this.globalsService.deviceInfo?.appVersion,
 			remoteDeviceDateTimeUTC: new Date().toISOString(),
-			remoteDeviceIdentifier: this.globalsService.deviceInfo?.uuid,
+			remoteDeviceIdentifier: this.globalsService.deviceInfo?.identifier,
 			RemoteUser: this.globalsService.configData?.userId,
 			APIDateTimeUTC: '', //This is filled on the server
 			logLevel: loggerLevel,

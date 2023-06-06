@@ -15,6 +15,11 @@ import { NotificationsService } from '@services/notifications.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { StorageService } from './core/services/storage.service';
 
+// import function to register Swiper custom elements
+import { register } from 'swiper/element/bundle';
+// register Swiper custom elements
+register();
+
 declare var gtag; // Google Analytics
 
 @Component({

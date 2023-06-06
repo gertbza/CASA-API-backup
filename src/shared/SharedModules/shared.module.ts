@@ -31,7 +31,6 @@ import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { ButtonRowComponent } from '@components/button-row/button-row.component';
 
 import { PopoverModalToolbarComponent } from '@components/popover-modal-toolbar/popover-modal-toolbar.component';
-import { DateTimeBarComponent } from '@components/date-time-bar/date-time-bar.component';
 import { CodeScannerComponent } from '@components/code-scanner/code-scanner.component';
 // import { StorageService } from 'app/core/services/storage.service';
 import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component';
@@ -69,7 +68,6 @@ import { QuestionPopoverComponent } from '@components/question-popover/question-
 		ButtonRowComponent,
 		CanvasPopoverComponent,
 		PopoverModalToolbarComponent,
-		DateTimeBarComponent,
 		CodeScannerComponent,
 		InfoBlurbComponent,
 		CartPopoverComponent,
@@ -90,7 +88,6 @@ import { QuestionPopoverComponent } from '@components/question-popover/question-
 		FormsModule,
 		ReactiveFormsModule,
 		CodeInputModule,
-		EditorModule,
 		EditorModule,
 		ScrollingModule,
 	],

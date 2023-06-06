@@ -1,29 +1,32 @@
 <ion-header class="storeHead">
 	<app-toolbar></app-toolbar>
 
-	<div class="filter-div">
+	<div >
 		<ion-row class="filters">
 			<ion-col class="col-with-arrow" size="1">
-				<div *ngIf="showLeftButton" style="padding-left: 5px" (click)="slidePrev()">
+				<div  [style.opacity]="showLeftButton ? '1' : '0.33'"  style="padding-left: 5px" (click)="slidePrev()">
 					<ion-icon name="arrow-back"></ion-icon>
 				</div>
 			</ion-col>
-			<ion-col size="10">
-				<ion-slides #Slides (ionSlideDidChange)="slideChanged($event)" [options]="{ slidesPerView: 3}">
-					<ion-slide (click)="filterData(category);" *ngFor="let category of categories">
+
+			<ion-col size="10"> 
+				<swiper-container  [slidesPerView]="3" #Slides (slidechange)="slideChanged($event)" >
+					
+					<swiper-slide (click)="filterData(category);" *ngFor="let category of categories">
 						<super-tab-button
 							[ngStyle]="{'border-bottom': (category.id==selectedCategoryId) ? 'var(--ion-color-light-contrast) solid 2px' : 'var(--ion-color-light-contrast) solid 0px'}"
 						>
 							<ion-label>{{ category.name }}</ion-label>
 						</super-tab-button>
-					</ion-slide>
-				</ion-slides>
-			</ion-col>
+					</swiper-slide>
+					
+				</swiper-container>
+		 </ion-col>
 			<ion-col class="col-with-arrow" size="1">
-				<div *ngIf="showRightButton" style="padding-right: 5px" (click)="slideNext()">
+				<div [style.opacity]="showRightButton ? '1' : '0.33'" style="padding-right: 5px" (click)="slideNext()">
 					<ion-icon name="arrow-forward"></ion-icon>
 				</div>
-			</ion-col>
+			</ion-col> 
 		</ion-row>
 	</div>
 
