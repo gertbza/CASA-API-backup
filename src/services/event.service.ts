@@ -218,8 +218,10 @@ export interface eventInfoViewOnly {
 
 export interface eventCPD {
 	id: number;
-	cpdRefNo: string;
-	cpdPoints: number;
+	cpdRefNoClinical: string;
+	cpdPointsClinical: number;
+	cpdRefNoEthical: string;
+	cpdPointsEthical: number;
 	minimumScore: number;
 }
 export interface eventQuestions {

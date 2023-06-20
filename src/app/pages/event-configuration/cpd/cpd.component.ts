@@ -6,7 +6,7 @@ import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators, FormBuilder, FormGroup } from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
@@ -22,8 +22,8 @@ type selectorType = 'signature' | 'logo';
 export class CpdComponent implements OnInit {
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
-	CPDform: UntypedFormGroup;
-	CPDQuestionForm: UntypedFormGroup[] = [];
+	CPDform: FormGroup;
+	CPDQuestionForm: FormGroup[] = [];
 
 	filetype = 'eventCpd';
 	// signature: string = '';
@@ -36,7 +36,7 @@ export class CpdComponent implements OnInit {
 		public actionSheetController: ActionSheetController,
 		private popupHelper: PopupHelper,
 		private fileService: FileService,
-		private formBuilder: UntypedFormBuilder,
+		private formBuilder: FormBuilder,
 		public globals: GlobalsService,
 		public eventService: EventService,
 		public pictureSketchHelper: PictureSketchHelper,
@@ -46,8 +46,10 @@ export class CpdComponent implements OnInit {
 	) {
 		this.CPDform = this.formBuilder.group({
 			id: [null, [Validators.required]],
-			cpdRefNo: ['', [Validators.required, Validators.maxLength(50)]],
-			cpdPoints: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
+			cpdRefNoClinical: ['', [Validators.required, Validators.maxLength(50)]],
+			cpdPointsClinical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
+			cpdRefNoEthical: ['', [Validators.required, Validators.maxLength(50)]],
+			cpdPointsEthical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
 			minimumScore: [null, [Validators.min(0), Validators.max(5)]],
 		});
 	}

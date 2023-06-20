@@ -38,24 +38,67 @@
 			</ion-input>
 		</ion-item>
 
-		<!-- CPA number -->
-		<ion-item>
-			<ion-label position="stacked"
-				>CPD/CEU Reference Number&nbsp; <span class="requiredAsterisk">*</span></ion-label
-			>
-			<ion-input placeholder="Enter CPD/CEU Reference Number" formControlName="cpdRefNo"></ion-input>
-		</ion-item>
+		<ion-card>
+			<ion-card-header>
+				<ion-card-title>Clinical</ion-card-title>
+			</ion-card-header>
+			<ion-card-content>
+				<!-- CPA number Clinical -->
+				<ion-item>
+					<ion-label position="stacked"
+						>CPD/CEU Reference Number (Clinical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+					>
+					<ion-input
+						placeholder="Enter CPD/CEU Reference Number"
+						formControlName="cpdRefNoClinical"
+					></ion-input>
+				</ion-item>
 
-		<!-- CPD points -->
-		<ion-item>
-			<ion-label position="stacked">CPD points&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-			<ion-input
-				type="number"
-				placeholder="Enter CPD points"
-				formControlName="cpdPoints"
-				(keypress)="this.validatorsService.intOnlyInput($event)"
-			></ion-input>
-		</ion-item>
+				<!-- CPD  points Clinical -->
+				<ion-item>
+					<ion-label position="stacked"
+						>CPD points (Clinical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+					>
+					<ion-input
+						type="number"
+						placeholder="Enter CPD points"
+						formControlName="cpdPointsClinical"
+						(keypress)="this.validatorsService.intOnlyInput($event)"
+					></ion-input>
+				</ion-item>
+			</ion-card-content>
+		</ion-card>
+
+		<ion-card>
+			<ion-card-header>
+				<ion-card-title>Ethical</ion-card-title>
+			</ion-card-header>
+			<ion-card-content>
+				<!-- CPA number Ethical -->
+				<ion-item>
+					<ion-label position="stacked"
+						>CPD/CEU Reference Number (Ethical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+					>
+					<ion-input
+						placeholder="Enter CPD/CEU Reference Number Ethical"
+						formControlName="cpdRefNoEthical"
+					></ion-input>
+				</ion-item>
+
+				<!-- CPD points Ethical -->
+				<ion-item>
+					<ion-label position="stacked"
+						>CPD points (Ethical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+					>
+					<ion-input
+						type="number"
+						placeholder="Enter CPD points Ethical"
+						formControlName="cpdPointsEthical"
+						(keypress)="this.validatorsService.intOnlyInput($event)"
+					></ion-input>
+				</ion-item>
+			</ion-card-content>
+		</ion-card>
 
 		<ion-item class="ion-item-with-button">
 			<ion-label class="wrapText">

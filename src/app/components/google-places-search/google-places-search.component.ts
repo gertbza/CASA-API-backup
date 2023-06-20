@@ -1,6 +1,5 @@
 import { map } from 'rxjs/operators';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { GooglePlacesSearchPopoverComponent } from './google-places-search-popover/google-places-search-popover.component';
 import { IonInput, PopoverController } from '@ionic/angular';
 
 @Component({
