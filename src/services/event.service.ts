@@ -133,8 +133,11 @@ export interface eventInfo {
 	costForNonMember: number;
 	costForStudents: number;
 	costForWebinar: number;
-	cpdRefNo: string;
-	cpdPoints: number;
+	cpdRefNoClinical: string;
+	cpdPointsClinical: number;
+	cpdRefNoEthical: string;
+	cpdPointsEthical: number;
+
 	createdAt: string;
 	updatedAt: string;
 	userId: number;
@@ -182,8 +185,11 @@ export interface eventInfoViewOnly {
 	rsvpDate: string;
 	maxAttendees: number;
 
-	cpdRefNo: string;
-	cpdPoints: number;
+	cpdRefNoClinical: string;
+	cpdPointsClinical: number;
+	cpdRefNoEthical: string;
+	cpdPointsEthical: number;
+
 	createdAt: string;
 	updatedAt: string;
 	eventStatusId: number;

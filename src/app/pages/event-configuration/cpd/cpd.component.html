@@ -46,9 +46,15 @@
 				<!-- CPA number Clinical -->
 				<ion-item>
 					<ion-label position="stacked"
-						>CPD/CEU Reference Number (Clinical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+						>CPD/CEU Reference Number (Clinical)&nbsp;
+						<span
+							*ngIf="checkIfFieldIsRequired(this.CPDform.controls.cpdRefNoClinical)"
+							class="requiredAsterisk"
+							>*</span
+						></ion-label
 					>
 					<ion-input
+						(ionChange)="this.preferredRequiredCPPPonits()"
 						placeholder="Enter CPD/CEU Reference Number"
 						formControlName="cpdRefNoClinical"
 					></ion-input>
@@ -57,9 +63,15 @@
 				<!-- CPD  points Clinical -->
 				<ion-item>
 					<ion-label position="stacked"
-						>CPD points (Clinical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+						>CPD points (Clinical)&nbsp;
+						<span
+							*ngIf="checkIfFieldIsRequired(this.CPDform.controls.cpdPointsClinical)"
+							class="requiredAsterisk"
+							>*</span
+						></ion-label
 					>
 					<ion-input
+						(ionChange)="this.preferredRequiredCPPPonits()"
 						type="number"
 						placeholder="Enter CPD points"
 						formControlName="cpdPointsClinical"
@@ -77,7 +89,12 @@
 				<!-- CPA number Ethical -->
 				<ion-item>
 					<ion-label position="stacked"
-						>CPD/CEU Reference Number (Ethical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+						>CPD/CEU Reference Number (Ethical)&nbsp;
+						<span
+							*ngIf="checkIfFieldIsRequired(this.CPDform.controls.cpdRefNoEthical)"
+							class="requiredAsterisk"
+							>*</span
+						></ion-label
 					>
 					<ion-input
 						placeholder="Enter CPD/CEU Reference Number Ethical"
@@ -88,7 +105,12 @@
 				<!-- CPD points Ethical -->
 				<ion-item>
 					<ion-label position="stacked"
-						>CPD points (Ethical)&nbsp; <span class="requiredAsterisk">*</span></ion-label
+						>CPD points (Ethical)&nbsp;
+						<span
+							*ngIf="checkIfFieldIsRequired(this.CPDform.controls.cpdPointsEthical)"
+							class="requiredAsterisk"
+							>*</span
+						></ion-label
 					>
 					<ion-input
 						type="number"

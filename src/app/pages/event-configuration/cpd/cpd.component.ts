@@ -1,12 +1,21 @@
 import { EventService } from '@services/event.service';
 import { lastValueFrom, Subscription } from 'rxjs';
-import { Component, OnInit, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { ActionSheetController } from '@ionic/angular';
 import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { GlobalsService } from '@services/globals.service';
-import { UntypedFormGroup, UntypedFormBuilder, Validators, FormBuilder, FormGroup } from '@angular/forms';
+import {
+	UntypedFormGroup,
+	UntypedFormBuilder,
+	Validators,
+	FormBuilder,
+	FormGroup,
+	UntypedFormControl,
+	AbstractControl,
+	FormControl,
+} from '@angular/forms';
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { ProfileService } from '@services/profile.service';
 import { CertificateService } from '@services/certificate.service';
@@ -42,15 +51,22 @@ export class CpdComponent implements OnInit {
 		public pictureSketchHelper: PictureSketchHelper,
 		public profileService: ProfileService,
 		public certificateService: CertificateService,
-		public validatorsService: ValidatorsService
+		public validatorsService: ValidatorsService,
+		public _cdr: ChangeDetectorRef
 	) {
 		this.CPDform = this.formBuilder.group({
 			id: [null, [Validators.required]],
-			cpdRefNoClinical: ['', [Validators.required, Validators.maxLength(50)]],
-			cpdPointsClinical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
+			// cpdRefNoClinical: ['', [Validators.required, Validators.maxLength(50)]],
+			// cpdPointsClinical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
+			cpdRefNoClinical: ['', []],
+			cpdPointsClinical: [null, []],
 			cpdRefNoEthical: ['', [Validators.required, Validators.maxLength(50)]],
 			cpdPointsEthical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
 			minimumScore: [null, [Validators.min(0), Validators.max(5)]],
+		});
+
+		this.CPDform.valueChanges.subscribe((value) => {
+			this.preferredRequiredCPPPonits();
 		});
 	}
 
@@ -184,6 +200,50 @@ export class CpdComponent implements OnInit {
 		this.CPDQuestionForm[index].markAsPristine();
 		// message
 		this.popupHelper.showToast('Question save successfully.', 'success');
+	}
+
+	preferredRequiredCPPPonits() {
+		// Check if all form controls are empty
+		if (
+			!this.CPDform.value?.cpdRefNoClinical &&
+			!this.CPDform.value?.cpdPointsClinical &&
+			!this.CPDform.value?.cpdRefNoEthical &&
+			!this.CPDform.value?.cpdPointsEthical
+		) {
+			// Add required validators to all form controls
+			this.CPDform.controls.cpdRefNoClinical.addValidators(Validators.required);
+			this.CPDform.controls.cpdPointsClinical.addValidators(Validators.required);
+			this.CPDform.controls.cpdRefNoEthical.addValidators(Validators.required);
+			this.CPDform.controls.cpdPointsEthical.addValidators(Validators.required);
+		} else if (this.CPDform.value?.cpdRefNoClinical || this.CPDform.value?.cpdPointsClinical) {
+			// Add required validators to clinical form controls and remove from ethical form controls
+			this.CPDform.controls.cpdRefNoClinical.addValidators(Validators.required);
+			this.CPDform.controls.cpdPointsClinical.addValidators(Validators.required);
+			this.CPDform.controls.cpdRefNoEthical.removeValidators(Validators.required);
+			this.CPDform.controls.cpdPointsEthical.removeValidators(Validators.required);
+		} else {
+			// Add required validators to ethical form controls and remove from clinical form controls
+			this.CPDform.controls.cpdRefNoClinical.removeValidators(Validators.required);
+			this.CPDform.controls.cpdPointsClinical.removeValidators(Validators.required);
+			this.CPDform.controls.cpdRefNoEthical.addValidators(Validators.required);
+			this.CPDform.controls.cpdPointsEthical.addValidators(Validators.required);
+		}
+
+		// Set the touched property of the form control to false to clear validation errors
+		this.CPDform.controls.cpdRefNoClinical.markAsUntouched();
+		this.CPDform.controls.cpdPointsClinical.markAsUntouched();
+		this.CPDform.controls.cpdRefNoEthical.markAsUntouched();
+		this.CPDform.controls.cpdPointsEthical.markAsUntouched();
+
+		// Update the value and validation status of all form controls
+		this.CPDform.controls.cpdRefNoClinical.updateValueAndValidity({ emitEvent: false });
+		this.CPDform.controls.cpdPointsClinical.updateValueAndValidity({ emitEvent: false });
+		this.CPDform.controls.cpdRefNoEthical.updateValueAndValidity({ emitEvent: false });
+		this.CPDform.controls.cpdPointsEthical.updateValueAndValidity({ emitEvent: false });
+	}
+
+	checkIfFieldIsRequired(formControl: FormControl | AbstractControl) {
+		return formControl.hasValidator(Validators.required);
 	}
 
 	// ================================ file functions====================================

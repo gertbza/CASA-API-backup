@@ -168,20 +168,26 @@
 }
 
 //custom class for signature popover
-.signature-popover-class .popover-content {
-	top: 50% !important;
-	left: 50% !important;
-	transform: translate(-50%, -50%) !important;
+// .signature-popover-class .popover-content {
+// 	top: 50% !important;
+// 	left: 50% !important;
+// 	transform: translate(-50%, -50%) !important;
 
-	--width: 95%;
-	--max-width: 450px;
-	ion-content {
-		ion-grid {
-			.canvas-flex {
-				min-height: 394px;
-			}
-		}
-	}
+// 	--width: 95%;
+// 	--max-width: 450px;
+// 	ion-content {
+// 		ion-grid {
+// 			.canvas-flex {
+// 				min-height: 394px;
+// 			}
+// 		}
+// 	}
+// }
+.signature-popover-class {
+	--width: 80%;
+	--max-width: 600px;
+	// --min-height: 300px;
+	// --max-height: 400px;
 }
 
 ion-icon {
