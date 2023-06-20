@@ -5,175 +5,44 @@
 		<form [formGroup]="registerForm">
 			<ion-card class="ion-card-format" style="margin: 0 auto; padding: 20px 20px">
 				<ion-grid style="margin: auto">
-					<ion-row>
-						<ion-col>
-							<app-info-blurb
-								text="Please enter the following information to create your account. Your ID/Passport is required for future login."
-							></app-info-blurb>
-						</ion-col>
-					</ion-row>
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label"
-								>First name&nbsp; <span class="requiredAsterisk">*</span></ion-label
-							>
-							<ion-input
-								class="form-input"
-								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="fname"
-								type="text"
-								placeholder="Enter first name"
-							></ion-input>
-							<ng-container
-								*ngIf="!registerForm.controls.fname.valid  && registerForm.controls.fname.touched&& this.registerForm.enabled"
-							>
-								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label"
-								>Last name&nbsp; <span class="requiredAsterisk">*</span></ion-label
-							>
-							<ion-input
-								class="form-input"
-								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="lname"
-								type="text"
-								placeholder="Enter last name"
-							></ion-input>
-							<ng-container
-								*ngIf="!registerForm.controls.lname.valid  && registerForm.controls.lname.touched&& this.registerForm.enabled"
-							>
-								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label"
-								>ID or Passport number&nbsp; <span class="requiredAsterisk">*</span></ion-label
-							>
-							<ion-input
-								class="form-input"
-								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="idPassport"
-								type="text"
-								name="username"
-								placeholder="Enter ID/Passport number"
-							></ion-input>
-							<ng-container
-								*ngIf="!registerForm.controls.idPassport.valid  && registerForm.controls.idPassport.touched && this.registerForm.enabled"
-							>
-								<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
+					<app-info-blurb
+						text="Please enter the following information to register your account. Your ID/Passport is provided CASA."
+					></app-info-blurb>
 
-					<ion-row>
-						<ion-col>
-							<ion-label position="floating" class="form-label">Council number (AHPCSA)&nbsp;</ion-label>
-							<ion-input
-								class="form-input"
-								style="border: 1px solid lightgray; border-radius: 5px"
-								formControlName="councilRegistrationNo"
-								type="text"
-								placeholder="Enter registration number"
-							></ion-input>
-							<ng-container
-								*ngIf="!registerForm.controls.councilRegistrationNo.valid  && registerForm.controls.councilRegistrationNo.touched && this.registerForm.enabled"
-							>
-								<p class="invalid">Council registration number is required</p>
-							</ng-container>
-						</ion-col>
-					</ion-row>
+					<!-- <ion-row>
+						<ion-col> -->
+					<ion-label position="floating" class="form-label"
+						>ID or Passport number&nbsp; <span class="requiredAsterisk">*</span></ion-label
+					>
+					<ion-input
+						style="border: 1px solid lightgray; border-radius: 5px"
+						formControlName="idPassport"
+						type="text"
+						name="username"
+						placeholder="Enter ID/Passport number"
+					></ion-input>
+					<ng-container
+						*ngIf="!registerForm.controls.idPassport.valid  && registerForm.controls.idPassport.touched && this.registerForm.enabled"
+					>
+						<p class="invalid">Alphanumeric, space and dash, up to 30 characters</p>
+					</ng-container>
+					<!-- </ion-col>
+					</ion-row> -->
 
-					<ion-row>
-						<ion-col>
-							<app-info-blurb
-								text="Mobile number or email address is required to receive your OTP (One Time Pin) to complete your registration!"
-							></app-info-blurb>
-						</ion-col>
-					</ion-row>
+					<app-info-blurb
+						text="Please choose your preferred communication for receive your OTP (One Time Pin) to complete your sign up!"
+					></app-info-blurb>
 
 					<!-- used for the communication preference -->
-					<ion-radio-group
-						formControlName="preferredCommunication"
-						(ionChange)="preferredCommunicationChanged($event)"
-					>
-						<ion-row>
-							<ion-col>
-								<ion-label position="floating" class="form-label"
-									>E-mail&nbsp;
-									<span
-										*ngIf="checkIfFieldIsRequired(this.registerForm.controls.email)"
-										class="requiredAsterisk"
-										>*</span
-									></ion-label
-								>
-								<div style="display: flex; align-items: center">
-									<ion-input
-										class="form-input"
-										style="border: 1px solid lightgray; border-radius: 5px; margin-right: 5px"
-										formControlName="email"
-										type="email"
-										name="email"
-										placeholder="Enter email address"
-									></ion-input>
-									<div>
-										<ion-radio value="email"></ion-radio>
-									</div>
-								</div>
-
-								<ng-container
-									*ngIf="!registerForm.controls.email.valid  && registerForm.controls.email.touched && this.registerForm.enabled"
-								>
-									<p class="invalid">Please enter a valid email address, max 50 characters</p>
-								</ng-container>
-							</ion-col>
-						</ion-row>
-						<ion-row>
-							<ion-col>
-								<ion-label position="floating" class="form-label"
-									>Mobile number&nbsp;
-									<span
-										*ngIf="checkIfFieldIsRequired(this.registerForm.controls.mobileNo)"
-										class="requiredAsterisk"
-										>*</span
-									>
-								</ion-label>
-								<div style="display: flex; align-items: center">
-									<!-- <ngx-intl-tel-input
-										style="margin: 0px; margin-right: 5px"
-										[preferredCountries]="['za']"
-										[enableAutoCountrySelect]="false"
-										[enablePlaceholder]="true"
-										[customPlaceholder]="'Enter mobile Number'"
-										[searchCountryFlag]="true"
-										[selectFirstCountry]="true"
-										[maxLength]="12"
-										[phoneValidation]="true"
-										[(ngModel)]="mobileNumber"
-										[ngModelOptions]="{ standalone: true }"
-										type="text"
-										name="mobile number"
-										(ngModelChange)="validatePhone($event)"
-									>
-									</ngx-intl-tel-input> -->
-									<div>
-										<ion-radio value="mobileNo"></ion-radio>
-									</div>
-								</div>
-
-								<ng-container
-									*ngIf="(!isTelValid || !registerForm.controls.mobileNo.valid)&& registerForm.controls.mobileNo.value?.length>0 && registerForm.controls.mobileNo.touched && this.registerForm.enabled"
-								>
-									<p class="invalid">Please enter a valid mobile number</p>
-								</ng-container>
-							</ion-col>
-						</ion-row>
+					<ion-radio-group formControlName="preferredCommunication">
+						<ion-item>
+							<ion-radio justify="space-between" value="email">E-Mail</ion-radio>
+						</ion-item>
+						<ion-item>
+							<ion-radio justify="space-between" value="mobileNo">Mobile Number</ion-radio>
+						</ion-item>
 					</ion-radio-group>
+
 					<app-info-blurb
 						text="Password requirements: 8-20 characters with at least 1 uppercase, 1 lowercase, 1 number and 1
 					special character"

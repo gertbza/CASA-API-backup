@@ -75,10 +75,6 @@
 	color: var(--ion-color-dark);
 }
 
-.form-input {
-	color: var(--ion-color-medium);
-}
-
 // This class is used to auto fit an image in a bounding box. The image has to be loaded as a background-image
 // Sample use:
 //      <img class = "img-bounding-box" src="/assets/1x1.png" style="background-image: url('/assets/logos/serengeti-poa.png')">
@@ -168,26 +164,9 @@
 }
 
 //custom class for signature popover
-// .signature-popover-class .popover-content {
-// 	top: 50% !important;
-// 	left: 50% !important;
-// 	transform: translate(-50%, -50%) !important;
-
-// 	--width: 95%;
-// 	--max-width: 450px;
-// 	ion-content {
-// 		ion-grid {
-// 			.canvas-flex {
-// 				min-height: 394px;
-// 			}
-// 		}
-// 	}
-// }
 .signature-popover-class {
 	--width: 80%;
 	--max-width: 600px;
-	// --min-height: 300px;
-	// --max-height: 400px;
 }
 
 ion-icon {
@@ -314,4 +293,10 @@ super-tab {
 }
 .ion-button {
 	color: primary;
+}
+
+// QR scanner css
+body.scanner-active {
+	--background: transparent;
+	--ion-background-color: transparent;
 }

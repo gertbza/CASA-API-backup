@@ -42,15 +42,6 @@ export class RegisterPage implements OnInit {
 
 	ngOnInit() {
 		this.registerForm = this.formBuilder.group({
-			fname: [
-				'',
-				[Validators.maxLength(30), Validators.pattern(this.validatorsService.REGEX_NAME), Validators.required],
-			],
-			lname: [
-				'',
-				[Validators.maxLength(30), Validators.pattern(this.validatorsService.REGEX_NAME), Validators.required],
-			],
-
 			idPassport: [
 				'',
 				[
@@ -60,8 +51,6 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				],
 			],
-			email: [null, [Validators.maxLength(50), Validators.email]],
-			mobileNo: ['', [Validators.maxLength(50), Validators.required]],
 			preferredCommunication: ['mobileNo', [Validators.maxLength(20), Validators.required]],
 			password: [
 				'',
@@ -81,7 +70,6 @@ export class RegisterPage implements OnInit {
 					this.validatorsService.passwordStrengthValidator(),
 				],
 			],
-			councilRegistrationNo: ['', [Validators.maxLength(50)]],
 			privacyPolicyAccepted: [false, [Validators.requiredTrue]],
 			tAndCAccepted: [false, [Validators.requiredTrue]],
 		});
