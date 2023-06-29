@@ -243,6 +243,11 @@ export interface eventQuestions {
 }
 [];
 
+export interface deleteEventTypes {
+	message: string;
+	result: number;
+}
+
 export interface getEventQuestions {
 	id: number;
 	question: string;
@@ -465,7 +470,26 @@ export class EventService {
 			if (error?.error?.message) {
 				this.popupHelper.showToast(error?.error?.message, 'danger');
 			} else {
-				this.popupHelper.showToast('Internal Error, failed to disable event', 'danger');
+				this.popupHelper.showToast('Failed to disable event', 'danger');
+			}
+
+			throw error;
+		}
+	}
+
+	async deleteEvent(eventId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/event?eventId=${eventId}`;
+
+			let result = await lastValueFrom(this.httpClient.delete<any>(url));
+
+			this.popupHelper.showToast('Successfully deleted event.', 'success');
+		} catch (error) {
+			this.logger.error('event service - deletedEvent - error', error);
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Failed to deleted event', 'danger');
 			}
 
 			throw error;

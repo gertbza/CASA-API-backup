@@ -395,6 +395,15 @@
 				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp;
 				{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}
 			</ion-button>
+
+			<ion-button
+				[disabled]="!this.basicInfoForm.value?.id"
+				expand="block"
+				(click)="this.deleteEvent(this.basicInfoForm.value.id)"
+				type="button"
+			>
+				<ion-icon name="trash-outline"></ion-icon>&nbsp; Delete Event
+			</ion-button>
 		</ion-col>
 	</ion-row>
 </form>

@@ -110,9 +110,12 @@
 						<app-privacy-policy></app-privacy-policy>
 					</ion-item>
 
-					<ion-item lines="none">
-						<ion-checkbox slot="start" formControlName="privacyPolicyAccepted"></ion-checkbox>
-						<p style="color: grey">I acknowledge that I have read and agree to the Privacy Policy.</p>
+					<ion-item>
+						<ion-checkbox labelPlacement="end" formControlName="privacyPolicyAccepted">
+							<div class="ion-text-wrap" style="color: grey">
+								I acknowledge that I have read and agree to the Privacy Policy.
+							</div>
+						</ion-checkbox>
 					</ion-item>
 
 					<!-- Terms and Conditions -->
@@ -127,16 +130,19 @@
 						<app-terms-and-conditions></app-terms-and-conditions>
 					</ion-item>
 
-					<ion-item lines="none">
-						<ion-checkbox slot="start" formControlName="tAndCAccepted"></ion-checkbox>
-						<p style="color: grey">I acknowledge that I have read and agree to the Terms and Conditions.</p>
+					<ion-item>
+						<ion-checkbox labelPlacement="end" formControlName="tAndCAccepted">
+							<div class="ion-text-wrap" style="color: grey">
+								I acknowledge that I have read and agree to the Terms and Conditions.
+							</div>
+						</ion-checkbox>
 					</ion-item>
 
 					<!-- Save button -->
 					<ion-row *ngIf="!this.successfullySubmitted">
 						<ion-col style="text-align: center">
 							<ion-button
-								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2 || (!this.isTelValid && (checkIfFieldIsRequired(this.registerForm.controls.mobileNo)||this.registerForm.controls.mobileNo.value?.length))"
+								[disabled]="!registerForm.valid|| registerForm.value.password !==registerForm.value.password2"
 								(click)="onRegister()"
 								>Submit</ion-button
 							>

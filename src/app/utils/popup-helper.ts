@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AlertController, LoadingController, ToastController } from '@ionic/angular';
+import { AlertController, IonicSafeString, LoadingController, ToastController } from '@ionic/angular';
 import { PopoverController } from '@ionic/angular';
 import { PopoverComponent } from '@components/popover/popover.component';
 
@@ -18,10 +18,9 @@ export class PopupHelper {
 
 	async showLoading(message: string) {
 		this.loader = await this.loadingCtrl.create({
-			message: message,
+			message: new IonicSafeString(message),
 			translucent: false,
 		});
-
 		return await this.loader.present();
 	}
 
@@ -35,7 +34,7 @@ export class PopupHelper {
 		return new Promise<boolean>(async (resolve) => {
 			const alert = await this.alertCtrl.create({
 				header: title,
-				message: message,
+				message: new IonicSafeString(message),
 				buttons: ['OK'],
 				translucent: false,
 				backdropDismiss: false,
@@ -52,7 +51,7 @@ export class PopupHelper {
 		return new Promise<boolean>(async (resolve) => {
 			const alert = await this.alertCtrl.create({
 				header: 'Error',
-				message: message,
+				message: new IonicSafeString(message),
 				buttons: ['OK'],
 				translucent: false,
 			});
@@ -66,7 +65,7 @@ export class PopupHelper {
 
 	async showToast(message: string, colourString: string) {
 		const toast = await this.toastCtrl.create({
-			message: message,
+			message: new IonicSafeString(message),
 			duration: 4500,
 			color: colourString,
 			buttons: [
@@ -86,7 +85,7 @@ export class PopupHelper {
 		const popover = await this.popoverController.create({
 			component: PopoverComponent,
 			componentProps: {
-				message: message,
+				message: new IonicSafeString(message),
 				buttons: { confirm: true, cancel: true },
 				title: 'Public profile',
 			},
@@ -98,7 +97,7 @@ export class PopupHelper {
 	async showAlertWithCallback(title: string, message: string, callback: () => void) {
 		const alert = await this.alertCtrl.create({
 			header: title,
-			message: message,
+			message: new IonicSafeString(message),
 			buttons: [
 				{
 					text: 'OK',
@@ -144,14 +143,14 @@ export class PopupHelper {
 
 	async showConfirmReturnTrueFalse(
 		title: string,
-		subTitle: string,
+		message: string,
 		buttonConfirm: string,
 		buttonCancel: string
 	): Promise<boolean> {
 		return new Promise<boolean>(async (resolve) => {
 			const alert = await this.alertCtrl.create({
 				header: title,
-				subHeader: subTitle,
+				message: new IonicSafeString(message),
 				buttons: [
 					{
 						text: buttonCancel,

@@ -1,7 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, MenuController, PopoverController } from '@ionic/angular';
-import { AbstractControl, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import {
+	AbstractControl,
+	FormControl,
+	UntypedFormBuilder,
+	UntypedFormControl,
+	UntypedFormGroup,
+	Validators,
+} from '@angular/forms';
 import { LoggerService } from '@services/logger.service';
 import { AuthService } from '@services/auth.service';
 import { isValidPhoneNumber } from 'libphonenumber-js';
@@ -30,17 +37,7 @@ export class RegisterPage implements OnInit {
 		private popoverController: PopoverController,
 		private authService: AuthService,
 		private validatorsService: ValidatorsService
-	) {}
-
-	ionViewWillEnter() {
-		//  reset values
-		this.successfullySubmitted = false;
-		this.isTelValid = false;
-		this.togglePP = false;
-		this.toggleTAndCs = false;
-	}
-
-	ngOnInit() {
+	) {
 		this.registerForm = this.formBuilder.group({
 			idPassport: [
 				'',
@@ -51,7 +48,7 @@ export class RegisterPage implements OnInit {
 					Validators.required,
 				],
 			],
-			preferredCommunication: ['mobileNo', [Validators.maxLength(20), Validators.required]],
+			preferredCommunication: ['email', [Validators.maxLength(20), Validators.required]],
 			password: [
 				'',
 				[
@@ -74,6 +71,16 @@ export class RegisterPage implements OnInit {
 			tAndCAccepted: [false, [Validators.requiredTrue]],
 		});
 	}
+
+	ionViewWillEnter() {
+		//  reset values
+		this.successfullySubmitted = false;
+		this.isTelValid = false;
+		this.togglePP = false;
+		this.toggleTAndCs = false;
+	}
+
+	ngOnInit() {}
 
 	async onRegister() {
 		await this.authService.signup(this.registerForm.value);
@@ -111,42 +118,5 @@ export class RegisterPage implements OnInit {
 
 	async toggleTermsAndConditions() {
 		this.toggleTAndCs = !this.toggleTAndCs;
-	}
-
-	validatePhone(ev) {
-		// set mobile number
-		this.registerForm.controls.mobileNo.setValue(ev?.e164Number ? ev?.e164Number : null);
-		if (ev?.e164Number) {
-			this.registerForm.controls.mobileNo.markAsTouched();
-		}
-
-		// check if it is valid
-		if (ev?.e164Number && ev?.countryCode) {
-			this.isTelValid = isValidPhoneNumber(ev?.e164Number, ev?.countryCode);
-		} else this.isTelValid = false;
-	}
-
-	preferredCommunicationChanged(ev) {
-		if (ev?.detail?.value === 'mobileNo') {
-			// correct mobileNo
-			this.registerForm.controls.mobileNo.addValidators(Validators.required);
-			this.registerForm.controls.mobileNo.updateValueAndValidity();
-
-			// correct email
-			this.registerForm.controls.email.removeValidators(Validators.required);
-			this.registerForm.controls.email.updateValueAndValidity();
-		} else if (ev?.detail?.value === 'email') {
-			// correct mobileNo
-			this.registerForm.controls.mobileNo.removeValidators(Validators.required);
-			this.registerForm.controls.mobileNo.updateValueAndValidity();
-
-			// correct email
-			this.registerForm.controls.email.addValidators(Validators.required);
-			this.registerForm.controls.email.updateValueAndValidity();
-		}
-	}
-
-	checkIfFieldIsRequired(formControl: UntypedFormControl | AbstractControl) {
-		return formControl.hasValidator(Validators.required);
 	}
 }

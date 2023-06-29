@@ -20,6 +20,7 @@ import { FileService } from '@services/file.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { DecimalPipe } from '@angular/common';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 
 export interface basicInfoFormType {
 	id: number;
@@ -96,7 +97,9 @@ export class BasicInfoComponent implements OnInit {
 		public authGuard: AuthGuard,
 		public fileService: FileService,
 		public popup: PopupHelper,
-		private decimalPipe: DecimalPipe
+		private decimalPipe: DecimalPipe,
+		private router: Router,
+		private popupHelper: PopupHelper
 	) {
 		this.basicInfoForm = this.formBuilder.group({
 			id: [null, [this.validatorsService.integerValidator()]], //TODO change the event id
@@ -334,5 +337,19 @@ export class BasicInfoComponent implements OnInit {
 		this.basicInfoForm.disable();
 		this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(eventId));
 		this.basicInfoForm.enable();
+	}
+
+	async deleteEvent(eventId: number) {
+		if (
+			await this.popupHelper.showConfirmReturnTrueFalse(
+				'Delete event!',
+				'Are you sure you want to delete this event?',
+				'Yes',
+				'No'
+			)
+		) {
+			await this.eventService.deleteEvent(eventId);
+			this.router.navigate(['/app/tabs/events']);
+		}
 	}
 }
