@@ -39,10 +39,7 @@
 
 	<div *ngIf="this.errorList?.length">
 		<h4 style="text-align: center">Import errors</h4>
-		<app-info-blurb
-						[text]="'Please attend to the issues listed and then upload again.'"
-					>
-					</app-info-blurb>
+		<app-info-blurb [text]="'Please attend to the issues listed and then upload again.'"> </app-info-blurb>
 		<ion-card *ngFor="let item of this.errorList">
 			<ion-card-header>
 				<ion-card-subtitle><strong>Line number: </strong>{{ item?.index + 2 }}</ion-card-subtitle>
@@ -61,7 +58,7 @@
 		type="file"
 		#imageInput
 		multiple
-		accept=".csv, .xls,.xlsx, application/vnd.ms-excel, .xlsm,"
+		accept=".xls,.xlsx, application/vnd.ms-excel, .xlsm,"
 		(change)="saveFile($event)"
 		[hidden]="true"
 	/>

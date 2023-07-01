@@ -5,6 +5,7 @@ import {
 	BasicInfoType,
 	congressList,
 	contactList,
+	errorRSVPSignInOUtType,
 	eventCongressType,
 	EventService,
 	eventType,
@@ -86,6 +87,8 @@ export class BasicInfoComponent implements OnInit {
 
 	basicInfoFormEventNameSub: Subscription;
 	eventDetailsSub: Subscription;
+
+	errorList: errorRSVPSignInOUtType;
 
 	constructor(
 		private formBuilder: UntypedFormBuilder,
@@ -316,6 +319,24 @@ export class BasicInfoComponent implements OnInit {
 
 	async downloadRSVPExcel(eventId: number) {
 		await this.eventService.convertRSVPToExcel(eventId);
+	}
+
+	async uploadAttendanceExcel(ev: any) {
+		const file: File = ev.target.files[0];
+		const allowedFileTypes = [
+			'.xls',
+			'.xlsx',
+			'application/vnd.ms-excel',
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			'.xlsm',
+		];
+		console.log(file.type);
+
+		if (!allowedFileTypes.includes(file.type)) {
+			return this.popupHelper.showToast('Invalid file type: ' + file.type, 'danger');
+		}
+
+		await this.eventService.postUpdatedAttendedList(this.basicInfoForm.value.id, file);
 	}
 
 	async downloadAttendeesExcel(eventId: number) {

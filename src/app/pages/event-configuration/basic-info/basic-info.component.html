@@ -16,6 +16,7 @@
 			placeholder="Select Congress"
 			(ngModelChange)="congressChange()"
 			[disabled]="this.congressList.length === 0"
+			interface="popover"
 		>
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
@@ -133,6 +134,7 @@
 			(ionChange)="contactChange($any($event).detail.value)"
 			placeholder="Select contact"
 			formControlName="userId"
+			interface="popover"
 		>
 			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
 				{{ contact.fname }}
@@ -355,6 +357,41 @@
 			</ion-button>
 
 			<ion-button
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id"
+				expand="block"
+				type="button"
+				(click)="imageInput.click()"
+			>
+				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Upload Attendance
+			</ion-button>
+
+			<!-- RSVP popover -->
+			<ion-modal [isOpen]="false" [initialBreakpoint]="0.25" [breakpoints]="[0, 0.25, 0.5, 0.6]">
+				<ng-template>
+					<div class="block">
+						<h4 style="text-align: center">Import errors</h4>
+						<app-info-blurb [text]="'Please attend to the issues listed and then upload again.'">
+						</app-info-blurb>
+						<ion-card *ngFor="let item of this.errorList?.result">
+							<ion-card-header>
+								<ion-card-subtitle
+									><strong>Line number: </strong>{{ item?.index + 1 }}</ion-card-subtitle
+								>
+								<ion-card-subtitle
+									><strong>Id/passport number: </strong>{{ item?.idPassport }}</ion-card-subtitle
+								>
+							</ion-card-header>
+							<ion-card-content>
+								<ul>
+									<li *ngFor="let error of item?.errors">{{ error }}</li>
+								</ul>
+							</ion-card-content>
+						</ion-card>
+					</div>
+				</ng-template>
+			</ion-modal>
+
+			<ion-button
 				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
 				expand="block"
 				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
@@ -392,7 +429,14 @@
 				(click)="this.disableEvent(this.basicInfoForm.value.id)"
 				type="button"
 			>
-				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp;
+				<ion-icon
+					[name]="
+						this.eventService.eventDetails.value?.eventStatusId === 3
+							? 'arrow-up-outline'
+							: 'arrow-down-outline'
+					"
+				></ion-icon
+				>&nbsp;
 				{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}
 			</ion-button>
 
@@ -407,4 +451,12 @@
 		</ion-col>
 	</ion-row>
 </form>
+
+<input
+	type="file"
+	#imageInput
+	accept=".xls,.xlsx, application/vnd.ms-excel, .xlsm,"
+	(change)="uploadAttendanceExcel($event)"
+	[hidden]="true"
+/>
 <!-- </ion-content> -->

@@ -42,6 +42,8 @@ export class AddBulkMemberComponent implements OnInit {
 
 	async downloadTemplateFile() {
 		if (this.context == 'invitations') {
+			this.eventService.convertInvitedToExcel(this.eventInfo?.id);
+
 			// this will start a download of the file
 			// Note in the future this library can be replaced with https://web.dev/file-system-access/
 			fileDownloader(

@@ -90,14 +90,25 @@ export interface eventCongressType {
 	venueAddress: string;
 }
 
+export interface InvitedListType {
+	title: string;
+	fname: string;
+	lname: string;
+	idPassport: string;
+	councilRegistrationNo: string;
+	email: string;
+	mobileNo: string;
+}
+
 export interface contactListType {
 	id: number;
 	title: string;
 	fname: string;
 	lname: string;
-	councilRegistrationNo: number;
+	councilRegistrationNo: string;
 	email: string;
-	mobileNo: number;
+	mobileNo: string;
+	attended: number;
 }
 
 export interface attendanceType {
@@ -113,6 +124,16 @@ export interface attendanceType {
 		signedIn: string;
 		signedOut: string;
 	}[];
+}
+
+export interface errorRSVPSignInOUtType {
+	result: {
+		index: number;
+		idPassport: string;
+		attendance: boolean;
+		errors: string[];
+	}[];
+	message: string;
 }
 
 export interface eventInfo {
@@ -636,6 +657,18 @@ export class EventService {
 	}
 
 	//get all the users who rsvp'd for an event
+	async getAllInvitesUsers(eventId: number) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/invited-users-event?eventId=${eventId}`;
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: InvitedListType[] }>(url));
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get RSVPed users.', 'danger');
+			throw error;
+		}
+	}
+
+	//get all the users who rsvp'd for an event
 	async getAllRSVPdUsers(eventId: number) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/rsvp-users-event?eventId=${eventId}`;
@@ -659,8 +692,64 @@ export class EventService {
 		}
 	}
 
+	//get all the users who attended an event
+	async postUpdatedAttendedList(eventId: number, file: File) {
+		try {
+			let form = new FormData();
+
+			form.append('eventId', eventId.toString());
+			form.append('attendance', file);
+
+			let url = this.globalsService.baseUrl + `/dyn/event-user-signin-by-file`;
+			let { result } = await lastValueFrom(this.httpClient.post<{ result: errorRSVPSignInOUtType[] }>(url, form));
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get event attendees.', 'danger');
+			throw error;
+		}
+	}
+
+	async convertInvitedToExcel(eventId: number) {
+		let list = await this.getAllInvitesUsers(eventId);
+		if (list.length === 0) {
+			list = [
+				{
+					title: 'Mr',
+					fname: 'Example first name',
+					lname: 'Example last name',
+					idPassport: '12345678abc',
+					councilRegistrationNo: '12345678abc',
+					email: 'eg@example.com',
+					mobileNo: '+27234567890',
+				},
+			];
+		}
+		let excelFile: any[] = [];
+		for (const item of list) {
+			excelFile.push({
+				Title: item.title,
+				'First name': item.fname,
+				'Last name': item.lname,
+				'Passport number': item.idPassport,
+				'Council registration number': item.councilRegistrationNo,
+				'Email address': item.email,
+				'Mobile number': item.mobileNo,
+			});
+		}
+		const sheet = XLSX.utils.json_to_sheet(excelFile);
+		const workbook = XLSX.utils.book_new();
+		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
+
+		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
+		XLSX.writeFile(workbook, `Invite List-${eventId}-${this.getDate()}.xlsx`);
+	}
+
 	async convertRSVPToExcel(eventId: number) {
 		let list = await this.getAllRSVPdUsers(eventId);
+		if (list.length === 0) {
+			return this.popupHelper.showToast('No users to export', 'warning');
+		}
 		let excelFile: any[] = [];
 		for (const item of list) {
 			excelFile.push({
@@ -670,11 +759,13 @@ export class EventService {
 				'Council Registration Number': item.councilRegistrationNo,
 				Email: item.email,
 				'Mobile Number': item.mobileNo,
+				Attended: item.attended === 1 ? true : false,
 			});
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
-		XLSX.utils.book_append_sheet(workbook, sheet, `RSVP-${eventId}-${this.getDate()}`);
+		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
+
 		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
 		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
 		XLSX.writeFile(workbook, `RSVP-${eventId}-${this.getDate()}.xlsx`);
@@ -682,6 +773,9 @@ export class EventService {
 
 	async convertAttendeesToExcel(eventId: number) {
 		let list = await this.getAllEventAttendees(eventId);
+		if (list.length === 0) {
+			return this.popupHelper.showToast('No users to export', 'warning');
+		}
 		let excelFile: any[] = [];
 		for (const item of list) {
 			excelFile.push({
@@ -700,7 +794,7 @@ export class EventService {
 		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
 		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
 		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-		XLSX.writeFile(workbook, `attendance-register-${eventId}-${this.getDate()}.xlsx`);
+		XLSX.writeFile(workbook, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	getDate() {
