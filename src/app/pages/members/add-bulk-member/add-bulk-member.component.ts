@@ -46,10 +46,10 @@ export class AddBulkMemberComponent implements OnInit {
 
 			// this will start a download of the file
 			// Note in the future this library can be replaced with https://web.dev/file-system-access/
-			fileDownloader(
-				this.globalsService.azureDirectImageURL + '/commonfiles/eventInviteBulkUpload.xlsx',
-				'bulkUpload'
-			);
+			// fileDownloader(
+			// 	this.globalsService.azureDirectImageURL + '/commonfiles/eventInviteBulkUpload.xlsx',
+			// 	'bulkUpload'
+			// );
 		} else if (this.context == 'members') {
 			this.memberService.convertUsersToExcel();
 		}

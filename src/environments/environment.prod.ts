@@ -6,14 +6,14 @@ export const environment = {
 	// Endpoint configuration
 
 	// For deployment to DEVELOP ENVIRONMENT
-	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
-	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
+	// azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 	// paygateId: '10011072130',
 	// paygateSecret: 'secret',
 
 	// For deployment to PRODUCTION ENVIRONMENT
-	// baseUrl: 'https://san-wa-prod-casa-api-001.azurewebsites.net/prod',
-	// azureDirectImageURL: 'https://sansaprodcasaweb001.blob.core.windows.net',
+	baseUrl: 'https://san-wa-prod-casa-api-001.azurewebsites.net/prod',
+	azureDirectImageURL: 'https://sansaprodcasaweb001.blob.core.windows.net',
 	paygateId: '1047823100016',
 	paygateSecret: 'ngvbmyF1LACP',
 

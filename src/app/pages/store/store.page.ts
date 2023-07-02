@@ -109,6 +109,8 @@ export class StorePage implements OnInit {
 
 	async doRefresh(ev) {
 		this.resetVariables();
+		// reset values otherwise categories wont render correctly
+		this.categories = [];
 		this.categories = await this.storeService.getCategories();
 		// get stock list
 		this.getStockList();
