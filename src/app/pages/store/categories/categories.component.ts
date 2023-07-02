@@ -61,6 +61,6 @@ export class CategoriesComponent implements OnInit {
 		}
 	}
 	closePopover() {
-		this.popoverController.dismiss();
+		this.popoverController.dismiss({ updatedCategories: true });
 	}
 }

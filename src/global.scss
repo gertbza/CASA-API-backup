@@ -283,7 +283,8 @@ super-tab {
 
 // this stops text being hidden in an ion-select in the special blog editor page
 .alert-checkbox-label.sc-ion-alert-md,
-.sc-ion-select-popover-md {
+.sc-ion-select-popover-md,
+.sc-ion-select-popover-ios {
 	white-space: normal !important;
 }
 ion-select-option {

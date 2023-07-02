@@ -25,7 +25,7 @@
 	</ng-container>
 
 	<!-- <div [hidden]="!paymentAmountApproved"> -->
-	<div class="box ion-text-center" [hidden]="!paymentAmountApproved">
+	<div class="box ion-text-center" *ngIf="paymentAmountApproved">
 		<div style="margin: auto" *ngIf="!this.paymentSetupDone">
 			<ion-spinner name="circles"></ion-spinner>
 		</div>

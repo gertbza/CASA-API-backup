@@ -3,7 +3,7 @@
 	(click)="ionSelectWithSearch($event)"
 	[class]="this.readonly ? 'select' : 'ion-activatable ripple-parent select'"
 >
-	<ion-label [position]="position" [innerHTML]="label"></ion-label>
+	<ion-label *ngIf="label" [position]="position" [innerHTML]="label"></ion-label>
 	<div>
 		<span>
 			<p *ngIf="doesSelectedDataHaveData()" class="selectedData">

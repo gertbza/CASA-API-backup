@@ -42,11 +42,8 @@ export class SelectWithSearchComponent implements OnInit {
 			this.logger.error('select-with-search.component - failed to parse selected data');
 		}
 	}
-	ionViewDidEnter() {
+	async ionViewDidEnter() {
 		this.searchbar.setFocus();
-	}
-
-	async ionViewWillEnter() {
 		// this is so the click background dismiss can be used that the data will still be emitted
 		(await this.popoverController.getTop()).onWillDismiss().then((data) => {
 			console.log(this.selectedData);

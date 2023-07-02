@@ -35,9 +35,13 @@
 			</app-select-with-search-item>
 
 			<ion-item>
-				<ion-label position="stacked"><strong>Message:</strong></ion-label
-				><br />
-				<ion-textarea name="message" [(ngModel)]="newMessage.text" (keydown)="checkKey($event)"></ion-textarea>
+				<ion-label position="stacked"><strong>Message:</strong></ion-label>
+				<ion-textarea
+					rows="3"
+					name="message"
+					[(ngModel)]="newMessage.text"
+					(keydown)="checkKey($event)"
+				></ion-textarea>
 			</ion-item>
 			<app-info-blurb text="Use Control-Enter to send the message."></app-info-blurb>
 			<div style="text-align: center; margin: 20px">

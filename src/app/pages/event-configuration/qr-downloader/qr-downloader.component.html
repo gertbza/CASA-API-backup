@@ -1,15 +1,17 @@
 <app-popover-modal-toolbar headerTitle=" QR code downloads" (closeButton)="closePopover()"></app-popover-modal-toolbar>
 <ion-content style="min-height: 50vh">
-	<!-- sign in -->
-	<ion-item (click)="downloadPreview('SIGN IN')" class="ion-activatable ripple-parent">
-		<ion-icon name="download-outline"></ion-icon> &nbsp;
-		<ion-label class="wrapText"> Download event sign in QR code</ion-label>
-		<ion-ripple-effect></ion-ripple-effect>
-	</ion-item>
-	<!-- sign out -->
-	<ion-item (click)="downloadPreview('SIGN OUT')" class="ion-activatable ripple-parent">
-		<ion-icon name="download-outline"></ion-icon> &nbsp;
-		<ion-label class="wrapText"> Download event sign out QR code</ion-label>
-		<ion-ripple-effect></ion-ripple-effect>
-	</ion-item>
+	<ion-card>
+		<!-- sign in -->
+		<ion-item (click)="downloadPreview('SIGN IN')" class="ion-activatable ripple-parent">
+			<ion-icon name="download-outline"></ion-icon> &nbsp;
+			<ion-label class="wrapText"> Download event sign in QR code</ion-label>
+			<ion-ripple-effect></ion-ripple-effect>
+		</ion-item>
+		<!-- sign out -->
+		<ion-item (click)="downloadPreview('SIGN OUT')" class="ion-activatable ripple-parent">
+			<ion-icon name="download-outline"></ion-icon> &nbsp;
+			<ion-label class="wrapText"> Download event sign out QR code</ion-label>
+			<ion-ripple-effect></ion-ripple-effect>
+		</ion-item>
+	</ion-card>
 </ion-content>

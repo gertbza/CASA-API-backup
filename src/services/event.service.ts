@@ -9,6 +9,7 @@ import { GlobalsService } from './globals.service';
 import DOMPurify from 'dompurify';
 import * as XLSX from 'xlsx';
 import { formatDate } from '@angular/common';
+import { formatISO } from 'date-fns';
 
 export interface BasicInfoType {
 	id: number;
@@ -105,6 +106,7 @@ export interface contactListType {
 	title: string;
 	fname: string;
 	lname: string;
+	idPassport: string;
 	councilRegistrationNo: string;
 	email: string;
 	mobileNo: string;
@@ -116,6 +118,7 @@ export interface attendanceType {
 	title: string;
 	fname: string;
 	lname: string;
+	idPassport: string;
 	councilRegistrationNo: number;
 	email: string;
 	mobileNo: number;
@@ -330,6 +333,11 @@ export class EventService {
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 
+			// update time to ISO format with offset timezone
+			events.startDate = formatISO(new Date(events.startDate));
+			events.endDate = formatISO(new Date(events.endDate));
+			events.rsvpDate = formatISO(new Date(events.rsvpDate));
+
 			// clean the blog code
 			events.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
 				DOMPurify.sanitize(this.decodeHtmlStringPipe.transform(events.eventDescriptionHtml))
@@ -348,6 +356,11 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/events?eventId=${eventId}&viewOnly=true`;
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfoViewOnly }>(url));
+
+			// update time to ISO format with offset timezone
+			events.startDate = formatISO(new Date(events.startDate));
+			events.endDate = formatISO(new Date(events.endDate));
+			events.rsvpDate = formatISO(new Date(events.rsvpDate));
 
 			// clean the blog code
 			events.eventDescriptionHtmlSafe = this.domSanitizer.bypassSecurityTrustHtml(
@@ -549,6 +562,13 @@ export class EventService {
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventCongressType[] }>(url));
 
+			// update time to ISO format with offset timezone
+			for (let event of events) {
+				event.startDate = formatISO(new Date(event.startDate));
+				event.endDate = formatISO(new Date(event.endDate));
+				event.rsvpDate = formatISO(new Date(event.rsvpDate));
+			}
+
 			return events;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get congress list', 'danger');
@@ -702,9 +722,16 @@ export class EventService {
 
 			let url = this.globalsService.baseUrl + `/dyn/event-user-signin-by-file`;
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: errorRSVPSignInOUtType[] }>(url, form));
+
+			this.popupHelper.showToast('Successfully processed attendance list.', 'success');
+
 			return result;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get event attendees.', 'danger');
+			if (error?.error?.message) {
+				this.popupHelper.showToast(error?.error?.message, 'danger');
+			} else {
+				this.popupHelper.showToast('Failed to upload attendees.', 'danger');
+			}
 			throw error;
 		}
 	}
@@ -756,6 +783,7 @@ export class EventService {
 				Title: item.title,
 				'First Name': item.fname,
 				'Last Name': item.lname,
+				'Passport number': item.idPassport,
 				'Council Registration Number': item.councilRegistrationNo,
 				Email: item.email,
 				'Mobile Number': item.mobileNo,
@@ -782,6 +810,7 @@ export class EventService {
 				Title: item.title,
 				'First Name': item.fname,
 				'Last Name': item.lname,
+				'Passport number': item.idPassport,
 				'Council Registration Number': item.councilRegistrationNo,
 				Email: item.email,
 				'Mobile Number': item.mobileNo,

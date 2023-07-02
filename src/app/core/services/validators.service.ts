@@ -1,6 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Injectable } from '@angular/core';
-import { AbstractControl, UntypedFormControl, UntypedFormGroup, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
+import {
+	AbstractControl,
+	UntypedFormControl,
+	UntypedFormGroup,
+	ValidationErrors,
+	Validator,
+	ValidatorFn,
+} from '@angular/forms';
 import { CountryCode, parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import validator from 'validator';
 
@@ -158,6 +165,46 @@ export class ValidatorsService {
 
 			const valid = validator.isISO8601(value, options);
 			return valid ? null : { isoDateValidationError: true };
+		};
+	}
+
+	isBeforeDateValidator(date: string = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			// Check if date is provided
+			let valid: Boolean;
+			if (date) {
+				valid = validator.isBefore(value, date);
+			} else {
+				valid = validator.isBefore(value);
+			}
+
+			return valid ? null : { isBeforeDateValidatorError: true };
+		};
+	}
+
+	isAfterDateValidator(date: string = null): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			if (!value) {
+				return null;
+			}
+
+			// Check if date is provided
+			let valid: Boolean;
+			if (date) {
+				valid = validator.isAfter(value, date);
+			} else {
+				valid = validator.isAfter(value);
+			}
+
+			return valid ? null : { isBeforeDateValidatorError: true };
 		};
 	}
 

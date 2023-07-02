@@ -45,6 +45,7 @@
     "angular-code-input": "^1.6.0",
     "browser-image-compression": "^1.0.17",
     "crypto-js": "^4.1.1",
+    "date-fns": "^2.30.0",
     "file-saver": "^2.0.5",
     "hammerjs": "^2.0.8",
     "html5-qrcode": "^2.3.4",

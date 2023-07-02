@@ -12,12 +12,14 @@
 		</ion-text>
 		<ion-select
 			*ngIf="this.congressList"
-			formControlName="parentEventId"
 			placeholder="Select Congress"
-			(ngModelChange)="congressChange()"
+			[ngModel]="this.basicInfoForm.value.parentEventId"
+			[ngModelOptions]="{ standalone: true }"
+			(ngModelChange)="congressChange($event)"
 			[disabled]="this.congressList.length === 0"
 			interface="popover"
 		>
+			<ion-select-option [value]="null"> None </ion-select-option>
 			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
 				{{ congress.eventName }}
 			</ion-select-option>
@@ -46,21 +48,15 @@
 	<!-- start date time -->
 	<ion-item>
 		<ion-label>Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-
-		<!-- <ion-datetime
-			formControlName="startDate"
-			display-format="DD MMM YYYY, HH:mm"
-			[min]="correctDateForMinMax(this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate)"
-			[max]="correctDateForMinMax(startDateMax())"
-			minuteValues="0,15,30,45"
-		></ion-datetime> -->
 		<ion-datetime-button datetime="datetimeStart"></ion-datetime-button>
 	</ion-item>
 	<ion-item
 		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.controls.startDate.touched"
 		lines="none"
 	>
-		<ion-text color="danger" class="form-error"> Please enter a valid date. </ion-text>
+		<ion-text color="danger" class="form-error">
+			Please enter a valid date. Check date isn't after end date.
+		</ion-text>
 	</ion-item>
 
 	<ion-popover [keepContentsMounted]="true">
@@ -68,10 +64,8 @@
 			<ion-datetime
 				id="datetimeStart"
 				formControlName="startDate"
-				[min]="
-					correctDateForMinMax(this.selectedCongress?.startDate ? this.selectedCongress.startDate : minDate)
-				"
-				[max]="correctDateForMinMax(startDateMax())"
+				[min]="minDate"
+				[max]="maxDate"
 				minuteValues="0,15,30,45"
 			></ion-datetime>
 		</ng-template>
@@ -80,13 +74,6 @@
 	<!-- end date time -->
 	<ion-item>
 		<ion-label>End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<!-- <ion-datetime
-			formControlName="endDate"
-			display-format="DD MMM YYYY, HH:mm"
-			[min]="correctDateForMinMax(endDateMin())"
-			[max]="correctDateForMinMax(this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate)"
-			minuteValues="0,15,30,45"
-		></ion-datetime> -->
 		<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
 	</ion-item>
 
@@ -95,8 +82,8 @@
 			<ion-datetime
 				id="datetimeEnd"
 				formControlName="endDate"
-				[min]="correctDateForMinMax(endDateMin())"
-				[max]="correctDateForMinMax(this.selectedCongress?.endDate ? this.selectedCongress.endDate : maxDate)"
+				[min]="minDate"
+				[max]="maxDate"
 				minuteValues="0,15,30,45"
 			></ion-datetime>
 		</ng-template>
@@ -106,7 +93,9 @@
 		*ngIf="this.basicInfoForm.controls.endDate.invalid && this.basicInfoForm.controls.endDate.touched"
 		lines="none"
 	>
-		<ion-text color="danger" class="form-error"> Please enter a valid date. </ion-text>
+		<ion-text color="danger" class="form-error">
+			Please enter a valid date. Check date isn't after end date of parent event.
+		</ion-text>
 	</ion-item>
 
 	<!-- number of attendees -->
@@ -150,8 +139,7 @@
 			type="text"
 			autocomplete="off"
 			placeholder="Select contact above"
-			[(ngModel)]="this.contactNumber"
-			[ngModelOptions]="{ standalone: true }"
+			formControlName="contactNumber"
 		></ion-input>
 	</ion-item>
 	<ion-item
@@ -272,15 +260,8 @@
 
 	<!-- closing date time -->
 	<ion-item>
-		<ion-label>Closing date and time <span class="requiredAsterisk">*</span></ion-label>
-		<!-- <ion-datetime
-			formControlName="rsvpDate"
-			display-format="DD MMM YYYY, HH:mm"
-			[min]="correctDateForMinMax(minDate)"
-			[max]="correctDateForMinMax(RSVPDateMax())"
-			minuteValues="0,15,30,45"
-		></ion-datetime> -->
-		<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
+		<ion-label class="ion-text-wrap">Closing date and time <span class="requiredAsterisk">*</span></ion-label>
+		<ion-datetime-button datetime="datetimeRSVP"></ion-datetime-button>
 	</ion-item>
 
 	<ion-popover [keepContentsMounted]="true">
@@ -289,12 +270,21 @@
 				id="datetimeRSVP"
 				formControlName="rsvpDate"
 				display-format="DD MMM YYYY, HH:mm"
-				[min]="correctDateForMinMax(minDate)"
-				[max]="correctDateForMinMax(RSVPDateMax())"
+				[min]="minDate"
+				[max]="maxDate"
 				minuteValues="0,15,30,45"
 			></ion-datetime>
 		</ng-template>
 	</ion-popover>
+
+	<ion-item
+		*ngIf="this.basicInfoForm.controls.rsvpDate.invalid && this.basicInfoForm.controls.rsvpDate.touched"
+		lines="none"
+	>
+		<ion-text color="danger" class="form-error">
+			Please enter a valid date. Check date isn't after end date.
+		</ion-text>
+	</ion-item>
 
 	<app-info-blurb
 		*ngIf="authGuard.canDisplay('4a')"
@@ -366,13 +356,23 @@
 			</ion-button>
 
 			<!-- RSVP popover -->
-			<ion-modal [isOpen]="false" [initialBreakpoint]="0.25" [breakpoints]="[0, 0.25, 0.5, 0.6]">
+			<ion-modal (ionModalDidDismiss)="this.errorList = []" [isOpen]="this.errorList?.length > 0">
 				<ng-template>
-					<div class="block">
-						<h4 style="text-align: center">Import errors</h4>
-						<app-info-blurb [text]="'Please attend to the issues listed and then upload again.'">
-						</app-info-blurb>
-						<ion-card *ngFor="let item of this.errorList?.result">
+					<ion-header>
+						<ion-toolbar>
+							<ion-title>Import errors</ion-title>
+							<ion-buttons slot="end">
+								<ion-button (click)="this.errorList = []">Close</ion-button>
+							</ion-buttons>
+						</ion-toolbar>
+					</ion-header>
+
+					<app-info-blurb
+						[text]="'Please attend to the issues listed and then upload again.'"
+					></app-info-blurb>
+
+					<ion-content>
+						<ion-card *ngFor="let item of this.errorList">
 							<ion-card-header>
 								<ion-card-subtitle
 									><strong>Line number: </strong>{{ item?.index + 1 }}</ion-card-subtitle
@@ -387,7 +387,7 @@
 								</ul>
 							</ion-card-content>
 						</ion-card>
-					</div>
+					</ion-content>
 				</ng-template>
 			</ion-modal>
 

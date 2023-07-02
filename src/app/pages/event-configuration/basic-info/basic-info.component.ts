@@ -1,19 +1,16 @@
 import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.component';
-import { IonInput, PopoverController } from '@ionic/angular';
+import { PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
+import { contactList, errorRSVPSignInOUtType, eventCongressType, EventService } from '@services/event.service';
 import {
-	BasicInfoType,
-	congressList,
-	contactList,
-	errorRSVPSignInOUtType,
-	eventCongressType,
-	EventService,
-	eventType,
-} from '@services/event.service';
-import { UntypedFormGroup, UntypedFormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { saveAs as fileDownloader } from 'file-saver';
-import { GlobalsService } from '@services/globals.service';
+	UntypedFormGroup,
+	UntypedFormBuilder,
+	Validators,
+	AbstractControl,
+	ValidatorFn,
+	ValidationErrors,
+} from '@angular/forms';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-member.component';
 import { LoggerService } from '@services/logger.service';
 import { AuthGuard } from '@guards/auth.guard';
@@ -22,6 +19,8 @@ import { PopupHelper } from '@utils/popup-helper';
 import { DecimalPipe } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
+import validator from 'validator';
+import { formatISO } from 'date-fns';
 
 export interface basicInfoFormType {
 	id: number;
@@ -64,6 +63,8 @@ interface basicInfoFormGroup extends UntypedFormGroup, basicInfoFormType {
 	};
 }
 
+type dateValidatorType = 'congressStartDate' | 'congressEndDate' | 'congressRSVPDate';
+
 @Component({
 	selector: 'app-basic-info',
 	templateUrl: './basic-info.component.html',
@@ -80,15 +81,17 @@ export class BasicInfoComponent implements OnInit {
 
 	filesLoaded: boolean = false;
 
-	contactNumber: string = '';
+	// contactNumber: string = '';
 
-	minDate = new Date().toISOString();
-	maxDate = (new Date().getFullYear() + 10).toString();
+	minDate = new Date().toISOString().split('T')[0];
+	maxDate = (new Date().getFullYear() + 10).toString().split('T')[0];
 
 	basicInfoFormEventNameSub: Subscription;
+	basicInfoFormDateSub: Subscription;
+
 	eventDetailsSub: Subscription;
 
-	errorList: errorRSVPSignInOUtType;
+	errorList: errorRSVPSignInOUtType['result'];
 
 	constructor(
 		private formBuilder: UntypedFormBuilder,
@@ -112,16 +115,19 @@ export class BasicInfoComponent implements OnInit {
 
 			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
-			startDate: [undefined, [Validators.required, Validators.maxLength(50)]],
+			startDate: [undefined, [Validators.required, Validators.maxLength(50), this.dateValidator()]],
 
-			endDate: [undefined, [Validators.required, Validators.maxLength(50)]],
+			endDate: [
+				undefined,
+				[Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')],
+			],
 
 			maxAttendees: [null, [this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)]],
 			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
-			rsvpDate: [undefined, [Validators.required, Validators.maxLength(50)]],
+			rsvpDate: [undefined, [Validators.required, Validators.maxLength(50), this.dateValidator()]],
 			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
@@ -131,6 +137,13 @@ export class BasicInfoComponent implements OnInit {
 
 		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.eventService.eventName = value;
+		});
+
+		this.basicInfoFormDateSub = this.basicInfoForm.controls.endDate.valueChanges.subscribe(async (value) => {
+			this.basicInfoForm.controls.startDate.markAsTouched();
+			this.basicInfoForm.controls.endDate.markAsTouched();
+			this.basicInfoForm.controls.rsvpDate.markAsTouched();
+			this.updateDateValidators();
 		});
 	}
 
@@ -145,6 +158,7 @@ export class BasicInfoComponent implements OnInit {
 
 	ngOnDestroy() {
 		this.eventDetailsSub?.unsubscribe();
+		this.basicInfoFormDateSub?.unsubscribe();
 		this.basicInfoFormEventNameSub?.unsubscribe();
 	}
 
@@ -156,7 +170,7 @@ export class BasicInfoComponent implements OnInit {
 				this.congressList = result?.filter((obj) => obj.id !== this.eventService.eventDetails?.value?.id);
 			});
 		};
-		this.logger.info('assigning the congress list done');
+
 		let constantListFN = async () => {
 			this.contactList = await this.eventService.getContactList();
 		};
@@ -168,6 +182,7 @@ export class BasicInfoComponent implements OnInit {
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
 			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
+
 			//map userId to contacts
 			for (const item of this.contactList) {
 				if (item.id == this.basicInfoForm.value.userId) {
@@ -175,17 +190,20 @@ export class BasicInfoComponent implements OnInit {
 				}
 			}
 		}
+
+		// update validator check
+		this.updateDateValidators();
+
 		this.filesLoaded = true;
 		this.logger.log('basic info form: ', this.basicInfoForm.value);
 	}
 
 	resetVariable() {
-		this.contactNumber = '';
 		this.filesLoaded = false;
 	}
 
 	contactChange(ev: any) {
-		this.contactNumber = this.contactList.find((a) => ev === a.id)?.mobileNo;
+		this.basicInfoForm.controls.contactNumber.setValue(this.contactList.find((a) => ev === a.id)?.mobileNo);
 	}
 
 	updateAddress(ev) {
@@ -223,83 +241,87 @@ export class BasicInfoComponent implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async congressChange() {
+	async congressChange(ev: any) {
+		console.log(ev);
+		if (this.basicInfoForm.value.parentEventId === ev) return;
+
+		this.basicInfoForm.controls.parentEventId.setValue(ev);
 		this.logger.log('congress change', this.basicInfoForm.value.parentEventId, 'data', this.basicInfoForm.value);
-		if (this.basicInfoForm.value.id == null) {
-			//the we will update the contacts and all that ish
-			// print the congress with parentEventId
-			//get parent event object
-			this.selectedCongress = this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id);
-			if (this.selectedCongress) {
-				this.logger.log(
-					this.congressList,
-					'the parent event is this...',
-					this.selectedCongress,
-					'contact',
-					this.contactList
-				);
+
+		this.selectedCongress = this.congressList.find((a) => this.basicInfoForm.value.parentEventId === a.id);
+
+		if (this.selectedCongress && this.basicInfoForm.value.parentEventId) {
+			if (
+				await this.popupHelper.showConfirmReturnTrueFalse(
+					'Copy details.',
+					'Do you want to copy the details from the parent event?',
+					'Yes',
+					'No'
+				)
+			) {
+				// update values to be the same as the parent event
 				this.basicInfoForm.controls.userId.setValue(this.selectedCongress?.userId);
-				this.contactNumber = this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo;
+				this.basicInfoForm.controls.contactNumber.setValue(
+					this.contactList.find((a) => this.basicInfoForm.value.userId === a.id)?.mobileNo
+				);
+
 				// set dates
-				this.basicInfoForm.controls.startDate.setValue(undefined);
-				this.basicInfoForm.controls.endDate.setValue(null);
+				this.basicInfoForm.controls.startDate.setValue(this.selectedCongress.startDate);
+				this.basicInfoForm.controls.endDate.setValue(this.selectedCongress.endDate);
 				this.basicInfoForm.controls.rsvpDate.setValue(this.selectedCongress.rsvpDate);
+
+				this.basicInfoForm.controls.startDate.markAsTouched();
+				this.basicInfoForm.controls.endDate.markAsTouched();
+				this.basicInfoForm.controls.rsvpDate.markAsTouched();
+				// set address
 				this.basicInfoForm.controls.venueAddress.setValue(this.selectedCongress.venueAddress);
-				this.logger.log('the userId', this.basicInfoForm.value.userId, 'contact', this.contactNumber);
-
-				let tzOffset = new Date().getTimezoneOffset() * 60000; //offset in milliseconds
-
-				this.selectedCongress.startDate = new Date(
-					new Date(this.selectedCongress?.startDate).getTime() - tzOffset
-				)
-					.toISOString()
-					.slice(0, -1);
-				this.selectedCongress.endDate = new Date(new Date(this.selectedCongress?.endDate).getTime() - tzOffset)
-					.toISOString()
-					.slice(0, -1);
-				this.selectedCongress.rsvpDate = new Date(
-					new Date(this.selectedCongress?.rsvpDate).getTime() - tzOffset
-				)
-					.toISOString()
-					.slice(0, -1);
-				// this.selectedCongress.startDate = new Date(this.selectedCongress.startDate).toLocaleString();
-				this.logger.log('the new date', this.selectedCongress.startDate, tzOffset);
 			}
+		} else {
+			this.selectedCongress = null;
 		}
-	}
-	startDateMax() {
-		if (this.selectedCongress?.endDate && this.basicInfoForm.value.endDate) {
-			if (new Date(this.selectedCongress?.endDate) < new Date(this.basicInfoForm.value.endDate))
-				return this.selectedCongress?.endDate;
-			else return this.basicInfoForm.value.endDate;
-		} else if (this.selectedCongress?.endDate) return this.selectedCongress?.endDate;
-		else if (this.basicInfoForm.value.endDate) return this.basicInfoForm.value.endDate;
-		else return this.maxDate;
-	}
-	endDateMin() {
-		if (this.selectedCongress?.startDate && this.basicInfoForm.value.startDate) {
-			if (new Date(this.selectedCongress?.startDate) > new Date(this.basicInfoForm.value.startDate))
-				return this.selectedCongress?.startDate;
-			else return this.basicInfoForm.value.startDate;
-		} else if (this.selectedCongress?.startDate) return this.selectedCongress?.startDate;
-		else if (this.basicInfoForm.value.startDate) return this.basicInfoForm.value.startDate;
-		else return this.minDate;
+
+		// update validator check
+		this.updateDateValidators();
 	}
 
-	RSVPDateMax() {
-		// if (this.selectedCongress?.endDate && this.basicInfoForm.value.endDate) {
-		// 	if (new Date(this.selectedCongress?.endDate) < new Date(this.basicInfoForm.value.endDate))
-		// 		return this.selectedCongress?.startDate;
-		// 	else return this.basicInfoForm.value.startDate;
-		// } else if (this.selectedCongress?.startDate) return this.selectedCongress?.startDate;
-		// else
-		if (this.basicInfoForm.value.endDate) return this.basicInfoForm.value.endDate;
-		else return this.maxDate;
+	updateDateValidators() {
+		this.basicInfoForm.controls.startDate.updateValueAndValidity({ emitEvent: false });
+		this.basicInfoForm.controls.endDate.updateValueAndValidity({ emitEvent: false });
+		this.basicInfoForm.controls.rsvpDate.updateValueAndValidity({ emitEvent: false });
 	}
 
-	correctDateForMinMax(date: string) {
-		let tzOffset = new Date().getTimezoneOffset() * 60000; //offset in milliseconds
-		return new Date(new Date(date).getTime() - tzOffset).toISOString().slice(0, -1);
+	dateValidator(selector?: dateValidatorType, lessThan: boolean = true): ValidatorFn {
+		return (control: AbstractControl): ValidationErrors | null => {
+			const value: string = control.value;
+
+			let date = this.basicInfoForm?.value?.endDate;
+			if (selector === 'congressStartDate') {
+				date = this.selectedCongress?.startDate;
+			} else if (selector === 'congressEndDate') {
+				date = this.selectedCongress?.endDate;
+			} else if (selector === 'congressRSVPDate') {
+				date = this.selectedCongress?.rsvpDate;
+			}
+
+			if (!value || !validator.isISO8601(value) || !date) {
+				return null;
+			}
+
+			// Check if date is provided
+			let valid: Boolean;
+			if (date) {
+				const date1 = new Date(value);
+				const date2 = new Date(date);
+
+				if (lessThan) {
+					valid = date1 <= date2;
+				} else {
+					valid = date1 >= date2;
+				}
+			}
+
+			return valid ? null : { dateValidatorError: true };
+		};
 	}
 
 	async bulkUpload() {
@@ -322,6 +344,8 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async uploadAttendanceExcel(ev: any) {
+		console.log(ev);
+
 		const file: File = ev.target.files[0];
 		const allowedFileTypes = [
 			'.xls',
@@ -330,13 +354,19 @@ export class BasicInfoComponent implements OnInit {
 			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 			'.xlsm',
 		];
-		console.log(file.type);
 
 		if (!allowedFileTypes.includes(file.type)) {
 			return this.popupHelper.showToast('Invalid file type: ' + file.type, 'danger');
 		}
 
-		await this.eventService.postUpdatedAttendedList(this.basicInfoForm.value.id, file);
+		// clear file input so that the same file can be uploaded again
+		ev.target.value = null;
+		// upload file
+		this.eventService.postUpdatedAttendedList(this.basicInfoForm.value.id, file).catch((error) => {
+			if (error?.error?.result?.length > 0) {
+				this.errorList = error?.error?.result;
+			}
+		});
 	}
 
 	async downloadAttendeesExcel(eventId: number) {
