@@ -64,17 +64,6 @@
 												replaceWholeName:true
 											}
 										]"
-										[disableButtonById]="
-													[
-														{
-															id:'materialDownload',
-															disable: !event?.currentUserRegistered
-														},
-														{
-															id:'Certificate',
-															disable: !(event.currentUserRegistered)
-														}
-													]"
 									></app-button-row>
 								</ion-grid>
 							</ion-item>
@@ -126,17 +115,6 @@
 											}
 									
 										]"
-											[disableButtonById]="
-																[
-																		{
-																		id:'materialDownload',
-																		disable: !childEvent?.currentUserRegistered
-																	},
-																	{
-																		id:'Certificate',
-																		disable: !(childEvent.currentUserRegistered)
-																	}
-																]"
 										></app-button-row>
 									</ion-grid>
 								</ion-item>

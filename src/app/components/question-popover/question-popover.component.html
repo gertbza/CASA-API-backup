@@ -15,15 +15,15 @@
 				<!-- shows a list of possible answers -->
 				<ng-container *ngFor="let answer of [].constructor(5); let j = index">
 					<ion-item *ngIf="question['answer' + (j + 1)]" style="margin-bottom: 5px">
-						<ion-text style="overflow: auto; word-break: break-all">
-							{{ question['answer' + (j + 1)] }}
-						</ion-text>
 						<ion-checkbox
+							labelPlacement="start"
 							(ngModelChange)="checkboxChange($event, i, j)"
 							[ngModel]="this.answerForm[i]?.controls?.submittedAnswer.value === j + 1"
-							style="margin-left: 8px"
-							slot="end"
-						></ion-checkbox>
+						>
+							<ion-text class="ion-text-wrap">
+								{{ question['answer' + (j + 1)] }}
+							</ion-text>
+						</ion-checkbox>
 					</ion-item>
 				</ng-container>
 			</ion-list>

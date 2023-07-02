@@ -15,6 +15,7 @@ import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.com
 import { GlobalsService } from '@services/globals.service';
 import { AuthGuard } from '@guards/auth.guard';
 import { QuestionPopoverComponent } from '@components/question-popover/question-popover.component';
+import { CartService } from '@services/cart.service';
 
 @Component({
 	selector: 'app-events',
@@ -79,6 +80,7 @@ export class EventsPage implements OnInit {
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
 		private eventService: EventService,
+		private cartService: CartService,
 		private certificateService: CertificateService,
 		private popoverController: PopoverController,
 		private globalsService: GlobalsService,
@@ -232,12 +234,6 @@ export class EventsPage implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async rsvpUser(eventId: number, userId: number) {
-		//call the rsvpUser from event service
-		let registered = await this.eventService.rsvpUser(eventId, userId);
-		return registered;
-	}
-
 	async rsvpClicked(event: eventType | eventType['childEvents'][0]) {
 		if (event.currentUserRegistered) {
 			this.popupHelper.showToast('You have registered for this event already', 'success');
@@ -270,6 +266,13 @@ export class EventsPage implements OnInit {
 				return;
 			}
 
+			// check if the user has paid if there is a price
+			if (Number(event.currentUserPrice) > 0 && !event.currentUserPaid) {
+				await this.cartService.postEventToCart({ eventId: event.id, forQuiz: true });
+				event.currentUserEventInCart = true;
+				return;
+			}
+
 			const popover = await this.popoverController.create({
 				component: QuestionPopoverComponent,
 				cssClass: 'popover-width-large',
@@ -299,6 +302,8 @@ export class EventsPage implements OnInit {
 			string += '(In Cart)';
 		} else if (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) {
 			string += '(No Space <br>available)';
+		} else if (Number(event?.currentUserPrice) > 0) {
+			string += '(Add to cart)';
 		}
 		return string;
 	}
@@ -307,7 +312,13 @@ export class EventsPage implements OnInit {
 		let string = 'CPD<br />Certificate';
 		if (!(event.currentUserSignedIn && event.currentUserSignedOut) && !event.currentUserPassedTest) {
 			string = 'Quiz';
+			if (event?.currentUserEventInCart && !event.currentUserPaid) {
+				string += '<br>(In Cart)';
+			} else if (Number(event?.currentUserPrice) > 0 && !event.currentUserPaid) {
+				string += '<br>(Add to cart)';
+			}
 		}
+
 		return string;
 	}
 

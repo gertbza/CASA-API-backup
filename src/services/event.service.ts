@@ -45,6 +45,7 @@ export interface eventType {
 		html_colour: string;
 	};
 	currentUserRegistered: string;
+	currentUserPaid: string;
 	currentUserSignedIn: string;
 	currentUserSignedOut: string;
 	currentUserPassedTest: string;
@@ -71,6 +72,7 @@ export interface eventType {
 			html_colour: string;
 		};
 		currentUserRegistered: string;
+		currentUserPaid: string;
 		currentUserSignedIn: string;
 		currentUserSignedOut: string;
 		currentUserPassedTest: string;
@@ -220,6 +222,7 @@ export interface eventInfoViewOnly {
 	parentEventId: null;
 
 	currentUserRegistered: string;
+	currentUserPaid: string;
 	currentUserSignedIn: string;
 	currentUserSignedOut: string;
 	currentUserPassedTest: string;

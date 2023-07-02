@@ -59,10 +59,9 @@ interface postAddPlusOneType {
 }
 
 interface postEventToCartType {
-	productId: number;
-	// quantity: number;
-	// price: number;
+	eventId: number;
 	newItem?: boolean;
+	forQuiz?: boolean;
 }
 
 @Injectable({
@@ -183,7 +182,7 @@ export class CartService {
 
 			this.popupHelper.showToast(message, 'success');
 		} catch (error) {
-			this.logger.error('cart service - postEventToCart - error', error);
+			this.logger.error('cart service - deleteItemFromCart - error', error);
 			this.popupHelper.showToast(error?.error?.message, 'danger');
 			throw error;
 		}
