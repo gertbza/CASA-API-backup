@@ -59,7 +59,7 @@
 		</ion-text>
 	</ion-item>
 
-	<ion-popover [keepContentsMounted]="true">
+	<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
 		<ng-template>
 			<ion-datetime
 				id="datetimeStart"
@@ -77,7 +77,7 @@
 		<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
 	</ion-item>
 
-	<ion-popover [keepContentsMounted]="true">
+	<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
 		<ng-template>
 			<ion-datetime
 				id="datetimeEnd"
@@ -264,7 +264,7 @@
 		<ion-datetime-button datetime="datetimeRSVP"></ion-datetime-button>
 	</ion-item>
 
-	<ion-popover [keepContentsMounted]="true">
+	<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
 		<ng-template>
 			<ion-datetime
 				id="datetimeRSVP"

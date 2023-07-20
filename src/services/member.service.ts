@@ -74,7 +74,7 @@ export class MemberService {
 			return result;
 		} catch (error) {
 			this.logger.error('member service - getStockList - error', error);
-			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to get roles', 'danger');
 			throw error;
 		}
 	}
@@ -115,7 +115,7 @@ export class MemberService {
 			return result;
 		} catch (error) {
 			this.logger.error('event service - getStockList - error', error);
-			this.popupHelper.showToast('Internal Error, failed to get stock list', 'danger');
+			this.popupHelper.showToast('Internal Error, failed to get members', 'danger');
 			throw error;
 		}
 	}

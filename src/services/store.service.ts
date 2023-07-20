@@ -153,7 +153,7 @@ export class StoreService {
 				}
 				return result;
 			} catch (error) {
-				this.popupHelper.showToast('Failed to get stock list.', 'danger');
+				this.popupHelper.showToast('Failed to get products list.', 'danger');
 				throw error;
 			}
 		}
@@ -175,7 +175,7 @@ export class StoreService {
 
 			return result;
 		} catch (error) {
-			this.popupHelper.showToast('Failed to get stock list', 'danger');
+			this.popupHelper.showToast('Failed to get categories', 'danger');
 			throw error;
 		}
 	}

@@ -115,10 +115,13 @@ export class BasicInfoComponent implements OnInit {
 
 			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
-			startDate: [undefined, [Validators.required, Validators.maxLength(50), this.dateValidator()]],
+			startDate: [
+				new Date().toISOString(),
+				[Validators.required, Validators.maxLength(50), this.dateValidator()],
+			],
 
 			endDate: [
-				undefined,
+				new Date().toISOString(),
 				[Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')],
 			],
 
@@ -127,7 +130,7 @@ export class BasicInfoComponent implements OnInit {
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
-			rsvpDate: [undefined, [Validators.required, Validators.maxLength(50), this.dateValidator()]],
+			rsvpDate: [new Date().toISOString(), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
 			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
@@ -137,13 +140,6 @@ export class BasicInfoComponent implements OnInit {
 
 		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.eventService.eventName = value;
-		});
-
-		this.basicInfoFormDateSub = this.basicInfoForm.controls.endDate.valueChanges.subscribe(async (value) => {
-			this.basicInfoForm.controls.startDate.markAsTouched();
-			this.basicInfoForm.controls.endDate.markAsTouched();
-			this.basicInfoForm.controls.rsvpDate.markAsTouched();
-			this.updateDateValidators();
 		});
 	}
 
@@ -242,7 +238,6 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async congressChange(ev: any) {
-		console.log(ev);
 		if (this.basicInfoForm.value.parentEventId === ev) return;
 
 		this.basicInfoForm.controls.parentEventId.setValue(ev);
