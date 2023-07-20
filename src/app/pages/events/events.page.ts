@@ -2,13 +2,10 @@ import { eventPeriodOptions, eventType } from '@services/event.service';
 import { EventService } from '@services/event.service';
 import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
-import { ProfileService } from '@services/profile.service';
-import { PictureSketchHelper } from '@utils/picture-sketch-helper';
 import { CertificateService } from '@services/certificate.service';
 import { PopoverController } from '@ionic/angular';
 import { UploadsComponent } from '@pages/event-configuration/uploads/uploads.component';
@@ -137,8 +134,14 @@ export class EventsPage implements OnInit {
 
 	// this will search the events based on the search text
 	async search(ev: any, eventTime: eventPeriodOptions) {
-		if (eventTime === 'past') this.pagePast = 0;
-		if (eventTime === 'present') this.pagePresent = 0;
+		if (eventTime === 'past') {
+			this.pagePast = 0;
+			this.searchTextPAST = ev.detail.value;
+		}
+		if (eventTime === 'present') {
+			this.pagePresent = 0;
+			this.searchTextPLANNED = ev.detail.value;
+		}
 
 		try {
 			// get data
