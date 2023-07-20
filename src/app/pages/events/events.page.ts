@@ -298,6 +298,8 @@ export class EventsPage implements OnInit {
 		let string = '<br>';
 		if (event?.currentUserRegistered) {
 			string += '(Registered)';
+		} else if (event?.currentUserPaid) {
+			string += '(Paid)';
 		} else if (event?.currentUserEventInCart) {
 			string += '(In Cart)';
 		} else if (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) {
@@ -310,13 +312,24 @@ export class EventsPage implements OnInit {
 
 	CPDString(event: eventType | eventType['childEvents'][0]) {
 		let string = 'CPD<br />Certificate';
-		if (!(event.currentUserSignedIn && event.currentUserSignedOut) && !event.currentUserPassedTest) {
+		if (!(event?.currentUserSignedIn && event?.currentUserSignedOut) && !event?.currentUserPassedTest) {
 			string = 'Quiz';
-			if (event?.currentUserEventInCart && !event.currentUserPaid) {
+			if (event?.currentUserEventInCart && !event?.currentUserPaid) {
 				string += '<br>(In Cart)';
-			} else if (Number(event?.currentUserPrice) > 0 && !event.currentUserPaid) {
+			} else if (Number(event?.currentUserPrice) > 0 && !event?.currentUserPaid) {
 				string += '<br>(Add to cart)';
 			}
+		}
+
+		return string;
+	}
+
+	CPDAttendance(event: eventType | eventType['childEvents'][0]) {
+		let string = '';
+		if (event?.currentUserRegistered && event?.currentUserSignedIn && event?.currentUserSignedOut) {
+			string += '<br>(Attended)';
+		} else if (event?.currentUserRegistered) {
+			string += '<br>(Not Attended)';
 		}
 
 		return string;

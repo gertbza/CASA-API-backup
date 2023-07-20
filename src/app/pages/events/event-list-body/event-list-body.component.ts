@@ -12,6 +12,7 @@ import { PopupHelper } from '@utils/popup-helper';
 export class EventListBodyComponent implements OnInit {
 	@Input() event: eventType | eventType['childEvents'][0] = null;
 	@Input() search: eventType = null;
+	@Input() past: boolean = false;
 
 	constructor(private logger: LoggerService, private popupHelper: PopupHelper, private authGuard: AuthGuard) {}
 

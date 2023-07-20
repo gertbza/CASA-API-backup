@@ -77,7 +77,7 @@ export class CertificateService {
 			doc.setProperties({ title: 'CPD Certificate' });
 
 			doc.setLineWidth(0.25);
-			doc.rect(10, 5, 190, 267);
+			doc.rect(10, 10, 190, 277);
 			//SET LOGO INTO DOCUMENT
 			let logoAspectRatio = await this.getImageDetails(eventLogo);
 			this.logger.log('logo aspect ratio', logoAspectRatio, ' size: ', 40 * logoAspectRatio);
@@ -108,12 +108,7 @@ export class CertificateService {
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'normal');
-			doc.text(
-				'Has participated in the following CPD activity provided by the \n Chiropractic Association of South Africa:',
-				105,
-				yPosition + 5,
-				{ align: 'center' }
-			);
+			doc.text('Has participated in the following CPD activity:', 105, yPosition + 5, { align: 'center' });
 
 			doc.setFontSize(14);
 			doc.setFont('Helvetica', 'bold');
@@ -149,18 +144,12 @@ export class CertificateService {
 			// If there is a CPD reference number for the Clinical section and the number of points is greater than or equal to 0, add it to the PDF
 			if (eventDetails?.cpdRefNoClinical && eventDetails?.cpdPointsClinical >= 0) {
 				linePosition += 5;
-				doc.setFont('Helvetica', 'normal');
-				doc.text('Clinical', 105, linePosition, { align: 'center' });
-				linePosition += 5;
 				doc.setFont('Helvetica', 'bold');
 				doc.text(eventDetails?.cpdRefNoClinical, 105, linePosition, { align: 'center' });
 			}
 
 			// If there is a CPD reference number for the Ethical section and the number of points is greater than or equal to 0, add it to the PDF
 			if (eventDetails?.cpdRefNoEthical && eventDetails?.cpdPointsEthical >= 0) {
-				linePosition += 5;
-				doc.setFont('Helvetica', 'normal');
-				doc.text('Ethical', 105, linePosition, { align: 'center' });
 				linePosition += 5;
 				doc.setFont('Helvetica', 'bold');
 				doc.text(eventDetails?.cpdRefNoEthical, 105, linePosition, { align: 'center' });
@@ -205,7 +194,7 @@ export class CertificateService {
 			doc.setFontSize(8);
 			doc.addImage(signature, 'PNG', 105 - widthSig / 2, linePosition, widthSig, heightSig);
 
-			linePosition += heightSig + 5;
+			linePosition += heightSig + 2;
 
 			doc.setDrawColor(226, 226, 226);
 			doc.line(65, linePosition, 150, linePosition);
