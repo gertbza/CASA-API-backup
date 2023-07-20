@@ -15,7 +15,7 @@
 			<!-- past events -->
 			<super-tab style="overflow: hidden">
 				<!-- search -->
-				<ion-searchbar [(ngModel)]="searchTextPAST" (ionChange)="search($event,'past')"></ion-searchbar>
+				<ion-searchbar (ionChange)="search($event,'past')"></ion-searchbar>
 				<ion-content>
 					<!-- shows Loading -->
 					<app-loading-component
@@ -147,7 +147,7 @@
 			<!-- current events -->
 			<super-tab style="overflow: hidden">
 				<!-- search -->
-				<ion-searchbar [(ngModel)]="searchTextPLANNED" (ionChange)="search($event,'present')"></ion-searchbar>
+				<ion-searchbar (ionChange)="search($event,'present')"></ion-searchbar>
 				<ion-content>
 					<!-- shows Loading -->
 					<app-loading-component
