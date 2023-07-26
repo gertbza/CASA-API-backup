@@ -283,6 +283,9 @@ export class BasicInfoComponent implements OnInit {
 		this.basicInfoForm.controls.startDate.updateValueAndValidity({ emitEvent: false });
 		this.basicInfoForm.controls.endDate.updateValueAndValidity({ emitEvent: false });
 		this.basicInfoForm.controls.rsvpDate.updateValueAndValidity({ emitEvent: false });
+		this.basicInfoForm.controls.startDate.markAsTouched();
+		this.basicInfoForm.controls.endDate.markAsTouched();
+		this.basicInfoForm.controls.rsvpDate.markAsTouched();
 	}
 
 	dateValidator(selector?: dateValidatorType, lessThan: boolean = true): ValidatorFn {
