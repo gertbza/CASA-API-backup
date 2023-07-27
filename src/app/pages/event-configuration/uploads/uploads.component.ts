@@ -6,7 +6,8 @@ import { FileService, uploadEventType } from '@services/file.service';
 import { saveAs as fileDownloader } from 'file-saver';
 import { PopoverController } from '@ionic/angular';
 import { AuthGuard } from '@guards/auth.guard';
-
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
 interface fileType {
 	file?: File;
 	name: string;
@@ -88,9 +89,34 @@ export class UploadsComponent implements OnInit {
 	async downloadFile(fileObj: fileType) {
 		let tempFile = await this.fileService.getFile(false, fileObj.name, this.filetype, this.eventId);
 
-		// this will start a download of the file
-		fileDownloader(tempFile, fileObj.name);
+		if(Capacitor.isNativePlatform()){
+			try {
+				await Filesystem.writeFile({
+					path: fileObj.name,
+					data: await this.convertBlobToBase64(tempFile) as string,
+					directory: Directory.Documents,
+					recursive: true
+				});
+				this.popupHelper.showFileToast('File saved to documents', 'success', fileObj.name);
+			} catch (e) {
+				this.popupHelper.showToast('Error saving file', 'danger');
+				console.error('Unable to write file ', e);
+			}
+		}
+		else{
+			// this will start a download of the file
+			fileDownloader(tempFile, fileObj.name);
+		}
 	}
+
+	convertBlobToBase64 = (blob: Blob) => new Promise((resolve, reject) => {
+		const reader = new FileReader;
+		reader.onerror = reject;
+		reader.onload = () => {
+			resolve(reader.result);
+		};
+		reader.readAsDataURL(blob);
+	});
 
 	// this is used from uploading files selected but the user
 	async saveFile(ev) {

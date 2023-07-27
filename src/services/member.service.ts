@@ -5,6 +5,8 @@ import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { GlobalsService } from './globals.service';
 import * as XLSX from 'xlsx';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Capacitor } from '@capacitor/core';
 
 export interface roleType {
 	id: number;
@@ -148,10 +150,38 @@ export class MemberService {
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-		XLSX.writeFile(workbook, `bulkUpload.xlsx`);
+		
+		if(Capacitor.isNativePlatform()){
+			const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+			const data = new Blob([buffer], {type: 'application/octet-stream'});
+			try {
+				await Filesystem.writeFile({
+					path: 'bulkUpload.xlsx',
+					data: await this.convertBlobToBase64(data) as string,
+					directory: Directory.Documents,
+					recursive: true
+				});
+				this.popupHelper.showFileToast('File saved to documents', 'success', 'bulkUpload.xlsx');
+			} catch (e) {
+				this.popupHelper.showToast('Error saving file', 'danger');
+				console.error('Unable to write file ', e);
+			}
+		}
+		else{
+			XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+			XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
+			XLSX.writeFile(workbook, `bulkUpload.xlsx`);
+		}
 	}
+
+	convertBlobToBase64 = (blob: Blob) => new Promise((resolve, reject) => {
+		const reader = new FileReader;
+		reader.onerror = reject;
+		reader.onload = () => {
+			resolve(reader.result);
+		};
+		reader.readAsDataURL(blob);
+	});
 
 	async processBulkUpload(data: { fileName: string; eventId?: number }) {
 		try {
