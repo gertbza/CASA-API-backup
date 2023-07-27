@@ -89,9 +89,9 @@ export class AddBulkMemberComponent implements OnInit {
 					}
 				} else {
 					if (results?.response?.results[0]?.error) {
-						this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger');
+						this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger', 0);
 					} else {
-						this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+						this.popupHelper.showToast(`Import failed. Please try again`, 'danger', 0);
 					}
 				}
 			} catch (error) {
@@ -103,7 +103,7 @@ export class AddBulkMemberComponent implements OnInit {
 						error?.toString()?.includes('File format not supported')
 					)
 				) {
-					this.popupHelper.showToast(`Import failed. Please try again`, 'danger');
+					this.popupHelper.showToast(`Import failed. Please try again`, 'danger', 0);
 				}
 				// throw error;
 			}

@@ -13,6 +13,7 @@ interface menuType {
 	helpIndex?: number;
 	permissionsIndex: string | string[];
 	homePage?: boolean;
+	externalLink?: boolean;
 }
 
 interface permissionsType {
@@ -183,6 +184,16 @@ export class GlobalsService {
 			visible: false,
 			permissionsIndex: 'allowed',
 			helpIndex: 20,
+		},
+
+		{
+			title: 'Membership system',
+			url: 'https://membership.chiropractic.co.za/#/home',
+			icon: 'book-outline',
+			visible: true,
+			permissionsIndex: 'allowed',
+			helpIndex: 20,
+			externalLink: true,
 		},
 	];
 

@@ -63,10 +63,10 @@ export class PopupHelper {
 		});
 	}
 
-	async showToast(message: string, colourString: string) {
+	async showToast(message: string, colourString: string, duration: number = 4500) {
 		const toast = await this.toastCtrl.create({
 			message: new IonicSafeString(message),
-			duration: 4500,
+			duration: duration,
 			color: colourString,
 			buttons: [
 				{

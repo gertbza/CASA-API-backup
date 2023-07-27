@@ -158,14 +158,14 @@ export class MemberService {
 			let url = this.globalsService.baseUrl + `/dyn/process-bulk-upload`;
 			let result = await lastValueFrom(this.httpClient.post<excelImportFailType>(url, data));
 
-			this.popupHelper.showToast(result?.message, 'success');
+			this.popupHelper.showToast(result?.message, 'success', 0);
 			return result;
 		} catch (error) {
 			this.logger.error('event service - processEventInvitation - error', error);
 			if (error?.error?.message) {
-				this.popupHelper.showToast(error?.error?.message, 'danger');
+				this.popupHelper.showToast(error?.error?.message, 'danger', 0);
 			} else {
-				this.popupHelper.showToast('Processing invite list failed', 'danger');
+				this.popupHelper.showToast('Processing invite list failed', 'danger', 0);
 			}
 			return error?.error;
 			// throw error;

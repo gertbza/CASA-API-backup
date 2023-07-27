@@ -726,14 +726,14 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/event-user-signin-by-file`;
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: errorRSVPSignInOUtType[] }>(url, form));
 
-			this.popupHelper.showToast('Successfully processed attendance list.', 'success');
+			this.popupHelper.showToast('Successfully processed attendance list.', 'success', 0);
 
 			return result;
 		} catch (error) {
 			if (error?.error?.message) {
 				this.popupHelper.showToast(error?.error?.message, 'danger');
 			} else {
-				this.popupHelper.showToast('Failed to upload attendees.', 'danger');
+				this.popupHelper.showToast('Failed to upload attendees.', 'danger', 0);
 			}
 			throw error;
 		}
