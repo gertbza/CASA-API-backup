@@ -10,6 +10,7 @@ import { PopupHelper } from '@utils/popup-helper';
 import { NewUserObj } from '@models/newUserObj.model';
 import { StorageService } from 'app/core/services/storage.service';
 import { Location } from '@angular/common';
+import { NotificationsService } from './notifications.service';
 
 const helper = new JwtHelperService();
 const TOKEN_KEY = 'jwt-token';
@@ -45,7 +46,7 @@ export class AuthService {
 		private popupHelper: PopupHelper,
 		private menu: MenuController,
 		private logger: LoggerService,
-		private popoverController: PopoverController // private notificationsService: NotificationsService
+		private notificationsService: NotificationsService
 	) {}
 
 	async loginStillValid() {
@@ -203,8 +204,8 @@ export class AuthService {
 				this.globals.configData.authenticated = true;
 				this.globals.updateGlobals(this.globals);
 
-				// PWA Push - request permission from user
-				// await this.notificationsService.requestPermission();
+				// register device for push notifications
+				this.notificationsService.postPushNotificationToken(true);
 
 				// get the user rights and set the menu and tab options
 				await this.getUserPermissions();

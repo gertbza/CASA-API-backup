@@ -67,7 +67,7 @@ export class NotificationsService {
 		);
 	}
 
-	async postPushNotificationToken() {
+	async postPushNotificationToken(enableToast: boolean = false) {
 		try {
 			let sub: any = await this.getPushNotificationEndpoint(true);
 			if (sub instanceof PushSubscription) {
@@ -82,7 +82,7 @@ export class NotificationsService {
 
 				const sendUrl = this.globalsService.baseUrl + '/dyn/register-device-push-notification';
 				let result: any = await lastValueFrom(this.httpClient.post(sendUrl, pushSubscriptionTemp));
-				if (result) {
+				if (result && enableToast) {
 					this.popupHelper.showToast('App successfully registered for push notifications', 'success');
 				}
 			}
@@ -91,7 +91,9 @@ export class NotificationsService {
 				'notifications service - postPushNotificationToken - failed to upload push notification token',
 				error
 			);
-			this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
+			if (enableToast) {
+				this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
+			}
 		}
 	}
 
