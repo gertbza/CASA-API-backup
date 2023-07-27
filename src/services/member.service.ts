@@ -104,8 +104,8 @@ export class MemberService {
 		}
 	}
 
-	async getAllMembers(search: string = '') {
-		let url = this.globalsService.baseUrl + `/dyn/user-roles?search=${search}`;
+	async getAllMembers(search: string = '', page: number, rows: number) {
+		let url = this.globalsService.baseUrl + `/dyn/user-roles?search=${search} &page=${page}&rows=${rows}`;
 		try {
 			let { result } = await lastValueFrom(this.httpClient.get<{ result: memberObjects[] }>(url));
 			for (let member of result) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GlobalsService } from '../globals.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, forkJoin, lastValueFrom } from 'rxjs';
 import { iProfile, iSkills } from '../responses';
 import { PopupHelper } from '@utils/popup-helper';
 import { LoggerService } from '@services/logger.service';
@@ -454,13 +454,11 @@ export class ApiGatewayService {
 		return this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/messages', options).toPromise();
 	}
 
-	getUsers(): Promise<any> {
-		let options = {
-			headers: {
-				//"Content-Type": "application/json",
-				'x-access-token': this.globalsService.configData.tokenKey,
-			},
-		};
-		return this.httpClient.get<any>(this.globalsService.baseUrl + '/dyn/users', options).toPromise();
+	getUsers(page: number, rows: number, search: string): Promise<any> {
+		return lastValueFrom(
+			this.httpClient.get<any>(
+				this.globalsService.baseUrl + '/dyn/users?page=' + page + '&rows=' + rows + '&search=' + search
+			)
+		);
 	}
 }

@@ -9,6 +9,16 @@ import { ApiService } from '@services/api.service';
 import { PopoverController } from '@ionic/angular';
 import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 
+interface userType {
+	id: number;
+	title: string;
+	fname: string;
+	lname: string;
+	councilRegistrationNo: string;
+	email: string;
+	mobileNo: string;
+}
+
 @Component({
 	selector: 'app-contacts-component',
 	templateUrl: './contacts-component.component.html',
@@ -17,10 +27,13 @@ import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 export class ContactsComponentComponent implements OnInit {
 	@ViewChild('info') information;
 
-	public api_users: [];
 	public searchText;
 
-	public users: [];
+	public users: userType[];
+
+	page: number = 1;
+	rows: number = 40;
+
 	constructor(
 		private logger: LoggerService,
 		private api: RestService,
@@ -32,42 +45,67 @@ export class ContactsComponentComponent implements OnInit {
 		private _api: ApiGatewayService
 	) {}
 
-	async ngOnInit() {
-		await this.doRefresh(null);
+	/**
+	 * Called when the component is initialized.
+	 * Calls the refreshData function to fetch the initial data.
+	 */
+	ngOnInit() {
+		this.refreshData(null);
 	}
 
-	async doRefresh(event) {
-		//	this.chatId = this.messagesPage.chatId;
+	/**
+	 * Refreshes the users list data.
+	 * Clears the current users list, resets the page counter and search text, and fetches data again.
+	 * @param event The event object of the refresh action. Used to complete the refresh action when data fetch is done.
+	 */
+	refreshData(event) {
+		this.logger.debug('Refreshing Users page data');
+		this.page = 1;
+		this.users = [];
+		this.searchText = '';
 
-		this.logger.debug('Users page doRefresh');
+		this.fetchData().then(() => {
+			if (event) event.target.complete();
+		});
+	}
 
-		// await this.messageService.getDataFromApi();
-		// this.Messages = this.messageService.searchMessages
-		await this._api
-			.getUsers()
+	/**
+	 * Handles the search functionality.
+	 * Clears the current users list, resets the page counter, sets the new search text and fetches data again.
+	 * @param event The event object of the search action. Contains the search text.
+	 */
+	handleSearch(event) {
+		this.page = 1;
+		this.users = [];
+		this.searchText = event?.detail?.value ? event?.detail?.value : '';
+
+		this.fetchData();
+	}
+
+	/**
+	 * Fetches more data when the user scrolls down the page.
+	 * Increases the page counter and fetches data again.
+	 * @param event The event object of the scroll action. Used to complete the scroll action when data fetch is done.
+	 */
+	handleScroll(event) {
+		this.page++;
+		this.fetchData().then(() => {
+			event.target.complete();
+		});
+	}
+
+	/**
+	 * Fetches data from the API and updates the users list.
+	 */
+	fetchData() {
+		return this._api
+			.getUsers(this.page, this.rows, this.searchText)
 			.then((response) => {
-				this.api_users = response.users;
-				this.users = this.usersFill(this.api_users);
+				this.users.push(...response.users);
 			})
 			.catch((err) => {
-				//  this.logger.log('Niks');
-				this.logger.log(err);
+				this.logger.log('Error fetching users data', err);
 			});
-
-		if (event) event.target.complete();
-	}
-
-	usersFill(apiData: any) {
-		let users_ = [];
-		for (let obj in apiData) {
-			users_[obj] = {
-				id: apiData[obj]['id'],
-				fname: apiData[obj]['fname'],
-				lname: apiData[obj]['lname'],
-				name: apiData[obj]['fname'] + ' ' + apiData[obj]['lname'],
-			};
-		}
-		return <any>users_;
 	}
 
 	contactSelect(e) {

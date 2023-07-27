@@ -6,7 +6,6 @@ import { formatDate } from '@angular/common';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { PopoverController } from '@ionic/angular';
-import { MessageRecipientsComponent } from './message-recipients/message-recipients.component';
 import { MessagesService } from '@services/messages.service';
 
 // TODO - Left align to dropdown
@@ -69,22 +68,6 @@ export class SendMessageComponent implements OnInit {
 		this.logger.log('New message ngOninit, toUser', this.toUser);
 
 		this.toUser ? (this.newMessage.toId = this.toUser) : null;
-	}
-
-	async showRecipients() {
-		const popover = await this.popoverController.create({
-			component: MessageRecipientsComponent,
-			translucent: true,
-			backdropDismiss: true,
-			cssClass: 'popover-width-normal',
-			componentProps: {
-				context: 'invitations',
-			},
-		});
-
-		await popover.present();
-
-		await popover.onDidDismiss().then((data) => {});
 	}
 
 	async sendMessage() {

@@ -1,13 +1,8 @@
 <app-toolbar></app-toolbar>
-<ion-searchbar
-	(ionChange)="searchMember($event)"
-	[(ngModel)]="searchField"
-	debounce="500"
-	placeholder="Search member"
-></ion-searchbar>
+<ion-searchbar (ionChange)="handleSearch($event)" debounce="500" placeholder="Search member"></ion-searchbar>
 <ion-content>
 	<!-- used for pull down refresh  -->
-	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
 
@@ -54,6 +49,12 @@
 			</ion-grid>
 		</ion-item>
 	</div>
+
+	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+	<ion-infinite-scroll threshold="25%" (ionInfinite)="handleScroll($event)">
+		<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more members...">
+		</ion-infinite-scroll-content>
+	</ion-infinite-scroll>
 
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
 		<ion-button
