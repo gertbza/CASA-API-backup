@@ -27,8 +27,14 @@ npm-debug.log*
 /coverage
 /dist
 /node_modules
-/android
-/ios
+# Ignore everything in the android folder
+android/*
+# But don't ignore the AndroidManifest.xml file
+!android/app/src/main/AndroidManifest.xml
+# Ignore everything in the ios folder
+ios/*
+# But don't ignore the Info.plist file
+!ios/App/App/Info.plist
 /platforms
 /resources
 /plugins
