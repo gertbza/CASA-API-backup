@@ -8,6 +8,7 @@ import { environment } from 'environments/environment';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
+import { Capacitor } from '@capacitor/core';
 
 @Injectable({
 	providedIn: 'root',
@@ -24,7 +25,7 @@ export class NotificationsService {
 	) {}
 
 	pushNotificationSetup() {
-		if (this.swPush.isEnabled) {
+		if (this.swPush.isEnabled && !Capacitor.isNativePlatform()) {
 			this.swPush.messages.subscribe((message: any) => {
 				this.logger.info('Push notification information', message);
 			});
@@ -36,7 +37,7 @@ export class NotificationsService {
 
 	async getPushNotificationEndpoint(returnSub: boolean = false) {
 		try {
-			if (this.swPush.isEnabled) {
+			if (this.swPush.isEnabled && !Capacitor.isNativePlatform()) {
 				let result = await this.swPush.requestSubscription({
 					serverPublicKey: environment.VAPID_PUBLIC_KEY,
 				});

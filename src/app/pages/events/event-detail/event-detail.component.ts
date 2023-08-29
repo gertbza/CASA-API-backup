@@ -94,5 +94,15 @@ export class EventDetailComponent implements OnInit {
 			}
 		}
 	}
-	ionViewWillLeave() {}
+
+	disableRSVPButton(eventDetails: eventInfoViewOnly): Boolean {
+		return (
+			eventDetails?.eventStatusId === 1 ||
+			eventDetails?.eventStatusId === 3 ||
+			(eventDetails?.currentUserRegistered ? true : false) ||
+			eventDetails?.currentUserEventInCart ||
+			(eventDetails?.maxAttendees && eventDetails?.totalRegisteredUsers >= eventDetails?.maxAttendees) ||
+			new Date(eventDetails?.rsvpDate).getTime() < new Date().getTime()
+		);
+	}
 }

@@ -94,41 +94,6 @@ export class PopupHelper {
 		await toast.present();
 	}
 
-	async showFileToast(message: string, colourString: string, filePath: string) {
-		const toast = await this.toastCtrl.create({
-			message: new IonicSafeString(message),
-			duration: 4500,
-			color: colourString,
-			buttons: [
-				{
-					text: 'Ok',
-					role: 'cancel',
-				},
-				{
-					text: 'Open',
-					handler: () => {
-						Filesystem.getUri({
-							directory: Directory.Documents,
-							path: filePath,
-						}).then((res) => {
-							FileOpener.open({
-								filePath: res.uri,
-								openWithDefault: true,
-							}).catch((err) => {
-								console.log('Error opening file ' + err);
-								this.showToast('Error opening file, check documents', 'danger');
-							});
-						});
-					},
-				},
-			],
-			translucent: false,
-			position: 'bottom',
-			cssClass: 'toastFromBottom',
-		});
-		await toast.present();
-	}
-
 	async showPopup(message: string, success: boolean) {
 		const popover = await this.popoverController.create({
 			component: PopoverComponent,
