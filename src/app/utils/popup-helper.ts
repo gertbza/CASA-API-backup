@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { AlertController, IonicSafeString, LoadingController, ToastController } from '@ionic/angular';
 import { PopoverController } from '@ionic/angular';
 import { PopoverComponent } from '@components/popover/popover.component';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { FileOpener } from '@capacitor-community/file-opener';
 
 @Injectable({
 	providedIn: 'root',
@@ -73,6 +75,42 @@ export class PopupHelper {
 					text: 'Ok',
 					role: 'cancel',
 				},
+			],
+			translucent: false,
+			position: 'bottom',
+			cssClass: 'toastFromBottom',
+		});
+		await toast.present();
+	}
+
+	async showFileToast(message: string, colourString: string, filePath: string) {
+		const toast = await this.toastCtrl.create({
+			message: new IonicSafeString(message),
+			duration: 4500,
+			color: colourString,
+			buttons: [
+				{
+					text: 'Ok',
+					role: 'cancel',
+				},
+				{
+					text: 'Open',
+					handler: () => {
+						Filesystem.getUri({
+							directory: Directory.Documents,
+							path: filePath
+						})
+						.then((res) => {
+							FileOpener.open({
+								filePath: res.uri,
+								openWithDefault: true
+							}).catch((err) => {
+								console.log("Error opening file " + err)
+								this.showToast("Error opening file, check documents", "danger")
+							})
+						})
+					}
+				}
 			],
 			translucent: false,
 			position: 'bottom',
