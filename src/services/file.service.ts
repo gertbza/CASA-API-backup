@@ -8,6 +8,8 @@ import { LoggerService } from '@services/logger.service';
 import { lastValueFrom, Observable } from 'rxjs';
 import { saveAs as fileDownloader } from 'file-saver';
 import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { FileOpener } from '@capacitor-community/file-opener';
 
 export const enum uploadEventType {
 	fileInfo = 0,
@@ -39,28 +41,51 @@ export class FileService {
 	}
 
 	// this will convert the base64 string into a blob that can be sent to the server
-	dataURItoBlob(dataURI, contentType) {
-		const byteString = window.atob(dataURI);
-		const arrayBuffer = new ArrayBuffer(byteString.length);
-		const int8Array = new Uint8Array(arrayBuffer);
-		for (let i = 0; i < byteString.length; i++) {
-			int8Array[i] = byteString.charCodeAt(i);
+	dataURItoBlob(dataURI: string, mimeType: string = '') {
+		let base64 = dataURI;
+
+		// Check if the input is a Data URL
+		if (base64.startsWith('data:')) {
+			const parts = base64.split(',');
+			base64 = parts[1];
+			mimeType = parts[0].split(':')[1].split(';')[0];
+		} else if (!mimeType) {
+			throw new Error('MIME type must be provided when using a plain base64 string');
 		}
 
-		const blob = new Blob([int8Array], { type: contentType });
-		return blob;
+		// Decode base64 string
+		const binaryString = atob(base64);
+
+		// Create an array buffer of the right size
+		const arrayBuffer = new ArrayBuffer(binaryString.length);
+
+		// Create a uint8 array view on the array buffer
+		const uint8Array = new Uint8Array(arrayBuffer);
+
+		// Populate the uint8 array with the decoded base64
+		for (let i = 0; i < binaryString.length; i++) {
+			uint8Array[i] = binaryString.charCodeAt(i);
+		}
+
+		// Create a blob from the uint8 array
+		return new Blob([uint8Array], { type: mimeType });
 	}
 
 	// converts blob to base 64 for when the image is received from the server
-	async blobToBase64(blob): Promise<string> {
+	blobToBase64(blob: Blob | File): Promise<string> {
 		return new Promise((resolve, reject) => {
-			let reader = new FileReader();
-			let base64data: any;
-			reader.readAsDataURL(blob);
-			reader.onloadend = function () {
-				base64data = reader.result;
-				resolve(String(base64data));
+			const reader = new FileReader();
+			reader.onloadend = () => {
+				if (typeof reader.result === 'string') {
+					resolve(reader.result);
+				} else {
+					reject(new Error('Expected a string result'));
+				}
 			};
+			reader.onerror = () => {
+				reject(new Error('Failed to convert blob to base64'));
+			};
+			reader.readAsDataURL(blob);
 		});
 	}
 
@@ -443,28 +468,59 @@ export class FileService {
 		} else return file?.type?.startsWith('image/') ?? false;
 	}
 
-	async downloadFile(file: File, fileName: string): Promise<void> {
+	async downloadFile(file: File | string | Blob, fileName: string): Promise<void> {
 		// Check if running on a web browser
-		if (Capacitor.getPlatform() === 'web') {
-			this.downloadForWeb(file, fileName);
-		} else {
+		if (Capacitor.isNativePlatform()) {
 			this.downloadForNative(file, fileName);
+		} else {
+			this.downloadForWeb(file, fileName);
 		}
 	}
 
-	private downloadForWeb(file: File, fileName: string): void {
+	private downloadForWeb(file: File | string | Blob, fileName: string): void {
+		if (typeof file === 'string') {
+			file = this.dataURItoBlob(file);
+		}
+
 		// this will start a download of the file
 		fileDownloader(file, fileName);
 	}
 
-	private async downloadForNative(file: File, fileName: string): Promise<void> {
-		const base64Data = (await this.blobToBase64(file)).split(',')[1];
+	private async downloadForNative(file: File | string | Blob, fileName: string): Promise<void> {
+		if (typeof file !== 'string') {
+			file = (await this.blobToBase64(file)).split(',')[1];
+		}
+
 		const savedFile = await Filesystem.writeFile({
 			path: fileName,
-			data: base64Data,
+			data: file,
 			directory: Directory.Documents,
 		});
 
-		this.popupHelper.showToast('File downloaded successfully', 'success');
+		this.popupHelper.showToast('File downloaded successfully', 'success', {
+			buttons: [
+				{
+					text: 'Ok',
+					role: 'cancel',
+				},
+				{
+					text: 'Open',
+					handler: () => {
+						Filesystem.getUri({
+							directory: Directory.Documents,
+							path: fileName,
+						}).then((res) => {
+							FileOpener.open({
+								filePath: res.uri,
+								openWithDefault: true,
+							}).catch((err) => {
+								console.log('Error opening file ' + err);
+								this.popupHelper.showToast('Error opening file, check documents', 'danger');
+							});
+						});
+					},
+				},
+			],
+		});
 	}
 }

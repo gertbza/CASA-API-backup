@@ -3,7 +3,6 @@ import { EventService } from '@services/event.service';
 import { FileService } from '@services/file.service';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
-import { saveAs as fileDownloader } from 'file-saver';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom } from 'rxjs';
 import { PopupHelper } from '@utils/popup-helper';
@@ -89,9 +88,9 @@ export class AddBulkMemberComponent implements OnInit {
 					}
 				} else {
 					if (results?.response?.results[0]?.error) {
-						this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger', 0);
+						this.popupHelper.showToast(results?.response?.results[0]?.error, 'danger', { duration: 0 });
 					} else {
-						this.popupHelper.showToast(`Import failed. Please try again`, 'danger', 0);
+						this.popupHelper.showToast(`Import failed. Please try again`, 'danger', { duration: 0 });
 					}
 				}
 			} catch (error) {
@@ -103,7 +102,7 @@ export class AddBulkMemberComponent implements OnInit {
 						error?.toString()?.includes('File format not supported')
 					)
 				) {
-					this.popupHelper.showToast(`Import failed. Please try again`, 'danger', 0);
+					this.popupHelper.showToast(`Import failed. Please try again`, 'danger', { duration: 0 });
 				}
 				// throw error;
 			}

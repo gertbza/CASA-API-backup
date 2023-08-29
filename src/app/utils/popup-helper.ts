@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AlertController, IonicSafeString, LoadingController, ToastController } from '@ionic/angular';
+import { AlertController, IonicSafeString, LoadingController, ToastController, ToastOptions } from '@ionic/angular';
 import { PopoverController } from '@ionic/angular';
 import { PopoverComponent } from '@components/popover/popover.component';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -65,17 +65,28 @@ export class PopupHelper {
 		});
 	}
 
-	async showToast(message: string, colourString: string, duration: number = 4500) {
-		const toast = await this.toastCtrl.create({
-			message: new IonicSafeString(message),
-			duration: duration,
-			color: colourString,
+	async showToast(
+		message: string,
+		colourString: string,
+		options?: { duration?: number; buttons?: ToastOptions['buttons'] }
+	) {
+		// set default options
+		options = {
+			duration: 4500,
 			buttons: [
 				{
 					text: 'Ok',
 					role: 'cancel',
 				},
 			],
+			...options,
+		};
+
+		const toast = await this.toastCtrl.create({
+			message: new IonicSafeString(message),
+			duration: options.duration,
+			color: colourString,
+			buttons: options.buttons,
 			translucent: false,
 			position: 'bottom',
 			cssClass: 'toastFromBottom',
@@ -98,19 +109,18 @@ export class PopupHelper {
 					handler: () => {
 						Filesystem.getUri({
 							directory: Directory.Documents,
-							path: filePath
-						})
-						.then((res) => {
+							path: filePath,
+						}).then((res) => {
 							FileOpener.open({
 								filePath: res.uri,
-								openWithDefault: true
+								openWithDefault: true,
 							}).catch((err) => {
-								console.log("Error opening file " + err)
-								this.showToast("Error opening file, check documents", "danger")
-							})
-						})
-					}
-				}
+								console.log('Error opening file ' + err);
+								this.showToast('Error opening file, check documents', 'danger');
+							});
+						});
+					},
+				},
 			],
 			translucent: false,
 			position: 'bottom',

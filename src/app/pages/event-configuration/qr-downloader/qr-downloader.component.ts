@@ -1,12 +1,9 @@
 import QRCode from 'qrcode';
 import { PopoverController } from '@ionic/angular';
-import { Component, Input, OnInit } from '@angular/core';
-import { saveAs as fileDownloader } from 'file-saver';
-import { lastValueFrom } from 'rxjs';
+import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { jsPDF } from 'jspdf';
 import { FileService } from '@services/file.service';
-import { basicInfoFormType } from '../basic-info/basic-info.component';
 import { formatDate } from '@angular/common';
 import { EventService } from '@services/event.service';
 import { LoggerService } from '@services/logger.service';
@@ -175,7 +172,8 @@ export class QrDownloaderComponent implements OnInit {
 			{ align: 'center' }
 		);
 
-		doc.save(`Event ${selector}.pdf`);
+		let blob = doc.output('blob');
+		this.fileService.downloadFile(blob, `Event ${selector}.pdf`);
 	}
 
 	closePopover() {

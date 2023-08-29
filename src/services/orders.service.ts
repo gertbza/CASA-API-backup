@@ -6,6 +6,7 @@ import { lastValueFrom } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { GlobalsService } from './globals.service';
 import { LoggerService } from './logger.service';
+import { FileService } from './file.service';
 
 export interface IOrder {
 	id: number;
@@ -74,7 +75,8 @@ export class OrdersService {
 		private logger: LoggerService,
 		private globalsService: GlobalsService,
 		private httpClient: HttpClient,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private fileService: FileService
 	) {}
 
 	async convertOrdersToExcel(orders: IOrder[]) {
@@ -100,9 +102,12 @@ export class OrdersService {
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `Orders-${this.getDate()}`);
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-		XLSX.writeFile(workbook, `Orders-${this.getDate()}.xlsx`);
+
+		// Write workbook to File
+		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+
+		// Save File
+		this.fileService.downloadFile(file, `Orders-${this.getDate()}.xlsx`);
 	}
 
 	getDate() {

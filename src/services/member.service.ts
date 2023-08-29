@@ -7,6 +7,7 @@ import { GlobalsService } from './globals.service';
 import * as XLSX from 'xlsx';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
+import { FileService } from './file.service';
 
 export interface roleType {
 	id: number;
@@ -66,7 +67,8 @@ export class MemberService {
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
-		private globalsService: GlobalsService
+		private globalsService: GlobalsService,
+		private fileService: FileService
 	) {}
 
 	async getRoles() {
@@ -150,52 +152,26 @@ export class MemberService {
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
-		
-		if(Capacitor.isNativePlatform()){
-			const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-			const data = new Blob([buffer], {type: 'application/octet-stream'});
-			try {
-				await Filesystem.writeFile({
-					path: 'bulkUpload.xlsx',
-					data: await this.convertBlobToBase64(data) as string,
-					directory: Directory.Documents,
-					recursive: true
-				});
-				this.popupHelper.showFileToast('File saved to documents', 'success', 'bulkUpload.xlsx');
-			} catch (e) {
-				this.popupHelper.showToast('Error saving file', 'danger');
-				console.error('Unable to write file ', e);
-			}
-		}
-		else{
-			XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
-			XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-			XLSX.writeFile(workbook, `bulkUpload.xlsx`);
-		}
-	}
 
-	convertBlobToBase64 = (blob: Blob) => new Promise((resolve, reject) => {
-		const reader = new FileReader;
-		reader.onerror = reject;
-		reader.onload = () => {
-			resolve(reader.result);
-		};
-		reader.readAsDataURL(blob);
-	});
+		// Write workbook to File
+		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+
+		this.fileService.downloadFile(file, 'bulkUpload.xlsx');
+	}
 
 	async processBulkUpload(data: { fileName: string; eventId?: number }) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/process-bulk-upload`;
 			let result = await lastValueFrom(this.httpClient.post<excelImportFailType>(url, data));
 
-			this.popupHelper.showToast(result?.message, 'success', 0);
+			this.popupHelper.showToast(result?.message, 'success', { duration: 0 });
 			return result;
 		} catch (error) {
 			this.logger.error('event service - processEventInvitation - error', error);
 			if (error?.error?.message) {
-				this.popupHelper.showToast(error?.error?.message, 'danger', 0);
+				this.popupHelper.showToast(error?.error?.message, 'danger', { duration: 0 });
 			} else {
-				this.popupHelper.showToast('Processing invite list failed', 'danger', 0);
+				this.popupHelper.showToast('Processing invite list failed', 'danger', { duration: 0 });
 			}
 			return error?.error;
 			// throw error;

@@ -216,12 +216,9 @@ export class CertificateService {
 				align: 'center',
 			});
 
-			//!For deployment/push/development (Downloads the pdf, work for iPhones)
-			//doc.save('Quote from Conveyancing Calculator.pdf');
+			let blob = doc.output('blob');
 
-			// //!For local testing only (only display pdf in browser, does not work for iPhones)
-
-			doc.save('Certificate.pdf');
+			this.fileService.downloadFile(blob, 'Certificate.pdf');
 		} catch (error) {
 			this.logger.error('certificate.generateCertificate - failed to generate the certificate.');
 			this.popupHelper.showToast('Failed to generate certificate.', 'warning');

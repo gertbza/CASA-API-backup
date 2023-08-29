@@ -10,6 +10,7 @@ import DOMPurify from 'dompurify';
 import * as XLSX from 'xlsx';
 import { formatDate } from '@angular/common';
 import { formatISO } from 'date-fns';
+import { FileService } from './file.service';
 
 export interface BasicInfoType {
 	id: number;
@@ -327,7 +328,8 @@ export class EventService {
 		private httpClient: HttpClient,
 		private globalsService: GlobalsService,
 		private domSanitizer: DomSanitizer,
-		private decodeHtmlStringPipe: DecodeHtmlStringPipe
+		private decodeHtmlStringPipe: DecodeHtmlStringPipe,
+		private fileService: FileService
 	) {}
 
 	async getEventDetailsEditOnly(eventId: number) {
@@ -726,14 +728,14 @@ export class EventService {
 			let url = this.globalsService.baseUrl + `/dyn/event-user-signin-by-file`;
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: errorRSVPSignInOUtType[] }>(url, form));
 
-			this.popupHelper.showToast('Successfully processed attendance list.', 'success', 0);
+			this.popupHelper.showToast('Successfully processed attendance list.', 'success', { duration: 0 });
 
 			return result;
 		} catch (error) {
 			if (error?.error?.message) {
 				this.popupHelper.showToast(error?.error?.message, 'danger');
 			} else {
-				this.popupHelper.showToast('Failed to upload attendees.', 'danger', 0);
+				this.popupHelper.showToast('Failed to upload attendees.', 'danger', { duration: 0 });
 			}
 			throw error;
 		}
@@ -770,9 +772,11 @@ export class EventService {
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
 
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-		XLSX.writeFile(workbook, `Invite List-${eventId}-${this.getDate()}.xlsx`);
+		// Write workbook to File
+		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+
+		// Save File
+		this.fileService.downloadFile(file, `Invite List-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	async convertRSVPToExcel(eventId: number) {
@@ -797,9 +801,11 @@ export class EventService {
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
 
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-		XLSX.writeFile(workbook, `RSVP-${eventId}-${this.getDate()}.xlsx`);
+		// Write workbook to File
+		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+
+		// Save File
+		this.fileService.downloadFile(file, `RSVP-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	async convertAttendeesToExcel(eventId: number) {
@@ -824,9 +830,12 @@ export class EventService {
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
 		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
-		XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
-		XLSX.writeFile(workbook, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
+
+		// Write workbook to File
+		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+
+		// Save File
+		this.fileService.downloadFile(file, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	getDate() {
