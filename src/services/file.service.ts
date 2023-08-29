@@ -1,14 +1,13 @@
 import { PictureSketchHelper } from '@utils/picture-sketch-helper';
-import { imageObj } from './../app/components/image-display/image-display.component';
-import { map } from 'rxjs/operators';
-import { DomSanitizer } from '@angular/platform-browser';
+import imageCompression from 'browser-image-compression';
 import { PopupHelper } from '@utils/popup-helper';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
 import { LoggerService } from '@services/logger.service';
 import { lastValueFrom, Observable } from 'rxjs';
-import { BehaviorSubject } from 'rxjs';
+import { saveAs as fileDownloader } from 'file-saver';
+import { Capacitor } from '@capacitor/core';
 
 export const enum uploadEventType {
 	fileInfo = 0,
@@ -384,5 +383,88 @@ export class FileService {
 			this.popupHelper.showToast('Failed delete image', 'danger');
 			throw error;
 		}
+	}
+
+	//  this will compress the image
+	async checkIfImageNeedsCompressFile(
+		image: File,
+		maxSize: number = 500,
+		maxWidthOrHeight: number = 1536
+	): Promise<File> {
+		const options = {
+			maxSizeMB: maxSize / 1024 / 1024,
+			maxWidthOrHeight: maxWidthOrHeight,
+			useWebWorker: true,
+		};
+
+		if (image.size >= maxSize && this.checkIfFileIsImage(image)) {
+			try {
+				this.popupHelper.showToast('Image too large. Attempting image compressing...', 'warning');
+				const compressedFile = await imageCompression(image, options);
+				image = new File([compressedFile], image.name, { type: image.type });
+			} catch (error) {
+				this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
+				this.logger.log('File compression error', error);
+			}
+		}
+
+		return image;
+	}
+
+	// this will compress the image
+	async checkIfImageNeedsCompressBase64(
+		image: string,
+		maxSize: number = 500,
+		maxWidthOrHeight: number = 2048
+	): Promise<string> {
+		const options = {
+			maxSizeMB: maxSize / 1024 / 1024,
+			maxWidthOrHeight: maxWidthOrHeight,
+			useWebWorker: true,
+		};
+
+		try {
+			if (image.length * (3 / 4) - 1 >= maxSize && this.checkIfFileIsImage(image)) {
+				this.popupHelper.showToast('Image too large. Attempting image compressing...', 'warning');
+				let imageFile: File = await imageCompression.getFilefromDataUrl(image, 'tempImage');
+				const compressedFile = await imageCompression(imageFile, options);
+				return await imageCompression.getDataUrlFromFile(compressedFile);
+			} else return image;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to compress image. Please try reduce image size.', 'danger');
+			this.logger.log('File compression error', error);
+		}
+	}
+
+	// check if file is an image
+	checkIfFileIsImage(file: File | string): boolean {
+		if (typeof file === 'string') {
+			return file?.startsWith('data:image/') ?? false;
+		} else return file?.type?.startsWith('image/') ?? false;
+	}
+
+	async downloadFile(file: File, fileName: string): Promise<void> {
+		// Check if running on a web browser
+		if (Capacitor.getPlatform() === 'web') {
+			this.downloadForWeb(file, fileName);
+		} else {
+			this.downloadForNative(file, fileName);
+		}
+	}
+
+	private downloadForWeb(file: File, fileName: string): void {
+		// this will start a download of the file
+		fileDownloader(file, fileName);
+	}
+
+	private async downloadForNative(file: File, fileName: string): Promise<void> {
+		const base64Data = (await this.blobToBase64(file)).split(',')[1];
+		const savedFile = await Filesystem.writeFile({
+			path: fileName,
+			data: base64Data,
+			directory: Directory.Documents,
+		});
+
+		this.popupHelper.showToast('File downloaded successfully', 'success');
 	}
 }
