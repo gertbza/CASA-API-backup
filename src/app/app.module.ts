@@ -26,7 +26,7 @@ import { CanDeactivateGuard } from '@guards/canDeactivate.guard';
 		BrowserModule,
 		FormsModule,
 		ReactiveFormsModule,
-		IonicModule.forRoot({ innerHTMLTemplatesEnabled: true }),
+		IonicModule.forRoot(),
 		AppRoutingModule,
 		SharedModule,
 		SuperTabsModule.forRoot(),
