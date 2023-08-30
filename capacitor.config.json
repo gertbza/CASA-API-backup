@@ -1,8 +1,0 @@
-{
-	"appId": "za.co.casa_app.mobile",
-	"appName": "CASA",
-	"bundledWebRuntime": false,
-	"npmClient": "npm",
-	"webDir": "www",
-	"cordova": {}
-}
