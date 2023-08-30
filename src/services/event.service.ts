@@ -113,6 +113,12 @@ export interface contactListType {
 	councilRegistrationNo: string;
 	email: string;
 	mobileNo: string;
+
+	event_users: {
+		signedIn: string;
+		signedOut: string;
+	}[];
+
 	attended: number;
 }
 
@@ -733,7 +739,7 @@ export class EventService {
 			return result;
 		} catch (error) {
 			if (error?.error?.message) {
-				this.popupHelper.showToast(error?.error?.message, 'danger');
+				this.popupHelper.showToast(error?.error?.message, 'danger', { duration: 0 });
 			} else {
 				this.popupHelper.showToast('Failed to upload attendees.', 'danger', { duration: 0 });
 			}
@@ -773,10 +779,11 @@ export class EventService {
 		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
 
 		// Write workbook to File
-		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+		const base64 = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64String}`;
 
 		// Save File
-		this.fileService.downloadFile(file, `Invite List-${eventId}-${this.getDate()}.xlsx`);
+		this.fileService.downloadFile(base64, `Invite List-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	async convertRSVPToExcel(eventId: number) {
@@ -794,18 +801,25 @@ export class EventService {
 				'Council Registration Number': item.councilRegistrationNo,
 				Email: item.email,
 				'Mobile Number': item.mobileNo,
+				'Sign in': item.event_users[0].signedIn
+					? formatDate(item.event_users[0].signedIn, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200')
+					: '',
+				'Sign out': item.event_users[0].signedOut
+					? formatDate(item.event_users[0].signedOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200')
+					: '',
 				Attended: item.attended === 1 ? true : false,
 			});
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
-		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
+		XLSX.utils.book_append_sheet(workbook, sheet, `Event ${eventId} Import`);
 
 		// Write workbook to File
-		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+		const base64 = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64String}`;
 
 		// Save File
-		this.fileService.downloadFile(file, `RSVP-${eventId}-${this.getDate()}.xlsx`);
+		this.fileService.downloadFile(base64, `RSVP-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	async convertAttendeesToExcel(eventId: number) {
@@ -832,10 +846,11 @@ export class EventService {
 		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
 
 		// Write workbook to File
-		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+		const base64 = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64String}`;
 
 		// Save File
-		this.fileService.downloadFile(file, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
+		this.fileService.downloadFile(base64, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
 	}
 
 	getDate() {

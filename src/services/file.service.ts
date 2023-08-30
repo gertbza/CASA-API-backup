@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { GlobalsService } from './globals.service';
 import { LoggerService } from '@services/logger.service';
-import { lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable, tap } from 'rxjs';
 import { saveAs as fileDownloader } from 'file-saver';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
@@ -180,27 +180,52 @@ export class FileService {
 		sectionType: string,
 		passedId: number = -1,
 		folderName: string = '',
-		getCacheImages: boolean = false
+		options?: { notify?: boolean; getCacheImages?: boolean }
 	) {
+		options = {
+			notify: false,
+			getCacheImages: false,
+			...options,
+		};
+
 		let base64Image: any;
 
 		let tempURLString = this.urlStringCreatorForFileAPI(sectionType, passedId, folderName);
 
 		// to bea ble to choose if the images should be cached
 		let cacheString = 'dyn';
-		if (getCacheImages) cacheString = 'stat';
+		if (options.getCacheImages) cacheString = 'stat';
+
+		let popover: HTMLIonToastElement;
+		if (options?.notify) {
+			popover = await this.popupHelper.showToast('Downloading file...', 'success', { duration: 0 });
+		}
 
 		try {
 			let results: any = await lastValueFrom(
-				this.http.get<any>(
-					this.globalsService.baseUrl + `/${cacheString}/file-download${tempURLString}&fileName=${fileName}`,
-					{
-						reportProgress: true,
-						observe: 'events',
-						responseType: 'blob' as 'json',
-					}
-				)
+				this.http
+					.get<any>(
+						this.globalsService.baseUrl +
+							`/${cacheString}/file-download${tempURLString}&fileName=${fileName}`,
+						{
+							reportProgress: true,
+							observe: 'events',
+							responseType: 'blob' as 'json',
+						}
+					)
+					.pipe(
+						// this will check if the file is an image and if it is then it will compress the image
+						tap(async (event) => {
+							if (event.type === HttpEventType.DownloadProgress) {
+								this.logger.info('File download progress', event.loaded / event.total);
+							} else if (event.type === HttpEventType.Response) {
+								this.logger.info('File download complete', event);
+							}
+						})
+					)
 			);
+
+			popover?.dismiss();
 
 			// return base64 string
 			if (base64Output === true) {
@@ -212,7 +237,10 @@ export class FileService {
 				return results.body;
 			}
 		} catch (error) {
+			popover?.dismiss();
 			let errorMessage = null;
+			console.log(error);
+
 			try {
 				// this is needed as the message was converted to type blob because of "responseType: 'blob' as 'json',"
 				errorMessage = JSON.parse(await error.error.text());
@@ -477,7 +505,7 @@ export class FileService {
 		}
 	}
 
-	private downloadForWeb(file: File | string | Blob, fileName: string): void {
+	downloadForWeb(file: File | string | Blob, fileName: string): void {
 		if (typeof file === 'string') {
 			file = this.dataURItoBlob(file);
 		}
@@ -486,41 +514,42 @@ export class FileService {
 		fileDownloader(file, fileName);
 	}
 
-	private async downloadForNative(file: File | string | Blob, fileName: string): Promise<void> {
+	async downloadForNative(file: File | string | Blob, fileName: string): Promise<void> {
 		if (typeof file !== 'string') {
 			file = (await this.blobToBase64(file)).split(',')[1];
 		}
 
-		const savedFile = await Filesystem.writeFile({
-			path: fileName,
-			data: file,
-			directory: Directory.Documents,
-		});
+		try {
+			const savedFile = await Filesystem.writeFile({
+				path: fileName,
+				data: file,
+				directory: Directory.Documents,
+			});
 
-		this.popupHelper.showToast('File downloaded successfully', 'success', {
-			buttons: [
-				{
-					text: 'Ok',
-					role: 'cancel',
-				},
-				{
-					text: 'Open',
-					handler: () => {
-						Filesystem.getUri({
-							directory: Directory.Documents,
-							path: fileName,
-						}).then((res) => {
-							FileOpener.open({
-								filePath: res.uri,
-								openWithDefault: true,
-							}).catch((err) => {
-								console.log('Error opening file ' + err);
-								this.popupHelper.showToast('Error opening file, check documents', 'danger');
-							});
-						});
+			this.popupHelper.showToast('File downloaded successfully', 'success', {
+				buttons: [
+					{
+						text: 'Ok',
+						role: 'cancel',
 					},
-				},
-			],
-		});
+					{
+						text: 'Open',
+						handler: async () => {
+							try {
+								await FileOpener.open({
+									filePath: savedFile.uri,
+								});
+							} catch (error) {
+								this.logger.error('Error opening file ' + error);
+								this.popupHelper.showToast('Error opening file, check documents', 'danger');
+							}
+						},
+					},
+				],
+			});
+		} catch (error) {
+			this.logger.error('Error save file ' + error);
+			this.popupHelper.showToast('Error saving file, please check permissions', 'danger');
+		}
 	}
 }

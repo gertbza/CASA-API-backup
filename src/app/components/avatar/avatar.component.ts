@@ -85,7 +85,7 @@ export class AvatarComponent implements OnInit {
 					'user',
 					this.userId,
 					'',
-					true
+					{ getCacheImages: true, notify: false }
 				);
 			} catch (e) {
 				this.logger.debug('avatar.component getImage error', e);

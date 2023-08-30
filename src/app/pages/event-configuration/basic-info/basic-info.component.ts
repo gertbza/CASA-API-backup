@@ -342,8 +342,6 @@ export class BasicInfoComponent implements OnInit {
 	}
 
 	async uploadAttendanceExcel(ev: any) {
-		console.log(ev);
-
 		const file: File = ev.target.files[0];
 		const allowedFileTypes = [
 			'.xls',

@@ -85,7 +85,9 @@ export class UploadsComponent implements OnInit {
 	// ====================== file functions =========================
 
 	async downloadFile(fileObj: fileType) {
-		let tempFile = (await this.fileService.getFile(false, fileObj.name, this.filetype, this.eventId)) as File;
+		let tempFile = (await this.fileService.getFile(false, fileObj.name, this.filetype, this.eventId, '', {
+			notify: true,
+		})) as File;
 
 		this.fileService.downloadFile(tempFile, fileObj.name);
 	}

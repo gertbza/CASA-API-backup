@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Casa-app</string>
-    <string name="title_activity_main">Casa-app</string>
+    <string name="app_name">CASA</string>
+    <string name="title_activity_main">CASA</string>
     <string name="package_name">za.co.casa_app.mobile</string>
     <string name="custom_url_scheme">za.co.casa_app.mobile</string>
 </resources>

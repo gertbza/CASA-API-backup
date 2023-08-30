@@ -70,21 +70,23 @@ export class NotificationsService {
 
 	async postPushNotificationToken(enableToast: boolean = false) {
 		try {
-			let sub: any = await this.getPushNotificationEndpoint(true);
-			if (sub instanceof PushSubscription) {
-				let tempObject: PushSubscriptionJSON = sub.toJSON();
+			if (!Capacitor.isNativePlatform()) {
+				let sub: any = await this.getPushNotificationEndpoint(true);
+				if (sub instanceof PushSubscription) {
+					let tempObject: PushSubscriptionJSON = sub.toJSON();
 
-				const pushSubscriptionTemp = {
-					endpoint: tempObject.endpoint,
-					expirationTime: tempObject.expirationTime,
-					p256dh: tempObject.keys.p256dh,
-					auth: tempObject.keys.auth,
-				};
+					const pushSubscriptionTemp = {
+						endpoint: tempObject.endpoint,
+						expirationTime: tempObject.expirationTime,
+						p256dh: tempObject.keys.p256dh,
+						auth: tempObject.keys.auth,
+					};
 
-				const sendUrl = this.globalsService.baseUrl + '/dyn/register-device-push-notification';
-				let result: any = await lastValueFrom(this.httpClient.post(sendUrl, pushSubscriptionTemp));
-				if (result && enableToast) {
-					this.popupHelper.showToast('App successfully registered for push notifications', 'success');
+					const sendUrl = this.globalsService.baseUrl + '/dyn/register-device-push-notification';
+					let result: any = await lastValueFrom(this.httpClient.post(sendUrl, pushSubscriptionTemp));
+					if (result && enableToast) {
+						this.popupHelper.showToast('App successfully registered for push notifications', 'success');
+					}
 				}
 			}
 		} catch (error) {

@@ -36,7 +36,7 @@ export interface UsersFullExport {
 	email: string;
 	mobileNo: string;
 	idPassport: string;
-	active: boolean;
+	disableUser: boolean;
 }
 
 export interface excelImportFailType {
@@ -146,7 +146,7 @@ export class MemberService {
 				'Email address': item.email,
 				'Mobile number': item.mobileNo,
 				'Passport number': item.idPassport,
-				Active: item.active,
+				Active: !item.disableUser,
 			});
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
@@ -154,9 +154,10 @@ export class MemberService {
 		XLSX.utils.book_append_sheet(workbook, sheet, `Import`);
 
 		// Write workbook to File
-		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+		const base64 = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64String}`;
 
-		this.fileService.downloadFile(file, 'bulkUpload.xlsx');
+		this.fileService.downloadFile(base64, 'bulkUpload.xlsx');
 	}
 
 	async processBulkUpload(data: { fileName: string; eventId?: number }) {

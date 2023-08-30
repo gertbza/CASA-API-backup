@@ -104,10 +104,11 @@ export class OrdersService {
 		XLSX.utils.book_append_sheet(workbook, sheet, `Orders-${this.getDate()}`);
 
 		// Write workbook to File
-		const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'file' }) as File;
+		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+		const base64 = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64String}`;
 
 		// Save File
-		this.fileService.downloadFile(file, `Orders-${this.getDate()}.xlsx`);
+		this.fileService.downloadFile(base64, `Orders-${this.getDate()}.xlsx`);
 	}
 
 	getDate() {
