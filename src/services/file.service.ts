@@ -204,15 +204,14 @@ export class FileService {
 		try {
 			let results: any = await lastValueFrom(
 				this.http
-					.get<any>(
-						this.globalsService.baseUrl +
-							`/${cacheString}/file-download${tempURLString}&fileName=${fileName}`,
-						{
-							reportProgress: true,
-							observe: 'events',
-							responseType: 'blob' as 'json',
-						}
-					)
+					.get<any>(this.globalsService.baseUrl + `/${cacheString}/file-download${tempURLString}`, {
+						reportProgress: true,
+						observe: 'events',
+						responseType: 'blob' as 'json',
+						params: {
+							fileName: fileName,
+						},
+					})
 					.pipe(
 						// this will check if the file is an image and if it is then it will compress the image
 						tap(async (event) => {
@@ -425,9 +424,11 @@ export class FileService {
 
 		try {
 			let results = await lastValueFrom(
-				this.http.delete<any>(
-					this.globalsService.baseUrl + `/stat/file-delete${tempURLString}&fileName=${fileName}`
-				)
+				this.http.delete<any>(this.globalsService.baseUrl + `/stat/file-delete${tempURLString}`, {
+					params: {
+						fileName: fileName,
+					},
+				})
 			);
 
 			// check if the image was successfully deleted
