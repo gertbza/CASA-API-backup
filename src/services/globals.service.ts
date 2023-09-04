@@ -335,7 +335,7 @@ export class GlobalsService {
 
 		// Version information
 		appVersion: '1.3b',
-		versionDate: '2023-08-30',
+		versionDate: '2023-09-04',
 
 		// Copyright information
 		companyName: 'SmartMob',
