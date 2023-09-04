@@ -32,7 +32,6 @@ import { ButtonRowComponent } from '@components/button-row/button-row.component'
 
 import { PopoverModalToolbarComponent } from '@components/popover-modal-toolbar/popover-modal-toolbar.component';
 import { CodeScannerComponent } from '@components/code-scanner/code-scanner.component';
-// import { StorageService } from 'app/core/services/storage.service';
 import { InfoBlurbComponent } from '@components/info-blurb/info-blurb.component';
 import { CartPopoverComponent } from '@components/cart-popover/cart-popover.component';
 import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';

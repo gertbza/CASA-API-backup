@@ -18,26 +18,14 @@ import { Location } from '@angular/common';
 })
 export class ToolbarComponent implements OnInit {
 	@Input() showBackButton: boolean = false;
-	@Input() navPath: string = null;
 	@Input() disableNavigationButtons: boolean = false;
 
 	@ViewChild('img', { static: true }) image: ElementRef;
 	@ViewChild('newImg', { static: true }) newImage: ElementRef;
 
-	private apiUrl: string;
-
 	profilePic: string = '';
 
 	showLocation: boolean = false;
-	intervalTimer;
-
-	userProfile = {
-		myphoto: '',
-		// myphoto: "../../assets/1x1.png"
-	};
-
-	previousUrl: string;
-	currentUrl: string;
 
 	globals: GlobalsService;
 	private globalsSubs: Subscription;
@@ -48,21 +36,10 @@ export class ToolbarComponent implements OnInit {
 	constructor(
 		private globalsService: GlobalsService,
 		private router: Router,
-		private _api: ApiGatewayService,
-		private imageService: ImageService,
-		private popoverController: PopoverController,
 		public helpService: HelpService,
 		private logger: LoggerService,
 		public location: Location
-	) {
-		this.apiUrl = globalsService.baseUrl;
-
-		// Set navPath to previous URL for back button (if required)
-		this.globalsService.previousUrl.subscribe((url) => {
-			this.navPath = url;
-			this.logger.debug('toolbar navPath (previousUrl)', this.navPath);
-		});
-	}
+	) {}
 
 	async ngOnInit() {
 		this.globals = this.globalsService;
@@ -78,49 +55,6 @@ export class ToolbarComponent implements OnInit {
 
 		this.logger.debug('toolbar.component ngOnInit menuSearchString, obj', menuSearchString, obj);
 		this.pageTitle = obj.title; // Set title for toolbar
-		this.index = obj.helpIndex; // Set title for toolbar
-
-		// TODO - Get from file or storage
-		// await this._api.getProfilePic().subscribe(res => {
-		//   this.createImageFromBlob(res);
-		// })
-
-		// this.profilePic = await this.imageService.getImage();
-		// this.logger.debug('Toolbar onInit profilePic', this.profilePic)
-	}
-
-	// ngAfterViewChecked() {
-	//   ionViewDidEnter() {
-
-	// }
-
-	// TODO - make DRY - too many copies of this floating around OR remove if getting from file/storage
-	createImageFromBlob(image: Blob) {
-		let reader = new FileReader();
-		reader.addEventListener(
-			'load',
-			() => {
-				this.userProfile.myphoto =
-					'data:image/jpg;base64' + reader.result.toString().substring(reader.result.toString().indexOf(','));
-				this.logger.debug('Toolbar createImageFromBlob', this.userProfile.myphoto);
-			},
-			false
-		);
-
-		if (image) {
-			reader.readAsDataURL(image);
-		}
-	}
-
-	onLocation() {
-		this.router.navigateByUrl('/app/tabs/availability');
-	}
-
-	myProfile() {
-		this.router.navigateByUrl('/app/tabs/profile');
-	}
-
-	measureMe() {
-		this.router.navigateByUrl('/app/tabs/new-quote');
+		this.index = obj.helpIndex; // Set helpIndex for toolbar
 	}
 }

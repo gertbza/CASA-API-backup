@@ -207,7 +207,7 @@ export class AuthService {
 				// register device for push notifications
 				this.notificationsService.postPushNotificationToken(true);
 
-				// get the user rights and set the menu and tab options
+				// get the user Permissions and set the menu and tab options
 				await this.getUserPermissions();
 				// this.setMenuRights();
 
