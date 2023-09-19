@@ -115,13 +115,10 @@ export class BasicInfoComponent implements OnInit {
 
 			eventName: ['', [Validators.required, Validators.maxLength(100)]],
 
-			startDate: [
-				new Date().toISOString(),
-				[Validators.required, Validators.maxLength(50), this.dateValidator()],
-			],
+			startDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
 
 			endDate: [
-				new Date().toISOString(),
+				formatISO(new Date()),
 				[Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')],
 			],
 
@@ -130,7 +127,7 @@ export class BasicInfoComponent implements OnInit {
 			contactNumber: ['', [Validators.maxLength(15)]],
 			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
 			venueAddress: ['', [Validators.maxLength(250)]],
-			rsvpDate: [new Date().toISOString(), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
+			rsvpDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
 			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
 			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
