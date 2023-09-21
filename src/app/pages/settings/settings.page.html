@@ -1,7 +1,7 @@
 <app-toolbar></app-toolbar>
 
 <ion-content class="ion-padding">
-	<h2>Privacy</h2>
+	<!-- <h2>Privacy</h2>
 	<ion-item>
 		<ion-toggle slot="start"></ion-toggle>Share mobile number to anyone
 		<ion-icon
@@ -37,7 +37,7 @@
 			name="help-circle-outline"
 			(click)="helpService.getHelp($event, 102)"
 		></ion-icon>
-	</ion-item>
+	</ion-item> -->
 
 	<h1>Push Notifications</h1>
 
@@ -50,7 +50,11 @@
 		Check if device is registered for push notifications.
 	</ion-button>
 
-	<ion-button [disabled]="this.deviceRegistered" (click)="this.registerDeviceForPushNotifications()" expand="block">
+	<ion-button
+		[disabled]="this.deviceRegistered || this.notificationsService.registeredForPushNotifications.value"
+		(click)="this.registerDeviceForPushNotifications()"
+		expand="block"
+	>
 		Enable push notification for this device.
 	</ion-button>
 

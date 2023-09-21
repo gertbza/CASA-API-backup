@@ -52,6 +52,7 @@ ios/App/*
 ios/App/App/*
 
 !ios/App/App/Info.plist
+!ios/App/App/AppDelegate.swift
 !ios/App/App/Assets.xcassets/
 
 

@@ -1,14 +1,14 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-	appId: 'za.co.casa_app.mobile',
+	appId: 'za.co.casaapp.mobile',
 	appName: 'CASA',
 	webDir: 'www',
-
-	// for local api
-	// server: {
-	// 	cleartext: true,
-	// },
+	plugins: {
+		PushNotifications: {
+			presentationOptions: ['badge', 'sound', 'alert'],
+		},
+	},
 };
 
 export default config;

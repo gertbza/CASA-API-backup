@@ -249,14 +249,14 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 13,
 		},
-		// {
-		// 	title: 'Settings',
-		// 	url: '/app/tabs/settings',
-		// 	icon: 'settings-outline',
-		// 	permissionsIndex: 'allowed',
-		// 	visible: true,
-		// 	helpIndex: 14,
-		// },
+		{
+			title: 'Settings',
+			url: '/app/tabs/settings',
+			icon: 'settings-outline',
+			permissionsIndex: 'allowed',
+			visible: false,
+			helpIndex: 14,
+		},
 		{
 			title: 'Support',
 			url: '/app/tabs/support',
@@ -326,6 +326,7 @@ export class GlobalsService {
 		userRoles: [],
 		authenticated: false,
 		appInitialized: false,
+		isPwaInstalled: false,
 
 		//shared global token Key
 		tokenKey: '',
@@ -334,8 +335,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '1.3d',
-		versionDate: '2023-09-04',
+		appVersion: '1.3e',
+		versionDate: '2023-09-20',
 
 		// Copyright information
 		companyName: 'SmartMob',

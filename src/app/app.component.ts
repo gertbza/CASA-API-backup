@@ -85,7 +85,9 @@ export class AppComponent {
 			}
 		});
 
-		// this.authService.loginStillValid();
+		window.addEventListener('appinstalled', () => {
+			this.globalsService.configData.isPwaInstalled = true;
+		});
 
 		this.initializeApp();
 	}
@@ -113,7 +115,8 @@ export class AppComponent {
 			await this.authService.loginStillValid();
 
 			// PWA push notifications
-			this.notificationsService.pushNotificationSetup();
+			this.notificationsService.pushNotificationInAppNotificationsSetup();
+			this.notificationsService.setupNativePushNotificationsListeners();
 
 			this.globalsService.configData.appInitialized = true;
 

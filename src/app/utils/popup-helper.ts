@@ -67,8 +67,8 @@ export class PopupHelper {
 
 	async showToast(
 		message: string,
-		colourString: string,
-		options?: { duration?: number; buttons?: ToastOptions['buttons'] }
+		colourString: ToastOptions['color'] | null,
+		options?: { duration?: number; buttons?: ToastOptions['buttons']; position?: ToastOptions['position'] }
 	): Promise<HTMLIonToastElement> {
 		// set default options
 		options = {
@@ -79,6 +79,7 @@ export class PopupHelper {
 					role: 'cancel',
 				},
 			],
+			position: 'bottom',
 			...options,
 		};
 
@@ -88,8 +89,8 @@ export class PopupHelper {
 			color: colourString,
 			buttons: options.buttons,
 			translucent: false,
-			position: 'bottom',
-			cssClass: 'toastFromBottom',
+			position: options.position,
+			// cssClass: 'toastFromBottom',
 		});
 		await toast.present();
 		return toast;

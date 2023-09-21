@@ -48,7 +48,8 @@ export class SettingsPage implements OnInit {
 	}
 
 	async registerDeviceForPushNotifications() {
-		await this.notificationsService.postPushNotificationToken();
+		await this.notificationsService.registerDeviceForPushNotification(true);
+		this.notificationsService.pushNotificationInAppNotificationsSetup;
 		this.deviceRegistered = await this.notificationsService.checkIfCurrentDeviceIsRegisteredForPushNotification();
 	}
 
