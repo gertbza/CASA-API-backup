@@ -5,6 +5,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { GlobalsService } from '../../../services/globals.service';
 import { NotificationsService } from '@services/notifications.service';
 import { PopupHelper } from '@utils/popup-helper';
+import { Capacitor } from '@capacitor/core';
 
 @Component({
 	selector: 'app-settings',
@@ -50,13 +51,16 @@ export class SettingsPage implements OnInit {
 	async registerDeviceForPushNotifications() {
 		await this.notificationsService.registerDeviceForPushNotification(true);
 		this.notificationsService.pushNotificationInAppNotificationsSetup;
-		this.deviceRegistered = await this.notificationsService.checkIfCurrentDeviceIsRegisteredForPushNotification();
+		this.deviceRegistered = true;
 	}
 
 	async removePushNotifications(removeAllDevices: boolean = false) {
 		if (await this.notificationsService.removeDevicesFromPushNotification(removeAllDevices)) {
-			this.deviceRegistered =
-				await this.notificationsService.checkIfCurrentDeviceIsRegisteredForPushNotification();
+			this.deviceRegistered = false;
 		}
+	}
+
+	checkIfDeviceIsNative() {
+		return Capacitor.isNativePlatform();
 	}
 }

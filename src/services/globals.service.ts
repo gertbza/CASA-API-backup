@@ -254,7 +254,7 @@ export class GlobalsService {
 			url: '/app/tabs/settings',
 			icon: 'settings-outline',
 			permissionsIndex: 'allowed',
-			visible: false,
+			visible: true,
 			helpIndex: 14,
 		},
 		{

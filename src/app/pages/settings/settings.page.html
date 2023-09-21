@@ -46,7 +46,7 @@
 		If block/deny is selected and you wish to get push notification on this browser at a later date the user will have to go into the browser settings to change it to Allow. Unless the webpage data is cleared in the browser it's won't ask again once a choice has been made"
 	></app-info-blurb>
 
-	<ion-button (click)="this.checkIfDeviceIsRegister()" expand="block">
+	<ion-button *ngIf="!checkIfDeviceIsNative()" (click)="this.checkIfDeviceIsRegister()" expand="block">
 		Check if device is registered for push notifications.
 	</ion-button>
 
@@ -66,7 +66,12 @@
 		text="Please click the button 'Check if device is registered for push notifications.' and if the device is registered the remove button will be enabled.
 "
 	></app-info-blurb>
-	<ion-button [disabled]="!this.deviceRegistered" (click)="this.removePushNotifications()" expand="block">
+	<ion-button
+		*ngIf="!checkIfDeviceIsNative()"
+		[disabled]="!(this.deviceRegistered || this.notificationsService.registeredForPushNotifications.value)"
+		(click)="this.removePushNotifications()"
+		expand="block"
+	>
 		Remove this device from push notification.
 	</ion-button>
 	<ion-button (click)="this.removePushNotifications(true)" expand="block">
