@@ -60,4 +60,11 @@ export class SupportPage implements OnInit {
 				return 'FATAL';
 		}
 	}
+
+	requestAccountDeletion() {
+		const email = 'support@smartmob.co.za';
+		const subject = 'Account Deletion Request';
+		const body = 'I would like to request the deletion of my account. Please proceed with the necessary steps.';
+		window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+	  }
 }
