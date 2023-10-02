@@ -1,4 +1,4 @@
-<app-toolbar></app-toolbar>
+<app-toolbar [showBackButton]="!this.globals.configData.authenticated"></app-toolbar>
 <ion-content textwrap class="ion-padding">
     <app-privacy-policy></app-privacy-policy>
 </ion-content>

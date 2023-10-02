@@ -97,7 +97,12 @@ export class AuthService {
 				}
 			} else {
 				this.logger.debug('auth.service loginStillValid no stored user ');
-				this.router.navigateByUrl('/');
+				if(this.router.url === '/privacy'){
+					this.router.navigateByUrl('/privacy');
+				}
+				else{
+					this.router.navigateByUrl('/');
+				}
 			}
 		} catch (err) {
 			this.logger.debug('auth.service loginStillValid, error ', err);

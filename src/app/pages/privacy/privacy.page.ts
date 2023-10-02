@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { GlobalsService } from '@services/globals.service';
 
 @Component({
   selector: 'app-privacy',
@@ -7,7 +8,9 @@ import { Component, OnInit } from '@angular/core';
 })
 export class PrivacyPage implements OnInit {
 
-  constructor() { }
+  constructor(
+    public globals: GlobalsService,
+  ) { }
 
   ngOnInit() {
   }

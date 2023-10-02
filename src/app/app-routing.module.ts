@@ -12,10 +12,10 @@ const routes: Routes = [
 		path: 'register',
 		loadChildren: () => import('./pages/register/register.module').then((m) => m.RegisterPageModule),
 	},
-	// {
-	// 	path: 'privacy',
-	// 	loadChildren: () => import('./pages/privacy/privacy.module').then((m) => m.PrivacyPageModule),
-	// },
+	{
+		path: 'privacy',
+		loadChildren: () => import('./pages/privacy/privacy.module').then((m) => m.PrivacyPageModule),
+	},
 	{
 		path: 'reset-password',
 		loadChildren: () =>

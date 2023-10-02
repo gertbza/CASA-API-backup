@@ -230,6 +230,15 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 11,
 		},
+		// Accessible for all users - even if not logged in
+		{
+			title: 'Privacy policy',
+			url: '/privacy',
+			icon: 'albums-outline',
+			permissionsIndex: '',
+			visible: false,
+			helpIndex: 11,
+		},
 		{
 			title: 'Help/FAQ',
 			url: '/app/tabs/help',
