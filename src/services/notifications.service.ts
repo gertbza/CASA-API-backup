@@ -193,6 +193,11 @@ export class NotificationsService {
 
 	async checkIfCurrentDeviceIsRegisteredForPushNotification() {
 		try {
+			if (this.swPush.isEnabled && !Capacitor.isNativePlatform()) {
+				// get web app push notifications endpoint
+				await this.getPushNotificationEndpointWeb();
+			}
+
 			let sendUrl = new URL(this.globalsService.baseUrl + `/dyn/device-registered-for-push-notification`);
 			if (this.pushNotificationToken.value) {
 				sendUrl.searchParams.append('token', this.pushNotificationToken.value);
