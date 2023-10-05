@@ -13,7 +13,7 @@
 		<p><strong>App version:</strong> {{ globalsService.configData.appVersion }}</p>
 		<p><strong>Version date:</strong> {{ globalsService.configData.versionDate }}</p>
 		<h3>Developers:</h3>
-		<p>Gert Botha<br />Abdel Muhra<br />Guy Simmons<br />Thabo Maduna<br />Gerdo Breytenbach</p>
+		<p>Gert Botha<br />Abdel Ghani Muhra<br />Guy Simmons<br />Thabo Maduna<br />Gerdo Breytenbach</p>
 
 		<!-- Device information -->
 		<h3>Device data:</h3>
@@ -81,6 +81,17 @@
 			<div style="margin: auto; padding: 10px">
 				<ion-button type="submit" expand="block"> Send </ion-button>
 			</div>
+
 		</form>
+		<!-- Account Deletion Request -->
+		<app-info-blurb style="width: 100%; display: block;"
+		 text="If you wish to delete your account, 
+		 please click the button below to send an email request to our support team. 
+		 Note that account deletions are processed manually and will take at least 3 
+		 business days. You will receive a confirmation email as soon as the process is 
+		 complete.">
+		</app-info-blurb>
+	  <ion-button style="--ion-color-primary: red;" expand="block" 
+	  (click)="requestAccountDeletion()">Request Account Deletion</ion-button>
 	</div>
 </ion-content>
