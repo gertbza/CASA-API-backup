@@ -373,20 +373,6 @@ export class ApiGatewayService {
 			});
 	}
 
-	geoCodeAddress(physicalAddress): Observable<any> {
-		try {
-			return this.httpClient.get<any>('https://maps.googleapis.com/maps/api/geocode/json', {
-				params: {
-					address: physicalAddress,
-					key: this.globalsService.mapsAPIKey,
-				},
-			});
-		} catch (error) {
-			throw error;
-		}
-		//siteAddress
-	}
-
 	postNewLead(addLead: object, addNote?: string) {
 		// this.logger.log('NOTED: ' + addNote);
 		this.httpClient

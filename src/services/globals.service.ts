@@ -57,7 +57,6 @@ export class GlobalsService {
 	public currentUrl = new BehaviorSubject(this.defaultUrl);
 
 	public autoRefreshMessages: boolean = false;
-	public mapsAPIKey: string = 'AIzaSyAljeRYn74ohN2X7IVgLeT7WC4ZIe07VS4';
 	public menu: menuType[] = [
 		// TODO - We have to do a better split for public and member access
 		{
