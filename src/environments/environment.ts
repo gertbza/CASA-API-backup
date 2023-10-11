@@ -15,10 +15,6 @@ export const environment = {
 	paygateId: '10011072130',
 	paygateSecret: 'secret',
 
-	// Paygate configuration - LIVE SITE
-	// paygateId: '1047823100016',
-	// paygateSecret: 'ngvbmyF1LACP',
-
 	// Push notification Public token
 	VAPID_PUBLIC_KEY: 'BHmcuLldWVaaud2lQHOJy0QU7eiCSfR198SdMVxsgZP2NB5wOm0gbv0YUVlLaa1v_uRUgtsLo-Bh7sUqP1Cbh0M',
 
