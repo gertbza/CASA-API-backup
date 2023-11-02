@@ -343,9 +343,9 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '1.4a',
-		versionDate: '2023-10-06',
-		changeDetail: 'Fixed google maps API',
+		appVersion: '1.5',
+		versionDate: '2023-11-02',
+		changeDetail: 'Updated Privacy Policy',
 
 		// Copyright information
 		companyName: 'SmartMob',
