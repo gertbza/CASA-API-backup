@@ -168,7 +168,23 @@ export class AuthService {
 		const sendUrl = this.globals.baseUrl + '/auth/signin';
 
 		try {
-			let res: any = await this.http.post(sendUrl, credentials).toPromise();
+
+			// used to submit extra user and device information to the logger DB/login email
+			let body = {
+				idPassport: credentials.idPassport,
+				password: credentials.password,
+				remoteName: this.globals.configData.appName,
+				remoteVersion: this.globals.deviceInfo?.appVersion,
+				remoteDeviceDateTimeUTC: new Date().toISOString(),
+				// remoteDeviceIdentifier: this.globals.deviceInfo?.identifier,
+				remoteDeviceModel: this.globals.deviceInfo?.model,
+				remoteDevicePlatform: this.globals.deviceInfo?.platform,
+				remoteDeviceOperatingSystem: this.globals.deviceInfo?.operatingSystem,
+				RemoteUser: this.globals.configData?.userId,
+				APIDateTimeUTC: '', //This is filled on the server
+				logMessage: 'Login Function - Device Info',
+			};
+			let res: any = await this.http.post(sendUrl, body).toPromise();
 
 			if (res.accessToken) {
 				let decoded = helper.decodeToken(res.accessToken);
@@ -191,18 +207,18 @@ export class AuthService {
 				await this.getUserFromStorageService();
 
 				// used to submit extra user and device information to the logger DB
-				let body = {
-					remoteName: this.globals.configData.appName,
-					remoteVersion: this.globals.deviceInfo?.appVersion,
-					remoteDeviceDateTimeUTC: new Date().toISOString(),
-					remoteDeviceIdentifier: this.globals.deviceInfo?.identifier,
-					remoteDeviceModel: this.globals.deviceInfo?.model,
-					remoteDevicePlatform: this.globals.deviceInfo?.platform,
-					remoteDeviceOperatingSystem: this.globals.deviceInfo?.operatingSystem,
-					RemoteUser: this.globals.configData?.userId,
-					APIDateTimeUTC: '', //This is filled on the server
-					logMessage: 'Login Function - Device Info',
-				};
+				// let body = {
+				// 	remoteName: this.globals.configData.appName,
+				// 	remoteVersion: this.globals.deviceInfo?.appVersion,
+				// 	remoteDeviceDateTimeUTC: new Date().toISOString(),
+				// 	// remoteDeviceIdentifier: this.globals.deviceInfo?.identifier,
+				// 	remoteDeviceModel: this.globals.deviceInfo?.model,
+				// 	remoteDevicePlatform: this.globals.deviceInfo?.platform,
+				// 	remoteDeviceOperatingSystem: this.globals.deviceInfo?.operatingSystem,
+				// 	RemoteUser: this.globals.configData?.userId,
+				// 	APIDateTimeUTC: '', //This is filled on the server
+				// 	logMessage: 'Login Function - Device Info',
+				// };
 				this.logger.postLogger([body], 'deviceInformation');
 
 				// await this.popupHelper.dismissLoading();
