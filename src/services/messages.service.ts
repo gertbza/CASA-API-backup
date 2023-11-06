@@ -184,13 +184,6 @@ export class MessagesService {
 		// return this.userData.getValue();
 	}
 
-	logout() {
-		// this.storage.remove(TOKEN_KEY).then(() => {
-		//   this.router.navigateByUrl('/');
-		//   this.userData.next(null);
-		// });
-	}
-
 	convertMessagesObject(apiData: any) {
 		for (let obj in apiData) {
 			this.Messages[obj] = {

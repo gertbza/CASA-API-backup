@@ -4,7 +4,6 @@ import { GlobalsService } from './../../services/globals.service';
 import { AuthService } from '@services/auth.service';
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { AlertController } from '@ionic/angular';
 import { PopupHelper } from '@utils/popup-helper';
 
 @Injectable({
@@ -26,8 +25,9 @@ export class AuthGuard implements CanActivate {
 			try {
 				// if user isn't authenticated then go to login page
 				if (!this.globalsService.configData.authenticated && this.globalsService.configData.appInitialized) {
-					this.popupHelper.showToast('You are not logged in', 'warning');
+					this.popupHelper.showToast('User not logged in', 'warning');
 					this.authService.logout();
+					resolve(false);
 				}
 
 				let matchedMenuObj = this.globalsService.allMenuItems.find(

@@ -64,6 +64,8 @@ export class LoginPage implements OnInit {
 		// this is used to reload the page when the user signs Out
 		let passedData: any = this.location.getState();
 		if (passedData.signOut) {
+			// Push a new state to the history stack without the signOut flag
+			history.pushState({}, '');
 			window.location.reload();
 		}
 	}
