@@ -37,7 +37,7 @@ const routes: Routes = [
 			{
 				path: 'store',
 				canActivate: [AuthGuard],
-				canActivateChild: [AuthGuard],
+				// canActivateChild: [AuthGuard],
 				loadChildren: () => import('../store/store.module').then((m) => m.StorePageModule),
 			},
 			{
