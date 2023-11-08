@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
+import { Preferences } from '@capacitor/preferences';
+import { Capacitor } from '@capacitor/core';
 
 @Injectable({
 	providedIn: 'root',
@@ -19,23 +21,44 @@ export class StorageService {
 	// Create and expose methods that users of this service can
 	// call, for example:
 	public async set(key: string, value: any) {
-		await this._storage?.set(key, value);
+		if (Capacitor.isNativePlatform()) {
+			await Preferences.set({ key, value: JSON.stringify(value) });
+		} else {
+			await this._storage?.set(key, value);
+		}
 	}
 
 	public async get(key: string) {
-		return await this._storage?.get(key);
+		if (Capacitor.isNativePlatform()) {
+			let value = await Preferences.get({ key });
+			return JSON.parse(value.value);
+		} else {
+			return await this._storage?.get(key);
+		}
 	}
 
 	public async remove(key: string) {
-		await this._storage?.remove(key);
+		if (Capacitor.isNativePlatform()) {
+			await Preferences.remove({ key });
+		} else {
+			await this._storage?.remove(key);
+		}
 	}
 
 	public async clear() {
-		await this._storage?.clear();
+		if (Capacitor.isNativePlatform()) {
+			await Preferences.clear();
+		} else {
+			await this._storage?.clear();
+		}
 	}
 
 	public async keys() {
-		await this._storage?.keys();
+		if (Capacitor.isNativePlatform()) {
+			return await Preferences.keys();
+		} else {
+			return await this._storage?.keys();
+		}
 	}
 
 	public length(): Promise<any> {
