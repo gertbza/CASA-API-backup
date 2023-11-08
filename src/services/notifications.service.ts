@@ -173,7 +173,7 @@ export class NotificationsService {
 	pushNotificationsPermissionErrorMessage() {
 		this.popupHelper.showError(
 			`Notification permissions denied. <br>Please allow notification permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
-				location.origin + '/app/tabs/help'
+				location.origin + '/#/app/tabs/help'
 			}" target="_blank" rel="noopener">FAQ section</a>.`
 		);
 	}
