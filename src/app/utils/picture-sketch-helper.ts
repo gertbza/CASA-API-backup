@@ -65,7 +65,7 @@ export class PictureSketchHelper {
 	cameraPermissionErrorMessage() {
 		this.popupHelper.showError(
 			`Camera permissions denied.<br> To be able to take a picture we need permission to use the camera. <br>Please allow camera permissions in your browser settings for this webpage.<br><br>For more information please go to <a href="${
-				location.origin + '/#/app/tabs/help'
+				location.origin + '/app/tabs/help'
 			}" target="_blank" rel="noopener">FAQ section</a>.`
 		);
 	}
