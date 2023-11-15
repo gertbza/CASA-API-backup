@@ -184,7 +184,7 @@ export class AuthService {
 				APIDateTimeUTC: '', //This is filled on the server
 				logMessage: 'Login Function - Device Info',
 			};
-			let res: any = await this.http.post(sendUrl, body).toPromise();
+			let res: any = await this.http.post(sendUrl, body).toPromise(); //Send to auth URL
 
 			if (res.accessToken) {
 				let decoded = helper.decodeToken(res.accessToken);
@@ -219,6 +219,8 @@ export class AuthService {
 				// 	APIDateTimeUTC: '', //This is filled on the server
 				// 	logMessage: 'Login Function - Device Info',
 				// };
+
+				delete body.password;	// delete password from logging payload
 				this.logger.postLogger([body], 'deviceInformation');
 
 				// await this.popupHelper.dismissLoading();
