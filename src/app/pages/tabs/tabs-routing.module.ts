@@ -37,6 +37,7 @@ const routes: Routes = [
 			{
 				path: 'store',
 				canActivate: [AuthGuard],
+				// canActivateChild: [AuthGuard],
 				loadChildren: () => import('../store/store.module').then((m) => m.StorePageModule),
 			},
 			{
@@ -58,7 +59,6 @@ const routes: Routes = [
 			{
 				path: 'settings',
 				canActivate: [AuthGuard],
-
 				loadChildren: () => import('../settings/settings.module').then((m) => m.SettingsPageModule),
 			},
 			{
@@ -95,8 +95,6 @@ const routes: Routes = [
 			{
 				path: 'payment',
 				canActivate: [AuthGuard],
-				// canDeactivate: [CanDeactivateGuard],
-				// component: PaymentPage,
 				loadChildren: () => import('../payment/payment.module').then((m) => m.PaymentPageModule),
 			},
 		],

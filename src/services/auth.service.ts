@@ -77,36 +77,17 @@ export class AuthService {
 						this.location.path()
 					);
 
-					if (!this.location.path().includes('/app/tabs/')) {
+					if (!this.location.path().includes('/app/tabs/') && !this.location.path().includes('/privacy')) {
 						this.router.navigateByUrl(this.returnHomeURL());
 					}
 				} else {
-					// await this.storageService.clear();
-					this.storageService.remove('jwt-token');
-					this.storageService.remove('user-10');
-					this.storageService.remove('userId');
-					this.storageService.remove('user');
-					this.logger.debug('Token removed from storageService');
-					this.globals.configData.authenticated = false;
-					this.globals.updateGlobals(this.globals);
-
-					this.router.navigateByUrl('/');
-					this.userData.next(null);
-					//   this.popupHelper.dismissLoading();
-					return;
+					return this.logout();
 				}
 			} else {
 				this.logger.debug('auth.service loginStillValid no stored user ');
-				if(this.router.url === '/privacy'){
-					this.router.navigateByUrl('/privacy');
-				}
-				else{
-					this.router.navigateByUrl('/');
-				}
 			}
 		} catch (err) {
 			this.logger.debug('auth.service loginStillValid, error ', err);
-			this.router.navigateByUrl('/');
 		}
 	}
 
@@ -168,7 +149,6 @@ export class AuthService {
 		const sendUrl = this.globals.baseUrl + '/auth/signin';
 
 		try {
-
 			// used to submit extra user and device information to the logger DB/login email
 			let body = {
 				idPassport: credentials.idPassport,
@@ -328,7 +308,7 @@ export class AuthService {
 
 	logout() {
 		this.logger.debug('Logout');
-		// TODO - Clear all information from persistent storageService
+		// Clear all information from persistent storageService
 		this.storageService.clear().then(() => {
 			this.logger.debug('Token removed from storageService');
 			this.globals.configData.authenticated = false;
