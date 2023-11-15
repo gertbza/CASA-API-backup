@@ -220,7 +220,9 @@ export class AuthService {
 				// 	logMessage: 'Login Function - Device Info',
 				// };
 
+				body.idPassport = this.globals.configData.userName + ' ' + this.globals.configData.surname;  // CHange idPAssport to user name, surname
 				delete body.password;	// delete password from logging payload
+				
 				this.logger.postLogger([body], 'deviceInformation');
 
 				// await this.popupHelper.dismissLoading();
