@@ -142,10 +142,10 @@ export class MemberService {
 				Title: item.title,
 				'First name': item.fname,
 				'Last name': item.lname,
+				'Passport number': item.idPassport,
 				'Council registration number': item.councilRegistrationNo,
 				'Email address': item.email,
 				'Mobile number': item.mobileNo,
-				'Passport number': item.idPassport,
 				Active: !item.disableUser,
 			});
 		}
