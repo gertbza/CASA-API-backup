@@ -90,6 +90,8 @@ export class AuthService {
 			} else {
 				this.logger.debug('auth.service loginStillValid no stored user ');
 			}
+
+			this.handleCustomHashURL();
 		} catch (err) {
 			this.logger.debug('auth.service loginStillValid, error ', err);
 		}
@@ -332,5 +334,17 @@ export class AuthService {
 		}
 		this.logger.log('Error: No home address set in global menus');
 		return '/app/tabs/messages';
+	}
+
+	// Used to get pass the 404 issue that is presented when trying submit URLS to Google or Apple. It can do this by adding a # in the URL
+	handleCustomHashURL() {
+		let hashURL = window.location.hash;
+		this.logger.debug('auth.service handleCustomHashURL', hashURL);
+
+		if (hashURL.includes('support')) {
+			this.router.navigateByUrl('/support');
+		} else if (hashURL.includes('privacy')) {
+			this.router.navigateByUrl('/privacy');
+		}
 	}
 }
