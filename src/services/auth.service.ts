@@ -214,7 +214,7 @@ export class AuthService {
 				this.globals.updateGlobals(this.globals);
 
 				// register device for push notifications
-				this.notificationsService.registerDeviceForPushNotification(true);
+				this.notificationsService.registerDeviceForPushNotification(false);
 
 				// get the user Permissions and set the menu and tab options
 				await this.getUserPermissions();
