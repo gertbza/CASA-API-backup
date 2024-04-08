@@ -12,8 +12,11 @@
 		</p>
 		<p><strong>App version:</strong> {{ globalsService.configData.appVersion }}</p>
 		<p><strong>Version date:</strong> {{ globalsService.configData.versionDate }}</p>
-		<h3>Developers:</h3>
-		<p>Gert Botha<br />Abdel Ghani Muhra<br />Guy Simmons<br />Thabo Maduna<br />Gerdo Breytenbach</p>
+
+		<ng-container *ngIf="this.globalsService?.configData?.authenticated">
+			<h3>Developers:</h3>
+			<p>Gert Botha<br />Abdel Ghani Muhra<br />Guy Simmons<br />Thabo Maduna<br />Gerdo Breytenbach</p>
+		</ng-container>
 
 		<!-- Device information -->
 		<h3>Device data:</h3>
@@ -41,57 +44,63 @@
 		</p>
 
 		<!-- logger configuration page -->
+		<ng-container *ngIf="this.globalsService?.configData?.authenticated">
+			<br /><br />
+			<h1>Send logs to support</h1>
 
-		<br /><br />
-		<h1>Send logs to support</h1>
+			<app-info-blurb text="Please enable this ONLY if requested by your support team!"></app-info-blurb>
 
-		<app-info-blurb text="Please enable this ONLY if requested by your support team!"></app-info-blurb>
+			<ion-text
+				*ngIf="displayCurrentTimeLeft()>=0"
+				style="text-align: center; color: var(--ion-text-color, #000)"
+			>
+				<p>
+					<strong> Time left:</strong> {{ displayCurrentTimeLeft()}} Min <br />
+					<strong>Log level:</strong> {{returnLogLevel()}}
+				</p>
+			</ion-text>
 
-		<ion-text *ngIf="displayCurrentTimeLeft()>=0" style="text-align: center; color: var(--ion-text-color, #000)">
-			<p>
-				<strong> Time left:</strong> {{ displayCurrentTimeLeft()}} Min <br />
-				<strong>Log level:</strong> {{returnLogLevel()}}
-			</p>
-		</ion-text>
+			<form (ngSubmit)="onSubmit()" [formGroup]="loggerForm">
+				<ion-item>
+					<ion-label position="stacked">Log level to be sent</ion-label>
+					<ion-select interface="popover" formControlName="loggerLevel" placeholder="Select log level">
+						<ion-select-option [value]="0">TRACE</ion-select-option>
+						<ion-select-option [value]="1">DEBUG</ion-select-option>
+						<ion-select-option [value]="2">INFO</ion-select-option>
+						<ion-select-option [value]="3">LOG</ion-select-option>
+						<ion-select-option [value]="4">WARN</ion-select-option>
+						<ion-select-option [value]="5">ERROR</ion-select-option>
+						<ion-select-option [value]="6">FATAL</ion-select-option>
+					</ion-select>
+				</ion-item>
 
-		<form (ngSubmit)="onSubmit()" [formGroup]="loggerForm">
-			<ion-item>
-				<ion-label position="stacked">Log level to be sent</ion-label>
-				<ion-select interface="popover" formControlName="loggerLevel" placeholder="Select log level">
-					<ion-select-option [value]="0">TRACE</ion-select-option>
-					<ion-select-option [value]="1">DEBUG</ion-select-option>
-					<ion-select-option [value]="2">INFO</ion-select-option>
-					<ion-select-option [value]="3">LOG</ion-select-option>
-					<ion-select-option [value]="4">WARN</ion-select-option>
-					<ion-select-option [value]="5">ERROR</ion-select-option>
-					<ion-select-option [value]="6">FATAL</ion-select-option>
-				</ion-select>
-			</ion-item>
+				<ion-item>
+					<ion-label position="stacked">Send log information for</ion-label>
+					<ion-select interface="popover" formControlName="loggerTime" placeholder="Select time period">
+						<ion-select-option [value]="5">5 Minutes</ion-select-option>
+						<ion-select-option [value]="15">15 Minutes</ion-select-option>
+						<ion-select-option [value]="30">30 Minutes</ion-select-option>
+						<ion-select-option [value]="60">60 Minutes</ion-select-option>
+					</ion-select>
+				</ion-item>
 
-			<ion-item>
-				<ion-label position="stacked">Send log information for</ion-label>
-				<ion-select interface="popover" formControlName="loggerTime" placeholder="Select time period">
-					<ion-select-option [value]="5">5 Minutes</ion-select-option>
-					<ion-select-option [value]="15">15 Minutes</ion-select-option>
-					<ion-select-option [value]="30">30 Minutes</ion-select-option>
-					<ion-select-option [value]="60">60 Minutes</ion-select-option>
-				</ion-select>
-			</ion-item>
-
-			<div style="margin: auto; padding: 10px">
-				<ion-button type="submit" expand="block"> Send </ion-button>
-			</div>
-
-		</form>
+				<div style="margin: auto; padding: 10px">
+					<ion-button type="submit" expand="block"> Send </ion-button>
+				</div>
+			</form>
+		</ng-container>
 		<!-- Account Deletion Request -->
-		<app-info-blurb style="width: 100%; display: block;"
-		 text="If you wish to delete your account, 
+		<app-info-blurb
+			style="width: 100%; display: block"
+			text="If you wish to delete your account, 
 		 please click the button below to send an email request to our support team. 
 		 Note that account deletions are processed manually and will take at least 3 
 		 business days. You will receive a confirmation email as soon as the process is 
-		 complete.">
+		 complete."
+		>
 		</app-info-blurb>
-	  <ion-button style="--ion-color-primary: red;" expand="block" 
-	  (click)="requestAccountDeletion()">Request Account Deletion</ion-button>
+		<ion-button style="--ion-color-primary: red" expand="block" (click)="requestAccountDeletion()"
+			>Request Account Deletion</ion-button
+		>
 	</div>
 </ion-content>

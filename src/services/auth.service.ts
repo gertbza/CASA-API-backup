@@ -77,7 +77,11 @@ export class AuthService {
 						this.location.path()
 					);
 
-					if (!this.location.path().includes('/app/tabs/') && !this.location.path().includes('/privacy')) {
+					if (
+						!this.location.path().includes('/app/tabs/') &&
+						!this.location.path().includes('/privacy') &&
+						!this.location.path().includes('/support')
+					) {
 						this.router.navigateByUrl(this.returnHomeURL());
 					}
 				} else {
@@ -200,9 +204,9 @@ export class AuthService {
 				// 	logMessage: 'Login Function - Device Info',
 				// };
 
-				body.idPassport = this.globals.configData.userName + ' ' + this.globals.configData.surname;  // CHange idPAssport to user name, surname
-				delete body.password;	// delete password from logging payload
-				
+				body.idPassport = this.globals.configData.userName + ' ' + this.globals.configData.surname; // CHange idPAssport to user name, surname
+				delete body.password; // delete password from logging payload
+
 				this.logger.postLogger([body], 'deviceInformation');
 
 				// await this.popupHelper.dismissLoading();

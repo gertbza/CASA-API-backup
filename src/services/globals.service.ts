@@ -274,6 +274,14 @@ export class GlobalsService {
 			helpIndex: 15,
 		},
 		{
+			title: 'Support',
+			url: '/support',
+			icon: 'medal-outline',
+			visible: false,
+			permissionsIndex: '',
+			helpIndex: 15,
+		},
+		{
 			title: 'Sign Out',
 			url: '/app/tabs/signout',
 			icon: 'log-out-outline',
