@@ -8,7 +8,6 @@ import { IonicModule } from '@ionic/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { ExpandableComponent } from '@components/expandable/expandable.component';
 import { ToolbarComponent } from '@components/toolbar/toolbar.component';
-import { CameraComponent } from '@components/camera/camera.component';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { GooglePlacesSearchComponent } from '@components/google-places-search/google-places-search.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -49,7 +48,6 @@ import { QuestionPopoverComponent } from '@components/question-popover/question-
 	declarations: [
 		ToolbarComponent,
 		ExpandableComponent,
-		CameraComponent,
 		SelectWithSearchItemComponent,
 		SelectWithSearchComponent,
 		GooglePlacesSearchComponent,
@@ -93,7 +91,6 @@ import { QuestionPopoverComponent } from '@components/question-popover/question-
 	exports: [
 		ToolbarComponent,
 		ExpandableComponent,
-		CameraComponent,
 		GooglePlacesSearchComponent,
 		GetPinComponent,
 		EditorModule,
