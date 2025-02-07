@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 
 android {
     namespace "za.co.casaapp.mobile"
-    compileSdkVersion rootProject.ext.compileSdkVersion
+    compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "za.co.casaapp.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
