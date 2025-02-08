@@ -72,7 +72,13 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 
 				catchError((error: HttpErrorResponse) => {
 					this.dismissLoader();
-					this.logger.error('Http interceptor error ---!!!', error);
+					this.logger.error(
+						'Http interceptor error ---!!!',
+						error.status,
+						error.statusText,
+						error.message,
+						error
+					);
 					let errorMessage = '';
 					if (error.error instanceof ErrorEvent) {
 						// client-side error

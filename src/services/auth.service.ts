@@ -200,9 +200,9 @@ export class AuthService {
 				// 	logMessage: 'Login Function - Device Info',
 				// };
 
-				body.idPassport = this.globals.configData.userName + ' ' + this.globals.configData.surname;  // CHange idPAssport to user name, surname
-				delete body.password;	// delete password from logging payload
-				
+				body.idPassport = this.globals.configData.userName + ' ' + this.globals.configData.surname; // CHange idPAssport to user name, surname
+				delete body.password; // delete password from logging payload
+
 				this.logger.postLogger([body], 'deviceInformation');
 
 				// await this.popupHelper.dismissLoading();
@@ -220,11 +220,13 @@ export class AuthService {
 
 				return true;
 			}
-		} catch (err) {
+		} catch (err: any) {
 			this.logger.debug('auth.service login error', err);
 			//   await this.popupHelper.dismissLoading();
 			this.logger.log(err);
-			await this.popupHelper.showError(err.error?.message);
+			let errorMessage = 'Failed to log user in.';
+			if (err?.error?.message) errorMessage = err?.error?.message;
+			await this.popupHelper.showError(errorMessage);
 			return false;
 		}
 	}

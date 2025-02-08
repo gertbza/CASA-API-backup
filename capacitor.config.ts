@@ -8,7 +8,12 @@ const config: CapacitorConfig = {
 		PushNotifications: {
 			presentationOptions: ['badge', 'sound', 'alert'],
 		},
+		// used to get angular httpClient working
+		CapacitorHttp: {
+			enabled: true,
+		},
 	},
+	server: {},
 };
 
 export default config;
