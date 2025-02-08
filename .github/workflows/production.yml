@@ -64,7 +64,7 @@ jobs:
                       az storage blob upload-batch --auth-mode login \
                       --account-name ${{vars.AZURE_STORAGE_NAME}} \
                       -d '$web' \
-                      -s www/browser \
+                      -s www \
                       --overwrite
 
             # Azure logout

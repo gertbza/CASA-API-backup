@@ -74,8 +74,8 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 					this.dismissLoader();
 					this.logger.error(
 						'Http interceptor error ---!!!',
-						error.status,
 						error.statusText,
+						error.status,
 						error.message,
 						error
 					);
