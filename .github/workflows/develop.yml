@@ -5,69 +5,69 @@
 name: Build and deploy to blob storage
 
 on:
-  push:
-    branches:
-      - develop
-  workflow_dispatch:
+    push:
+        branches:
+            - develop
+    workflow_dispatch:
 
 permissions:
-  id-token: write
-  contents: read
+    id-token: write
+    contents: read
 
 jobs:
-  build-and-deploy:
-    name: Deploy to development
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout/Clone repository
-        uses: actions/checkout@v4
+    build-and-deploy:
+        name: Deploy to development
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout/Clone repository
+              uses: actions/checkout@v4
 
-      - name: Set up Node.js version
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20.x"
+            - name: Set up Node.js version
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '22.x'
 
-      - name: Install dependencies
-        run: npm ci
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Build the Ionic Angular app
-        run: npm run build:staging # This outputs to www/browser
+            - name: Build the Ionic Angular app
+              run: npm run build:staging # This outputs to www/browser
 
-      # To get credentials on Azure Portal
-      # Go to "Microsoft Entra ID" -> Manage -> App registrations
-      # Click "New registrations" give you app a name e.g. "bc-dev-api" leaving everything else at default
-      # Go to the tab "Federated credentials" add a new credentials
-      # Set scenario to Github Actions. set "Organization" to github rep owner. "Repository" to repo name and "Entity type" to something like branch.
-      # Next go to the service (e.g. Storage account) that needs auth like "sansadevbcweb001"  -> "Access Control (IAM)" -> "Role assignments"
-      # Add a new role assignment with the required permission to the new app that was created above. e.g. role was set to "Storage Blob Data Contributor" and member was set to "BC front-end app"
+            # To get credentials on Azure Portal
+            # Go to "Microsoft Entra ID" -> Manage -> App registrations
+            # Click "New registrations" give you app a name e.g. "bc-dev-api" leaving everything else at default
+            # Go to the tab "Federated credentials" add a new credentials
+            # Set scenario to Github Actions. set "Organization" to github rep owner. "Repository" to repo name and "Entity type" to something like branch.
+            # Next go to the service (e.g. Storage account) that needs auth like "sansadevbcweb001"  -> "Access Control (IAM)" -> "Role assignments"
+            # Add a new role assignment with the required permission to the new app that was created above. e.g. role was set to "Storage Blob Data Contributor" and member was set to "BC front-end app"
 
-      - name: Login into Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }} # From newly created app above on the overview page.
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }} # From newly created app above on the overview page.
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }} # From the service (e.g. Storage account) overview page that you added the roles to.
+            - name: Login into Azure
+              uses: azure/login@v2
+              with:
+                  client-id: ${{ secrets.AZURE_CLIENT_ID }} # From newly created app above on the overview page.
+                  tenant-id: ${{ secrets.AZURE_TENANT_ID }} # From newly created app above on the overview page.
+                  subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }} # From the service (e.g. Storage account) overview page that you added the roles to.
 
-      - name: Delete Old Files from Azure Blob Storage
-        uses: azure/cli@v2
-        with:
-          inlineScript: |
-            az storage blob delete-batch --auth-mode login \
-              --account-name ${{vars.AZURE_STORAGE_NAME}} \
-              --source '$web'
+            - name: Delete Old Files from Azure Blob Storage
+              uses: azure/cli@v2
+              with:
+                  inlineScript: |
+                      az storage blob delete-batch --auth-mode login \
+                        --account-name ${{vars.AZURE_STORAGE_NAME}} \
+                        --source '$web'
 
-      - name: Upload compiled files to blob storage
-        uses: azure/cli@v2
-        with:
-          inlineScript: |
-            az storage blob upload-batch --auth-mode login \
-            --account-name ${{vars.AZURE_STORAGE_NAME}} \
-            -d '$web' \
-            -s www/browser \
-            --overwrite
+            - name: Upload compiled files to blob storage
+              uses: azure/cli@v2
+              with:
+                  inlineScript: |
+                      az storage blob upload-batch --auth-mode login \
+                      --account-name ${{vars.AZURE_STORAGE_NAME}} \
+                      -d '$web' \
+                      -s www/browser \
+                      --overwrite
 
-      # Azure logout
-      - name: Logout of Azure
-        run: |
-          az logout
-        if: always()
+            # Azure logout
+            - name: Logout of Azure
+              run: |
+                  az logout
+              if: always()
