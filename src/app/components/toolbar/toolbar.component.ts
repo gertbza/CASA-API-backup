@@ -42,19 +42,12 @@ export class ToolbarComponent implements OnInit {
 	) {}
 
 	async ngOnInit() {
-		this.globals = this.globalsService;
+		const url = new URL(this.router.url, window.location.origin);
 
-		// var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
-		var menuSearchString = this.router.url;
+		let obj = this.globalsService.allMenuItems.find((o) => o.url === url.pathname);
 
-		if (menuSearchString.includes('?'))
-			//checks if the path has additional params the removes them
-			menuSearchString = menuSearchString.slice(0, menuSearchString.indexOf('?'));
-		var obj = this.globals.allMenuItems.find((o) => o.url === menuSearchString);
-		this.logger.log(menuSearchString); // Find the page object
-
-		this.logger.debug('toolbar.component ngOnInit menuSearchString, obj', menuSearchString, obj);
-		this.pageTitle = obj.title; // Set title for toolbar
-		this.index = obj.helpIndex; // Set helpIndex for toolbar
+		this.logger.debug('toolbar.component ngOnInit menuSearchString, obj', url.pathname, obj);
+		this.pageTitle = obj?.title; // Set title for toolbar
+		this.index = obj?.helpIndex; // Set helpIndex for toolbar
 	}
 }

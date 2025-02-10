@@ -53,20 +53,11 @@ export class AppComponent {
 
 		this.router.events.subscribe((e) => {
 			if (e instanceof NavigationEnd) {
-				// TODO - this snippet is copied from toolbar. Make it DRY
-				// var menuSearchString = this.router.url.slice(1, this.router.url.length); // Remove the leading / added by router component
-				var menuSearchString = this.router.url;
-
-				if (menuSearchString.includes('?'))
-					//checks if the path has additional params the removes them
-					menuSearchString = menuSearchString.slice(0, menuSearchString.indexOf('?'));
-				var obj = this.globalsService.allMenuItems.find((o) => o.url === menuSearchString); // Find the page object
-
-				this.logger.debug('app.component constructor menuSearchString, obj', menuSearchString, obj);
-				if (obj && !obj.title) obj.title = 'Unknown';
-
+				const url = new URL(this.router.url, window.location.origin);
+				const obj = this.globalsService.allMenuItems.find((o) => o.url === url.pathname); // Find the page object
+				this.logger.debug('app.component constructor menuSearchString, obj', url.pathname, obj);
 				let tag = {
-					page_title: obj.title,
+					page_title: obj?.title ?? 'Unknown',
 					page_path: e.urlAfterRedirects,
 					user_id: this.globalsService.configData.userId,
 				};
