@@ -32,7 +32,7 @@ jobs:
               run: npm ci
 
             - name: Build the Ionic Angular app
-              run: npm run build:prod # This outputs to www/browser
+              run: npm run build:prod # This outputs to www
 
             # To get credentials on Azure Portal
             # Go to "Microsoft Entra ID" -> Manage -> App registrations
