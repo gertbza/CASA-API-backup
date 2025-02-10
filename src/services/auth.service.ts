@@ -77,7 +77,11 @@ export class AuthService {
 						this.location.path()
 					);
 
-					if (!this.location.path().includes('/app/tabs/') && !this.location.path().includes('/privacy')) {
+					if (
+						!this.location.path().includes('/app/tabs/') &&
+						!this.location.path().includes('/privacy') &&
+						!this.location.path().includes('/support')
+					) {
 						this.router.navigateByUrl(this.returnHomeURL());
 					}
 				} else {
@@ -86,6 +90,8 @@ export class AuthService {
 			} else {
 				this.logger.debug('auth.service loginStillValid no stored user ');
 			}
+
+			this.handleCustomHashURL();
 		} catch (err) {
 			this.logger.debug('auth.service loginStillValid, error ', err);
 		}
@@ -210,7 +216,7 @@ export class AuthService {
 				this.globals.updateGlobals(this.globals);
 
 				// register device for push notifications
-				this.notificationsService.registerDeviceForPushNotification(true);
+				this.notificationsService.registerDeviceForPushNotification(false);
 
 				// get the user Permissions and set the menu and tab options
 				await this.getUserPermissions();
@@ -330,5 +336,17 @@ export class AuthService {
 		}
 		this.logger.log('Error: No home address set in global menus');
 		return '/app/tabs/messages';
+	}
+
+	// Used to get pass the 404 issue that is presented when trying submit URLS to Google or Apple. It can do this by adding a # in the URL
+	handleCustomHashURL() {
+		let hashURL = window.location.hash;
+		this.logger.debug('auth.service handleCustomHashURL', hashURL);
+
+		if (hashURL.includes('support')) {
+			this.router.navigateByUrl('/support');
+		} else if (hashURL.includes('privacy')) {
+			this.router.navigateByUrl('/privacy');
+		}
 	}
 }
