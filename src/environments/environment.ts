@@ -8,7 +8,8 @@ export const environment = {
 	serviceWorker: false,
 
 	// URL
-	baseUrl: 'http://localhost:8080/dev',
+	baseUrl: 'http://localhost:8080/dev', //Local testings
+	// baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',  //Azure testings
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
 	// logger configuration

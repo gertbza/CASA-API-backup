@@ -34,7 +34,7 @@ import { CanDeactivateGuard } from '@guards/canDeactivate.guard';
 		HttpClientModule,
 		GoogleMapsModule,
 		// OnlineStatusModule,
-		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
+		ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.serviceWorker }),
 		BrowserAnimationsModule,
 	],
 	providers: [
