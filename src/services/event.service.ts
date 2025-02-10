@@ -795,12 +795,12 @@ export class EventService {
 		for (const item of list) {
 			excelFile.push({
 				Title: item.title,
-				'First Name': item.fname,
-				'Last Name': item.lname,
+				'First name': item.fname,
+				'Last name': item.lname,
 				'Passport number': item.idPassport,
-				'Council Registration Number': item.councilRegistrationNo,
-				Email: item.email,
-				'Mobile Number': item.mobileNo,
+				'Council registration number': item.councilRegistrationNo,
+				'Email address': item.email,
+				'Mobile number': item.mobileNo,
 				'Sign in': item.event_users[0].signedIn
 					? formatDate(item.event_users[0].signedIn, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200')
 					: '',
@@ -831,12 +831,12 @@ export class EventService {
 		for (const item of list) {
 			excelFile.push({
 				Title: item.title,
-				'First Name': item.fname,
-				'Last Name': item.lname,
+				'First name': item.fname,
+				'Last name': item.lname,
 				'Passport number': item.idPassport,
-				'Council Registration Number': item.councilRegistrationNo,
-				Email: item.email,
-				'Mobile Number': item.mobileNo,
+				'Council registration number': item.councilRegistrationNo,
+				'Email address': item.email,
+				'Mobile number': item.mobileNo,
 				'Sign in': formatDate(item.event_users[0].signedIn, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 				'Sign out': formatDate(item.event_users[0].signedOut, 'yyyy-MM-dd HH:mm:ss', 'en-SA', '+0200'),
 			});
