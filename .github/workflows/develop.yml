@@ -17,7 +17,6 @@ permissions:
 jobs:
     build-and-deploy:
         name: Deploy to development
-        environment: Production
         runs-on: ubuntu-latest
         steps:
             - name: Checkout/Clone repository

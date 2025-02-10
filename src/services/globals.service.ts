@@ -274,6 +274,14 @@ export class GlobalsService {
 			helpIndex: 15,
 		},
 		{
+			title: 'Support',
+			url: '/support',
+			icon: 'medal-outline',
+			visible: false,
+			permissionsIndex: '',
+			helpIndex: 15,
+		},
+		{
 			title: 'Sign Out',
 			url: '/app/tabs/signout',
 			icon: 'log-out-outline',
@@ -343,9 +351,9 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '1.6.5',
-		versionDate: '2025-02-07',
-		changeDetail: 'Updated Privacy Policy v1.5.1',
+		appVersion: '1.6.7',
+		versionDate: '2025-02-10',
+		changeDetail: 'Updated Support URL',
 
 		// Copyright information
 		companyName: 'SmartMob',

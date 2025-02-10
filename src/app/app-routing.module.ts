@@ -17,6 +17,10 @@ const routes: Routes = [
 		loadChildren: () => import('./pages/privacy/privacy.module').then((m) => m.PrivacyPageModule),
 	},
 	{
+		path: 'support',
+		loadChildren: () => import('./pages/support/support.module').then((m) => m.SupportPageModule),
+	},
+	{
 		path: 'reset-password',
 		loadChildren: () =>
 			import('./pages/reset-password/reset-password.module').then((m) => m.ResetPasswordPageModule),
