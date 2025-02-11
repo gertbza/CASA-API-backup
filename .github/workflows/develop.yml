@@ -2,7 +2,7 @@
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 # https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-static-site-github-actions?tabs=openid
 
-name: Build and deploy to blob storage
+name: Dev - Build and deploy to blob storage
 
 on:
     push:

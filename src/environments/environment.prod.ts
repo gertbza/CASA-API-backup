@@ -1,3 +1,7 @@
+// This file can be replaced during build by using the `fileReplacements` array.
+// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
+// The list of file replacements can be found in `angular.json`.
+
 import { loggerLevels } from '@services/logger.service.d';
 
 export const environment = {
@@ -12,6 +16,7 @@ export const environment = {
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	loggerLevel: loggerLevels.OFF,
 
+	// Paygate Config
 	paygateId: '1047823100016',
 	paygateSecret: 'ngvbmyF1LACP',
 
