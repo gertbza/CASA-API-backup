@@ -245,9 +245,9 @@ export class ValidatorsService {
 
 	integerValidator(options: validator.IsIntOptions = null): ValidatorFn {
 		return (control: AbstractControl): ValidationErrors | null => {
-			const value: string = control.value;
+			const value: string | number = control.value;
 
-			if (!value) {
+			if (!value && value != 0) {
 				return null;
 			}
 

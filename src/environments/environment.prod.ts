@@ -20,7 +20,7 @@ export const environment = {
 	paygateId: '1047823100016',
 	paygateSecret: 'ngvbmyF1LACP',
 
-	// Push notification Public token
+	// Push notification Public token (Generated on API side)
 	VAPID_PUBLIC_KEY: 'BHmcuLldWVaaud2lQHOJy0QU7eiCSfR198SdMVxsgZP2NB5wOm0gbv0YUVlLaa1v_uRUgtsLo-Bh7sUqP1Cbh0M',
 
 	// update check interval

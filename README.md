@@ -1,34 +1,112 @@
+# Hybrid application
+
 Copyright reserved, 2021 by SmartMob
 
 View and use of all files/resources in this repository is subject to the terms and conditions as contained in the "Consultancy Services Agreement" and "Confidentiality and Non-Disclosure Agreement".
 
-Installation notes:
-1) Pull repository
-2) Run npm install
-3) Run npm start
-4) Enable GIT
-5) Create develop repo
-6) Create feature/xxx for each story
-7) Once done, test and push the feature
-8) Keep master as is
+## Overview
 
+This is an **Ionic/Angular** web application with **Capacitor** for Android and IOS deployment. It supports different environments for development and deployment.
 
+## Prerequisites
 
-// CASA hybrid application
-// Author: Gert Botha
-// Version -    Date -          Notes
-// 0.0.1 -      25 Feb 2022 -   App scaffolding. Git setup.  
+Before starting, ensure you have the following installed:
 
+- **Node.js** (Latest LTS recommended)
+- **npm** (Comes with Node.js)
+- **Ionic CLI** (Install using `npm install -g @ionic/cli`)
+- **Angular CLI** (Install using `npm install -g @angular/cli`)
 
-// GENERAL NOTES
+## Installation
 
-// Using Visual Studio code for development
-// VSC extensions used - Angular essentials, Angular Language Service, Angular Snippets, NxConsole, Debugger for Chrome, Todo Tree, GitLens, Material Icon Theme
-// Also used TODO tags throughout the document - These must be cleaned up before production
-// Side menu is implemented in default app component
-// All new pages to go in pages folder
-// All global services to go in services folder
+To install the necessary dependencies, run the following command:
 
+```sh
+npm install
+```
 
-// Global TODO's - there are others in the code as well
+This will install all required Node.js packages listed in `package.json`, ensuring the project has the necessary modules to run and build properly.
 
+## Deployment
+
+Deployment is done automatically on the **develop** and **master** branch when new code is pushed to them GitHub actions runs procedures for deployment.
+
+## Running the Application
+
+### Start the App
+
+The app provides multiple start scripts for different environments in Angular's serve environment. Running "start" in any mode will recompile automatically on file save.
+
+| Command                 | Description                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run start`         | Starts the application using Angular's serve with default settings. This uses the **Azure test APIs/DB** for API calls but disables the service worker, with production mode set to false. |
+| `npm run start:local`   | Starts the application using **local APIs**. The service worker is disabled, and production mode is set to false.                                                                          |
+| `npm run start:staging` | Uses **Azure test APIs/DB** for testing. The service worker is enabled, and production mode is set to true.                                                                                |
+| `npm run start:prod`    | Runs the application in **production mode** with optimized settings. The service worker is enabled, and production mode is set to true.                                                    |
+
+### Building the App
+
+To compile the application for deployment, use the build commands below. The output directory for build is `/www`
+
+| Command                 | Description                                                                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`         | Builds the application with default settings. This uses the **Azure test APIs/DB** for API calls but disables the service worker, with production mode set to false. |
+| `npm run build:local`   | Builds the app using **local API configurations**. The service worker is disabled, and production mode is set to false.                                              |
+| `npm run build:staging` | Compiles the app with **staging/test APIs and DB**. The service worker is enabled, and production mode is set to true.                                               |
+| `npm run build:prod`    | Generates an optimized **production build**. The service worker is enabled, and production mode is set to true.                                                      |
+
+### Running the PWA Mode
+
+To run the app as a **Progressive Web App (PWA)**:
+
+```sh
+npm run build:staging   # Build the app ready to be hosted by http-server. :staging is recommended as this enables the service worker
+npm run pwa
+```
+
+This serves the app using **http-server** on port `8101` with no caching. Running the app in PWA mode allows for additional testing of **push notifications**, **service workers**, and **installation prompts**. This mode enables developers to check offline capabilities, background sync, and other PWA features before deploying the app to production.
+
+### Testing Push Notifications in Web
+
+To properly test push notifications, the **service worker** must be active and correctly configured. Follow these steps to test push notifications:
+
+1. Built with `npm run build:staging` or set the service worker `serviceWorker: false` to `true` in the environment you want to test.
+2. Run the app in PWA mode using:
+    ```sh
+    npm run pwa
+    ```
+3. Open the app in a supported browser (e.g., Chrome, Edge, or Firefox) and check the **Browser Dev tools** to verify service worker registration.
+4. Use push notifications test API endpoints. Might have to register device before successfully sending a notification.
+
+## Building the App for Capacitor
+
+To prepare the app for Android and iOS. This presumes that Android and iOS has already been added to the project (check for Android and iOS folders). If not then got to capacitor get started section.
+
+1. Build the project:
+    ```sh
+    npm run build:staging   #:staging is recommended
+    ```
+2. Sync the web assets with Capacitor to Android and iOS:
+    ```sh
+    npx cap sync
+    ```
+
+### Building the App for Android
+
+To build and run the app on an Android device:
+
+3. Open the Android project in Android Studio:
+    ```sh
+    npx cap open android
+    ```
+4. Build and run the app using Android Studio.
+
+## Building the App for iOS
+
+To build and run the app on an iOS device:
+
+3. Open the Xcode project:
+    ```sh
+    npx cap open ios
+    ```
+4. Build and run the app using Xcode.
