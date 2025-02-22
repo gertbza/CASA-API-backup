@@ -13,7 +13,7 @@
     "build:local": "ionic build --configuration local",
     "build:staging": "ionic build --configuration staging",
     "build:prod": "ionic build --configuration production",
-    "pwa": "npx http-server www/browser -c-1 -p 8101",
+    "pwa": "npx http-server www -c-1 -p 8101",
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
