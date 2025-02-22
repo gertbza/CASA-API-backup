@@ -19,6 +19,8 @@ export class SettingsPage implements OnInit {
 
 	deviceRegistered: boolean = false;
 
+	showPushNotificationTest: boolean = true;
+
 	constructor(
 		public helpService: HelpService,
 		public globalsService: GlobalsService,
