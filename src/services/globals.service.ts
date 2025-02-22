@@ -351,8 +351,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '1.6.7',
-		versionDate: '2025-02-10',
+		appVersion: '1.7.0',
+		versionDate: '2025-02-22',
 		changeDetail: 'Updated Support URL',
 
 		// Copyright information
