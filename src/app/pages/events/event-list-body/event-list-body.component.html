@@ -7,7 +7,7 @@
 	<!-- Event Name -->
 	<ion-row>
 		<ion-col style="padding: 0px" size="8">
-			<h3 [innerHTML]="event?.eventName | highlight : search"></h3>
+			<h3 [innerHTML]="event?.eventName | highlight: search"></h3>
 		</ion-col>
 	</ion-row>
 
@@ -17,7 +17,23 @@
 			<ion-icon name="calendar-outline"></ion-icon>
 		</ion-col>
 		<ion-col size="11">
-			<span [innerHTML]="event?.startDate | date : 'd MMMM y' : '+0200' : 'en-SA' | highlight : search"></span>
+			<span [innerHTML]="event?.startDate | date: 'd MMMM y' : '+0200' : 'en-SA' | highlight: search"></span>
+		</ion-col>
+	</ion-row>
+
+	<!-- Event Time -->
+	<ion-row class="rowWithIcon">
+		<ion-col size="1">
+			<ion-icon name="time-outline"></ion-icon>
+		</ion-col>
+		<ion-col size="11">
+			<span
+				[innerHTML]="
+					(event?.startDate | date: 'HH:mm' : '+0200' : 'en-SA') +
+						' - ' +
+						(event?.endDate | date: 'HH:mm' : '+0200' : 'en-SA') | highlight: search
+				"
+			></span>
 		</ion-col>
 	</ion-row>
 
@@ -30,7 +46,7 @@
 			<span
 				[innerHTML]="
 					'Max Attendance: ' +
-					((event.maxAttendees ? event.maxAttendees.toString() : 'N/A') | highlight : search)
+					((event.maxAttendees ? event.maxAttendees.toString() : 'N/A') | highlight: search)
 				"
 			></span>
 		</ion-col>
@@ -57,7 +73,7 @@
 	<ion-row class="rowWithIcon">
 		<ion-col size="1"> <ion-icon name="card-outline"></ion-icon> </ion-col>
 		<ion-col size="11">
-			<span [innerHTML]="checkPrice(event) ? (event?.currentUserPrice | currency : 'ZAR' : 'R') : 'Free'"></span>
+			<span [innerHTML]="checkPrice(event) ? (event?.currentUserPrice | currency: 'ZAR' : 'R') : 'Free'"></span>
 		</ion-col>
 	</ion-row>
 </div>

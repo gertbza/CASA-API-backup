@@ -11,6 +11,7 @@ import { eventInfo, eventInfoViewOnly, EventService } from '@services/event.serv
 import { UserBioComponent } from '@components/user-bio/user-bio.component';
 import { PopoverController } from '@ionic/angular';
 import { AuthGuard } from '@guards/auth.guard';
+import { ActionSheetController } from '@ionic/angular';
 
 @Component({
 	selector: 'app-event-detail',
@@ -33,7 +34,8 @@ export class EventDetailComponent implements OnInit {
 		private popoverController: PopoverController,
 		private apiService: ApiService,
 		private globalsService: GlobalsService,
-		public authGuard: AuthGuard
+		public authGuard: AuthGuard,
+		private actionSheetCtrl: ActionSheetController
 	) {}
 
 	ngOnInit() {}
@@ -105,4 +107,48 @@ export class EventDetailComponent implements OnInit {
 			new Date(eventDetails?.rsvpDate).getTime() < new Date().getTime()
 		);
 	}
+	async addToCalendar() {
+		const actionSheet = await this.actionSheetCtrl.create({
+		  header: 'Add to Calendar',
+		  buttons: [
+			{
+			  text: 'Google Calendar',
+			  handler: () => {
+				this.addToGoogleCalendar();
+			  },
+			},
+			{
+			  text: 'ICS (Outlook, Apple Calendar, and others)',
+			  handler: () => {
+				this.doownloadICS();
+			  },
+			},
+			{
+			  text: 'Cancel',
+			  role: 'cancel',
+			},
+		  ],
+		});
+		await actionSheet.present();
+	  }
+	
+	  addToGoogleCalendar() {
+		const event = this.eventDetails;
+		const googleUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.eventName)}&dates=${this.formatDate(event.startDate)}/${this.formatDate(event.endDate)}&details=Venue: ${event.venueAddress || ''}`;
+		window.open(googleUrl, '_blank');
+	  }
+	
+	  doownloadICS() {
+		const event = this.eventDetails;
+		const icsContent = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${event.eventName}\nDTSTART:${this.formatDate(event.startDate)}\nDTEND:${this.formatDate(event.endDate)}\nDESCRIPTION:Venue: ${event.venueAddress || ''}\nEND:VEVENT\nEND:VCALENDAR`;
+		const blob = new Blob([icsContent], { type: 'text/calendar' });
+		const link = document.createElement('a');
+		link.href = URL.createObjectURL(blob);
+		link.download = `${event.eventName}.ics`;
+		link.click();
+	  }
+	
+	  formatDate(date: string): string {
+		return new Date(date).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+	  }
 }

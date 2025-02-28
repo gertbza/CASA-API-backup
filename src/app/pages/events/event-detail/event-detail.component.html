@@ -34,7 +34,7 @@
 		<ion-input
 			readonly
 			placeholder="Start date/time"
-			[value]="eventDetails?.startDate | date : 'd MMMM y, HH:mm'"
+			[value]="eventDetails?.startDate | date: 'd MMMM y, HH:mm'"
 		></ion-input>
 	</ion-item>
 
@@ -43,7 +43,7 @@
 		<ion-input
 			readonly
 			placeholder="End date/time"
-			[value]="eventDetails?.endDate | date : 'd MMMM y, HH:mm'"
+			[value]="eventDetails?.endDate | date: 'd MMMM y, HH:mm'"
 		></ion-input>
 	</ion-item>
 
@@ -96,7 +96,7 @@
 		<ion-input
 			readonly
 			placeholder="No date set yet"
-			[value]="eventDetails?.rsvpDate | date : 'd MMMM y, HH:mm'"
+			[value]="eventDetails?.rsvpDate | date: 'd MMMM y, HH:mm'"
 		></ion-input>
 	</ion-item>
 
@@ -126,6 +126,14 @@
 					</ion-col>
 				</ng-template>
 			</ng-container>
+		</ion-row>
+		<ion-row>
+			<ion-col>
+				<ion-button (click)="addToCalendar()" class="custom-button">
+					<ion-icon name="calendar-outline" slot="start"></ion-icon>
+					Add to Calendar
+				</ion-button>
+			</ion-col>
 		</ion-row>
 		<!-- <h4 *ngIf="eventDetails.currentUserRegistered" style="text-align: center; color: green">
 			<strong>ATTENDING</strong>
