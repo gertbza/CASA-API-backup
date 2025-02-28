@@ -103,4 +103,16 @@
 			>Request Account Deletion</ion-button
 		>
 	</div>
+
+	<ion-card>
+		<ion-card-header>
+			<ion-card-title>Extra Info</ion-card-title>
+		</ion-card-header>
+		<ion-card-content>
+			<p><strong>Environment: </strong>{{environment.env}}</p>
+			<p><strong>Production mode: </strong>{{environment.production}}</p>
+			<p><strong>Service Worker: </strong>{{environment.serviceWorker}}</p>
+			<p><strong>Service Worker Running: </strong>{{swUpdate.isEnabled}}</p>
+		</ion-card-content>
+	</ion-card>
 </ion-content>

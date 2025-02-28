@@ -27,14 +27,12 @@ export class ToolbarComponent implements OnInit {
 
 	showLocation: boolean = false;
 
-	globals: GlobalsService;
-	private globalsSubs: Subscription;
 	pageTitle: String;
 	index: number;
 	logoLink: String;
 
 	constructor(
-		private globalsService: GlobalsService,
+		public globalsService: GlobalsService,
 		private router: Router,
 		public helpService: HelpService,
 		private logger: LoggerService,

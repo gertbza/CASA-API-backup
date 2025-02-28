@@ -14,6 +14,10 @@
 		</ion-buttons>
 		<ion-title [innerHTML]="pageTitle"></ion-title>
 
+		<ion-chip *ngIf="!globalsService.configData.productionEnv" slot="end">
+			<ion-label color="warning">Dev Env</ion-label>
+		</ion-chip>
+
 		<!-- <img slot="primary" class="profile-image" [src]="userProfile?.myphoto" (click)="myProfile()"> -->
 		<ion-icon *ngIf="showLocation" slot="end" size="large" name="location-outline"></ion-icon>
 		<ion-icon
