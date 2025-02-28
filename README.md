@@ -82,9 +82,9 @@ To properly test push notifications, the **service worker** must be active and c
 
 To prepare the app for Android and iOS. This presumes that Android and iOS has already been added to the project (check for Android and iOS folders). If not then got to capacitor get started section.
 
-1. Build the project:
+1. Build the project (**build:cap:staging** is recommended for Staging/Dev and **build:cap:prod** for Production):
     ```sh
-    npm run build:staging   #:staging is recommended
+    npm run build:cap:staging
     ```
 2. Sync the web assets with Capacitor to Android and iOS:
     ```sh
@@ -110,3 +110,13 @@ To build and run the app on an iOS device:
     npx cap open ios
     ```
 4. Build and run the app using Xcode.
+
+## Checking libraries and permissions (This needs to be checked with Capacitor updates and new environment installs)
+
+The App has a few Capacitor libraries that are needed for certain functionality. For them to work they sometime required extra work.
+When compiling a new update check that these libraries are functioning. It's still a good idea to test most aspects of the app but the ones below are the most likely to break on updates.
+
+- [Push notifications](https://capacitorjs.com/docs/apis/push-notifications) - Can be checked by the test buttons in settings
+- [Camera](https://capacitorjs.com/docs/apis/camera) - Test in profile page and attendance bar code scanner
+- [File access](https://capacitorjs.com/docs/apis/filesystem) - Test with file upload and download on events config page
+- [Location (not used at the moment)](https://capacitorjs.com/docs/apis/geolocation)

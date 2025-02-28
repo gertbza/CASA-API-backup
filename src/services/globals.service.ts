@@ -57,6 +57,52 @@ export class GlobalsService {
 	public currentUrl = new BehaviorSubject(this.defaultUrl);
 
 	public autoRefreshMessages: boolean = false;
+
+	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
+
+	configData = {
+		// User temp information
+		userName: '',
+		surname: '',
+		userId: 0,
+		userRoles: [],
+		authenticated: false,
+		appInitialized: false,
+		isPwaInstalled: false,
+
+		productionEnv: environment.env.includes('Production'),
+
+		//shared global token Key
+		tokenKey: '',
+
+		// App name
+		appName: 'CASA-app',
+
+		// Version information
+		appVersion: '1.7.0',
+		versionDate: '2025-02-22',
+		changeDetail: 'Updated Support URL',
+
+		// Copyright information
+		companyName: 'SmartMob',
+		copyrightYear: '2022',
+
+		// Temp application variables
+		adsEnabled: true,
+
+		// App settings, can be set by user
+		settings: {
+			downloadProfilePics: true,
+		},
+	};
+
+	// device information
+	deviceInfo: DeviceInfo & DeviceId & { appVersion: string } = null;
+
+	// PWA install related
+	deferredPrompt: any;
+	pwaButton = false;
+
 	public menu: menuType[] = [
 		// TODO - We have to do a better split for public and member access
 		{
@@ -257,14 +303,14 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 13,
 		},
-		// {
-		// 	title: 'Settings',
-		// 	url: '/app/tabs/settings',
-		// 	icon: 'settings-outline',
-		// 	permissionsIndex: 'allowed',
-		// 	visible: true,
-		// 	helpIndex: 14,
-		// },
+		{
+			title: 'Settings',
+			url: '/app/tabs/settings',
+			icon: 'settings-outline',
+			permissionsIndex: this.configData.productionEnv ? '' : 'allowed',
+			visible: true,
+			helpIndex: 14,
+		},
 		{
 			title: 'Support',
 			url: '/app/tabs/support',
@@ -331,49 +377,6 @@ export class GlobalsService {
 			visible: true,
 		},
 	];
-
-	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
-
-	configData = {
-		// User temp information
-		userName: '',
-		surname: '',
-		userId: 0,
-		userRoles: [],
-		authenticated: false,
-		appInitialized: false,
-		isPwaInstalled: false,
-
-		//shared global token Key
-		tokenKey: '',
-
-		// App name
-		appName: 'CASA-app',
-
-		// Version information
-		appVersion: '1.7.0',
-		versionDate: '2025-02-22',
-		changeDetail: 'Updated Support URL',
-
-		// Copyright information
-		companyName: 'SmartMob',
-		copyrightYear: '2022',
-
-		// Temp application variables
-		adsEnabled: true,
-
-		// App settings, can be set by user
-		settings: {
-			downloadProfilePics: true,
-		},
-	};
-
-	// device information
-	deviceInfo: DeviceInfo & DeviceId & { appVersion: string } = null;
-
-	// PWA install related
-	deferredPrompt: any;
-	pwaButton = false;
 
 	constructor(private storageService: StorageService) {
 		this.storageService.get('jwt-token').then((res: any) => {

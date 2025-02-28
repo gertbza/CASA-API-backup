@@ -5,6 +5,7 @@
 import { loggerLevels } from '@services/logger.service.d';
 
 export const environment = {
+	env: 'Staging',
 	production: false,
 	serviceWorker: false,
 

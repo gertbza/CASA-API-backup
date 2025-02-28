@@ -13,6 +13,7 @@ import { map, retry, catchError } from 'rxjs/operators';
 import { AlertController, LoadingController } from '@ionic/angular';
 import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from './globals.service';
+import { environment } from 'environments/environment';
 
 @Injectable({
 	providedIn: 'root',
@@ -44,7 +45,8 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 				request.url.includes('casa-app.co.za') ||
 				request.url.includes('localhost') ||
 				request.url.includes('san-wa-dev-casa-api') ||
-				request.url.includes('san-wa-prod-casa-api')
+				request.url.includes('san-wa-prod-casa-api') ||
+				request.url.includes(environment.baseUrl)
 			) {
 				try {
 					// Add headers to request (including access token)

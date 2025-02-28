@@ -5,6 +5,7 @@
 import { loggerLevels } from '@services/logger.service.d';
 
 export const environment = {
+	env: 'Local',
 	production: false,
 	serviceWorker: false,
 
