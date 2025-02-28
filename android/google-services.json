@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "999338747427",
+    "project_id": "casa-test-5be9a",
+    "storage_bucket": "casa-test-5be9a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:999338747427:android:5d1c959c82600e2c553396",
+        "android_client_info": {
+          "package_name": "za.co.casaapp.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_EwSoA0zrnV3BQpANTRWyt58r3oV_LT4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
