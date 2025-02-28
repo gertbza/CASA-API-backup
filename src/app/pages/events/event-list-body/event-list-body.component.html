@@ -11,31 +11,17 @@
 		</ion-col>
 	</ion-row>
 
-	<!-- Event Date -->
-	<ion-row class="rowWithIcon">
-		<ion-col size="1">
-			<ion-icon name="calendar-outline"></ion-icon>
-		</ion-col>
-		<ion-col size="11">
-			<span [innerHTML]="event?.startDate | date: 'd MMMM y' : '+0200' : 'en-SA' | highlight: search"></span>
-		</ion-col>
-	</ion-row>
-
-	<!-- Event Time -->
-	<ion-row class="rowWithIcon">
-		<ion-col size="1">
-			<ion-icon name="time-outline"></ion-icon>
-		</ion-col>
-		<ion-col size="11">
-			<span
-				[innerHTML]="
-					(event?.startDate | date: 'HH:mm' : '+0200' : 'en-SA') +
-						' - ' +
-						(event?.endDate | date: 'HH:mm' : '+0200' : 'en-SA') | highlight: search
-				"
-			></span>
-		</ion-col>
-	</ion-row>
+	<!-- Event Date and Time -->
+	<ng-container *ngFor="let dateTime of formatEventDateTime(event)">
+		<ion-row class="rowWithIcon">
+			<ion-col size="1">
+				<ion-icon [name]="dateTime.iconName"></ion-icon>
+			</ion-col>
+			<ion-col size="11">
+				<span [innerHTML]="dateTime.text | highlight: search"></span>
+			</ion-col>
+		</ion-row>
+	</ng-container>
 
 	<!-- Max Attendance -->
 	<ion-row class="rowWithIcon">
