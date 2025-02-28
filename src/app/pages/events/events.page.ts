@@ -181,6 +181,8 @@ export class EventsPage implements OnInit {
 				if (eventTime === 'past') this.eventListPast.push(...tempArray);
 				if (eventTime === 'present') this.eventListPresent.push(...tempArray);
 			} else {
+				if (eventTime === 'past') this.receivedAllEventsPast = true;
+				if (eventTime === 'present') this.receivedAllEventsPresent = true;
 				this.popupHelper.showToast('All items have been loaded', 'success');
 			}
 		} catch (error) {

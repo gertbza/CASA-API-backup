@@ -111,6 +111,14 @@ To build and run the app on an iOS device:
     ```
 4. Build and run the app using Xcode.
 
+## Publishing an app to the Android store
+
+When publishing an application always remember to update the version otherwise the store will reject the upload.
+Go to [android\app\build.gradle](android\app\build.gradle) and update:
+
+- `versionCode`: This must always increment in integers and in order. You can always check on the google play console to see the current version
+- `versionName`: This should match the app version in **globalService.ts**
+
 ## Checking libraries and permissions (This needs to be checked with Capacitor updates and new environment installs)
 
 The App has a few Capacitor libraries that are needed for certain functionality. For them to work they sometime required extra work.
@@ -120,3 +128,7 @@ When compiling a new update check that these libraries are functioning. It's sti
 - [Camera](https://capacitorjs.com/docs/apis/camera) - Test in profile page and attendance bar code scanner
 - [File access](https://capacitorjs.com/docs/apis/filesystem) - Test with file upload and download on events config page
 - [Location (not used at the moment)](https://capacitorjs.com/docs/apis/geolocation)
+
+When updating Capacitor they normally provide a list of change that need to be done.
+
+- [Example instructions](https://capacitorjs.com/docs/updating/7-0)

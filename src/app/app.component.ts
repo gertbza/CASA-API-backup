@@ -17,6 +17,8 @@ import { StorageService } from './core/services/storage.service';
 
 // import function to register Swiper custom elements
 import { register } from 'swiper/element/bundle';
+import { App } from '@capacitor/app';
+import { Location } from '@angular/common';
 // register Swiper custom elements
 register();
 
@@ -42,7 +44,8 @@ export class AppComponent {
 		private swUpdate: SwUpdate,
 		private popupHelper: PopupHelper,
 		private notificationsService: NotificationsService,
-		public authGuard: AuthGuard
+		public authGuard: AuthGuard,
+		private location: Location
 	) {
 		this.showMenu = false;
 
@@ -65,19 +68,23 @@ export class AppComponent {
 				gtag('config', 'G-RKTKK0CCBT', tag);
 				this.logger.debug('app.component Google Analytics tag', tag);
 
-				this.globalsService.previousUrl.next(this.globalsService.currentUrl.getValue());
-				this.globalsService.currentUrl.next(e.url);
-
-				this.logger.debug(
-					'previousUrl currentUrl',
-					this.globalsService.previousUrl.getValue(),
-					this.globalsService.currentUrl.getValue()
-				);
+				// When navigating normally, push the new URL onto the history array.
+				this.globalsService.urlHistory.push(e.urlAfterRedirects);
 			}
 		});
 
 		window.addEventListener('appinstalled', () => {
 			this.globalsService.configData.isPwaInstalled = true;
+		});
+
+		App.addListener('backButton', ({ canGoBack }) => {
+			this.logger.debug('app.component capacitor back button. canGoBack - ', canGoBack);
+
+			if (!canGoBack) {
+				App.exitApp();
+			} else {
+				window.history.back();
+			}
 		});
 
 		this.initializeApp();

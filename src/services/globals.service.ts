@@ -53,8 +53,7 @@ export class GlobalsService {
 	maxFileSizeInBytes = 500000;
 
 	//Variables used for routing - previousUrl is set in app.component.ts using a subscription to router.events
-	public previousUrl = new BehaviorSubject(this.defaultUrl);
-	public currentUrl = new BehaviorSubject(this.defaultUrl);
+	public urlHistory: string[] = [];
 
 	public autoRefreshMessages: boolean = false;
 
@@ -79,8 +78,8 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '1.7.0',
-		versionDate: '2025-02-22',
+		appVersion: '1.7.1',
+		versionDate: '2025-02-28',
 		changeDetail: 'Updated Support URL',
 
 		// Copyright information
