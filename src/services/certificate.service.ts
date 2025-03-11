@@ -114,9 +114,9 @@ export class CertificateService {
 			doc.setFont('Helvetica', 'bold');
 			doc.text(eventDetails.eventName, 105, 115, { align: 'center', maxWidth: 150 });
 
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'normal');
-			doc.text('Held via formally organised special purpose lecture', 105, 135, { align: 'center' });
+			// doc.setFontSize(8);
+			// doc.setFont('Helvetica', 'normal');
+			// doc.text('Held via formally organised special purpose lecture', 105, 135, { align: 'center' });
 
 			doc.setFontSize(8);
 			doc.setFont('Helvetica', 'bold');
