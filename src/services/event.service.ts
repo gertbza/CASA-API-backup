@@ -201,7 +201,7 @@ export interface eventInfo {
 			correct: number;
 			createdAt: Date;
 			updatedAt: Date;
-		}
+		},
 	];
 }
 
@@ -320,33 +320,22 @@ export interface contactList {
 }
 
 export interface EventCpdDetails {
-    id: number;
-    eventName: string;
-    parentEventId: number | null;
-    cpdRefNoClinical: string;
-    cpdPointsClinical: number;
-    cpdRefNoEthical: string;
-    cpdPointsEthical: number;
-    currentUserRegistered: string;
-    currentUserSignedIn: string;
-    currentUserSignedOut: string;
-    currentUserPassedTest: string;
-    user?: {
-        id: number;
-        title: string;
-        fname: string;
-        lname: string;
-        mobileNo: string;
-    };
-    childEvents: {
-        id: number;
-        eventName: string;
-        parentEventId: number;
-        cpdRefNoClinical: string;
-        cpdPointsClinical: number;
-        cpdRefNoEthical: string;
-        cpdPointsEthical: number;
-    }[];
+	id: number;
+	eventName: string;
+	parentEventId: number | null;
+	cpdRefNoClinical: string;
+	totalPointsClinical: string;
+	cpdRefNoEthical: string;
+	totalPointsEthical: string;
+	startDate: string;
+	endDate: string;
+	user?: {
+		id: number;
+		title: string;
+		fname: string;
+		lname: string;
+		mobileNo: string;
+	};
 }
 
 @Injectable({
