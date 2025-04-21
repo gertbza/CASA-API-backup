@@ -319,6 +319,36 @@ export interface contactList {
 	mobileNo: string;
 }
 
+export interface EventCpdDetails {
+    id: number;
+    eventName: string;
+    parentEventId: number | null;
+    cpdRefNoClinical: string;
+    cpdPointsClinical: number;
+    cpdRefNoEthical: string;
+    cpdPointsEthical: number;
+    currentUserRegistered: string;
+    currentUserSignedIn: string;
+    currentUserSignedOut: string;
+    currentUserPassedTest: string;
+    user?: {
+        id: number;
+        title: string;
+        fname: string;
+        lname: string;
+        mobileNo: string;
+    };
+    childEvents: {
+        id: number;
+        eventName: string;
+        parentEventId: number;
+        cpdRefNoClinical: string;
+        cpdPointsClinical: number;
+        cpdRefNoEthical: string;
+        cpdPointsEthical: number;
+    }[];
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -851,6 +881,18 @@ export class EventService {
 
 		// Save File
 		this.fileService.downloadFile(base64, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
+	}
+
+	async getEventCpdDetails(eventId: number): Promise<EventCpdDetails> {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/events-cpd-certificate?eventId=${eventId}`;
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: EventCpdDetails }>(url));
+			return events;
+		} catch (error) {
+			this.logger.error('event service - getEventCpdDetails - error', error);
+			this.popupHelper.showToast('Failed to get event CPD details', 'danger');
+			throw error;
+		}
 	}
 
 	getDate() {
