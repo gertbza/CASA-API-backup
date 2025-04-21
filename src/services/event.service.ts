@@ -201,7 +201,7 @@ export interface eventInfo {
 			correct: number;
 			createdAt: Date;
 			updatedAt: Date;
-		}
+		},
 	];
 }
 
@@ -317,6 +317,25 @@ export interface contactList {
 	id: number;
 	fname: string;
 	mobileNo: string;
+}
+
+export interface EventCpdDetails {
+	id: number;
+	eventName: string;
+	parentEventId: number | null;
+	cpdRefNoClinical: string;
+	totalPointsClinical: string;
+	cpdRefNoEthical: string;
+	totalPointsEthical: string;
+	startDate: string;
+	endDate: string;
+	user?: {
+		id: number;
+		title: string;
+		fname: string;
+		lname: string;
+		mobileNo: string;
+	};
 }
 
 @Injectable({
@@ -851,6 +870,18 @@ export class EventService {
 
 		// Save File
 		this.fileService.downloadFile(base64, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
+	}
+
+	async getEventCpdDetails(eventId: number): Promise<EventCpdDetails> {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/events-cpd-certificate?eventId=${eventId}`;
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: EventCpdDetails }>(url));
+			return events;
+		} catch (error) {
+			this.logger.error('event service - getEventCpdDetails - error', error);
+			this.popupHelper.showToast('Failed to get event CPD details', 'danger');
+			throw error;
+		}
 	}
 
 	getDate() {
