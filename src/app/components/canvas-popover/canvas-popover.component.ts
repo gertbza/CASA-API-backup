@@ -149,9 +149,12 @@ export class CanvasPopoverComponent implements OnInit, AfterViewInit {
 
 	clearDrawingAndAddWhiteBackground() {
 		let ctx = this.canvasElement.getContext('2d');
-		// ctx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
-		ctx.fillStyle = 'white';
-		ctx.fillRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+		if (this.signatureDraw) {
+			ctx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+		} else {
+			ctx.fillStyle = 'white';
+			ctx.fillRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+		}
 	}
 
 	erase() {
