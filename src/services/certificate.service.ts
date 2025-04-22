@@ -7,6 +7,8 @@ import { ProfileService, UserProfile } from './profile.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { isSameDay } from 'date-fns';
 import { formatDate } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
 	providedIn: 'root',
@@ -15,11 +17,12 @@ export class CertificateService {
 	filetype = 'eventCpd';
 
 	constructor(
-		public profileService: ProfileService,
-		public eventService: EventService,
-		public fileService: FileService,
+		private profileService: ProfileService,
+		private eventService: EventService,
+		private fileService: FileService,
 		private logger: LoggerService,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private http: HttpClient
 	) {}
 
 	async generateCertificate(eventId: number) {
@@ -45,9 +48,14 @@ export class CertificateService {
 			// Get logo and signature
 			let [eventLogo, signature] = await Promise.all([
 				(async () => {
-					let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
-					if (matchedImageNames.length !== 0) {
-						return await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
+					try {
+						let blob = await lastValueFrom(
+							this.http.get('/assets/certificate/certificate_background.jpg', { responseType: 'blob' })
+						);
+						return await this.fileService.blobToBase64(blob);
+					} catch (error) {
+						this.logger.error('certificate.generateCertificate - failed to get the logo image.');
+						throw error;
 					}
 				})(),
 				(async () => {
@@ -74,17 +82,10 @@ export class CertificateService {
 
 			doc.setProperties({ title: 'CPD Certificate' });
 
-			// Create Certificate Border
-			doc.setLineWidth(3);
-			doc.setDrawColor(20, 70, 123); // Set the color to CASA blue
-			doc.setFillColor(20, 70, 123); // Set the color to CASA blue
-			doc.rect(95, 0, 20, 10, 'FD');
-			doc.setLineWidth(3);
-			doc.rect(10, 10, 190, 277);
-			//SET LOGO INTO DOCUMENT
+			//Set certificate background
 			let logoAspectRatio = await this.getImageDetails(eventLogo);
 			this.logger.log('logo aspect ratio', logoAspectRatio, ' size: ', 40 * logoAspectRatio);
-			doc.addImage(eventLogo, 'PNG', 105 - (40 * logoAspectRatio) / 2, 25, 40 * logoAspectRatio, 40, 'center'); //7mm from left, 5mm from top, 40mmX40mm dimensions
+			doc.addImage(eventLogo, 'JPG', 0, 0, 210, 297, 'center');
 
 			let yPosition = 80; // Set the initial line position to 80
 
@@ -104,14 +105,14 @@ export class CertificateService {
 			yPosition += 10;
 
 			doc.text(text, 105, yPosition, {
-				maxWidth: 180,
+				maxWidth: 170,
 				align: 'center',
 			});
 
 			// event details
 			// get text height
 			let height = doc.getTextDimensions(text, {
-				maxWidth: 180,
+				maxWidth: 170,
 				fontSize: largeFont.size,
 			}).h;
 
@@ -125,11 +126,11 @@ export class CertificateService {
 			yPosition += 15;
 			doc.setFontSize(largeFont.size);
 			doc.setFont(largeFont.font, largeFont.style);
-			doc.text(eventDetails.eventName, 105, yPosition, { align: 'center', maxWidth: 180 });
+			doc.text(eventDetails.eventName, 105, yPosition, { align: 'center', maxWidth: 170 });
 
 			// event dates
 			yPosition +=
-				doc.getTextDimensions(eventDetails.eventName, { maxWidth: 180, fontSize: largeFont.size }).h + 2;
+				doc.getTextDimensions(eventDetails.eventName, { maxWidth: 170, fontSize: largeFont.size }).h + 2;
 			doc.setFontSize(defaultFont.size);
 			doc.setFont(defaultFont.font, defaultFont.style);
 			doc.text(this.getDateString(eventDetails), 105, yPosition, { align: 'center' });
@@ -199,10 +200,6 @@ export class CertificateService {
 
 			yPosition += heightSig + 2;
 
-			doc.setDrawColor(226, 226, 226);
-			doc.setLineWidth(1); // Set the line width to 2 units
-			doc.line(65, yPosition, 150, yPosition);
-
 			// signature name
 			yPosition += 10;
 			doc.setFontSize(largeFont.size);
@@ -216,7 +213,7 @@ export class CertificateService {
 
 			doc.setFontSize(defaultFont.size);
 			doc.setFont(defaultFont.font, defaultFont.style);
-			doc.text('Please Keep this Certificate on Record for AHPCSA Audit Purposes', 105, 267, {
+			doc.text('Please Keep this Certificate on Record for AHPCSA Audit Purposes', 105, 270, {
 				align: 'center',
 			});
 
