@@ -287,7 +287,7 @@ export class EventsPage implements OnInit {
 			let description = 'Will you attend the meeting?';
 			if (this.eventNeedsPayment(event)) {
 				description +=
-					'<br> Please note this event has a cost associated with it and will be added to your cart in the stores page. Please pay for the event before attending.';
+					'<br> Please note this event has a cost associated with it and will be added to your cart in the Store page. Please pay for the event before attending.';
 			}
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
 				'Confirm attending event',
@@ -348,7 +348,7 @@ export class EventsPage implements OnInit {
 		if (this.eventNeedsPayment(event)) {
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
 				'Add event to cart',
-				'Please note this event has a cost associated with it. Would you like to add this event to your cart?',
+				'Please note this event has a cost associated with it. Would you like to add this event to your cart in the Store page?',
 				'Accept',
 				'Decline'
 			);
