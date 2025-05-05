@@ -50,6 +50,7 @@ export interface eventType {
 	currentUserSignedIn: string;
 	currentUserSignedOut: string;
 	currentUserPassedTest: string;
+	canGetEventCPDCert: number;
 	currentUserPrice: string;
 	currentUserEventInCart: boolean;
 	totalRegisteredUsers: number;
@@ -77,6 +78,7 @@ export interface eventType {
 		currentUserSignedIn: string;
 		currentUserSignedOut: string;
 		currentUserPassedTest: string;
+		canGetEventCPDCert: number;
 		currentUserPrice: string;
 		currentUserEventInCart: boolean;
 		totalRegisteredUsers: number;
