@@ -146,14 +146,14 @@ export class CertificateService {
 			doc.text('CPD/CEU Reference number:', 105, yPosition, { align: 'center' });
 
 			// If there is a CPD reference number for the Clinical section and the number of points is greater than or equal to 0, add it to the PDF
-			if (eventDetails?.cpdRefNoClinical && Number(eventDetails?.totalPointsClinical) >= 0) {
+			if (eventDetails?.cpdRefNoClinical && Number(eventDetails?.totalPointsClinical) > 0) {
 				yPosition += 5;
 				doc.setFont('Helvetica', 'bold');
 				doc.text(eventDetails?.cpdRefNoClinical, 105, yPosition, { align: 'center' });
 			}
 
 			// If there is a CPD reference number for the Ethical section and the number of points is greater than or equal to 0, add it to the PDF
-			if (eventDetails?.cpdRefNoEthical && Number(eventDetails?.totalPointsEthical) >= 0) {
+			if (eventDetails?.cpdRefNoEthical && Number(eventDetails?.totalPointsEthical) > 0) {
 				yPosition += 5;
 				doc.setFont('Helvetica', 'bold');
 				doc.text(eventDetails?.cpdRefNoEthical, 105, yPosition, { align: 'center' });
@@ -168,7 +168,7 @@ export class CertificateService {
 			doc.text('CPD Points Awarded', 105, yPosition, { align: 'center' });
 
 			// If there are CPD points awarded for the Clinical section, add them to the PDF
-			if (eventDetails?.cpdRefNoClinical && Number(eventDetails?.totalPointsClinical) >= 0) {
+			if (eventDetails?.cpdRefNoClinical && Number(eventDetails?.totalPointsClinical) > 0) {
 				yPosition += 5;
 				doc.setFontSize(defaultFont.size);
 				doc.setFont(defaultFont.font, defaultFont.style);
@@ -176,7 +176,7 @@ export class CertificateService {
 			}
 
 			// If there are CPD points awarded for the Ethical section, add them to the PDF
-			if (eventDetails?.cpdRefNoEthical && Number(eventDetails?.totalPointsEthical) >= 0) {
+			if (eventDetails?.cpdRefNoEthical && Number(eventDetails?.totalPointsEthical) > 0) {
 				yPosition += 5;
 				doc.setFontSize(defaultFont.size);
 				doc.setFont(defaultFont.font, defaultFont.style);

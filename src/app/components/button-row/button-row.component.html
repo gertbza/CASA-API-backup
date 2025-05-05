@@ -1,8 +1,6 @@
 <ion-row style="padding-bottom: 8px; padding-top: 8px; margin: auto" class="ion-text-center">
 	<ng-container *ngFor="let item of buttonArray; let i = index">
-		<ion-col *ngIf="authGuard.canDisplay(item.authIndex) || !item.authIndex">
-			<!-- <ion-col *ngIf="(authGuard.canDisplay(item.authIndex) || !item.authIndex) && i < 4"> -->
-			<!-- *ngIf="buttonArray.length <= 4 || (i < 3 && buttonArray.length > 4)" -->
+		<ion-col *ngIf="(authGuard.canDisplay(item.authIndex) || !item.authIndex) && !hideById(item.id)">
 			<ion-button
 				[disabled]="
 					!this.checkAllowedStatues(item.allowedStatues, item.excludedStatues) || disableById(item.id)
@@ -15,13 +13,6 @@
 					<ion-label style="font-size: 9px" [innerHTML]="nameById(item.name, item.id)"></ion-label>
 				</div>
 			</ion-button>
-
-			<!-- <ion-button *ngIf="i == 3 && buttonArray.length > 4" (click)="showPopOver($event)" fill="none">
-				<div class="custom-button-content">
-					<ion-icon style="font-size: 28px" name="chevron-up-outline"></ion-icon>
-					<ion-label style="font-size: 9px">More</ion-label>
-				</div>
-			</ion-button> -->
 		</ion-col>
 	</ng-container>
 </ion-row>
