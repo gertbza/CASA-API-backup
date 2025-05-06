@@ -351,6 +351,6 @@ export class CpdComponent implements OnInit {
 
 	async downloadPreview() {
 		//for preview before saving
-		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
+		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id, true);
 	}
 }
