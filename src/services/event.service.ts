@@ -874,9 +874,9 @@ export class EventService {
 		this.fileService.downloadFile(base64, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
 	}
 
-	async getEventCpdDetails(eventId: number): Promise<EventCpdDetails> {
+	async getEventCpdDetails(eventId: number, preview): Promise<EventCpdDetails> {
 		try {
-			let url = this.globalsService.baseUrl + `/dyn/events-cpd-certificate?eventId=${eventId}`;
+			let url = this.globalsService.baseUrl + `/dyn/events-cpd-certificate?eventId=${eventId}&preview=${preview}`;
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: EventCpdDetails }>(url));
 			return events;
 		} catch (error) {

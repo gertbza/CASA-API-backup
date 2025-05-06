@@ -25,7 +25,7 @@ export class CertificateService {
 		private http: HttpClient
 	) {}
 
-	async generateCertificate(eventId: number) {
+	async generateCertificate(eventId: number, preview: boolean = false) {
 		try {
 			// Get file list
 			let fileList: any;
@@ -40,7 +40,7 @@ export class CertificateService {
 
 			let eventDetails: EventCpdDetails;
 			let getEventDetailsFN = async () => {
-				eventDetails = await this.eventService.getEventCpdDetails(eventId);
+				eventDetails = await this.eventService.getEventCpdDetails(eventId, preview);
 			};
 
 			await Promise.all([fileListFN(), userDetailsFN(), getEventDetailsFN()]);
