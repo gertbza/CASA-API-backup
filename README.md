@@ -132,3 +132,22 @@ When compiling a new update check that these libraries are functioning. It's sti
 When updating Capacitor they normally provide a list of change that need to be done.
 
 - [Example instructions](https://capacitorjs.com/docs/updating/7-0)
+
+## Push Notifications
+
+### Apple
+
+Push notification for iOS devices that download the native app version through the app store use Google's firebase (FCM). This mean only one end point is needed for Apple and Android apps. Apple need some extra configuration.
+
+##### Generate your APNs Auth Key in Apple Developer
+
+1. Sign in at https://developer.apple.com/account and go to Certificates, Identifiers & Profiles.
+2. In the left sidebar select Keys, then click the “+” button to create a new key.
+3. Give it a name (e.g. “MyApp APNs Key”), check Apple Push Notification service (APNs) (Sandbox & Production), and click Continue, then Register.
+4. Click Download to grab the single AuthKey\_<KEYID>.p8 file—you can only download it once.
+5. Copy down the Key ID shown on that page
+6. Get your Team ID (found https://developer.apple.com/account near the bottom under "Membership details".).
+7. Got to https://console.firebase.google.com/ and select the right project.
+8. Click the settings icon for the iOS app attached to this project.
+9. Click the tab "Cloud Messaging" and find the "Apple app configuration" section
+10. Under "APNs Authentication Key" add the Auth Key downloaded in 4. and enter the Key ID and the Team ID, then save.
