@@ -17,10 +17,6 @@ export const environment = {
 	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
 	loggerLevel: loggerLevels.TRACE,
 
-	// Paygate Config
-	paygateId: '10011072130',
-	paygateSecret: 'secret',
-
 	// Push notification Public token (Generated on API side)
 	VAPID_PUBLIC_KEY: 'BHmcuLldWVaaud2lQHOJy0QU7eiCSfR198SdMVxsgZP2NB5wOm0gbv0YUVlLaa1v_uRUgtsLo-Bh7sUqP1Cbh0M',
 

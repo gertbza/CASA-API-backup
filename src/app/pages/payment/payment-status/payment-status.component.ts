@@ -1,5 +1,5 @@
 import { ActivatedRoute } from '@angular/router';
-import { paygateQueryType, PaymentService } from '@services/payment.service';
+import { PaymentService } from '@services/payment.service';
 import { Component, OnInit } from '@angular/core';
 
 interface statusType {
@@ -16,7 +16,10 @@ interface statusType {
 export class PaymentStatusComponent implements OnInit {
 	returnedStatus: statusType;
 	errorOccurred: boolean = false;
-	constructor(private paymentService: PaymentService, private activatedRoute: ActivatedRoute) {}
+	constructor(
+		private paymentService: PaymentService,
+		private activatedRoute: ActivatedRoute
+	) {}
 
 	ngOnInit() {
 		// this is used to check if the page is loaded in an iframe. if it is them the top page will be redirected to the page in the iframe
