@@ -1,10 +1,7 @@
-<app-toolbar
-	[showBackButton]="true"
-	[disableNavigationButtons]="(this.paymentAmountApproved && !this.error)"
-></app-toolbar>
+<app-toolbar [showBackButton]="true"></app-toolbar>
 
 <ion-content>
-	<ng-container *ngIf="!paymentAmountApproved">
+	<ng-container>
 		<app-info-blurb
 			style="padding-top: 0; white-space: pre-wrap"
 			text="You are about to process a payment for the events/items you selected. When you click the ACCEPT button below, you will be redirected to a secure payment gateway where your selected payment method will to processed.<br>Once the payment is completed, you can return to CASA Events app, where your payment will be reflected."
@@ -14,40 +11,30 @@
 			<h3 style="padding-top: 40px; padding-bottom: 40px">
 				Do you agree to continue with the payment of
 				<span style="color: red"
-					>{{this.payGateInit.value.AMOUNT/100 | currency:this.payGateInit.value.CURRENCY:'symbol-narrow' }}
+					>{{this.payGateInit.value.amount/100 | currency:this.payGateInit.value.currency:'symbol-narrow' }}
 					incl VAT</span
 				>
 				for the selected products/events?
 			</h3>
 
-			<ion-button (click)="this.PaymentStart();"> Accept </ion-button>
+			<ion-button [disabled]="this.redirect" expand="block" (click)="this.PaymentStart();">
+				<ng-container *ngIf="this.redirect">
+					<ion-spinner name="circles"></ion-spinner> Redirecting
+				</ng-container>
+
+				<div *ngIf="!this.redirect">Accept</div>
+			</ion-button>
+
+			<div class="ion-text-center" style="margin-top: 12px">
+				<ion-text *ngIf="this.error">
+					<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
+					<p>Failed to setup payment.</p>
+				</ion-text>
+			</div>
+			<app-payment-options></app-payment-options>
 		</div>
 	</ng-container>
 
-	<!-- <div [hidden]="!paymentAmountApproved"> -->
-	<div class="box ion-text-center" *ngIf="paymentAmountApproved">
-		<div style="margin: auto" *ngIf="!this.paymentSetupDone">
-			<ion-spinner name="circles"></ion-spinner>
-		</div>
-
-		<div class="ion-text-center" style="margin-top: 12px">
-			<ion-text *ngIf="this.error">
-				<ion-icon style="font-size: 46px" name="alert-circle-outline"></ion-icon>
-				<p>Failed to setup payment.</p>
-			</ion-text>
-		</div>
-
-		<iframe
-			allow="payment"
-			[hidden]="!this.paymentSetupDone || this.error"
-			class="autoFill"
-			name="my_iframe"
-			#iframe
-		></iframe>
-
-		<app-info-blurb text="Please do not reload the page or click the back button!"></app-info-blurb>
-	</div>
-	<app-payment-options *ngIf="paymentAmountApproved"></app-payment-options>
 	<!-- payment page post -->
 	<form
 		[hidden]="true"
@@ -56,7 +43,6 @@
 		action="https://secure.paygate.co.za/payweb3/process.trans"
 		method="POST"
 		[formGroup]="this.payGateProcess"
-		target="my_iframe"
 		onsubmit=""
 	>
 		<input type="hidden" name="PAY_REQUEST_ID" formControlName="PAY_REQUEST_ID" />
