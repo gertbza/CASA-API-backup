@@ -299,7 +299,7 @@
 															},
 															{
 																id:'Attendance',
-																disable: !childEvent.currentUserRegistered || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
+																disable: ((!childEvent.currentUserRegistered || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)) && !event.currentUserRegistered)
 															},
 															{
 																id:'materialDownload',
