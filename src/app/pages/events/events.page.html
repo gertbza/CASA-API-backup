@@ -77,6 +77,13 @@
 												disable: !(this.canUserGetCertificate(event)) || this.eventInCart(event)
 											}
 										]"
+									[hideButtonById]="
+										[
+											{
+												id:'Quiz',
+												hide: !event?.meetingLink
+											}
+										]"
 								></app-button-row>
 							</ion-grid>
 						</ion-item>
@@ -146,6 +153,10 @@
 												{
 													id:'materialDownload',
 													hide: true
+												},
+												{
+													id:'Quiz',
+													hide: !childEvent?.meetingLink
 												}
 											]"
 									></app-button-row>
