@@ -113,8 +113,8 @@ export class AppComponent {
 			await this.authService.loginStillValid();
 
 			// PWA push notifications
-			this.notificationsService.pushNotificationInAppNotificationsSetup();
 			this.notificationsService.setupNativePushNotificationsListeners();
+			this.notificationsService.pushNotificationInAppNotificationsSetup();
 
 			this.globalsService.configData.appInitialized = true;
 
