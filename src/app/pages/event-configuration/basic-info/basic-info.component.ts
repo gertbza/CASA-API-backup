@@ -39,6 +39,8 @@ export interface basicInfoFormType {
 	costForStudent: number;
 	costForWebinar: number;
 	costForPlusOne: number;
+	exclusiveEvent: boolean;
+
 }
 
 interface basicInfoFormGroup extends UntypedFormGroup, basicInfoFormType {
@@ -60,6 +62,7 @@ interface basicInfoFormGroup extends UntypedFormGroup, basicInfoFormType {
 		costForStudents: AbstractControl;
 		costForWebinar: AbstractControl;
 		costForPlusOne: AbstractControl;
+		exclusiveEvent: AbstractControl;
 	};
 }
 
@@ -108,32 +111,25 @@ export class BasicInfoComponent implements OnInit {
 		private popupHelper: PopupHelper
 	) {
 		this.basicInfoForm = this.formBuilder.group({
-			id: [null, [this.validatorsService.integerValidator()]], //TODO change the event id
-			parentEventId: [null, [this.validatorsService.integerValidator()]],
-
-			eventStatusId: [null, [this.validatorsService.integerValidator()]],
-
-			eventName: ['', [Validators.required, Validators.maxLength(100)]],
-
-			startDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
-
-			endDate: [
-				formatISO(new Date()),
-				[Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')],
-			],
-
-			maxAttendees: [null, [this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)]],
-			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
-			contactNumber: ['', [Validators.maxLength(15)]],
-			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
-			venueAddress: ['', [Validators.maxLength(250)]],
-			rsvpDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
-			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForPlusOne: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-		}) as basicInfoFormGroup;
+	id: [null, [this.validatorsService.integerValidator()]],
+	parentEventId: [null, [this.validatorsService.integerValidator()]],
+	eventStatusId: [null, [this.validatorsService.integerValidator()]],
+	eventName: ['', [Validators.required, Validators.maxLength(100)]],
+	startDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
+	endDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')]],
+	maxAttendees: [null, [this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)]],
+	userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
+	contactNumber: ['', [Validators.maxLength(15)]],
+	meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
+	venueAddress: ['', [Validators.maxLength(250)]],
+	rsvpDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
+	costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+	costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+	costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+	costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+	costForPlusOne: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+	exclusiveEvent: [false]
+}) as basicInfoFormGroup;
 
 		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.eventService.eventName = value;
@@ -396,4 +392,8 @@ export class BasicInfoComponent implements OnInit {
 			this.router.navigate(['/app/tabs/events']);
 		}
 	}
+	onExclusiveEventChange(event: any) {
+	const isExclusive = event.detail.checked;
+	this.basicInfoForm.controls.exclusiveEvent.setValue(isExclusive);
+}
 }
