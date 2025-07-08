@@ -77,6 +77,13 @@
 												disable: !(this.canUserGetCertificate(event)) || this.eventInCart(event)
 											}
 										]"
+									[hideButtonById]="
+										[
+											{
+												id:'Quiz',
+												hide: !event?.meetingLink
+											}
+										]"
 								></app-button-row>
 							</ion-grid>
 						</ion-item>
@@ -139,10 +146,17 @@
 										]"
 										[hideButtonById]="
 											[
-											
 												{
 													id:'Certificate',
 													hide: true
+												},
+												{
+													id:'materialDownload',
+													hide: true
+												},
+												{
+													id:'Quiz',
+													hide: !childEvent?.meetingLink
 												}
 											]"
 									></app-button-row>
@@ -299,7 +313,7 @@
 															},
 															{
 																id:'Attendance',
-																disable: !childEvent.currentUserRegistered || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
+																disable: (!childEvent.currentUserRegistered && !event.currentUserRegistered) || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
 															},
 															{
 																id:'materialDownload',
@@ -312,9 +326,16 @@
 														]"
 										[hideButtonById]="
 														[
-														
 															{
 																id:'Certificate',
+																hide: true
+															},
+															{
+																id:'materialDownload',
+																hide: true
+															},
+															{
+																id:'RSVP',
 																hide: true
 															}
 														]"
