@@ -40,6 +40,9 @@ export class GlobalsService {
 	baseUrl: string = environment.baseUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
 
+	// AppURL
+	appURL: string = environment.appURL;
+
 	// logger settings
 	loggerUrl: string = environment.loggerUrl;
 	loggerLevelConsole: number = environment.loggerLevel;

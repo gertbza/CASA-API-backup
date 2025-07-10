@@ -10,6 +10,7 @@ export const environment = {
 	serviceWorker: false,
 
 	// URL
+	appURL: 'https://sansadevcasaweb001.z1.web.core.windows.net',
 	baseUrl: 'https://san-wa-dev-casa-api-001.azurewebsites.net/dev',
 	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
 
