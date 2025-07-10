@@ -45,11 +45,11 @@ export interface eventType {
 		status: string;
 		html_colour: string;
 	};
-	currentUserRegistered: string;
-	currentUserPaid: string;
-	currentUserSignedIn: string;
-	currentUserSignedOut: string;
-	currentUserPassedTest: string;
+	currentUserRegistered: string | null;
+	currentUserPaid: string | null;
+	currentUserSignedIn: string | null;
+	currentUserSignedOut: string | null;
+	currentUserPassedTest: string | null;
 	canGetEventCPDCert: number;
 	currentUserPrice: string;
 	currentUserEventInCart: boolean;
@@ -888,5 +888,56 @@ export class EventService {
 
 	getDate() {
 		return formatDate(new Date(), 'yyyyMMdd', 'en-SA', '+0200');
+	}
+
+	// ==================== events functions ===================
+
+	async rsvpClicked(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
+		if (event.currentUserRegistered) {
+			this.popupHelper.showToast('You have registered for this event already', 'success');
+		} else {
+			let description = 'Will you attend the meeting?';
+			if (this.eventNeedsPayment(event)) {
+				description +=
+					'<br> Please note this event has a cost associated with it and will be added to your cart in the Store page. Please pay for the event before attending.';
+			}
+			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
+				'Confirm attending event',
+				description,
+				'Accept',
+				'Decline'
+			);
+			this.logger.log('Attempt pop up' + confirm);
+
+			if (confirm) {
+				let result = await this.rsvpUser(event.id, this.globalsService.configData.userId);
+				if (this.eventNeedsPayment(event)) {
+					event.currentUserEventInCart = true;
+				} else {
+					event.currentUserRegistered = new Date().toISOString();
+				}
+			}
+		}
+	}
+
+	// ================== Validation functions ==================
+
+	eventNeedsPayment(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
+		return event?.currentUserPrice && Number(event.currentUserPrice) > 0 && !event?.currentUserPaid;
+	}
+
+	userNotAllowedToRegister(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
+		return (
+			event?.event_status.id === 1 ||
+			event?.event_status.id === 3 ||
+			event.currentUserRegistered ||
+			event.currentUserEventInCart ||
+			(event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) ||
+			this.checkIfDateIsOlderThanNow(event?.rsvpDate)
+		);
+	}
+
+	checkIfDateIsOlderThanNow(date: string) {
+		return new Date(date).getTime() < new Date().getTime();
 	}
 }

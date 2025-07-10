@@ -29,7 +29,7 @@ export class EventDetailComponent implements OnInit {
 		private location: Location,
 		private popupHelper: PopupHelper,
 		public navigateService: NavigateService,
-		private eventService: EventService,
+		public eventService: EventService,
 		private activatedRoute: ActivatedRoute,
 		private popoverController: PopoverController,
 		private apiService: ApiService,
@@ -54,10 +54,6 @@ export class EventDetailComponent implements OnInit {
 		this.eventDetails = (await this.eventService.getEventDetailsViewOnly(eventId)) as eventInfoViewOnly;
 	}
 
-	getRSVPStatus() {
-		return this.eventDetails.currentUserRegistered ? 'RSVP' : 'Attending';
-	}
-
 	async onAvatar(userIndex: any) {
 		let userBio: any = await this.apiService.getBio(userIndex);
 		this.logger.log('userBio', userBio);
@@ -72,42 +68,6 @@ export class EventDetailComponent implements OnInit {
 		await popover.present();
 	}
 
-	async rsvpClicked() {
-		if (this.eventDetails.currentUserRegistered) {
-			this.popupHelper.showToast('You have registered for this event already', 'success');
-		} else {
-			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
-				'Confirm attending event',
-				'Will you attend the meeting?',
-				'Accept',
-				'Decline'
-			);
-			this.logger.log('Attempt pop up' + confirm);
-
-			if (confirm) {
-				let result = await this.eventService.rsvpUser(
-					this.eventDetails.id,
-					this.globalsService.configData.userId
-				);
-				if (this.eventDetails?.currentUserPrice && Number(this.eventDetails.currentUserPrice) > 0) {
-					this.eventDetails.currentUserEventInCart = true;
-				} else {
-					this.eventDetails.currentUserRegistered = new Date().toISOString();
-				}
-			}
-		}
-	}
-
-	disableRSVPButton(eventDetails: eventInfoViewOnly): Boolean {
-		return (
-			eventDetails?.eventStatusId === 1 ||
-			eventDetails?.eventStatusId === 3 ||
-			(eventDetails?.currentUserRegistered ? true : false) ||
-			eventDetails?.currentUserEventInCart ||
-			(eventDetails?.maxAttendees && eventDetails?.totalRegisteredUsers >= eventDetails?.maxAttendees) ||
-			new Date(eventDetails?.rsvpDate).getTime() < new Date().getTime()
-		);
-	}
 	async addToCalendar() {
 		const actionSheet = await this.actionSheetCtrl.create({
 			header: 'Add to Calendar',

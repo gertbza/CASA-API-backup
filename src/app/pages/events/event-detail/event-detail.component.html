@@ -111,9 +111,9 @@
 				<ion-col size="6" *ngIf="!eventDetails.currentUserRegistered; else registeredToEvent">
 					<ion-button
 						*ngIf="!eventDetails.currentUserRegistered; else registeredToEvent"
-						[disabled]="this.disableRSVPButton(eventDetails)"
+						[disabled]="this.eventService.userNotAllowedToRegister(eventDetails)"
 						expand="block"
-						(click)="rsvpClicked()"
+						(click)="this.eventService.rsvpClicked(eventDetails)"
 					>
 						RSVP
 					</ion-button>

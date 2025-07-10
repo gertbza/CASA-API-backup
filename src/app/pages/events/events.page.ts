@@ -34,7 +34,7 @@ export class EventsPage implements OnInit {
 	receivedAllEventsPast = false;
 	receivedAllEventsPresent = false;
 
-	buttonArrayPast: Array<buttonRowObj> = [
+	buttonArrayPastParent: Array<buttonRowObj> = [
 		{
 			id: 'materialDownload',
 			icon: 'download-outline',
@@ -59,7 +59,18 @@ export class EventsPage implements OnInit {
 		},
 	];
 
-	buttonArrayPresent: Array<buttonRowObj> = [
+	buttonArrayPastChild: Array<buttonRowObj> = [
+		{
+			id: 'Quiz',
+			icon: 'help-outline',
+			name: 'Quiz',
+			authIndex: '2d',
+			routerLink: '',
+			allowedStatues: [2, 4],
+		},
+	];
+
+	buttonArrayPresentParent: Array<buttonRowObj> = [
 		{
 			id: 'RSVP',
 			icon: 'reader-outline',
@@ -92,6 +103,17 @@ export class EventsPage implements OnInit {
 		},
 	];
 
+	buttonArrayPresentChild: Array<buttonRowObj> = [
+		{
+			id: 'Attendance',
+			icon: 'barcode-outline',
+			name: 'Attendance',
+			authIndex: '2d',
+			routerLink: '',
+			allowedStatues: [2],
+		},
+	];
+
 	loadingEvents: boolean = true;
 	showLoading: boolean = true;
 	errorLoadingData: boolean = false;
@@ -101,7 +123,7 @@ export class EventsPage implements OnInit {
 		public logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private scannerHelper: ScannerHelper,
-		private eventService: EventService,
+		public eventService: EventService,
 		private cartService: CartService,
 		private certificateService: CertificateService,
 		private popoverController: PopoverController,
@@ -252,7 +274,7 @@ export class EventsPage implements OnInit {
 			this.doQuiz(eventData);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			// RSVP user
-			this.rsvpClicked(eventData);
+			this.eventService.rsvpClicked(eventData);
 		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
 			// open material downloader page
 			this.openMaterialDownloadPopover(eventData.id);
@@ -280,33 +302,16 @@ export class EventsPage implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async rsvpClicked(event: eventType | eventType['childEvents'][0]) {
-		if (event.currentUserRegistered) {
-			this.popupHelper.showToast('You have registered for this event already', 'success');
-		} else {
-			let description = 'Will you attend the meeting?';
-			if (this.eventNeedsPayment(event)) {
-				description +=
-					'<br> Please note this event has a cost associated with it and will be added to your cart in the Store page. Please pay for the event before attending.';
-			}
-			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
-				'Confirm attending event',
-				description,
-				'Accept',
-				'Decline'
-			);
-			this.logger.log('Attempt pop up' + confirm);
+	async getCertificate(event: eventType | eventType['childEvents'][0]) {
+		// check if the user has paid if there is a price
+		if (await this.checkIfEventNeedsPayment(event)) return;
 
-			if (confirm) {
-				let result = await this.eventService.rsvpUser(event.id, this.globalsService.configData.userId);
-				if (this.eventNeedsPayment(event)) {
-					event.currentUserEventInCart = true;
-				} else {
-					event.currentUserRegistered = new Date().toISOString();
-				}
-			}
-		}
+		if (!this.canUserGetCertificate(event)) return;
+
+		// generate certificate
+		await this.certificateService.generateCertificate(event.id);
 	}
+
 	async doQuiz(event: eventType | eventType['childEvents'][0]) {
 		// check if tests have been set up
 		if (event.noOfEventQuestions < 1) {
@@ -333,19 +338,10 @@ export class EventsPage implements OnInit {
 		if (!result?.data?.passed) return;
 		this.doRefresh(null);
 	}
-	async getCertificate(event: eventType | eventType['childEvents'][0]) {
-		// check if the user has paid if there is a price
-		if (await this.checkIfEventNeedsPayment(event)) return;
-
-		if (!this.canUserGetCertificate(event)) return;
-
-		// generate certificate
-		await this.certificateService.generateCertificate(event.id);
-	}
 
 	async checkIfEventNeedsPayment(event: eventType | eventType['childEvents'][0]): Promise<Boolean> {
 		// check if the user has paid if there is a price
-		if (this.eventNeedsPayment(event)) {
+		if (this.eventService.eventNeedsPayment(event)) {
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
 				'Add event to cart',
 				'Please note this event has a cost associated with it. Would you like to add this event to your cart in the Store page?',
@@ -374,7 +370,7 @@ export class EventsPage implements OnInit {
 			string += '(In Cart)';
 		} else if (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) {
 			string += '(No Space <br>available)';
-		} else if (this.eventNeedsPayment(event)) {
+		} else if (this.eventService.eventNeedsPayment(event)) {
 			string += '(Add to cart)';
 		}
 		return string;
@@ -385,7 +381,7 @@ export class EventsPage implements OnInit {
 
 		if (this.eventInCart(event)) {
 			string += '<br>(In Cart)';
-		} else if (this.eventNeedsPayment(event)) {
+		} else if (this.eventService.eventNeedsPayment(event)) {
 			string += '<br>(Add to cart)';
 		}
 
@@ -409,7 +405,7 @@ export class EventsPage implements OnInit {
 			string += '<br>(No Quiz Available)';
 		} else if (this.eventInCart(event)) {
 			string += '<br>(In Cart)';
-		} else if (this.eventNeedsPayment(event)) {
+		} else if (this.eventService.eventNeedsPayment(event)) {
 			string += '<br>(Add to cart)';
 		} else if (event?.currentUserPassedTest) {
 			string += '<br>(Completed)';
@@ -417,12 +413,7 @@ export class EventsPage implements OnInit {
 
 		return string;
 	}
-
 	// ================== Validation functions ==================
-
-	checkIfDateIsOlderThanNow(date: string) {
-		return new Date(date).getTime() < new Date().getTime();
-	}
 
 	canUserGetCertificate(event: eventType | eventType['childEvents'][0]) {
 		// First check the event if user can get the certificate.
@@ -437,10 +428,6 @@ export class EventsPage implements OnInit {
 
 	eventInCart(event: eventType | eventType['childEvents'][0]) {
 		return event?.currentUserEventInCart && !event?.currentUserPaid;
-	}
-
-	eventNeedsPayment(event: eventType | eventType['childEvents'][0]) {
-		return event?.currentUserPrice && Number(event.currentUserPrice) > 0 && !event?.currentUserPaid;
 	}
 
 	trackByFunction(index: number, item: eventType | eventType['childEvents'][0]): number {

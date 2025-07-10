@@ -52,7 +52,7 @@
 								</app-event-list-body>
 
 								<app-button-row
-									[buttonArray]="buttonArrayPast"
+									[buttonArray]="buttonArrayPastParent"
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
@@ -119,15 +119,11 @@
 									</app-event-list-body>
 
 									<app-button-row
-										[buttonArray]="buttonArrayPast"
+										[buttonArray]="buttonArrayPastChild"
 										[index]="j"
 										[currentStatues]="childEvent?.event_status?.id"
 										(iconClick)="buttonRowClick($event,childEvent)"
 										[addToButtonNameById]="[
-											{
-												id:'Certificate',
-												name:CPDString(childEvent),
-											},
 											{
 												id:'Quiz',
 												name:quizName(childEvent),
@@ -139,21 +135,9 @@
 												id:'Quiz',
 												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(childEvent)
 											},
-											{
-												id:'Certificate',
-												disable: !(this.canUserGetCertificate(childEvent)) || this.eventInCart(childEvent)
-											}
 										]"
 										[hideButtonById]="
 											[
-												{
-													id:'Certificate',
-													hide: true
-												},
-												{
-													id:'materialDownload',
-													hide: true
-												},
 												{
 													id:'Quiz',
 													hide: !childEvent?.meetingLink
@@ -220,7 +204,7 @@
 								</app-event-list-body>
 
 								<app-button-row
-									[buttonArray]="buttonArrayPresent"
+									[buttonArray]="buttonArrayPresentParent"
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
@@ -239,7 +223,7 @@
 												[
 													{
 														id:'RSVP',
-														disable: event.currentUserRegistered || event.currentUserEventInCart || (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) || checkIfDateIsOlderThanNow(event?.rsvpDate)
+														disable: this.eventService.userNotAllowedToRegister(event)
 													},
 													{
 														id:'Attendance',
@@ -290,15 +274,12 @@
 									</app-event-list-body>
 
 									<app-button-row
-										[buttonArray]="buttonArrayPresent"
+										[buttonArray]="buttonArrayPresentChild"
 										[index]="j"
 										[currentStatues]="childEvent?.event_status?.id"
 										(iconClick)="buttonRowClick($event,childEvent)"
-										[addToButtonNameById]="[									
-											{
-												id:'RSVP',
-												name:RSVPString(childEvent)
-											},
+										[addToButtonNameById]="[							
+										
 											{
 												id:'Attendance',
 												name:CPDAttendance(childEvent),
@@ -307,38 +288,13 @@
 										]"
 										[disableButtonById]="
 														[
-															{
-																id:'RSVP',
-																disable:childEvent.currentUserRegistered || childEvent.currentUserEventInCart || (childEvent?.maxAttendees && childEvent?.totalRegisteredUsers >= childEvent?.maxAttendees) || checkIfDateIsOlderThanNow(childEvent?.rsvpDate)
-															},
+															
 															{
 																id:'Attendance',
 																disable: (!childEvent.currentUserRegistered && !event.currentUserRegistered) || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
-															},
-															{
-																id:'materialDownload',
-																disable: !childEvent?.currentUserRegistered
-															},
-															{
-																id:'Certificate',
-																disable: !(this.canUserGetCertificate(childEvent))
 															}
 														]"
-										[hideButtonById]="
-														[
-															{
-																id:'Certificate',
-																hide: true
-															},
-															{
-																id:'materialDownload',
-																hide: true
-															},
-															{
-																id:'RSVP',
-																hide: true
-															}
-														]"
+										[hideButtonById]="[]"
 									></app-button-row>
 								</ion-grid>
 							</ion-item>
