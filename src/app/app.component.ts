@@ -114,7 +114,7 @@ export class AppComponent {
 
 			// PWA push notifications
 			this.notificationsService.pushNotificationInAppNotificationsSetup();
-			this.notificationsService.setupNativePushNotificationsListeners();
+			this.notificationsService.setupPushNotificationsListeners();
 
 			this.globalsService.configData.appInitialized = true;
 

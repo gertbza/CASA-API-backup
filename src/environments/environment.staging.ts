@@ -19,7 +19,7 @@ export const environment = {
 	loggerLevel: loggerLevels.TRACE,
 
 	// Push notification Public token (Generated on API side)
-	VAPID_PUBLIC_KEY: 'BHmcuLldWVaaud2lQHOJy0QU7eiCSfR198SdMVxsgZP2NB5wOm0gbv0YUVlLaa1v_uRUgtsLo-Bh7sUqP1Cbh0M',
+	VAPID_PUBLIC_KEY: 'BFy_lmk-5b4x0IXzhrerH1L_qAvWu6k5VLZN8GXTfpxvooeGYNrcuHqwaY7ztd1fknZm1I8DZp5dV2ga2ZzKfsA',
 
 	// update check interval
 	updateCheckInterval: 0.5 * 60 * 60 * 1000, // 30 minute = 0.5*60*60*1000
