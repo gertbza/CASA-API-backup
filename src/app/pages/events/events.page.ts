@@ -1,4 +1,4 @@
-import { eventPeriodOptions, eventType } from '@services/event.service';
+import { ChildEventType, eventPeriodOptions, eventType } from '@services/event.service';
 import { EventService } from '@services/event.service';
 import { ScannerHelper } from '@utils/scanner-helper';
 import { Component, OnInit } from '@angular/core';
@@ -263,18 +263,25 @@ export class EventsPage implements OnInit {
 
 	// ================== Button Row Click Functions ==================
 
-	async buttonRowClick(ev, eventData: eventType | eventType['childEvents'][0]) {
+	async buttonRowClick(ev, eventData: eventType | ChildEventType) {
+		let parentEvent = undefined;
+		if (eventData.parentEventId) {
+			parentEvent =
+				this.eventListPast.find((obj) => obj.id === eventData.parentEventId) ||
+				this.eventListPresent.find((obj) => obj.id === eventData.parentEventId);
+		}
+
 		if (ev.clickedButtonData.id === 'Attendance') {
 			let scanResult = await this.scannerHelper.scanBarcodeUsingCameraForAttendance(eventData.id);
 			this.logger.info('sign in/sign out result', scanResult, scanResult.success);
 			this.doRefresh(null);
 		} else if (ev.clickedButtonData.id === 'Certificate') {
-			this.getCertificate(eventData);
+			this.getCertificate(eventData, parentEvent);
 		} else if (ev.clickedButtonData.id === 'Quiz') {
-			this.doQuiz(eventData);
+			this.doQuiz(eventData, parentEvent);
 		} else if (ev.clickedButtonData.id == 'RSVP') {
 			// RSVP user
-			this.eventService.rsvpClicked(eventData);
+			this.eventService.rsvpClicked(eventData, parentEvent);
 		} else if ((ev.clickedButtonData.id = 'materialDownload')) {
 			// open material downloader page
 			this.openMaterialDownloadPopover(eventData.id);
@@ -302,9 +309,9 @@ export class EventsPage implements OnInit {
 		await popover.onDidDismiss().then((data) => {});
 	}
 
-	async getCertificate(event: eventType | eventType['childEvents'][0]) {
+	async getCertificate(event: eventType | ChildEventType, parentEvent?: eventType) {
 		// check if the user has paid if there is a price
-		if (await this.checkIfEventNeedsPayment(event)) return;
+		if (await this.eventService.checkIfEventNeedsPayment(parentEvent ? parentEvent : event)) return;
 
 		if (!this.canUserGetCertificate(event)) return;
 
@@ -312,7 +319,7 @@ export class EventsPage implements OnInit {
 		await this.certificateService.generateCertificate(event.id);
 	}
 
-	async doQuiz(event: eventType | eventType['childEvents'][0]) {
+	async doQuiz(event: eventType | ChildEventType, parentEvent?: eventType) {
 		// check if tests have been set up
 		if (event.noOfEventQuestions < 1) {
 			this.popupHelper.showToast('Quiz is not yet available.', 'warning');
@@ -320,7 +327,7 @@ export class EventsPage implements OnInit {
 		}
 
 		// check if the user has paid if there is a price
-		if (await this.checkIfEventNeedsPayment(event)) return;
+		if ((await this.eventService.checkIfEventNeedsPayment(parentEvent ? parentEvent : event), true)) return;
 
 		const popover = await this.popoverController.create({
 			component: QuestionPopoverComponent,
@@ -339,28 +346,8 @@ export class EventsPage implements OnInit {
 		this.doRefresh(null);
 	}
 
-	async checkIfEventNeedsPayment(event: eventType | eventType['childEvents'][0]): Promise<Boolean> {
-		// check if the user has paid if there is a price
-		if (this.eventService.eventNeedsPayment(event)) {
-			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
-				'Add event to cart',
-				'Please note this event has a cost associated with it. Would you like to add this event to your cart in the Store page?',
-				'Accept',
-				'Decline'
-			);
-			this.logger.log('Attempt pop up' + confirm);
-
-			if (confirm) {
-				await this.cartService.postEventToCart({ eventId: event.id, forQuiz: true });
-				event.currentUserEventInCart = true;
-			}
-			return true;
-		}
-		return false;
-	}
-
 	// ================== Naming functions ==================
-	RSVPString(event: eventType | eventType['childEvents'][0]) {
+	RSVPString(event: eventType | ChildEventType) {
 		let string = '<br>';
 		if (event?.currentUserRegistered) {
 			string += '(Registered)';
@@ -376,7 +363,7 @@ export class EventsPage implements OnInit {
 		return string;
 	}
 
-	CPDString(event: eventType | eventType['childEvents'][0]) {
+	CPDString(event: eventType | ChildEventType) {
 		let string = '';
 
 		if (this.eventInCart(event)) {
@@ -399,7 +386,7 @@ export class EventsPage implements OnInit {
 		return string;
 	}
 
-	quizName(event: eventType | eventType['childEvents'][0]) {
+	quizName(event: eventType | ChildEventType) {
 		let string = '';
 		if (event?.noOfEventQuestions < 1) {
 			string += '<br>(No Quiz Available)';
@@ -415,7 +402,7 @@ export class EventsPage implements OnInit {
 	}
 	// ================== Validation functions ==================
 
-	canUserGetCertificate(event: eventType | eventType['childEvents'][0]) {
+	canUserGetCertificate(event: eventType | ChildEventType) {
 		// First check the event if user can get the certificate.
 		const hasOwnCert = Boolean(event.canGetEventCPDCert);
 

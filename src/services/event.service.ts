@@ -29,7 +29,7 @@ export interface BasicInfoType {
 	costForWebinar: number;
 }
 
-export interface eventType {
+interface EventListType {
 	id: number;
 	eventName: string;
 	startDate: string;
@@ -56,36 +56,12 @@ export interface eventType {
 	currentUserEventInCart: boolean;
 	totalRegisteredUsers: number;
 	noOfEventQuestions: number;
+}
 
-	childEvents: {
-		id: number;
-		eventName: string;
-		startDate: string;
-		parentEventId: number;
-		endDate: string;
-		maxAttendees: number;
-		meetingLink: string;
-		userId: number;
-		rsvpDate: string;
-		venueAddress: string;
-		createdAt: string;
-		eventStatusId: number;
-		event_status: {
-			id: number;
-			status: string;
-			html_colour: string;
-		};
-		currentUserRegistered: string;
-		currentUserPaid: string;
-		currentUserSignedIn: string;
-		currentUserSignedOut: string;
-		currentUserPassedTest: string;
-		canGetEventCPDCert: number;
-		currentUserPrice: string;
-		currentUserEventInCart: boolean;
-		totalRegisteredUsers: number;
-		noOfEventQuestions: number;
-	}[];
+export interface ChildEventType extends EventListType {}
+
+export interface eventType extends EventListType {
+	childEvents: ChildEventType[];
 }
 
 export interface eventCongressType {
@@ -335,6 +311,12 @@ export interface EventCpdDetails {
 		lname: string;
 		mobileNo: string;
 	};
+}
+
+interface postEventToCartType {
+	eventId: number;
+	newItem?: boolean;
+	forQuiz?: boolean;
 }
 
 @Injectable({
@@ -892,17 +874,29 @@ export class EventService {
 		return formatDate(new Date(), 'yyyyMMdd', 'en-SA', '+0200');
 	}
 
+	async postEventToCart(data: postEventToCartType) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/add-event-to-cart`;
+			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, data));
+
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('cart service - postEventToCart - error', error);
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
+
 	// ==================== events functions ===================
 
-	async rsvpClicked(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
+	async rsvpClicked(event: eventType | ChildEventType | eventInfoViewOnly, parentEvent?: eventType) {
 		if (event.currentUserRegistered) {
 			this.popupHelper.showToast('You have registered for this event already', 'success');
 		} else {
+			if (await this.checkIfEventNeedsPayment(parentEvent ? parentEvent : event)) return;
+
 			let description = 'Will you attend the meeting?';
-			if (this.eventNeedsPayment(event)) {
-				description +=
-					'<br> Please note this event has a cost associated with it and will be added to your cart in the Store page. Please pay for the event before attending.';
-			}
+
 			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
 				'Confirm attending event',
 				description,
@@ -913,7 +907,7 @@ export class EventService {
 
 			if (confirm) {
 				let result = await this.rsvpUser(event.id, this.globalsService.configData.userId);
-				if (this.eventNeedsPayment(event)) {
+				if (this.eventNeedsPayment(parentEvent ? parentEvent : event)) {
 					event.currentUserEventInCart = true;
 				} else {
 					event.currentUserRegistered = new Date().toISOString();
@@ -924,8 +918,13 @@ export class EventService {
 
 	// ================== Validation functions ==================
 
-	eventNeedsPayment(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
-		return event?.currentUserPrice && Number(event.currentUserPrice) > 0 && !event?.currentUserPaid;
+	eventNeedsPayment(event: eventType | ChildEventType | eventInfoViewOnly) {
+		return (
+			event?.currentUserPrice &&
+			Number(event.currentUserPrice) > 0 &&
+			!event?.currentUserPaid &&
+			!('currentUserParentEventPaid' in event && event.currentUserParentEventPaid)
+		);
 	}
 
 	userNotAllowedToRegister(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
@@ -941,5 +940,28 @@ export class EventService {
 
 	checkIfDateIsOlderThanNow(date: string) {
 		return new Date(date).getTime() < new Date().getTime();
+	}
+
+	async checkIfEventNeedsPayment(
+		event: eventType | eventInfoViewOnly | ChildEventType,
+		forQuiz: boolean = false
+	): Promise<Boolean> {
+		// check if the user has paid if there is a price
+		if (this.eventNeedsPayment(event)) {
+			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
+				'Add event to cart',
+				'Please note this event has a cost associated with it. Would you like to add this event to your cart in the Store page?',
+				'Accept',
+				'Decline'
+			);
+			this.logger.log('Attempt pop up' + confirm);
+
+			if (confirm) {
+				await this.postEventToCart({ eventId: event.id, forQuiz: forQuiz });
+				event.currentUserEventInCart = true;
+			}
+			return true;
+		}
+		return false;
 	}
 }
