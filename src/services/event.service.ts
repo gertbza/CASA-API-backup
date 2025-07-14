@@ -40,6 +40,7 @@ export interface eventType {
 	userId: number;
 	rsvpDate: string;
 	venueAddress: string;
+	eventStatusId: number;
 	event_status: {
 		id: number;
 		status: string;
@@ -68,6 +69,7 @@ export interface eventType {
 		rsvpDate: string;
 		venueAddress: string;
 		createdAt: string;
+		eventStatusId: number;
 		event_status: {
 			id: number;
 			status: string;
@@ -240,11 +242,6 @@ export interface eventInfoViewOnly {
 	totalRegisteredUsers: number;
 	noOfEventQuestions: number;
 
-	event_status: {
-		id: number;
-		status: string;
-		html_colour: string;
-	};
 	user?: {
 		id: number;
 		title: string;
@@ -365,7 +362,7 @@ export class EventService {
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 
-			// update time to ISO format with offset timezone
+			// update time to ISO format with offset timezone for ion-datetime elements
 			events.startDate = formatISO(new Date(events.startDate));
 			events.endDate = formatISO(new Date(events.endDate));
 			events.rsvpDate = formatISO(new Date(events.rsvpDate));
@@ -389,7 +386,7 @@ export class EventService {
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfoViewOnly }>(url));
 
-			// update time to ISO format with offset timezone
+			// update time to ISO format with offset timezone for ion-datetime elements
 			events.startDate = formatISO(new Date(events.startDate));
 			events.endDate = formatISO(new Date(events.endDate));
 			events.rsvpDate = formatISO(new Date(events.rsvpDate));
@@ -407,9 +404,14 @@ export class EventService {
 		}
 	}
 
-	async postBasicInfo(basicInfoData: BasicInfoType) {
+	async postBasicInfo(basicInfoData: Partial<BasicInfoType>) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events-basic-info`;
+
+			basicInfoData.startDate = basicInfoData.startDate ? formatISO(new Date(basicInfoData.startDate)) : null;
+			basicInfoData.endDate = basicInfoData.startDate ? formatISO(new Date(basicInfoData.endDate)) : null;
+			basicInfoData.rsvpDate = basicInfoData.startDate ? formatISO(new Date(basicInfoData.rsvpDate)) : null;
+
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: BasicInfoType }>(url, basicInfoData));
 
 			this.popupHelper.showToast('Information Successfully Saved ', 'success');
@@ -928,10 +930,10 @@ export class EventService {
 
 	userNotAllowedToRegister(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
 		return (
-			event?.event_status.id === 1 ||
-			event?.event_status.id === 3 ||
-			event.currentUserRegistered ||
-			event.currentUserEventInCart ||
+			event?.eventStatusId === 1 ||
+			event?.eventStatusId === 3 ||
+			event?.currentUserRegistered ||
+			event?.currentUserEventInCart ||
 			(event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) ||
 			this.checkIfDateIsOlderThanNow(event?.rsvpDate)
 		);

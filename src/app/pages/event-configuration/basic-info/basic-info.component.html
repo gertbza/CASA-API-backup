@@ -64,7 +64,6 @@
 			<ion-datetime
 				id="datetimeStart"
 				formControlName="startDate"
-				[min]="minDate"
 				[max]="maxDate"
 				minuteValues="0,15,30,45"
 				hourCycle="h23"
@@ -83,7 +82,6 @@
 			<ion-datetime
 				id="datetimeEnd"
 				formControlName="endDate"
-				[min]="minDate"
 				[max]="maxDate"
 				minuteValues="0,15,30,45"
 				hourCycle="h23"
@@ -271,7 +269,6 @@
 			<ion-datetime
 				id="datetimeRSVP"
 				formControlName="rsvpDate"
-				[min]="minDate"
 				[max]="maxDate"
 				minuteValues="0,15,30,45"
 				hourCycle="h23"
@@ -312,11 +309,7 @@
 	<ion-row>
 		<ion-col>
 			<ion-button
-				[disabled]="
-					this.basicInfoForm.disabled ||
-					!this.basicInfoForm.valid ||
-					this.eventService.eventDetails.value?.eventStatusId == 2
-				"
+				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
 				expand="block"
 				type="submit"
 			>
@@ -421,19 +414,7 @@
 
 			<ion-button
 				*ngIf="this.basicInfoForm.value.eventStatusId === 1"
-				[disabled]="
-					this.basicInfoForm.disabled ||
-					!this.basicInfoForm.value.id ||
-					this.basicInfoForm.value.eventStatusId == 2 ||
-					!(
-						(this.eventService.eventDetails.value?.cpdPointsClinical &&
-							this.eventService.eventDetails.value?.cpdRefNoClinical) ||
-						(this.eventService.eventDetails.value?.cpdPointsEthical &&
-							this.eventService.eventDetails.value?.cpdRefNoEthical)
-					) ||
-					!this.eventService.signature ||
-					!this.eventService.eventLogo
-				"
+				[disabled]="this.disablePublishEvent()"
 				expand="block"
 				(click)="this.publishEvent(this.basicInfoForm.value.id)"
 				type="button"
