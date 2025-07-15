@@ -327,7 +327,7 @@ export class EventsPage implements OnInit {
 		}
 
 		// check if the user has paid if there is a price
-		if ((await this.eventService.checkIfEventNeedsPayment(parentEvent ? parentEvent : event), true)) return;
+		if (await this.eventService.checkIfEventNeedsPayment(parentEvent ? parentEvent : event, true)) return;
 
 		const popover = await this.popoverController.create({
 			component: QuestionPopoverComponent,
@@ -375,24 +375,24 @@ export class EventsPage implements OnInit {
 		return string;
 	}
 
-	CPDAttendance(event: eventType | eventType['childEvents'][0]) {
+	CPDAttendance(event: eventType | ChildEventType, parentEvent?: eventType) {
 		let string = '';
 		if (event?.currentUserRegistered && event?.currentUserSignedIn && event?.currentUserSignedOut) {
 			string += '<br>(Attended)';
-		} else if (event?.currentUserRegistered) {
+		} else if (event?.currentUserRegistered || parentEvent?.currentUserRegistered) {
 			string += '<br>(Not Attended)';
 		}
 
 		return string;
 	}
 
-	quizName(event: eventType | ChildEventType) {
+	quizName(event: eventType | ChildEventType, parentId?: eventType) {
 		let string = '';
 		if (event?.noOfEventQuestions < 1) {
 			string += '<br>(No Quiz Available)';
-		} else if (this.eventInCart(event)) {
+		} else if (this.eventInCart(parentId ? parentId : event)) {
 			string += '<br>(In Cart)';
-		} else if (this.eventService.eventNeedsPayment(event)) {
+		} else if (this.eventService.eventNeedsPayment(parentId ? parentId : event)) {
 			string += '<br>(Add to cart)';
 		} else if (event?.currentUserPassedTest) {
 			string += '<br>(Completed)';

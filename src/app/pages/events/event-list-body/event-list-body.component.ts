@@ -14,6 +14,7 @@ export class EventListBodyComponent implements OnInit {
 	@Input() event: eventType | eventType['childEvents'][0] = null;
 	@Input() search: eventType = null;
 	@Input() past: boolean = false;
+	@Input() childEvent: boolean = false;
 
 	constructor(
 		private logger: LoggerService,

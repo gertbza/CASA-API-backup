@@ -180,80 +180,82 @@
 		</GooglePlacesSearchComponent>
 	</ion-item>
 
-	<app-info-blurb
-		text="Charge is applicable if at briefing and not a CASA member or not on the invite list"
-	></app-info-blurb>
+	<ng-container *ngIf="!this.basicInfoForm.value.parentEventId">
+		<app-info-blurb
+			text="Charge is applicable if at briefing and not a CASA member or not on the invite list"
+		></app-info-blurb>
 
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for member</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForMember"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForMember)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for non member</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForNonMember"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForNonMember)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for student</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForStudents"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForStudents)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for webinar</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForWebinar"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForWebinar)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for plus one</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForPlusOne"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForPlusOne)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for member</ion-label>
+			<ion-input
+				min="0"
+				formControlName="costForMember"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForMember)"
+				(keypress)="this.validatorsService.numberOnlyInput($event)"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for non member</ion-label>
+			<ion-input
+				min="0"
+				formControlName="costForNonMember"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForNonMember)"
+				(keypress)="this.validatorsService.numberOnlyInput($event)"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for student</ion-label>
+			<ion-input
+				min="0"
+				formControlName="costForStudents"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForStudents)"
+				(keypress)="this.validatorsService.numberOnlyInput($event)"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for webinar</ion-label>
+			<ion-input
+				min="0"
+				formControlName="costForWebinar"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForWebinar)"
+				(keypress)="this.validatorsService.numberOnlyInput($event)"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+		<!-- event cost-->
+		<ion-item>
+			<ion-label position="stacked">Cost for plus one</ion-label>
+			<ion-input
+				min="0"
+				formControlName="costForPlusOne"
+				type="number"
+				autocomplete="off"
+				placeholder="Please enter cost"
+				(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForPlusOne)"
+				(keypress)="this.validatorsService.numberOnlyInput($event)"
+				>R&nbsp;</ion-input
+			>
+		</ion-item>
+	</ng-container>
 
 	<!-- heading RSVP -->
 	<h1 class="ion-text-center">RSVP Configuration</h1>
@@ -285,26 +287,28 @@
 		</ion-text>
 	</ion-item>
 
-	<!-- Exclusive Event Checkbox -->
-	<ion-item>
-		<ion-checkbox slot="start" formControlName="exclusiveEvent"></ion-checkbox>
-		<ion-label class="ion-text-wrap">
-			<h3>Exclusive Event</h3>
-			<p>Only users on the invite list can view and RSVP to this event</p>
-		</ion-label>
-	</ion-item>
+	<ng-container *ngIf="!this.basicInfoForm.value.parentEventId">
+		<!-- Exclusive Event Checkbox -->
+		<ion-item>
+			<ion-checkbox slot="start" formControlName="exclusiveEvent"></ion-checkbox>
+			<ion-label class="ion-text-wrap">
+				<h3>Exclusive Event</h3>
+				<p>Only users on the invite list can view and RSVP to this event</p>
+			</ion-label>
+		</ion-item>
 
-	<!-- Show info blurb only if exclusive event is checked -->
-	<app-info-blurb
-		*ngIf="basicInfoForm.value.exclusiveEvent && authGuard.canDisplay('4a')"
-		text="This event is exclusive - only invited users will be able to see and RSVP to it. Upload the invite list below."
-	></app-info-blurb>
+		<!-- Show info blurb only if exclusive event is checked -->
+		<app-info-blurb
+			*ngIf="basicInfoForm.value.exclusiveEvent && authGuard.canDisplay('4a')"
+			text="This event is exclusive - only invited users will be able to see and RSVP to it. Upload the invite list below."
+		></app-info-blurb>
 
-	<!-- Existing invite list info blurb - show only if NOT exclusive OR user can't see the exclusive option -->
-	<app-info-blurb
-		*ngIf="!basicInfoForm.value.exclusiveEvent && authGuard.canDisplay('4a')"
-		text="To upload the invite list, save the event first"
-	></app-info-blurb>
+		<!-- Existing invite list info blurb - show only if NOT exclusive OR user can't see the exclusive option -->
+		<app-info-blurb
+			*ngIf="!basicInfoForm.value.exclusiveEvent && authGuard.canDisplay('4a')"
+			text="To upload the invite list, save the event first"
+		></app-info-blurb>
+	</ng-container>
 
 	<ion-row>
 		<ion-col>
@@ -323,7 +327,7 @@
 				expand="block"
 				(click)="this.bulkUpload()"
 				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
-				*ngIf="authGuard.canDisplay('4a')"
+				*ngIf="authGuard.canDisplay('4a') && !this.basicInfoForm.value.parentEventId"
 			>
 				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
 				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload && authGuard.canDisplay('4a')"

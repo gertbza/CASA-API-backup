@@ -179,11 +179,7 @@
 
 				<ion-col>
 					<ion-button
-						[disabled]="
-							!this.CPDform.valid ||
-							this.eventService.signature == '' ||
-							this.eventService.eventDetails.value?.eventStatusId == 2
-						"
+						[disabled]="!this.CPDform.valid || this.eventService.signature == ''"
 						expand="block"
 						(click)="saveInfo()"
 						>SAVE

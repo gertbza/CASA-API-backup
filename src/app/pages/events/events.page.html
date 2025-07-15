@@ -115,7 +115,12 @@
 								</div>
 
 								<ion-grid>
-									<app-event-list-body [event]="childEvent" [search]="searchTextPAST" [past]="true">
+									<app-event-list-body
+										[childEvent]="true"
+										[event]="childEvent"
+										[search]="searchTextPAST"
+										[past]="true"
+									>
 									</app-event-list-body>
 
 									<app-button-row
@@ -126,14 +131,14 @@
 										[addToButtonNameById]="[
 											{
 												id:'Quiz',
-												name:quizName(childEvent),
+												name:quizName(childEvent,event),
 											}
 										]"
 										[disableButtonById]="
 										[
 											{
 												id:'Quiz',
-												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(childEvent)
+												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(event)
 											},
 										]"
 										[hideButtonById]="
@@ -270,7 +275,11 @@
 								</div>
 								<!-- Child event item -->
 								<ion-grid>
-									<app-event-list-body [event]="childEvent" [search]="searchTextPLANNED">
+									<app-event-list-body
+										[childEvent]="true"
+										[event]="childEvent"
+										[search]="searchTextPLANNED"
+									>
 									</app-event-list-body>
 
 									<app-button-row
@@ -282,7 +291,7 @@
 										
 											{
 												id:'Attendance',
-												name:CPDAttendance(childEvent),
+												name:CPDAttendance(childEvent,event),
 											}
 									
 										]"

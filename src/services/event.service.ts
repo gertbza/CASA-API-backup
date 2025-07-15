@@ -918,7 +918,7 @@ export class EventService {
 
 	// ================== Validation functions ==================
 
-	eventNeedsPayment(event: eventType | ChildEventType | eventInfoViewOnly) {
+	eventNeedsPayment(event: eventType | ChildEventType | eventInfoViewOnly): boolean {
 		return (
 			event?.currentUserPrice &&
 			Number(event.currentUserPrice) > 0 &&
