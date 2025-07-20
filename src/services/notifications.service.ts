@@ -104,7 +104,6 @@ export class NotificationsService {
 			// Some issue with our setup and push will not work
 			PushNotifications.addListener('registrationError', (error: any) => {
 				this.logger.error('❌ Push notification native registrationError', error);
-				// this.popupHelper.showToast('Failed to register for push notifications: ' + JSON.stringify(error), 'danger');
 			});
 		} else if (this.swPush.isEnabled) {
 			this.swPush.subscription.subscribe((value) => {
