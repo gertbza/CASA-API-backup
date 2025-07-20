@@ -52,7 +52,7 @@
 								</app-event-list-body>
 
 								<app-button-row
-									[buttonArray]="buttonArrayPast"
+									[buttonArray]="buttonArrayPastParent"
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
@@ -75,6 +75,13 @@
 											{
 												id:'Certificate',
 												disable: !(this.canUserGetCertificate(event)) || this.eventInCart(event)
+											}
+										]"
+									[hideButtonById]="
+										[
+											{
+												id:'Quiz',
+												hide: !event?.meetingLink
 											}
 										]"
 								></app-button-row>
@@ -108,41 +115,37 @@
 								</div>
 
 								<ion-grid>
-									<app-event-list-body [event]="childEvent" [search]="searchTextPAST" [past]="true">
+									<app-event-list-body
+										[childEvent]="true"
+										[event]="childEvent"
+										[search]="searchTextPAST"
+										[past]="true"
+									>
 									</app-event-list-body>
 
 									<app-button-row
-										[buttonArray]="buttonArrayPast"
+										[buttonArray]="buttonArrayPastChild"
 										[index]="j"
 										[currentStatues]="childEvent?.event_status?.id"
 										(iconClick)="buttonRowClick($event,childEvent)"
 										[addToButtonNameById]="[
 											{
-												id:'Certificate',
-												name:CPDString(childEvent),
-											},
-											{
 												id:'Quiz',
-												name:quizName(childEvent),
+												name:quizName(childEvent,event),
 											}
 										]"
 										[disableButtonById]="
 										[
 											{
 												id:'Quiz',
-												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(childEvent)
+												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(event)
 											},
-											{
-												id:'Certificate',
-												disable: !(this.canUserGetCertificate(childEvent)) || this.eventInCart(childEvent)
-											}
 										]"
 										[hideButtonById]="
 											[
-											
 												{
-													id:'Certificate',
-													hide: true
+													id:'Quiz',
+													hide: !childEvent?.meetingLink
 												}
 											]"
 									></app-button-row>
@@ -206,7 +209,7 @@
 								</app-event-list-body>
 
 								<app-button-row
-									[buttonArray]="buttonArrayPresent"
+									[buttonArray]="buttonArrayPresentParent"
 									[index]="i"
 									[currentStatues]="event?.event_status?.id"
 									(iconClick)="buttonRowClick($event,event)"
@@ -225,7 +228,7 @@
 												[
 													{
 														id:'RSVP',
-														disable: event.currentUserRegistered || event.currentUserEventInCart || (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) || checkIfDateIsOlderThanNow(event?.rsvpDate)
+														disable: this.eventService.userNotAllowedToRegister(event)
 													},
 													{
 														id:'Attendance',
@@ -272,52 +275,35 @@
 								</div>
 								<!-- Child event item -->
 								<ion-grid>
-									<app-event-list-body [event]="childEvent" [search]="searchTextPLANNED">
+									<app-event-list-body
+										[childEvent]="true"
+										[event]="childEvent"
+										[search]="searchTextPLANNED"
+									>
 									</app-event-list-body>
 
 									<app-button-row
-										[buttonArray]="buttonArrayPresent"
+										[buttonArray]="buttonArrayPresentChild"
 										[index]="j"
 										[currentStatues]="childEvent?.event_status?.id"
 										(iconClick)="buttonRowClick($event,childEvent)"
-										[addToButtonNameById]="[									
-											{
-												id:'RSVP',
-												name:RSVPString(childEvent)
-											},
+										[addToButtonNameById]="[							
+										
 											{
 												id:'Attendance',
-												name:CPDAttendance(childEvent),
+												name:CPDAttendance(childEvent,event),
 											}
 									
 										]"
 										[disableButtonById]="
 														[
-															{
-																id:'RSVP',
-																disable:childEvent.currentUserRegistered || childEvent.currentUserEventInCart || (childEvent?.maxAttendees && childEvent?.totalRegisteredUsers >= childEvent?.maxAttendees) || checkIfDateIsOlderThanNow(childEvent?.rsvpDate)
-															},
+															
 															{
 																id:'Attendance',
-																disable: ((!childEvent.currentUserRegistered || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)) && !event.currentUserRegistered)
-															},
-															{
-																id:'materialDownload',
-																disable: !childEvent?.currentUserRegistered
-															},
-															{
-																id:'Certificate',
-																disable: !(this.canUserGetCertificate(childEvent))
+																disable: (!childEvent.currentUserRegistered && !event.currentUserRegistered) || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
 															}
 														]"
-										[hideButtonById]="
-														[
-														
-															{
-																id:'Certificate',
-																hide: true
-															}
-														]"
+										[hideButtonById]="[]"
 									></app-button-row>
 								</ion-grid>
 							</ion-item>

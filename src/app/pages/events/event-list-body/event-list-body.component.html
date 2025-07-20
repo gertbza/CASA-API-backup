@@ -7,7 +7,7 @@
 	<!-- Event Name -->
 	<ion-row>
 		<ion-col style="padding: 0px" size="8">
-			<h3 [innerHTML]="event?.eventName | highlight: search"></h3>
+			<h3 [innerHTML]="event?.eventName"></h3>
 		</ion-col>
 	</ion-row>
 
@@ -18,7 +18,7 @@
 				<ion-icon name="calendar-outline"></ion-icon>
 			</ion-col>
 			<ion-col size="11">
-				<span>{{ event?.startDate | date: 'd MMMM y' : '+0200' : 'en-SA' | highlight: search }}</span>
+				<span>{{ event?.startDate | date: 'd MMMM y' : '+0200' : 'en-SA' }}</span>
 			</ion-col>
 		</ion-row>
 		<ion-row class="rowWithIcon">
@@ -29,7 +29,7 @@
 				<span>{{
 					(event?.startDate | date: 'HH:mm' : '+0200' : 'en-SA') +
 						' - ' +
-						(event?.endDate | date: 'HH:mm' : '+0200' : 'en-SA') | highlight: search
+						(event?.endDate | date: 'HH:mm' : '+0200' : 'en-SA')
 				}}</span>
 			</ion-col>
 		</ion-row>
@@ -41,7 +41,7 @@
 				<ion-icon name="calendar-outline"></ion-icon>
 			</ion-col>
 			<ion-col size="11">
-				<span>{{ event?.startDate | date: 'd MMMM y - HH:mm' : '+0200' : 'en-SA' | highlight: search }}</span>
+				<span>{{ event?.startDate | date: 'd MMMM y - HH:mm' : '+0200' : 'en-SA' }}</span>
 			</ion-col>
 		</ion-row>
 		<ion-row class="rowWithIcon">
@@ -49,7 +49,7 @@
 				<ion-icon name="calendar-outline"></ion-icon>
 			</ion-col>
 			<ion-col size="11">
-				<span>{{ event?.endDate | date: 'd MMMM y - HH:mm' : '+0200' : 'en-SA' | highlight: search }}</span>
+				<span>{{ event?.endDate | date: 'd MMMM y - HH:mm' : '+0200' : 'en-SA' }}</span>
 			</ion-col>
 		</ion-row>
 	</ng-template>
@@ -61,10 +61,7 @@
 		</ion-col>
 		<ion-col size="11">
 			<span
-				[innerHTML]="
-					'Max Attendance: ' +
-					((event.maxAttendees ? event.maxAttendees.toString() : 'N/A') | highlight: search)
-				"
+				[innerHTML]="'Max Attendance: ' + (event.maxAttendees ? event.maxAttendees.toString() : 'N/A')"
 			></span>
 		</ion-col>
 	</ion-row>
@@ -87,7 +84,7 @@
 	</ion-row>
 
 	<!-- Price -->
-	<ion-row class="rowWithIcon">
+	<ion-row class="rowWithIcon" *ngIf="!childEvent">
 		<ion-col size="1"> <ion-icon name="card-outline"></ion-icon> </ion-col>
 		<ion-col size="11">
 			<span [innerHTML]="checkPrice(event) ? (event?.currentUserPrice | currency: 'ZAR' : 'R') : 'Free'"></span>

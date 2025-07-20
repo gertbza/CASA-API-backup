@@ -30,65 +30,6 @@ export class ApiService {
 		return this.http.get(getUrl, this.options).pipe(catchError(this.handleError('getData', 'Error')));
 	}
 
-	// Add Supporting Docs
-	addFiles(formData): Observable<any> {
-		const options = {
-			headers: {
-				'x-access-token': this.globals.configData.tokenKey,
-				'Content-Type': 'multipart/form-data',
-			},
-		};
-		const postUrl = this.globals.baseUrl + '/stat/supportdocs';
-		return this.http.post(postUrl, formData, this.options).pipe(catchError(this.handleError('addFiles', 'Error')));
-	}
-
-	postQuote(quote): Observable<any> {
-		const options = {
-			headers: {
-				'Content-Type': 'application/json',
-				'x-access-token': this.globals.configData.tokenKey,
-			},
-		};
-		const postUrl = this.globals.baseUrl + '/dyn/quotes';
-		return this.http.post(postUrl, quote, options).pipe(catchError(this.handleError('postQuote', 'Error')));
-	}
-
-	// Submit Quote Offer
-	postOffer(offer): Observable<any> {
-		const options = {
-			headers: {
-				'x-access-token': this.globals.configData.tokenKey,
-			},
-		};
-		const postUrl = this.globals.baseUrl + '/dyn/offers';
-		return this.http.post(postUrl, offer, options).pipe(catchError(this.handleError('postOffer', 'Error')));
-	}
-
-	// Accept Offer
-	postOfferAcceptance(acceptance): Observable<any> {
-		const options = {
-			headers: {
-				//"Content-Type": "application/json",
-				'x-access-token': this.globals.configData.tokenKey,
-			},
-		};
-		const postUrl = this.globals.baseUrl + '/dyn/offers/accept';
-		return this.http
-			.post(postUrl, acceptance, options)
-			.pipe(catchError(this.handleError('postOfferAcceptance', 'Error')));
-	}
-
-	// Initiate Transaction with Paygate
-	paygatePost(data) {
-		try {
-			return this.http.post('https://secure.paygate.co.za/payweb3/initiate.trans', data, {
-				responseType: 'text',
-			});
-		} catch (error) {
-			this.handleError('addFiles', 'Error');
-		}
-	}
-
 	// Error handler for response - in order to display no connection icon
 	private handleError<T>(operation = 'operation', result?: T) {
 		return (error: any): Observable<T> => {
@@ -102,11 +43,5 @@ export class ApiService {
 		let url = this.globals.baseUrl + `/dyn/public/bio/${userId}`;
 		let { user } = await lastValueFrom(this.http.get<any>(url));
 		return user;
-	}
-
-	async postBio(userId: number, payload: any) {
-		let url = this.globals.baseUrl + `/dyn/public/bio`;
-
-		return await this.http.post(url, payload).toPromise();
 	}
 }

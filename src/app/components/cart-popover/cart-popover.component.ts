@@ -55,7 +55,7 @@ export class CartPopoverComponent implements OnInit {
 		if (this.cart?.cartStatusId === 3) {
 			this.popupHelper.showConfirm(
 				'Proceed with payment',
-				'Payment process is incomplete. Would you like to cancel the payment process or proceed with payment?',
+				'Payment process is incomplete. Would you like to cancel the payment process and cart or proceed with payment?',
 				'Proceed',
 				() => {
 					this.resumePaymentProcess();
@@ -138,7 +138,6 @@ export class CartPopoverComponent implements OnInit {
 
 		let stateData: paymentPassedDataType = {
 			cartId: this.cart.id,
-			REFERENCE: cartReference,
 			AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
 		};
 
@@ -151,6 +150,7 @@ export class CartPopoverComponent implements OnInit {
 	async resumePaymentProcess() {
 		let stateData: paymentPassedDataType = {
 			cartId: this.cart.id,
+			AMOUNT: Math.round(this.calculateTotalCartPrice() * 100).toString(),
 			resumePaymentProcess: true,
 		};
 

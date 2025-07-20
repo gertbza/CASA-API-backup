@@ -42,8 +42,8 @@ interface swPushNotificationReceivedPayload {
 })
 export class NotificationsService {
 	registeredForPushNotifications: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-	pushNotificationToken: BehaviorSubject<string> = new BehaviorSubject<string>(null);
-	pushNotificationEndpoint: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+	pushNotificationToken: BehaviorSubject<string | null> = new BehaviorSubject(null);
+	pushNotificationEndpoint: BehaviorSubject<PushSubscriptionJSON | null> = new BehaviorSubject(null);
 
 	constructor(
 		private logger: LoggerService,
@@ -80,9 +80,15 @@ export class NotificationsService {
 		}
 	}
 
+<<<<<<< HEAD
 async setupNativePushNotificationsListeners() {
     if (Capacitor.isNativePlatform()) {
         this.logger.info('Setting up push notification listeners for native platform...');
+=======
+	async setupPushNotificationsListeners() {
+		if (Capacitor.isNativePlatform()) {
+			this.logger.info('Push notification listeners for native setup.');
+>>>>>>> origin/develop
 
         // On success, we should be able to receive notifications
         PushNotifications.addListener('registration', async (token: Token) => {
@@ -105,6 +111,7 @@ async setupNativePushNotificationsListeners() {
             }
         });
 
+<<<<<<< HEAD
         // Some issue with our setup and push will not work
         PushNotifications.addListener('registrationError', (error: any) => {
             this.logger.error('❌ Push notification native registrationError', error);
@@ -124,6 +131,29 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
             // Check permissions first
             let permStatus = await PushNotifications.checkPermissions();
             this.logger.info('Current permission status:', permStatus);
+=======
+			// Some issue with our setup and push will not work
+			PushNotifications.addListener('registrationError', (error: any) => {
+				this.logger.error('Push notification native registrationError', error);
+			});
+		} else if (this.swPush.isEnabled) {
+			this.swPush.subscription.subscribe((value) => {
+				this.logger.info(
+					'notifications.service - setupPushNotificationsListeners - web push notification subscription',
+					value
+				);
+				if (value) this.pushNotificationEndpoint.next(value.toJSON());
+			});
+		}
+	}
+
+	async registerDeviceForPushNotification(enableToast: boolean = false): Promise<boolean> {
+		try {
+			// check if platform is native
+			if (Capacitor.isNativePlatform()) {
+				// if platform is native then register for push notifications
+				let permStatus = await PushNotifications.checkPermissions();
+>>>>>>> origin/develop
 
             if (permStatus.receive === 'prompt') {
                 this.logger.info('Requesting push notification permissions...');
@@ -157,6 +187,7 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 					p256dh: pushNotifyData?.keys?.p256dh,
 					auth: pushNotifyData?.keys?.auth,
 				};
+
 				let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
 				this.registeredForPushNotifications.next(true);
 				if (result && enableToast) {
@@ -165,6 +196,7 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 			} else {
 				throw new Error('Device does not support push notifications.');
 			}
+			return true;
 		} catch (error) {
 			this.logger.error(
 				'notifications service - postPushNotificationToken - failed to upload push notification token',
@@ -173,23 +205,49 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 			if (enableToast) {
 				this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
 			}
+			return false;
 		}
 	}
 
-	async getPushNotificationEndpointWeb(): Promise<PushSubscriptionJSON> {
+	async getPushNotificationEndpointWeb(): Promise<PushSubscriptionJSON | null> {
 		try {
-			let result = await this.swPush.requestSubscription({ serverPublicKey: environment.VAPID_PUBLIC_KEY });
+			this.logger.info(
+				'notifications.service - getPushNotificationEndpointWeb - register for web push notifications'
+			);
+
+			if (this.pushNotificationEndpoint?.value) {
+				this.logger.info('notifications.service - Already requested for subscription');
+				return this.pushNotificationEndpoint?.value;
+			}
+
+			let result = await this.swPush
+				.requestSubscription({ serverPublicKey: environment.VAPID_PUBLIC_KEY })
+				.catch(async (error) => {
+					// if there is a key  error like it being changed then this should solve it.
+					if (error.name === 'InvalidAccessError') {
+						this.logger.info(
+							'notifications.service - getPushNotificationEndpointWeb - re-register push notification'
+						);
+						await this.swPush.unsubscribe();
+						return await this.swPush.requestSubscription({
+							serverPublicKey: environment.VAPID_PUBLIC_KEY,
+						});
+					}
+					throw error;
+				});
 			let pushNotifyData = result.toJSON();
 			if (pushNotifyData?.endpoint) {
-				this.pushNotificationEndpoint.next(pushNotifyData.endpoint);
+				this.pushNotificationEndpoint.next(pushNotifyData);
 				return pushNotifyData;
 			} else {
-				throw new Error('Could not get endpoint information for push notifications.');
+				throw new Error(
+					'notifications.service - getPushNotificationEndpointWeb - Could not get endpoint information for push notifications.'
+				);
 			}
 		} catch (error) {
 			this.logger.error('Could not subscribe to notifications', error);
 
-			if (error.message.search('permission denied')) {
+			if (error?.message?.toLowerCase()?.search('permission denied') != -1) {
 				this.pushNotificationsPermissionErrorMessage();
 			}
 			throw error;
@@ -229,7 +287,7 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 				sendUrl.searchParams.append('token', this.pushNotificationToken.value);
 			} else {
 				// get app push notifications endpoint
-				sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value);
+				sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value.endpoint);
 			}
 
 			// if not endpoint or token then return null and show popover message
@@ -252,7 +310,7 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 				'Failed to check if device is registered for push notifications. Please check permissions',
 				'danger'
 			);
-			return null;
+			throw error;
 		}
 	}
 
@@ -260,8 +318,6 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 		try {
 			// let sendUrl = this.globalsService.baseUrl + '/dyn/remove-device-push-notification';
 			let sendUrl = new URL(this.globalsService.baseUrl + '/dyn/remove-device-push-notification');
-
-			let endpoint: PushSubscriptionJSON = null;
 
 			// remove all devices
 			if (removeAllDevices) {
@@ -273,7 +329,7 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 					sendUrl.searchParams.append('token', this.pushNotificationToken.value);
 				} else {
 					// get app push notifications endpoint
-					sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value);
+					sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value.endpoint);
 				}
 				// if not endpoint or token then return null and show popover message
 				if (!this.pushNotificationToken.value && !this.pushNotificationEndpoint.value) {
@@ -285,6 +341,7 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 			let { result }: any = await lastValueFrom(this.httpClient.delete(sendUrl.href));
 			this.pushNotificationToken.next(null);
 			this.pushNotificationEndpoint.next(null);
+			this.registeredForPushNotifications.next(false);
 
 			this.popupHelper.showToast('App successfully removed device/s from push notifications', 'success');
 			return true;

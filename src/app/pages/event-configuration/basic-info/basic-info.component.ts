@@ -2,14 +2,7 @@ import { QrDownloaderComponent } from './../qr-downloader/qr-downloader.componen
 import { PopoverController } from '@ionic/angular';
 import { ValidatorsService } from './../../../core/services/validators.service';
 import { contactList, errorRSVPSignInOUtType, eventCongressType, EventService } from '@services/event.service';
-import {
-	UntypedFormGroup,
-	UntypedFormBuilder,
-	Validators,
-	AbstractControl,
-	ValidatorFn,
-	ValidationErrors,
-} from '@angular/forms';
+import { FormBuilder, Validators, AbstractControl, ValidatorFn, ValidationErrors, FormGroup } from '@angular/forms';
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { AddBulkMemberComponent } from '@pages/members/add-bulk-member/add-bulk-member.component';
 import { LoggerService } from '@services/logger.service';
@@ -20,48 +13,7 @@ import { DecimalPipe } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import validator from 'validator';
-import { formatISO } from 'date-fns';
-
-export interface basicInfoFormType {
-	id: number;
-	parentEventId: number;
-	eventStatusId: number;
-	eventName: string;
-	startDate: string;
-	endDate: string;
-	maxAttendees: number;
-	contactNumber: string;
-	meetingLink: string;
-	venueAddress: string;
-	RSVPClosingDateTime: string;
-	costForMember: number;
-	costForNonMember: number;
-	costForStudent: number;
-	costForWebinar: number;
-	costForPlusOne: number;
-}
-
-interface basicInfoFormGroup extends UntypedFormGroup, basicInfoFormType {
-	controls: {
-		id: AbstractControl;
-		parentEventId: AbstractControl;
-		eventStatusId: AbstractControl;
-		eventName: AbstractControl;
-		startDate: AbstractControl;
-		endDate: AbstractControl;
-		maxAttendees: AbstractControl;
-		userId: AbstractControl;
-		contactNumber: AbstractControl;
-		meetingLink: AbstractControl;
-		venueAddress: AbstractControl;
-		rsvpDate: AbstractControl;
-		costForMember: AbstractControl;
-		costForNonMember: AbstractControl;
-		costForStudents: AbstractControl;
-		costForWebinar: AbstractControl;
-		costForPlusOne: AbstractControl;
-	};
-}
+import { addHours, formatISO, roundToNearestHours } from 'date-fns';
 
 type dateValidatorType = 'congressStartDate' | 'congressEndDate' | 'congressRSVPDate';
 
@@ -71,7 +23,47 @@ type dateValidatorType = 'congressStartDate' | 'congressEndDate' | 'congressRSVP
 	styleUrls: ['./basic-info.component.scss'],
 })
 export class BasicInfoComponent implements OnInit {
-	basicInfoForm: basicInfoFormGroup;
+	basicInfoForm = this.formBuilder.nonNullable.group({
+		id: [null as null | number, [this.validatorsService.integerValidator()]],
+		parentEventId: [null as null | number, [this.validatorsService.integerValidator()]],
+		eventStatusId: [null as null | number, [this.validatorsService.integerValidator()]],
+		eventName: ['', [Validators.required, Validators.maxLength(100)]],
+		startDate: [
+			formatISO(roundToNearestHours(new Date(), { roundingMethod: 'ceil' })),
+			[Validators.required, Validators.maxLength(50), this.dateValidator()],
+		],
+		endDate: [
+			formatISO(addHours(roundToNearestHours(new Date(), { roundingMethod: 'ceil' }), 1)),
+			[Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')],
+		],
+		maxAttendees: [
+			null as null | number,
+			[this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)],
+		],
+		userId: [
+			null as null | number,
+			[Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()],
+		],
+		contactNumber: ['', [Validators.maxLength(15)]],
+		meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
+		venueAddress: ['', [Validators.maxLength(250)]],
+		rsvpDate: [
+			formatISO(roundToNearestHours(new Date(), { roundingMethod: 'ceil' })),
+			[Validators.required, Validators.maxLength(50), this.dateValidator()],
+		],
+		costForMember: [null as null | number, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+		costForNonMember: [
+			null as null | number,
+			[this.validatorsService.currencyValidator(), Validators.maxLength(10)],
+		],
+		costForStudents: [
+			null as null | number,
+			[this.validatorsService.currencyValidator(), Validators.maxLength(10)],
+		],
+		costForWebinar: [null as null | number, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+		costForPlusOne: [null as null | number, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
+		exclusiveEvent: [false],
+	});
 
 	@ViewChild('imageInput') fileInput: ElementRef<HTMLInputElement>;
 
@@ -83,7 +75,7 @@ export class BasicInfoComponent implements OnInit {
 
 	// contactNumber: string = '';
 
-	minDate = new Date().toISOString().split('T')[0];
+	// minDate = new Date().toISOString().split('T')[0];
 	maxDate = (new Date().getFullYear() + 10).toString().split('T')[0];
 
 	basicInfoFormEventNameSub: Subscription;
@@ -94,7 +86,7 @@ export class BasicInfoComponent implements OnInit {
 	errorList: errorRSVPSignInOUtType['result'];
 
 	constructor(
-		private formBuilder: UntypedFormBuilder,
+		private formBuilder: FormBuilder,
 		public eventService: EventService,
 		public validatorsService: ValidatorsService,
 		private popoverController: PopoverController,
@@ -107,33 +99,7 @@ export class BasicInfoComponent implements OnInit {
 		private router: Router,
 		private popupHelper: PopupHelper
 	) {
-		this.basicInfoForm = this.formBuilder.group({
-			id: [null, [this.validatorsService.integerValidator()]], //TODO change the event id
-			parentEventId: [null, [this.validatorsService.integerValidator()]],
-
-			eventStatusId: [null, [this.validatorsService.integerValidator()]],
-
-			eventName: ['', [Validators.required, Validators.maxLength(100)]],
-
-			startDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
-
-			endDate: [
-				formatISO(new Date()),
-				[Validators.required, Validators.maxLength(50), this.dateValidator('congressEndDate')],
-			],
-
-			maxAttendees: [null, [this.validatorsService.integerValidator({ min: 0 }), Validators.maxLength(10)]],
-			userId: [null, [Validators.required, Validators.maxLength(50), this.validatorsService.integerValidator()]],
-			contactNumber: ['', [Validators.maxLength(15)]],
-			meetingLink: ['', [this.validatorsService.urlValidator(), Validators.maxLength(2000)]],
-			venueAddress: ['', [Validators.maxLength(250)]],
-			rsvpDate: [formatISO(new Date()), [Validators.required, Validators.maxLength(50), this.dateValidator()]],
-			costForMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForNonMember: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForStudents: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForWebinar: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-			costForPlusOne: [null, [this.validatorsService.currencyValidator(), Validators.maxLength(10)]],
-		}) as basicInfoFormGroup;
+		// this.basicInfoForm as basicInfoFormGroup;
 
 		this.basicInfoFormEventNameSub = this.basicInfoForm.controls.eventName.valueChanges.subscribe(async (value) => {
 			this.eventService.eventName = value;
@@ -175,7 +141,7 @@ export class BasicInfoComponent implements OnInit {
 		if (this.eventService.eventDetails.value?.id) {
 			//populate basic info from API
 			this.basicInfoForm.patchValue(this.eventService.eventDetails.value);
-
+			this.basicInfoForm.controls.startDate.setValue(this.eventService.eventDetails.value.startDate);
 			//map userId to contacts
 			for (const item of this.contactList) {
 				if (item.id == this.basicInfoForm.value.userId) {
@@ -208,8 +174,6 @@ export class BasicInfoComponent implements OnInit {
 		this.logger.log('basic info data to post: ', this.basicInfoForm.value);
 		// update the time formats
 		let postObj = this.basicInfoForm.value;
-		postObj.startDate = this.basicInfoForm.value.startDate ? new Date(this.basicInfoForm.value.startDate) : null;
-		postObj.endDate = this.basicInfoForm.value.endDate ? new Date(this.basicInfoForm.value.endDate) : null;
 
 		let results = await this.eventService.postBasicInfo(postObj);
 		// if a new event is created then an id will be returned. this can be used to reload the required data
@@ -364,6 +328,22 @@ export class BasicInfoComponent implements OnInit {
 
 	async downloadAttendeesExcel(eventId: number) {
 		await this.eventService.convertAttendeesToExcel(eventId);
+	}
+
+	disablePublishEvent(): boolean {
+		return (
+			this.basicInfoForm.disabled ||
+			!this.basicInfoForm.value.id ||
+			this.basicInfoForm.value.eventStatusId == 2 ||
+			!(
+				(this.eventService.eventDetails.value?.cpdPointsClinical &&
+					this.eventService.eventDetails.value?.cpdRefNoClinical) ||
+				(this.eventService.eventDetails.value?.cpdPointsEthical &&
+					this.eventService.eventDetails.value?.cpdRefNoEthical)
+			) ||
+			!this.eventService.signature ||
+			!this.eventService.eventLogo
+		);
 	}
 
 	async publishEvent(eventId: number) {

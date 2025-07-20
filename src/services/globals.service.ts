@@ -40,14 +40,14 @@ export class GlobalsService {
 	baseUrl: string = environment.baseUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
 
+	// AppURL
+	appURL: string = environment.appURL;
+
 	// logger settings
 	loggerUrl: string = environment.loggerUrl;
 	loggerLevelConsole: number = environment.loggerLevel;
 	loggerLevelServer: number = loggerLevels.OFF;
 	logUntil: string = '';
-
-	// PayGate configuration
-	paygateId: string = environment.paygateId;
 
 	// max file size for uploading images
 	maxFileSizeInBytes = 500000;
@@ -78,9 +78,9 @@ export class GlobalsService {
 		appName: 'CASA-app',
 
 		// Version information
-		appVersion: '1.7.5',
-		versionDate: '2025-05-06',
-		changeDetail: 'Updated Certificate',
+		appVersion: '1.7.8',
+		versionDate: '2025-07-15',
+		changeDetail: 'Updated Store',
 
 		// Copyright information
 		companyName: 'SmartMob',
