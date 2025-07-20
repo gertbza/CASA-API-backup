@@ -51,11 +51,7 @@ export class NotificationsService {
 		private swPush: SwPush,
 		private httpClient: HttpClient,
 		private popupHelper: PopupHelper
-	) {
-		    // Set up listeners IMMEDIATELY when service is created
-    this.setupNativePushNotificationsListeners();
-    this.pushNotificationInAppNotificationsSetup();
-	}
+	) {}
 
 	pushNotificationInAppNotificationsSetup() {
 		this.logger.info('Push notification in app notification setup.');
@@ -80,61 +76,35 @@ export class NotificationsService {
 		}
 	}
 
-<<<<<<< HEAD
-async setupNativePushNotificationsListeners() {
-    if (Capacitor.isNativePlatform()) {
-        this.logger.info('Setting up push notification listeners for native platform...');
-=======
 	async setupPushNotificationsListeners() {
 		if (Capacitor.isNativePlatform()) {
-			this.logger.info('Push notification listeners for native setup.');
->>>>>>> origin/develop
+			this.logger.info('Setting up push notification listeners for platform...');
 
-        // On success, we should be able to receive notifications
-        PushNotifications.addListener('registration', async (token: Token) => {
-            this.logger.info('🎉 Push notification native registration SUCCESS!', token);
-            this.logger.info('Token value:', token.value);
-            
-            this.registeredForPushNotifications.next(true);
-            this.pushNotificationToken.next(token.value);
+			// On success, we should be able to receive notifications
+			PushNotifications.addListener('registration', async (token: Token) => {
+				this.logger.info('🎉 Push notification native registration SUCCESS!', token);
+				this.logger.info('Token value:', token.value);
 
-            const pushSubscriptionTemp: postPushNotificationData = {
-                token: token.value,
-            };
-            
-            this.logger.info('Sending token to server...', pushSubscriptionTemp);
-            let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
-            this.logger.info('Server response:', result);
-            
-            if (result) {
-                this.popupHelper.showToast('App successfully registered for push notifications', 'success');
-            }
-        });
+				this.registeredForPushNotifications.next(true);
+				this.pushNotificationToken.next(token.value);
 
-<<<<<<< HEAD
-        // Some issue with our setup and push will not work
-        PushNotifications.addListener('registrationError', (error: any) => {
-            this.logger.error('❌ Push notification native registrationError', error);
-            this.popupHelper.showToast('Failed to register for push notifications: ' + JSON.stringify(error), 'danger');
-        });
-        
-        this.logger.info('Push notification listeners set up complete');
-    }
-}
+				const pushSubscriptionTemp: postPushNotificationData = {
+					token: token.value,
+				};
 
-async registerDeviceForPushNotification(enableToast: boolean = false) {
-    try {
-        // check if platform is native
-        if (Capacitor.isNativePlatform()) {
-            this.logger.info('Starting iOS push notification registration...');
-            
-            // Check permissions first
-            let permStatus = await PushNotifications.checkPermissions();
-            this.logger.info('Current permission status:', permStatus);
-=======
+				this.logger.info('Sending token to server...', pushSubscriptionTemp);
+				let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
+				this.logger.info('Server response:', result);
+
+				if (result) {
+					this.popupHelper.showToast('App successfully registered for push notifications', 'success');
+				}
+			});
+
 			// Some issue with our setup and push will not work
 			PushNotifications.addListener('registrationError', (error: any) => {
-				this.logger.error('Push notification native registrationError', error);
+				this.logger.error('❌ Push notification native registrationError', error);
+				// this.popupHelper.showToast('Failed to register for push notifications: ' + JSON.stringify(error), 'danger');
 			});
 		} else if (this.swPush.isEnabled) {
 			this.swPush.subscription.subscribe((value) => {
@@ -144,6 +114,8 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 				);
 				if (value) this.pushNotificationEndpoint.next(value.toJSON());
 			});
+
+			this.logger.info('Push notification listeners set up complete');
 		}
 	}
 
@@ -151,27 +123,29 @@ async registerDeviceForPushNotification(enableToast: boolean = false) {
 		try {
 			// check if platform is native
 			if (Capacitor.isNativePlatform()) {
-				// if platform is native then register for push notifications
+				this.logger.info('Starting iOS/Android push notification registration...');
+
+				// Check permissions first
 				let permStatus = await PushNotifications.checkPermissions();
->>>>>>> origin/develop
+				this.logger.info('Current permission status:', permStatus);
 
-            if (permStatus.receive === 'prompt') {
-                this.logger.info('Requesting push notification permissions...');
-                permStatus = await PushNotifications.requestPermissions();
-                this.logger.info('Permission request result:', permStatus);
-            }
+				if (permStatus.receive === 'prompt') {
+					this.logger.info('Requesting push notification permissions...');
+					permStatus = await PushNotifications.requestPermissions();
+					this.logger.info('Permission request result:', permStatus);
+				}
 
-            if (permStatus.receive !== 'granted') {
-                throw new Error('User denied permissions!');
-            }
+				if (permStatus.receive !== 'granted') {
+					throw new Error('User denied permissions!');
+				}
 
-            this.logger.info('Permissions granted, calling PushNotifications.register()...');
-            await PushNotifications.register();
-            this.logger.info('PushNotifications.register() called successfully');
-            
-            // Note: The actual registration success will be handled by the listener
-            // Don't set registeredForPushNotifications.next(true) here
-        }
+				this.logger.info('Permissions granted, calling PushNotifications.register()...');
+				await PushNotifications.register();
+				this.logger.info('PushNotifications.register() called successfully');
+
+				// Note: The actual registration success will be handled by the listener
+				// Don't set registeredForPushNotifications.next(true) here
+			}
 			// check if platform is web and has service worker. (Capacitor.getPlatform() === 'ios' && this.globalsService.configData.isPwaInstalled) is used to check if platform is ios and pwa is installed because ios does not support push notifications without installing pwa
 			else if (
 				this.swPush.isEnabled &&
