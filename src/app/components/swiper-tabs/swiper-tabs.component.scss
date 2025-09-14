@@ -1,0 +1,25 @@
+:host {
+	display: block !important; // Ensures that the component can have a height set
+	height: 100%; // Default height
+}
+
+.container {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	swiper-container {
+		height: 100%;
+		width: 100%;
+		flex: 1; /* This makes the swiper container take up the remaining space */
+	}
+	background: var(--ion-background-color, #fff);
+}
+
+ion-segment-button {
+	--color-checked: var(--ion-text-color);
+	--background-checked: var(--ion-item-background);
+}
+ion-segment {
+	--background: var(--ion-item-background);
+	grid-auto-columns: 1fr;
+}

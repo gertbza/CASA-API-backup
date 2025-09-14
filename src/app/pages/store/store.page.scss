@@ -1,3 +1,12 @@
+ion-segment-button {
+	--color-checked: var(--ion-text-color);
+	--background-checked: var(--ion-item-background);
+}
+ion-segment {
+	--background: var(--ion-item-background);
+	grid-auto-columns: 1fr;
+}
+
 // this is for the status ribbon show on item lists
 .price-ribbon {
 	width: 225px;

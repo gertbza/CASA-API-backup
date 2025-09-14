@@ -1,0 +1,28 @@
+<div class="container">
+	<!-- @if (showSegmentBar) { -->
+	<ion-segment *ngIf="showSegmentBar" #test mode="md" [value]="selectedTab" (ionChange)="segmentChanged($event)">
+		<!-- @for (tab of tabs; track tab; let i = $index) { -->
+		<ion-segment-button *ngFor="let tab of tabs; trackBy: trackByFunction; let i = index" [value]="i">
+			<ion-label class="ion-text-wrap">{{ tab.title }}</ion-label>
+		</ion-segment-button>
+		<!-- } -->
+	</ion-segment>
+	<!-- } -->
+
+	<swiper-container
+		class="swiper"
+		#swiper
+		initial-slide="0"
+		touch-start-prevent-default="false"
+		(swiperafterinit)="onSwiperAfterInit($event)"
+		(swiperslidechange)="onSwiperSlideChange($event)"
+		[allow-slide-next]="'false'"
+		[allow-touch-move]="'false'"
+	>
+		<!-- @for (tab of tabs; track tab) { -->
+		<swiper-slide *ngFor="let tab of tabs" style="height: 100%">
+			<ng-container *ngTemplateOutlet="tab.content ?? null"></ng-container>
+		</swiper-slide>
+		<!-- } -->
+	</swiper-container>
+</div>

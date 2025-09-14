@@ -6,14 +6,11 @@ import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
-import { PopoverController } from '@ionic/angular';
-import { categoriesType, productType, shopListType, stockType, StoreService } from '@services/store.service';
+import { PopoverController, SegmentCustomEvent } from '@ionic/angular';
+import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { AuthGuard } from '@guards/auth.guard';
 import { CartService } from '@services/cart.service';
-import { IonicSlides } from '@ionic/angular';
-
-import { Navigation, SwiperOptions } from 'swiper';
 
 @Component({
 	selector: 'app-store',
@@ -21,8 +18,6 @@ import { Navigation, SwiperOptions } from 'swiper';
 	styleUrls: ['./store.page.scss'],
 })
 export class StorePage implements OnInit {
-	@ViewChild('Slides') swiperRef: ElementRef | undefined;
-
 	public searchText: any = '';
 	private currentPage = 0;
 
@@ -99,7 +94,6 @@ export class StorePage implements OnInit {
 		this.currentPage = 0;
 		// when searching reset category
 		this.selectedCategoryId = 0;
-		this.swiperRef?.nativeElement?.swiper.slideTo(0);
 
 		this.httpErrorInterceptor.disableLoader = true;
 		// call search stock API
@@ -237,36 +231,12 @@ export class StorePage implements OnInit {
 	}
 
 	// ====================slider=====================
-	public async filterData(categoryId: categoriesType) {
+	public async filterData(event: SegmentCustomEvent) {
 		// Handle what to do when a category is selected
 		this.storeService.shopList = [];
 		this.currentPage = 0;
-		this.selectedCategoryId = categoryId.id;
+		this.selectedCategoryId = Number(event.detail.value);
 		await this.getStockList();
 		return this.storeService.shopList;
-	}
-
-	// Method executed when the slides are changed
-	async slideChanged(ev) {
-		if (await this.swiperRef?.nativeElement?.swiper.isBeginning) {
-			this.showLeftButton = false;
-		} else {
-			this.showLeftButton = true;
-		}
-		if (await this.swiperRef?.nativeElement?.swiper.isEnd) {
-			this.showRightButton = false;
-		} else {
-			this.showRightButton = true;
-		}
-	}
-
-	// Method that shows the next slide
-	public slideNext(): void {
-		this.swiperRef?.nativeElement?.swiper.slideNext();
-	}
-
-	// Method that shows the previous slide
-	public slidePrev(): void {
-		this.swiperRef?.nativeElement?.swiper.slidePrev();
 	}
 }

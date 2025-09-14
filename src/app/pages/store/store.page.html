@@ -1,32 +1,11 @@
 <ion-header class="storeHead">
 	<app-toolbar></app-toolbar>
 
-	<div>
-		<ion-row class="filters">
-			<ion-col class="col-with-arrow" size="1">
-				<div [style.opacity]="showLeftButton ? '1' : '0.33'" style="padding-left: 5px" (click)="slidePrev()">
-					<ion-icon name="arrow-back"></ion-icon>
-				</div>
-			</ion-col>
-
-			<ion-col size="10">
-				<swiper-container [slidesPerView]="3" #Slides (slidechange)="slideChanged($event)">
-					<swiper-slide (click)="filterData(category);" *ngFor="let category of categories">
-						<super-tab-button
-							[ngStyle]="{'border-bottom': (category.id==selectedCategoryId) ? 'var(--ion-color-light-contrast) solid 2px' : 'var(--ion-color-light-contrast) solid 0px'}"
-						>
-							<ion-label>{{ category.name }}</ion-label>
-						</super-tab-button>
-					</swiper-slide>
-				</swiper-container>
-			</ion-col>
-			<ion-col class="col-with-arrow" size="1">
-				<div [style.opacity]="showRightButton ? '1' : '0.33'" style="padding-right: 5px" (click)="slideNext()">
-					<ion-icon name="arrow-forward"></ion-icon>
-				</div>
-			</ion-col>
-		</ion-row>
-	</div>
+	<ion-segment [scrollable]="true" [value]="categories[0]?.id" (ionChange)="filterData($event);">
+		<ng-container *ngFor="let category of categories">
+			<ion-segment-button [value]="category.id"> {{category.name}} </ion-segment-button>
+		</ng-container>
+	</ion-segment>
 
 	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 </ion-header>

@@ -1,7 +1,7 @@
 import { PopoverComponent } from '@components/popover/popover.component';
 import { CanvasPopoverComponent } from '@components/canvas-popover/canvas-popover.component';
 import { ImageDisplayComponent } from './../../app/components/image-display/image-display.component';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 
@@ -43,6 +43,8 @@ import { PrivacyPolicyComponent } from '@components/privacy-policy/privacy-polic
 import { PaymentOptionsComponent } from '@components/payment-options/payment-options.component';
 import { LoadingComponentComponent } from '@components/loading-component/loading-component.component';
 import { QuestionPopoverComponent } from '@components/question-popover/question-popover.component';
+import { SwiperTabsComponent } from '@components/swiper-tabs/swiper-tabs.component';
+import { TabComponent } from '@components/swiper-tabs/tab/tab.component';
 
 @NgModule({
 	declarations: [
@@ -76,6 +78,8 @@ import { QuestionPopoverComponent } from '@components/question-popover/question-
 		PaymentOptionsComponent,
 		LoadingComponentComponent,
 		QuestionPopoverComponent,
+		SwiperTabsComponent,
+		TabComponent,
 	],
 	imports: [
 		CommonModule,
@@ -114,7 +118,10 @@ import { QuestionPopoverComponent } from '@components/question-popover/question-
 		PrivacyPolicyComponent,
 		PaymentOptionsComponent,
 		LoadingComponentComponent,
+		SwiperTabsComponent,
+		TabComponent,
 	],
 	providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: 'tinymce/tinymce.min.js' }, DecodeHtmlStringPipe],
+	schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SharedModule {}

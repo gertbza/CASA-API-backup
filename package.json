@@ -68,7 +68,7 @@
     "ngx-image-cropper": "^6.3.4",
     "qrcode": "^1.5.4",
     "rxjs": "^7.8.2",
-    "swiper": "^9.4.1",
+    "swiper": "^12.0.1",
     "tinymce": "^5.10.9",
     "validator": "^13.15.15",
     "viewerjs": "^1.11.7",
