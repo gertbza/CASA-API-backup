@@ -1,11 +1,10 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from '@services/globals.service';
 import { MessagesService } from '@services/messages.service';
 // import { UserBioComponent } from '@components/user-bio/user-bio.component';
 import { ApiService } from '@services/api.service';
 import { PopoverController } from '@ionic/angular';
-import { SuperTabs } from '@ionic-super-tabs/angular';
 
 @Component({
 	selector: 'app-messages',
@@ -13,8 +12,6 @@ import { SuperTabs } from '@ionic-super-tabs/angular';
 	styleUrls: ['./messages.page.scss'],
 })
 export class MessagesPage implements OnInit {
-	@ViewChild(SuperTabs) superTabs: SuperTabs;
-
 	messageTimer: any;
 
 	public chatId: number = 0;
@@ -49,7 +46,8 @@ export class MessagesPage implements OnInit {
 	}
 
 	setTabIndex() {
-		this.superTabs.selectTab(0);
+		// Tab selection is now handled by the app-swiper-tabs component
+		// The selectedTab input property controls which tab is active
 	}
 
 	async doRefresh(event) {
