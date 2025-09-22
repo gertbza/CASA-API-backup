@@ -1,107 +1,111 @@
 <ion-content>
-	<ion-searchbar [(ngModel)]="searchText"></ion-searchbar>
+	<ion-searchbar (ionInput)="handleSearch($event)" [debounce]="1000"></ion-searchbar>
 
-	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+	<div class="ion-text-center">
+		<ion-chip style="margin: auto" *ngIf="this.messageService.contactSelected" (click)="clearSelectedContact()">
+			<ion-icon name="person-circle-outline"></ion-icon>
+			<ion-label>{{
+				this.messageService.contactSelected.fname + ' ' + this.messageService.contactSelected.lname
+			}}</ion-label>
+			<ion-icon name="close"></ion-icon>
+		</ion-chip>
+	</div>
+
+	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
 	<ion-grid>
 		<ion-row>
 			<ion-col>
 				<!--Show message for no results-->
-				<ion-row *ngIf="messageService.Messages?.length === 0">
+				<ion-row *ngIf="messages?.length === 0">
 					<ion-col class="ion-text-center">No messages to display</ion-col>
 				</ion-row>
 
-				<div
-					*ngFor="
-						let d of messageService.Messages
-							| simpleFilter: searchText:'timeStamp,text,from_name,to_name,messageType_type'
-					"
-				>
-					<ng-container *ngIf="d?.messageType_type === 'mes'">
+				<div *ngFor="let d of messages">
+					<ng-container *ngIf="d?.messagetype?.type === 'mes'">
 						<!-- Messages FROM user - aligned RIGHT -->
-						<ion-item *ngIf="d?.from_id === globals.configData.userId">
+						<ion-item *ngIf="d?.from?.id === globalsService.configData.userId">
 							<app-avatar
 								slot="end"
-								[userId]="d?.to_id"
-								[firstName]="d?.to_fname"
-								[lastName]="d?.to_lname"
+								[userId]="d?.from?.id"
+								[firstName]="d?.from?.fname"
+								[lastName]="d?.from?.lname"
 								[size]="50"
 								[round]="true"
-								(click)="onAvatar(d?.to_id)"
+								(click)="onAvatar(d?.from?.id)"
 							></app-avatar>
 
 							<ion-label style="text-align: right" text-wrap>
-								<p
-									class="from-to"
-									[innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"
-								></p>
-								<p
-									class="date"
-									[innerHTML]="
-										d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
-									"
-								></p>
-								<p [innerHTML]="d?.text | highlight: searchText"></p>
+								<p class="from-to">
+									{{
+										d?.from?.fname +
+											' ' +
+											d?.from?.lname +
+											' -> ' +
+											(d?.to?.fname + ' ' + d?.to?.lname)
+									}}
+								</p>
+								<p class="date">
+									{{ d?.dateTimePosted | date: 'HH:mm dd MMM yy' }}
+								</p>
+								<p>{{ d?.text }}</p>
 							</ion-label>
 
 							<ion-icon
-								*ngIf="!d?.to_systemUser"
+								*ngIf="!d?.to?.systemUser"
 								slot="start"
 								name="arrow-undo-outline"
-								(click)="onReply(d?.to_id)"
+								(click)="onReply(d?.to?.id)"
 							></ion-icon>
 						</ion-item>
 
 						<!-- Messages TO user - Cards aligned LEFT -->
-						<ion-item *ngIf="d?.from_id !== globals.configData.userId">
+						<ion-item *ngIf="d?.from?.id !== globalsService.configData.userId">
 							<app-avatar
 								slot="start"
-								[userId]="d?.from_id"
-								[firstName]="d?.from_fname"
-								[lastName]="d?.from_lname"
+								[userId]="d?.from?.id"
+								[firstName]="d?.from?.fname"
+								[lastName]="d?.from?.lname"
 								[size]="50"
 								[round]="true"
-								(click)="onAvatar(d?.from_id)"
+								(click)="onAvatar(d?.from?.id)"
 							></app-avatar>
 
 							<ion-label text-wrap>
-								<p
-									class="from-to"
-									[innerHTML]="d?.from_name + ' -> ' + d?.to_name | highlight: searchText"
-								></p>
-								<p
-									class="date"
-									[innerHTML]="
-										d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
-									"
-								></p>
-								<p [innerHTML]="d?.text | highlight: searchText"></p>
+								<p class="from-to">
+									{{
+										d?.from?.fname +
+											' ' +
+											d?.from?.lname +
+											' -> ' +
+											(d?.to?.fname + ' ' + d?.to?.lname)
+									}}
+								</p>
+								<p class="date">
+									{{ d?.dateTimePosted | date: 'yyyy-MM-dd HH:mm' : '+0000' : 'en-SA' }}
+								</p>
+								<p>{{ d?.text }}</p>
 							</ion-label>
 							<ion-icon
-								*ngIf="!d?.from_systemUser"
+								*ngIf="!d?.from?.systemUser"
 								slot="end"
 								name="arrow-undo-outline"
-								(click)="onReply(d?.from_id)"
+								(click)="onReply(d?.from?.id)"
 							></ion-icon>
 						</ion-item>
 					</ng-container>
 
 					<!-- ADVERTS -->
-					<ion-card class="advert" *ngIf="d?.messageType_type === 'ads'">
-						<p [innerHTML]="d?.text | highlight: searchText"></p>
+					<ion-card class="advert" *ngIf="d?.messagetype?.type === 'ads'">
+						<p>{{ d?.text }}</p>
 					</ion-card>
 
 					<!-- SYSTEM MESSAGES  -->
-					<ion-card class="system" *ngIf="d?.messageType_type === 'sys'">
-						<p
-							class="date"
-							[innerHTML]="
-								d?.timeStamp | date: 'yyyy-MM-dd HH:mm':'+0000':'en-SA' | highlight: searchText
-							"
-						></p>
+					<ion-card class="system" *ngIf="d?.messagetype?.type === 'sys'">
+						<p class="date">{{ d?.dateTimePosted | date: 'yyyy-MM-dd HH:mm' : '+0000' : 'en-SA' }}</p>
 						<!--| date: 'dd MMM yyyy HH:mm:ss'-->
-						<p [innerHTML]="d?.text | highlight: searchText"></p>
+						<p>{{ d?.text }}</p>
 					</ion-card>
 				</div>
 
@@ -116,14 +120,14 @@
 	</ion-grid>
 
 	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-	<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
+	<ion-infinite-scroll [disabled]="loadedAllMessages" threshold="25%" (ionInfinite)="handleScroll($event)">
 		<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
 		</ion-infinite-scroll-content>
 	</ion-infinite-scroll>
 
 	<!-- FAB button to send message -->
 	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-		<ion-fab-button (click)="messageService.newMessage()">
+		<ion-fab-button (click)="this.newMessage()">
 			<ion-icon name="add"></ion-icon>
 		</ion-fab-button>
 	</ion-fab>

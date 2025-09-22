@@ -2,10 +2,8 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
 import { GlobalsService } from '@services/globals.service';
 import { MessagesService } from '@services/messages.service';
-// import { UserBioComponent } from '@components/user-bio/user-bio.component';
-import { ApiService } from '@services/api.service';
-import { PopoverController } from '@ionic/angular';
-import { SuperTabs } from '@ionic-super-tabs/angular';
+import { SwiperTabsComponent } from '@components/swiper-tabs/swiper-tabs.component';
+import { MessagesComponentComponent } from './messages-component/messages-component.component';
 
 @Component({
 	selector: 'app-messages',
@@ -13,52 +11,43 @@ import { SuperTabs } from '@ionic-super-tabs/angular';
 	styleUrls: ['./messages.page.scss'],
 })
 export class MessagesPage implements OnInit {
-	@ViewChild(SuperTabs) superTabs: SuperTabs;
+	@ViewChild(SwiperTabsComponent, { static: true }) swiperTabs: SwiperTabsComponent;
+	@ViewChild('messageComponent', { static: true }) messageComponent: MessagesComponentComponent;
 
-	messageTimer: any;
-
-	public chatId: number = 0;
 	public interVal: any;
+
 	constructor(
-		private apiService: ApiService, // TODO - MUST CONSOLIDATE API SERVICES!!!!!!
 		public globals: GlobalsService,
 		private logger: LoggerService,
-		private popoverController: PopoverController,
 		public messageService: MessagesService
 	) {}
 
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		//Deselct any possible preselected contact
-		this.messageService.contactSelected = false;
-		await this.doRefresh(null);
+		//Deselect any possible preselected contact
+		this.messageService.contactSelected = null;
+		await this.doRefresh();
 		this.interVal = setInterval((t) => {
 			if (this.globals) {
 				if (this.globals.autoRefreshMessages) {
 					//The doRefresh is called to get information from database
-					this.doRefresh(null);
+					this.doRefresh();
 				}
 			}
-			// this.logger.log('Refresh');
-		}, 10 * 1000);
+		}, 30 * 1000);
 	}
 
 	ionViewWillLeave() {
 		clearInterval(this.interVal);
 	}
 
-	setTabIndex() {
-		this.superTabs.selectTab(0);
+	setTabIndex(tabIndex: number) {
+		this.swiperTabs.selectTab(tabIndex);
 	}
 
-	async doRefresh(event) {
-		//this.chatId = this.messagesPage.chatId;
-
+	async doRefresh() {
 		this.logger.debug('Messages page doRefresh');
-
-		await this.messageService.getMessages(true);
-
-		if (event) event.target.complete();
+		await this.messageComponent.refreshData(null);
 	}
 }

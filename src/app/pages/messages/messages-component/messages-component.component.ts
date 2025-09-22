@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { LoggerService } from '@services/logger.service';
-import { GlobalsService } from '@services/globals.service';
 import { MessagesService } from '@services/messages.service';
-import { UserBioComponent } from '@components/user-bio/user-bio.component';
-import { ApiService } from '@services/api.service';
-import { PopoverController } from '@ionic/angular';
-import { MessagesPage } from '../messages.page';
-import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
+import { MessagesHelper } from '@utils/messages-helper';
+import { PopupHelper } from '@utils/popup-helper';
+import { MessageObj } from '@models/messageObj.model';
+import { AvatarHelper } from '@utils/avatar-helper';
+import { GlobalsService } from '@services/globals.service';
 
 @Component({
 	selector: 'app-messages-component',
@@ -14,68 +13,87 @@ import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
 	styleUrls: ['./messages-component.component.scss'],
 })
 export class MessagesComponentComponent implements OnInit {
-	loading: any;
-	tmp: any;
-	apiUrl: string;
-	profileImage: any;
-	messageTimer: any;
-
-	public chatId: number;
 	public searchText = '';
-	private api_messages = [];
-	public Messages = [];
+
+	public messages: MessageObj[];
+	page: number = 0;
+	rows: number = 40;
+	loadedAllMessages: boolean = false;
 
 	constructor(
-		private apiService: ApiService, // TODO - MUST CONSOLIDATE API SERVICES!!!!!!
-		public globals: GlobalsService,
-		private _api: ApiGatewayService,
+		public globalsService: GlobalsService,
+		private messagesHelper: MessagesHelper,
 		private logger: LoggerService,
-		private popoverController: PopoverController,
 		public messageService: MessagesService,
-		private messagesPage: MessagesPage
+		private popupHelper: PopupHelper,
+		private avatarHelper: AvatarHelper
 	) {}
 
 	ngOnInit() {}
 
-	onReply(toUser: number) {
-		this.logger.debug('Messages - onReply toUser', toUser);
-		// this.messageService.toUser = toUser;
-		this.messageService.newMessage(toUser);
-	}
+	async refreshData(event) {
+		this.logger.debug('Refreshing Users page data');
+		this.page = 0;
+		this.loadedAllMessages = false;
+		this.searchText = '';
 
-	async onAvatar(userIndex: number) {
-		let userBio: any = await this.apiService.getBio(userIndex);
-
-		const popover = await this.popoverController.create({
-			component: UserBioComponent,
-			componentProps: { user: userBio, buttons: { message: true, call: false, book: false } },
-			cssClass: 'popover-width-large',
-			translucent: true,
+		await this.fetchData().catch((error) => {
+			if (event) event.target.complete();
 		});
-
-		await popover.present();
-		let data = await popover.onDidDismiss();
-		if (data?.data?.reloadPage) {
-			await this.messageService.getMessages(true);
-		}
-	}
-
-	async doRefresh(event) {
-		this.chatId = this.messagesPage.chatId;
-
-		this.logger.debug('Messages page doRefresh');
-
-		this.logger.debug('Messages page doRefresh');
-		this.messageService.contactSelected = false;
-		await this.messageService.getMessages(true);
 
 		if (event) event.target.complete();
 	}
 
-	// loads this function every time the user has scrolled bellow 75% of the page
-	async loadDataOnScroll(ev) {
-		this.logger.log('Loading Test');
-		await this.messageService.getMessages(false, true, ev);
-		ev.target.complete();
+	handleSearch(event) {
+		this.page = 0;
+		this.searchText = event?.detail?.value ? event?.detail?.value : '';
+
+		this.fetchData();
+	}
+
+	async handleScroll(event) {
+		this.page++;
+		await this.fetchData(false).catch((error) => {
+			if (event) event.target.complete();
+		});
+
+		if (event) event.target.complete();
+	}
+
+	async fetchData(newData: boolean = true) {
+		let messages = await this.messageService.getMessages(this.page, this.rows, this.searchText);
+
+		if (newData) {
+			this.messages = messages;
+		} else if (messages && messages.length > 0) {
+			this.messages = this.messages.concat(messages);
+		}
+		if (messages.length === 0) {
+			this.loadedAllMessages = true;
+			this.logger.debug('No more messages to load');
+			this.popupHelper.showToast('All messages have been loaded.', 'success');
+		}
+	}
+
+	async newMessage() {
+		let result = await this.messagesHelper.newMessage();
+		if (result) this.refreshData(null);
+	}
+
+	async onReply(toUser: number) {
+		this.logger.debug('Messages - onReply toUser', toUser);
+
+		let result = await this.messagesHelper.newMessage(toUser);
+		if (result) this.refreshData(null);
+	}
+
+	async onAvatar(userIndex: number) {
+		let result = await this.avatarHelper.onAvatar(userIndex);
+		if (result) this.refreshData(null);
+	}
+
+	async clearSelectedContact() {
+		this.messageService.contactSelected = null;
+		await this.refreshData(null);
 	}
 }

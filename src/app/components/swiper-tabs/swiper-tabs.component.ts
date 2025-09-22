@@ -6,8 +6,10 @@ import {
 	ContentChildren,
 	ElementRef,
 	Input,
+	OnChanges,
 	OnInit,
 	QueryList,
+	SimpleChanges,
 	ViewChild,
 } from '@angular/core';
 import Swiper from 'swiper';
@@ -38,7 +40,7 @@ register();
 	styleUrls: ['./swiper-tabs.component.scss'],
 	// schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SwiperTabsComponent implements OnInit, AfterViewInit {
+export class SwiperTabsComponent implements OnInit, AfterViewInit, OnChanges {
 	@ContentChildren(TabComponent) tabs: QueryList<TabComponent> | undefined;
 	// @ViewChild('swiper') swiperElement: ElementRef<{ swiper: Swiper }> | undefined;
 	swiper?: Swiper;
@@ -58,6 +60,14 @@ export class SwiperTabsComponent implements OnInit, AfterViewInit {
 		// option to disable swiper
 		if (this.swiper) {
 			// this.swiper.allowTouchMove = false;
+		}
+	}
+
+	ngOnChanges(changes: SimpleChanges): void {
+		console.log('changes', changes, this.selectedTab);
+
+		if (changes['selectedTab'] && !changes['selectedTab'].firstChange) {
+			this.selectTab(this.selectedTab);
 		}
 	}
 

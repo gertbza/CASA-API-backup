@@ -7,6 +7,7 @@ import { LoggerService } from '@services/logger.service';
 import { NavigateService } from '@services/navigate.service';
 import { SendMessageComponent } from '@components/send-message/send-message.component';
 import { AuthGuard } from '@guards/auth.guard';
+import { MessagesHelper } from '@utils/messages-helper';
 
 @Component({
 	selector: 'app-user-bio',
@@ -22,7 +23,7 @@ export class UserBioComponent implements OnInit {
 	};
 
 	constructor(
-		private router: Router,
+		private messagesHelper: MessagesHelper,
 		private popoverController: PopoverController,
 		public navigateService: NavigateService,
 		private logger: LoggerService,
@@ -43,25 +44,16 @@ export class UserBioComponent implements OnInit {
 	}
 
 	async sendMessage(userId: number) {
-		let selectedUsers = [];
-		selectedUsers.push(userId);
 		this.logger.info('The passed in id', userId);
 		this.logger.info('The default user info', this.user.id, this.user.fname);
-		const popover = await this.popoverController.create({
-			component: SendMessageComponent,
-			translucent: true,
-			animated: false,
-			componentProps: {
-				toUser: userId,
-				// selectedUsers: selectedUsers
-			},
-			cssClass: 'popover-width-large',
-		});
-		await popover.present();
-		let data = await popover.onDidDismiss();
-		if (data?.data?.autoDismiss) {
+
+		let results = await this.messagesHelper.newMessage(userId);
+		if (results) {
 			this.closeModalRefreshPage();
 		}
+
+		let selectedUsers = [];
+		selectedUsers.push(userId);
 	}
 
 	async navigate() {}

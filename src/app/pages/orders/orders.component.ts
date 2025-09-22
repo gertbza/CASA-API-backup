@@ -26,6 +26,9 @@ export class OrdersComponent implements OnInit {
 	pageComplete: number = 0;
 	page: number = 0;
 	loadingData: boolean = false;
+	allDataPaidLoaded: boolean = false;
+	allDataCompleteLoaded: boolean = false;
+	allDataLoaded: boolean = false;
 
 	buttonArray: Array<buttonRowObj> = [
 		{
@@ -63,6 +66,9 @@ export class OrdersComponent implements OnInit {
 		this.paidSearchString = '';
 		this.completedSearchString = '';
 		this.searchString = '';
+		this.allDataCompleteLoaded = false;
+		this.allDataPaidLoaded = false;
+		this.allDataLoaded = false;
 	}
 
 	async getOrders(resetList: boolean = false, displayType: displayType) {
@@ -82,6 +88,7 @@ export class OrdersComponent implements OnInit {
 					} else if (res?.length > 0) {
 						this.completedOrders = this.completedOrders.concat(res);
 					} else {
+						this.allDataCompleteLoaded = true;
 						this.popupHelper.showToast('All items have been loaded', 'success');
 					}
 				}
@@ -100,6 +107,7 @@ export class OrdersComponent implements OnInit {
 					} else if (res?.length > 0) {
 						this.paidOrders = this.paidOrders.concat(res);
 					} else {
+						this.allDataPaidLoaded = true;
 						this.popupHelper.showToast('All items have been loaded', 'success');
 					}
 				}
@@ -114,6 +122,7 @@ export class OrdersComponent implements OnInit {
 					} else if (res?.length > 0) {
 						this.orders = this.orders.concat(res);
 					} else {
+						this.allDataLoaded = true;
 						this.popupHelper.showToast('All items have been loaded', 'success');
 					}
 				}
@@ -151,7 +160,7 @@ export class OrdersComponent implements OnInit {
 	}
 
 	isManager() {
-		return this.authGuard.canDisplay('6');
+		return this.authGuard.canDisplay('5');
 	}
 
 	async exportOrdersToExcel(type: string) {

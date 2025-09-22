@@ -26,7 +26,6 @@ import { EventDetailComponent } from '@pages/events/event-detail/event-detail.co
 import { SimpleFilterPipe } from 'app/pipes/simple-filter.pipe';
 import { HighlightPipe } from 'app/pipes/highlight.pipe';
 
-import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { ButtonRowComponent } from '@components/button-row/button-row.component';
 
 import { PopoverModalToolbarComponent } from '@components/popover-modal-toolbar/popover-modal-toolbar.component';
@@ -98,7 +97,6 @@ import { TabComponent } from '@components/swiper-tabs/tab/tab.component';
 		GooglePlacesSearchComponent,
 		GetPinComponent,
 		EditorModule,
-		SuperTabsModule,
 		ButtonRowComponent,
 		DecodeHtmlStringPipe,
 		AvatarComponent,

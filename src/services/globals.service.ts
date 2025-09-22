@@ -55,7 +55,7 @@ export class GlobalsService {
 	//Variables used for routing - previousUrl is set in app.component.ts using a subscription to router.events
 	public urlHistory: string[] = [];
 
-	public autoRefreshMessages: boolean = false;
+	public autoRefreshMessages: boolean = true;
 
 	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
 

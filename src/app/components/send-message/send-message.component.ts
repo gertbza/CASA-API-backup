@@ -1,12 +1,11 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { RestService } from '@services/rest.service';
 import { GlobalsService } from '@services/globals.service';
 import { NewMessageObj } from '@models/newMessageObj.model';
 import { formatDate } from '@angular/common';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { PopoverController } from '@ionic/angular';
-import { MessagesService } from '@services/messages.service';
+import { MessagesService, UserType } from '@services/messages.service';
 
 // TODO - Left align to dropdown
 // TODO - Add gravatar
@@ -19,80 +18,60 @@ import { MessagesService } from '@services/messages.service';
 	styleUrls: ['./send-message.component.scss'],
 })
 export class SendMessageComponent implements OnInit {
-	@Input() toUser?: number;
+	replyToUserId: number = null;
+	users: UserType[] = [];
+	selectedUsers: UserType[] = [];
 
-	users: UserObj[] = [];
-	selectedUsers: UserObj[] = [];
 	newMessage = new NewMessageObj();
 
-	globals: GlobalsService;
-
 	constructor(
-		private api: RestService,
 		private popup: PopupHelper,
-		private globService: GlobalsService,
 		private logger: LoggerService,
 		public popoverController: PopoverController,
 		private messagesService: MessagesService
-	) {
-		// this.users = this.api;
-		this.globals = this.globService;
-		// let newMessage = {};
-	}
+	) {}
 
 	async ngOnInit() {
 		// Display loading indicator while waiting for http request to complete
-		// await this.popup.showLoading('Loading ...');
+		await this.popup.showLoading('Loading ...');
 
 		// Load the data
-		await this.api.getData('/dyn/users').subscribe((data) => {
-			this.users = data.users;
-			for (let user of this.users) {
-				user.fullName = user.fname + ' ' + user.lname;
-			}
-			this.logger.debug('users', this.users);
-			if (this.toUser) {
-				this.selectedUsers.push(this.users.find((user) => user.id === this.toUser));
-			}
-			this.logger.log(
-				'selected users adding to user',
-				this.selectedUsers,
-				'returned',
-				this.users.find((user) => user.id === this.toUser),
-				'\nusers',
-				this.users
-			);
-			// this.popup.dismissLoading();
-		});
+		this.users = await this.messagesService.getMessageUserList();
+		for (let user of this.users) {
+			user['fullName'] = user.fname + ' ' + user.lname;
+		}
+		this.logger.debug('users', this.users);
 
-		this.logger.log('New message ngOninit, toUser', this.toUser);
+		if (this.messagesService.contactSelected && !this.replyToUserId) {
+			this.selectedUsers.push(this.users.find((user) => user.id === this.messagesService.contactSelected.id));
+		}
 
-		this.toUser ? (this.newMessage.toId = this.toUser) : null;
+		if (this.replyToUserId) {
+			this.selectedUsers.push(this.users.find((user) => user.id === this.replyToUserId));
+		}
+
+		await this.popup.dismissLoading();
 	}
 
 	async sendMessage() {
+		// Get user list
 		let toList = this.selectedUsers.map((user) => user.id);
-		this.newMessage.fromId = this.globals.configData.userId;
-		// Get current date and time
-		var today = new Date();
 
-		this.newMessage.dateTimePosted = formatDate(today, 'yyyy-MM-dd HH:mm:ss', 'en-US', '+0200');
 		this.logger.debug('sendMessage prepared', this.newMessage);
+
 		await this.messagesService.sendMessage({
-			dateTimePosted: formatDate(today, 'yyyy-MM-dd HH:mm:ss', 'en-US', '+0200'),
+			dateTimePosted: new Date().toISOString(),
 			text: this.newMessage.text,
 			toId: toList,
-			fromId: this.globals.configData.userId,
-			messageTypeId: 2,
 		});
+
 		this.popoverController.dismiss({ autoDismiss: true });
 	}
 
 	onSelect(i) {
-		this.newMessage.toId = i.value;
+		// this.newMessage.toId = i.value;
 		this.logger.debug('User selected', this.newMessage.toId);
 		this.logger.log('selected users', this.selectedUsers, i);
-		// TODO - Find a more elegant solution for this
 	}
 
 	checkKey(event) {
