@@ -44,8 +44,6 @@ export class MessagesPage implements OnInit {
 
 	setTabIndex(tabIndex: number) {
 		this.swiperTabs.selectTab(tabIndex);
-		// Tab selection is now handled by the app-swiper-tabs component
-		// The selectedTab input property controls which tab is active
 	}
 
 	async doRefresh() {
