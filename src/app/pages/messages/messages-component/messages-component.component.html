@@ -14,7 +14,7 @@
 	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
-	<ion-grid>
+	<ion-grid class="ion-no-padding">
 		<ion-row>
 			<ion-col>
 				<!--Show message for no results-->
@@ -22,7 +22,7 @@
 					<ion-col class="ion-text-center">No messages to display</ion-col>
 				</ion-row>
 
-				<div *ngFor="let d of messages">
+				<div *ngFor="let d of messages; trackBy: trackByFunction">
 					<ng-container *ngIf="d?.messagetype?.type === 'mes'">
 						<!-- Messages FROM user - aligned RIGHT -->
 						<ion-item *ngIf="d?.from?.id === globalsService.configData.userId">

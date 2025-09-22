@@ -96,4 +96,8 @@ export class MessagesComponentComponent implements OnInit {
 		this.messageService.contactSelected = null;
 		await this.refreshData(null);
 	}
+
+	trackByFunction(index: number): number {
+		return index;
+	}
 }

@@ -6,21 +6,23 @@
 	</ion-refresher>
 
 	<!-- Messages FROM user - aligned RIGHT -->
-	<ion-item *ngFor="let user of users" style="padding: 10px">
-		<app-avatar
-			slot="start"
-			[userId]="user?.id"
-			[firstName]="user?.fname"
-			[lastName]="user?.lname"
-			[size]="50"
-			[round]="true"
-			(click)="onAvatar(user?.id)"
-		>
-		</app-avatar>
-		<ion-label (click)="contactSelect(user)">
-			<strong [innerHTML]="user.fname + ' ' + user.lname | highlight: searchText"></strong>
-		</ion-label>
-	</ion-item>
+	<ion-list lines="full">
+		<ion-item button *ngFor="let user of users; trackBy: trackByFunction" (click)="contactSelect(user)">
+			<app-avatar
+				slot="start"
+				[userId]="user?.id"
+				[firstName]="user?.fname"
+				[lastName]="user?.lname"
+				[size]="50"
+				[round]="true"
+				(click)="onAvatar(user?.id); $event.stopPropagation()"
+			>
+			</app-avatar>
+			<ion-label>
+				<strong [innerHTML]="user.fname + ' ' + user.lname | highlight: searchText"></strong>
+			</ion-label>
+		</ion-item>
+	</ion-list>
 
 	<!-- loads a function every time the user has scrolled bellow 75% of the page -->
 	<ion-infinite-scroll [disabled]="this.loadedAllUsers" threshold="25%" (ionInfinite)="handleScroll($event)">

@@ -89,4 +89,7 @@ export class ContactsComponentComponent implements OnInit {
 		let result = await this.avatarHelper.onAvatar(userIndex);
 		if (result) this.refreshMessages.emit('contactSelected');
 	}
+	trackByFunction(index: number): number {
+		return index;
+	}
 }
