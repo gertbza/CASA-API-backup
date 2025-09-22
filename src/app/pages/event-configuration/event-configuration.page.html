@@ -2,34 +2,17 @@
 	<app-toolbar [showBackButton]="true"></app-toolbar>
 </ion-header>
 
-<super-tabs id="Super_Tabs">
-	<super-tabs-toolbar color="light">
-		<super-tab-button>
-			<ion-label color="dark"> Basic info </ion-label>
-		</super-tab-button>
-		<super-tab-button>
-			<ion-label color="dark"> Description </ion-label>
-		</super-tab-button>
-		<super-tab-button>
-			<ion-label color="dark"> Uploads </ion-label>
-		</super-tab-button>
-		<super-tab-button>
-			<ion-label color="dark"> CPD </ion-label>
-		</super-tab-button>
-	</super-tabs-toolbar>
-
-	<super-tabs-container>
-		<super-tab>
-			<app-basic-info></app-basic-info>
-		</super-tab>
-		<super-tab>
-			<app-description></app-description>
-		</super-tab>
-		<super-tab>
-			<app-uploads></app-uploads>
-		</super-tab>
-		<super-tab>
-			<app-cpd></app-cpd>
-		</super-tab>
-	</super-tabs-container>
-</super-tabs>
+<app-swiper-tabs [disableSwiping]="true" [selectedTab]="0">
+	<app-tab title="Basic info">
+		<app-basic-info></app-basic-info>
+	</app-tab>
+	<app-tab title="Description">
+		<app-description></app-description>
+	</app-tab>
+	<app-tab title="Uploads">
+		<app-uploads></app-uploads>
+	</app-tab>
+	<app-tab title="CPD">
+		<app-cpd></app-cpd>
+	</app-tab>
+</app-swiper-tabs>
