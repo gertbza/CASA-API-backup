@@ -7,7 +7,7 @@ import { loggerLevels } from '@services/logger.service.d';
 export const environment = {
 	env: 'Staging',
 	production: true,
-	serviceWorker: false,
+	serviceWorker: true,
 
 	// URL
 	appURL: 'https://sansadevcasaweb001.z1.web.core.windows.net',

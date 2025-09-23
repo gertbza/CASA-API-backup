@@ -16,8 +16,6 @@
 		touch-start-prevent-default="false"
 		(swiperafterinit)="onSwiperAfterInit($event)"
 		(swiperslidechange)="onSwiperSlideChange($event)"
-		[allow-slide-next]="'false'"
-		[allow-touch-move]="'false'"
 	>
 		<!-- @for (tab of tabs; track tab) { -->
 		<swiper-slide *ngFor="let tab of tabs" style="height: 100%">
