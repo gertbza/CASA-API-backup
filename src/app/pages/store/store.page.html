@@ -1,27 +1,34 @@
-<ion-header class="storeHead">
+<ion-header>
 	<app-toolbar></app-toolbar>
 
-	<ion-segment [scrollable]="true" [value]="categories[0]?.id" (ionChange)="filterData($event);">
+	<ion-segment [scrollable]="true" [value]="selectedCategoryId" (ionChange)="filterData($event);">
 		<ng-container *ngFor="let category of categories">
 			<ion-segment-button [value]="category.id"> {{category.name}} </ion-segment-button>
 		</ng-container>
 	</ion-segment>
-
-	<ion-searchbar (ionChange)="searchStock()" [(ngModel)]="searchText"> </ion-searchbar>
 </ion-header>
 <ion-content>
+	<!-- search -->
+	<ion-searchbar
+		slot="fixed"
+		[debounce]="1000"
+		[value]="this.searchText"
+		(ionInput)="handleSearch($event)"
+	></ion-searchbar>
+	<div style="padding-top: 50px; background: var(--ion-item-background)"></div>
+
 	<!-- used for pull down refresh  -->
-	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+	<ion-refresher slot="fixed" (ionRefresh)="completeRefresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
-	<ng-container *ngIf="this.storeService.shopList.length == 0; else gotProducts">
+	<ng-container *ngIf="this.shopList.length == 0; else gotProducts">
 		<!-- no item found in the middle of page -->
 		<div style="display: flex; justify-content: center; padding-top: 45%">
 			<p style="color: grey">No items found</p>
 		</div>
 	</ng-container>
 	<ng-template #gotProducts>
-		<ng-container *ngFor="let product of this.storeService.shopList let i = index">
+		<ng-container *ngFor="let product of this.shopList let i = index">
 			<ion-item style="--inner-padding-end: 0px; --inner-padding-top: 10px">
 				<!-- price ribbon -->
 				<div
@@ -31,7 +38,7 @@
 				>
 					<div
 						style="display: flex; align-items: center; justify-content: center"
-						[innerHTML]=" product?.price | currency:'ZAR': 'symbol-narrow' | highlight: searchText"
+						[innerHTML]=" product?.price | currency:'ZAR': 'symbol-narrow'"
 					></div>
 				</div>
 
@@ -46,17 +53,14 @@
 							<!-- item information -->
 							<ion-grid style="padding: 0px">
 								<ion-row>
-									<ion-label
-										><strong [innerHTML]="product?.name | highlight:searchText"></strong
-									></ion-label>
+									<ion-label><strong>{{product?.name}}</strong></ion-label>
 								</ion-row>
 
 								<ion-row>
 									<div style="font-size: 75%; opacity: 0.8">
-										<div
-											*ngIf="product?.itemDescriptionLimitedLength"
-											[innerHTML]="product?.itemDescriptionLimitedLength | highlight:searchText"
-										></div>
+										<div *ngIf="product?.itemDescriptionLimitedLength">
+											{{product?.itemDescriptionLimitedLength}}
+										</div>
 									</div>
 								</ion-row>
 							</ion-grid>
@@ -104,9 +108,9 @@
 			</ion-item>
 		</ng-container>
 
-		<div style="width: 100%; padding-bottom: 120px"></div>
+		<div style="width: 100%; padding-bottom: 180px"></div>
 		<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-		<ion-infinite-scroll threshold="25%" (ionInfinite)="loadDataOnScroll($event)">
+		<ion-infinite-scroll [disabled]="allDataLoaded" threshold="25%" (ionInfinite)="handleScroll($event)">
 			<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more items...">
 			</ion-infinite-scroll-content>
 		</ion-infinite-scroll>

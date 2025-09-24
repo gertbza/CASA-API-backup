@@ -1,13 +1,11 @@
 <app-toolbar></app-toolbar>
 
-<ion-content>
-	<app-swiper-tabs [disableSwiping]="true" [selectedTab]="0" #swiperTabs>
-		<app-tab title="Messages">
-			<app-messages-component #messageComponent></app-messages-component>
-		</app-tab>
+<app-swiper-tabs [disableSwiping]="true" [selectedTab]="0" #swiperTabs>
+	<app-tab title="Messages">
+		<app-messages-component #messageComponent class="ion-page"></app-messages-component>
+	</app-tab>
 
-		<app-tab title="Contacts">
-			<app-contacts-component (refreshMessages)="doRefresh()"></app-contacts-component>
-		</app-tab>
-	</app-swiper-tabs>
-</ion-content>
+	<app-tab title="Contacts">
+		<app-contacts-component (refreshMessages)="doRefresh()" class="ion-page"></app-contacts-component>
+	</app-tab>
+</app-swiper-tabs>

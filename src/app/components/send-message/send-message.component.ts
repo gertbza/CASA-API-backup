@@ -1,7 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { GlobalsService } from '@services/globals.service';
+import { Component, OnInit } from '@angular/core';
 import { NewMessageObj } from '@models/newMessageObj.model';
-import { formatDate } from '@angular/common';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { PopoverController } from '@ionic/angular';
@@ -25,32 +23,39 @@ export class SendMessageComponent implements OnInit {
 	newMessage = new NewMessageObj();
 
 	constructor(
-		private popup: PopupHelper,
+		private popupHelper: PopupHelper,
 		private logger: LoggerService,
 		public popoverController: PopoverController,
 		private messagesService: MessagesService
 	) {}
 
 	async ngOnInit() {
-		// Display loading indicator while waiting for http request to complete
-		await this.popup.showLoading('Loading ...');
+		try {
+			// Display loading indicator while waiting for http request to complete
+			await this.popupHelper.showLoading('Loading ...');
+			// Load the data
+			this.users = await this.messagesService.getMessageUserList();
+			for (let user of this.users) {
+				user['fullName'] = user.fname + ' ' + user.lname;
+			}
+			this.logger.debug('users', this.users);
 
-		// Load the data
-		this.users = await this.messagesService.getMessageUserList();
-		for (let user of this.users) {
-			user['fullName'] = user.fname + ' ' + user.lname;
-		}
-		this.logger.debug('users', this.users);
+			if (this.messagesService.contactSelected && !this.replyToUserId) {
+				let foundUser = this.users.find((user) => user.id === this.messagesService.contactSelected.id);
+				if (foundUser) {
+					this.selectedUsers.push(foundUser);
+				}
+			}
 
-		if (this.messagesService.contactSelected && !this.replyToUserId) {
-			this.selectedUsers.push(this.users.find((user) => user.id === this.messagesService.contactSelected.id));
-		}
+			if (this.replyToUserId) {
+				let foundUser = this.users.find((user) => user.id === this.replyToUserId);
+				if (foundUser) {
+					this.selectedUsers.push(foundUser);
+				}
+			}
+		} catch (error) {}
 
-		if (this.replyToUserId) {
-			this.selectedUsers.push(this.users.find((user) => user.id === this.replyToUserId));
-		}
-
-		await this.popup.dismissLoading();
+		await this.popupHelper.dismissLoading();
 	}
 
 	async sendMessage() {

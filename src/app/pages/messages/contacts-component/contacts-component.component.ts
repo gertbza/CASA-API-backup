@@ -49,6 +49,7 @@ export class ContactsComponentComponent implements OnInit {
 
 	handleSearch(event) {
 		this.page = 0;
+		this.loadedAllUsers = false;
 		this.searchText = event?.detail?.value ? event?.detail?.value : '';
 
 		this.fetchData();

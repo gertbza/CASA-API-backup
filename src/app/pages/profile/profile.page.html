@@ -18,49 +18,51 @@
 			</ion-button>
 		</div>
 
-		<!-- title -->
-		<ion-item>
-			<ion-label position="stacked">Title</ion-label>
-			<ion-input formControlName="title" placeholder="Please select your title"> </ion-input>
-		</ion-item>
+		<ion-card>
+			<!-- title -->
+			<ion-item>
+				<ion-label position="stacked">Title</ion-label>
+				<ion-input formControlName="title" placeholder="Please select your title"> </ion-input>
+			</ion-item>
 
-		<!-- first name -->
-		<ion-item>
-			<ion-label position="stacked">First name</ion-label>
-			<ion-input type="text" formControlName="fname" placeholder="Enter your first name"></ion-input>
-		</ion-item>
+			<!-- first name -->
+			<ion-item>
+				<ion-label position="stacked">First name</ion-label>
+				<ion-input type="text" formControlName="fname" placeholder="Enter your first name"></ion-input>
+			</ion-item>
 
-		<!-- last name -->
-		<ion-item>
-			<ion-label position="stacked">Last name</ion-label>
-			<ion-input type="text" formControlName="lname" placeholder="Enter your last name"></ion-input>
-		</ion-item>
+			<!-- last name -->
+			<ion-item>
+				<ion-label position="stacked">Last name</ion-label>
+				<ion-input type="text" formControlName="lname" placeholder="Enter your last name"></ion-input>
+			</ion-item>
 
-		<!-- Council registration number -->
-		<ion-item>
-			<ion-label position="stacked">Council registration number</ion-label>
-			<ion-input
-				type="text"
-				formControlName="councilRegistrationNo"
-				placeholder="Enter council registration number"
-			></ion-input>
-		</ion-item>
+			<!-- Council registration number -->
+			<ion-item>
+				<ion-label position="stacked">Council registration number</ion-label>
+				<ion-input
+					type="text"
+					formControlName="councilRegistrationNo"
+					placeholder="Enter council registration number"
+				></ion-input>
+			</ion-item>
 
-		<!-- email -->
-		<ion-item>
-			<ion-label position="stacked">Email address</ion-label>
-			<ion-input type="text" formControlName="email" placeholder="Enter email address"></ion-input>
-		</ion-item>
+			<!-- email -->
+			<ion-item>
+				<ion-label position="stacked">Email address</ion-label>
+				<ion-input type="text" formControlName="email" placeholder="Enter email address"></ion-input>
+			</ion-item>
 
-		<!-- Mobile number -->
-		<ion-item>
-			<ion-label position="stacked">Mobile number</ion-label>
-			<ion-input
-				type="text"
-				formControlName="mobileNo"
-				placeholder="Please enter mobile number, e.g. 082 345 6789"
-			></ion-input>
-		</ion-item>
+			<!-- Mobile number -->
+			<ion-item>
+				<ion-label position="stacked">Mobile number</ion-label>
+				<ion-input
+					type="text"
+					formControlName="mobileNo"
+					placeholder="Please enter mobile number, e.g. 082 345 6789"
+				></ion-input>
+			</ion-item>
+		</ion-card>
 	</form>
 
 	<input
@@ -72,15 +74,11 @@
 	/>
 
 	<!-- Info: Contact Support blurb-->
-	<ion-item>
-		<ion-row>
-			<ion-col>
-				<app-info-blurb
-					text='To update your information, please contact CASA Head Office on <a href="mailto:admin@casacouncil.co.za?subject=CASA events app - Information update">admin@casacouncil.co.za</a>'
-				></app-info-blurb>
-			</ion-col>
-		</ion-row>
-	</ion-item>
+	<ion-card>
+		<app-info-blurb
+			text='To update your information, please contact CASA Head Office on <a href="mailto:admin@casacouncil.co.za?subject=CASA events app - Information update">admin@casacouncil.co.za</a>'
+		></app-info-blurb>
+	</ion-card>
 
 	<app-disclaimer></app-disclaimer>
 </ion-content>

@@ -46,6 +46,8 @@ export class MessagesComponentComponent implements OnInit {
 
 	handleSearch(event) {
 		this.page = 0;
+		this.loadedAllMessages = false;
+
 		this.searchText = event?.detail?.value ? event?.detail?.value : '';
 
 		this.fetchData();

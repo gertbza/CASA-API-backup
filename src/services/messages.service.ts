@@ -17,9 +17,6 @@ export interface UserType {
 	title: string;
 	fname: string;
 	lname: string;
-	councilRegistrationNo: string;
-	email: string;
-	mobileNo: string;
 }
 
 @Injectable({
@@ -52,6 +49,7 @@ export class MessagesService {
 			return messages;
 		} catch (error) {
 			this.popupHelper.showToast('Failed to get messages', 'danger');
+			this.logger.error('MessagesService: Error getting messages', error);
 			throw error;
 		}
 	}
@@ -66,6 +64,7 @@ export class MessagesService {
 			}
 		} catch (error) {
 			this.popupHelper.showToast('Something went wrong. Message could not be sent ... ', 'danger');
+			this.logger.error('MessagesService: Error sending message', error);
 			throw error;
 		}
 	}
@@ -85,6 +84,7 @@ export class MessagesService {
 			return users;
 		} catch (error) {
 			this.popupHelper.showToast('Something went wrong. Failed to get user list.', 'danger');
+			this.logger.error('MessagesService: Error getting message user list', error);
 			throw error;
 		}
 	}

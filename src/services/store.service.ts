@@ -75,16 +75,11 @@ export interface productEventListType {
 	providedIn: 'root',
 })
 export class StoreService {
-	shopList: Array<stockType> = [];
-	name: string = '';
-	stockList: stockType[];
-
 	constructor(
 		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private httpClient: HttpClient,
-		private globalsService: GlobalsService,
-		private fileServices: FileService
+		private globalsService: GlobalsService
 	) {}
 
 	//Post request: save new item
@@ -109,53 +104,30 @@ export class StoreService {
 		page: number = 0,
 		rows: number = 20
 	) {
-		//validate that all the required fields are passed, else return
-		if (searchString == null || selectedCategory == null || page == null || rows == null) {
-			this.logger.error('getStoreListWithSearch - missing required fields');
-			if (page != null && page < 1) {
-				this.popupHelper.showToast('No products available', 'warning');
+		try {
+			let url = new URL(
+				this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`
+			);
+			//if we selected a category
+			if (selectedCategory != 0) {
+				url.searchParams.append('categoryId', selectedCategory.toString());
 			}
-			return;
-		} else {
-			try {
-				let url = this.globalsService.baseUrl + `/dyn/product?page=${page}&rows=${rows}&search=${searchString}`;
-				//if we selected a category
-				if (selectedCategory != 0) {
-					url += `&categoryId=${selectedCategory}`;
-				}
-				this.logger.log('The request url', url);
-				let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url));
-				if (result?.length == 0) {
-					this.logger.log('empty list', result.length);
 
-					if (page > 0) {
-						this.popupHelper.showToast('All products loaded', 'success');
-					} else {
-						this.shopList = [];
-						this.popupHelper.showToast('No products available', 'warning');
-					}
-				} else {
-					if (page == 0 || (searchString != '' && page == 0)) {
-						this.shopList = [];
-					}
+			let { result } = await lastValueFrom(this.httpClient.get<{ result: stockType[] }>(url.href));
 
-					for (let item of result) {
-						if (item.description != null) {
-							item.itemDescriptionLimitedLength =
-								item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
-						}
-						item.itemImageLink =
-							this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpeg`;
-						item.itemAlternativeImages = [];
-						item.itemAlternativeImagesObj = [];
-						this.shopList.push(item);
-					}
+			for (let item of result) {
+				if (item.description != null) {
+					item.itemDescriptionLimitedLength =
+						item.description.length > 75 ? item.description.slice(0, 75) + '...' : item.description;
 				}
-				return result;
-			} catch (error) {
-				this.popupHelper.showToast('Failed to get products list.', 'danger');
-				throw error;
+				item.itemImageLink = this.globalsService.azureDirectImageURL + `/product/product-${item.id}/main.jpeg`;
+				item.itemAlternativeImages = [];
+				item.itemAlternativeImagesObj = [];
 			}
+			return result;
+		} catch (error) {
+			this.popupHelper.showToast('Failed to get products list.', 'danger');
+			throw error;
 		}
 	}
 

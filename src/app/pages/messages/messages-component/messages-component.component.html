@@ -1,5 +1,16 @@
 <ion-content>
-	<ion-searchbar (ionInput)="handleSearch($event)" [debounce]="1000"></ion-searchbar>
+	<ion-searchbar
+		slot="fixed"
+		[debounce]="1000"
+		[value]="this.searchText"
+		(ionInput)="handleSearch($event)"
+	></ion-searchbar>
+
+	<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
+
+	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
 
 	<div class="ion-text-center">
 		<ion-chip style="margin: auto" *ngIf="this.messageService.contactSelected" (click)="clearSelectedContact()">
@@ -11,9 +22,6 @@
 		</ion-chip>
 	</div>
 
-	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
-		<ion-refresher-content></ion-refresher-content>
-	</ion-refresher>
 	<ion-grid class="ion-no-padding">
 		<ion-row>
 			<ion-col>
@@ -22,92 +30,108 @@
 					<ion-col class="ion-text-center">No messages to display</ion-col>
 				</ion-row>
 
-				<div *ngFor="let d of messages; trackBy: trackByFunction">
+				<!-- <ion-list lines="full"> -->
+				<ng-container *ngFor="let d of messages; trackBy: trackByFunction">
 					<ng-container *ngIf="d?.messagetype?.type === 'mes'">
-						<!-- Messages FROM user - aligned RIGHT -->
-						<ion-item *ngIf="d?.from?.id === globalsService.configData.userId">
-							<app-avatar
-								slot="end"
-								[userId]="d?.from?.id"
-								[firstName]="d?.from?.fname"
-								[lastName]="d?.from?.lname"
-								[size]="50"
-								[round]="true"
-								(click)="onAvatar(d?.from?.id)"
-							></app-avatar>
+						<ion-grid class="ion-no-padding">
+							<ion-row>
+								<ion-col offset="1" size="11" *ngIf="d?.from?.id === globalsService.configData.userId">
+									<!-- Messages FROM user - aligned RIGHT -->
+									<ion-card>
+										<ion-item lines="none">
+											<app-avatar
+												slot="end"
+												[userId]="d?.from?.id"
+												[firstName]="d?.from?.fname"
+												[lastName]="d?.from?.lname"
+												[size]="50"
+												[round]="true"
+												(click)="onAvatar(d?.from?.id)"
+											></app-avatar>
 
-							<ion-label style="text-align: right" text-wrap>
-								<p class="from-to">
-									{{
-										d?.from?.fname +
-											' ' +
-											d?.from?.lname +
-											' -> ' +
-											(d?.to?.fname + ' ' + d?.to?.lname)
-									}}
-								</p>
-								<p class="date">
-									{{ d?.dateTimePosted | date: 'HH:mm dd MMM yy' }}
-								</p>
-								<p>{{ d?.text }}</p>
-							</ion-label>
+											<ion-label class="ion-text-wrap">
+												<p class="from-to">
+													{{
+														d?.from?.fname +
+															' ' +
+															d?.from?.lname +
+															' -> ' +
+															(d?.to?.fname + ' ' + d?.to?.lname)
+													}}
+												</p>
 
-							<ion-icon
-								*ngIf="!d?.to?.systemUser"
-								slot="start"
-								name="arrow-undo-outline"
-								(click)="onReply(d?.to?.id)"
-							></ion-icon>
-						</ion-item>
+												<p style="color: var(--ion-color-text)">{{ d?.text }}</p>
+											</ion-label>
 
-						<!-- Messages TO user - Cards aligned LEFT -->
-						<ion-item *ngIf="d?.from?.id !== globalsService.configData.userId">
-							<app-avatar
-								slot="start"
-								[userId]="d?.from?.id"
-								[firstName]="d?.from?.fname"
-								[lastName]="d?.from?.lname"
-								[size]="50"
-								[round]="true"
-								(click)="onAvatar(d?.from?.id)"
-							></app-avatar>
+											<ion-icon
+												*ngIf="!d?.to?.systemUser"
+												slot="start"
+												name="arrow-undo-outline"
+												(click)="onReply(d?.to?.id)"
+											></ion-icon>
+										</ion-item>
+										<p style="text-align: end" class="date">
+											{{ d?.dateTimePosted | date: 'HH:mm dd MMM yy' }}
+										</p>
+									</ion-card>
+								</ion-col>
+								<ion-col size="11" *ngIf="d?.from?.id !== globalsService.configData.userId">
+									<!-- Messages TO user - Cards aligned LEFT -->
+									<ion-card>
+										<ion-item lines="none">
+											<app-avatar
+												slot="start"
+												[userId]="d?.from?.id"
+												[firstName]="d?.from?.fname"
+												[lastName]="d?.from?.lname"
+												[size]="50"
+												[round]="true"
+												(click)="onAvatar(d?.from?.id)"
+											></app-avatar>
 
-							<ion-label text-wrap>
-								<p class="from-to">
-									{{
-										d?.from?.fname +
-											' ' +
-											d?.from?.lname +
-											' -> ' +
-											(d?.to?.fname + ' ' + d?.to?.lname)
-									}}
-								</p>
-								<p class="date">
-									{{ d?.dateTimePosted | date: 'yyyy-MM-dd HH:mm' : '+0000' : 'en-SA' }}
-								</p>
-								<p>{{ d?.text }}</p>
-							</ion-label>
-							<ion-icon
-								*ngIf="!d?.from?.systemUser"
-								slot="end"
-								name="arrow-undo-outline"
-								(click)="onReply(d?.from?.id)"
-							></ion-icon>
-						</ion-item>
+											<ion-label class="ion-text-wrap">
+												<p class="from-to">
+													{{
+														d?.from?.fname +
+															' ' +
+															d?.from?.lname +
+															' -> ' +
+															(d?.to?.fname + ' ' + d?.to?.lname)
+													}}
+												</p>
+
+												<p style="color: var(--ion-color-text)">{{ d?.text }}</p>
+											</ion-label>
+
+											<ion-icon
+												*ngIf="!d?.from?.systemUser"
+												slot="end"
+												name="arrow-undo-outline"
+												(click)="onReply(d?.from?.id)"
+											></ion-icon>
+										</ion-item>
+										<p style="text-align: end" class="date">
+											{{ d?.dateTimePosted | date: 'HH:mm dd MMM yy' }}
+										</p>
+									</ion-card>
+								</ion-col>
+							</ion-row>
+						</ion-grid>
 					</ng-container>
 
 					<!-- ADVERTS -->
-					<ion-card class="advert" *ngIf="d?.messagetype?.type === 'ads'">
-						<p>{{ d?.text }}</p>
+					<ion-card class="advert ion-margin" *ngIf="d?.messagetype?.type === 'ads'">
+						<p [innerHTML]="d?.text"></p>
 					</ion-card>
 
 					<!-- SYSTEM MESSAGES  -->
-					<ion-card class="system" *ngIf="d?.messagetype?.type === 'sys'">
-						<p class="date">{{ d?.dateTimePosted | date: 'yyyy-MM-dd HH:mm' : '+0000' : 'en-SA' }}</p>
+					<ion-card class="system ion-margin" *ngIf="d?.messagetype?.type === 'sys'">
+						<p class="date">{{ d?.dateTimePosted | date: 'HH:mm dd MMM yy' : '+0000' : 'en-SA' }}</p>
 						<!--| date: 'dd MMM yyyy HH:mm:ss'-->
-						<p>{{ d?.text }}</p>
+						<p [innerHTML]="d?.text"></p>
 					</ion-card>
-				</div>
+				</ng-container>
+				<!-- </ion-list> -->
 
 				<div
 					*ngIf="messageService.contactSelected"

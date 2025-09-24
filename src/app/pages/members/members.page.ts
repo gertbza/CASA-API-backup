@@ -34,11 +34,12 @@ export interface IMemberRole {
 })
 export class MembersPage implements OnInit {
 	memberList: memberObjects[] = [];
-	public searchField: string;
+	public searchText: string;
 	roles: roleType[] = [];
 
 	page: number = 1;
 	rows: number = 40;
+	allDataLoaded: boolean = false;
 
 	constructor(
 		private router: Router,
@@ -63,7 +64,8 @@ export class MembersPage implements OnInit {
 		this.page = 1;
 		this.roles = [];
 		this.memberList = [];
-		this.searchField = '';
+		this.searchText = '';
+		this.allDataLoaded = false;
 
 		// get roles
 		this.roles = await this.memberService.getRoles();
@@ -82,8 +84,9 @@ export class MembersPage implements OnInit {
 	 */
 	handleSearch(event) {
 		this.page = 1;
+		this.allDataLoaded = false;
 		this.memberList = [];
-		this.searchField = event?.detail?.value ? event?.detail?.value : '';
+		this.searchText = event?.detail?.value ? event?.detail?.value : '';
 
 		this.fetchMembersData();
 	}
@@ -95,7 +98,7 @@ export class MembersPage implements OnInit {
 	 */
 	async handleScroll(event) {
 		this.page++;
-		await this.fetchMembersData();
+		await this.fetchMembersData(false);
 
 		event?.target?.complete();
 	}
@@ -103,9 +106,20 @@ export class MembersPage implements OnInit {
 	/**
 	 * Fetches data from the API and updates the users list.
 	 */
-	async fetchMembersData() {
+	async fetchMembersData(newData: boolean = true) {
 		// get members
-		this.memberList.push(...(await this.memberService.getAllMembers(this.searchField, this.page, this.rows)));
+		let data = await this.memberService.getAllMembers(this.searchText, this.page, this.rows);
+
+		if (newData) {
+			this.memberList = data;
+		} else if (data && data.length > 0) {
+			this.memberList = this.memberList.concat(data);
+		}
+		if (data.length === 0) {
+			this.allDataLoaded = true;
+			this.logger.debug('No more messages to load');
+			this.popupHelper.showToast('All messages have been loaded.', 'success');
+		}
 	}
 
 	async roleChange(index) {

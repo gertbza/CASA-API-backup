@@ -1,15 +1,10 @@
 // Note - slides pager must be styled in global.scss
 
-.slide-styling{
-    // border: 1px solid;
-    padding: 10px;   
+.slide-styling {
+	// border: 1px solid;
+	padding: 10px;
 }
 
-.div-slide{
-    width: 100%;
+.div-slide {
+	width: 100%;
 }
-
-
-:host {
-    --super-tab-width: 100%;
-  }

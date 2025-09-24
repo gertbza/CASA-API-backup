@@ -1,18 +1,16 @@
-<ion-header>
-	<app-toolbar [showBackButton]="true"></app-toolbar>
-</ion-header>
+<app-toolbar [showBackButton]="true"></app-toolbar>
 
 <app-swiper-tabs [disableSwiping]="true" [selectedTab]="0">
 	<app-tab title="Basic info">
-		<app-basic-info></app-basic-info>
+		<app-basic-info class="ion-page"></app-basic-info>
 	</app-tab>
 	<app-tab title="Description">
-		<app-description></app-description>
+		<app-description class="ion-page"></app-description>
 	</app-tab>
 	<app-tab title="Uploads">
-		<app-uploads></app-uploads>
+		<app-uploads class="ion-page"></app-uploads>
 	</app-tab>
 	<app-tab title="CPD">
-		<app-cpd></app-cpd>
+		<app-cpd class="ion-page"></app-cpd>
 	</app-tab>
 </app-swiper-tabs>

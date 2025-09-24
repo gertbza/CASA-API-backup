@@ -1,13 +1,7 @@
 import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
-
 import { GlobalsService } from '../../../services/globals.service';
-import { ApiGatewayService } from '@services/content-apis/api-gateway.service';
-import { ImageService } from '@services/image.service';
 import { LoggerService } from '@services/logger.service';
-import { PopoverController } from '@ionic/angular';
-import { HelpComponent } from '@components/help/help.component';
 import { HelpService } from 'app/core/services/help.service';
 import { Location } from '@angular/common';
 

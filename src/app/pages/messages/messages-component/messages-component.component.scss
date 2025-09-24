@@ -3,8 +3,6 @@
 	color: var(--ion-color-primary-contrast);
 	text-align: center;
 	padding: 10px 10px;
-	margin-right: 0%;
-	margin-left: 0%;
 }
 
 .system {
@@ -12,29 +10,15 @@
 	color: var(--ion-color-warning-rgb-contrast);
 	text-align: center;
 	padding: 10px 10px;
-	margin-right: 0%;
-	margin-left: 0%;
-}
-
-.date {
-	// margin: 5px auto;
-	font-size: smaller;
 }
 
 .from-to {
-	// margin: 5px auto;
-	// font-size: medium;
-	font-weight: bold;
+	color: var(--ion-color-medium);
+	padding-bottom: 4px;
 }
 
-.ngx-text-highlight {
-	background: var(--ion-color-primary);
-	color: var(--ion-color-primary-contrast);
-}
-
-.profile-image {
-	border-radius: 100%;
-	width: 45px;
-	height: 45px;
-	padding: 10px 10px;
+.date {
+	font-size: smaller;
+	margin: 0px;
+	color: var(--ion-color-medium);
 }

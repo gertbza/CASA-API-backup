@@ -1,14 +1,17 @@
 <app-toolbar></app-toolbar>
 
 <app-swiper-tabs [disableSwiping]="true" [selectedTab]="1">
-	<app-tab title="Past">
-		<!-- search -->
-		<ion-searchbar
-			[debounce]="1000"
-			[value]="this.searchTextPAST "
-			(ionInput)="search($event,'past')"
-		></ion-searchbar>
+	<app-tab title="Past" class="ion-page">
 		<ion-content>
+			<!-- search -->
+			<ion-searchbar
+				slot="fixed"
+				[debounce]="1000"
+				[value]="this.searchTextPAST "
+				(ionInput)="search($event,'past')"
+			></ion-searchbar>
+			<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
+
 			<!-- shows Loading -->
 			<app-loading-component
 				[enableLoadingSpinner]="this.loadingEvents"
@@ -151,14 +154,17 @@
 			<div style="width: 100%; padding-top: 30vh"></div>
 		</ion-content>
 	</app-tab>
-	<app-tab title="Upcoming">
-		<!-- search -->
-		<ion-searchbar
-			[debounce]="1000"
-			[value]="this.searchTextPLANNED "
-			(ionInput)="search($event,'present')"
-		></ion-searchbar>
+	<app-tab title="Upcoming" class="ion-page">
 		<ion-content>
+			<!-- search -->
+			<ion-searchbar
+				slot="fixed"
+				[debounce]="1000"
+				[value]="this.searchTextPLANNED "
+				(ionInput)="search($event,'present')"
+			></ion-searchbar>
+			<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
+
 			<!-- shows Loading -->
 			<app-loading-component
 				[enableLoadingSpinner]="this.loadingEvents"

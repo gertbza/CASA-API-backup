@@ -1,13 +1,11 @@
 img {
-    height: 25px;
+	height: 25px;
 }
 
 .box {
 	border: 1px solid var(--ion-color-primary);
 	margin: 20px 25px;
 	padding: 25px 25px;
-	box-sizing: border-box; 
-	// background: var(--ion-color-light);
-    display: flex;
-    justify-content: center;
+	box-sizing: border-box;
+	font-size: 1rem;
 }

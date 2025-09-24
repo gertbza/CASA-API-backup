@@ -160,7 +160,7 @@ export class OrdersComponent implements OnInit {
 	}
 
 	isManager() {
-		return this.authGuard.canDisplay('5');
+		return this.authGuard.canDisplay('6');
 	}
 
 	async exportOrdersToExcel(type: string) {

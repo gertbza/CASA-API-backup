@@ -3,7 +3,11 @@
 	<app-swiper-tabs [disableSwiping]="true" [selectedTab]="0">
 		<app-tab title="Paid">
 			<ion-content>
-				<ion-searchbar [(ngModel)]="paidSearchString" (ionChange)="search('manager-paid')"></ion-searchbar>
+				<ion-searchbar
+					[(ngModel)]="paidSearchString"
+					[debounce]="1000"
+					(ionInput)="search('manager-paid')"
+				></ion-searchbar>
 
 				<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event, 'manager-paid')">
 					<ion-refresher-content></ion-refresher-content>
@@ -98,7 +102,7 @@
 
 <ng-container *ngIf="!isManager()">
 	<ion-content>
-		<ion-searchbar [(ngModel)]="searchString" (ionChange)="search('user')"></ion-searchbar>
+		<ion-searchbar [(ngModel)]="searchString" [debounce]="1000" (ionInput)="search('user')"></ion-searchbar>
 
 		<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event, 'user')">
 			<ion-refresher-content></ion-refresher-content>
