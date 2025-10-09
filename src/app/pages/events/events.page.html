@@ -5,12 +5,10 @@
 		<ion-content>
 			<!-- search -->
 			<ion-searchbar
-				slot="fixed"
 				[debounce]="1000"
 				[value]="this.searchTextPAST "
 				(ionInput)="search($event,'past')"
 			></ion-searchbar>
-			<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
 
 			<!-- shows Loading -->
 			<app-loading-component
@@ -158,12 +156,10 @@
 		<ion-content>
 			<!-- search -->
 			<ion-searchbar
-				slot="fixed"
 				[debounce]="1000"
 				[value]="this.searchTextPLANNED "
 				(ionInput)="search($event,'present')"
 			></ion-searchbar>
-			<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
 
 			<!-- shows Loading -->
 			<app-loading-component

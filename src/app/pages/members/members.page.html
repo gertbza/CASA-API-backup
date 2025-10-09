@@ -3,12 +3,10 @@
 	<!-- search -->
 	<ion-searchbar
 		placeholder="Search member"
-		slot="fixed"
 		[debounce]="1000"
 		[value]="this.searchText"
 		(ionInput)="handleSearch($event)"
 	></ion-searchbar>
-	<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
 	<!-- used for pull down refresh  -->
 	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
 		<ion-refresher-content></ion-refresher-content>

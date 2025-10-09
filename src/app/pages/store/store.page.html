@@ -9,13 +9,7 @@
 </ion-header>
 <ion-content>
 	<!-- search -->
-	<ion-searchbar
-		slot="fixed"
-		[debounce]="1000"
-		[value]="this.searchText"
-		(ionInput)="handleSearch($event)"
-	></ion-searchbar>
-	<div style="padding-top: 50px; background: var(--ion-item-background)"></div>
+	<ion-searchbar [debounce]="1000" [value]="this.searchText" (ionInput)="handleSearch($event)"></ion-searchbar>
 
 	<!-- used for pull down refresh  -->
 	<ion-refresher slot="fixed" (ionRefresh)="completeRefresh($event)">

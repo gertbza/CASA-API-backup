@@ -1,12 +1,5 @@
 <ion-content>
-	<ion-searchbar
-		slot="fixed"
-		[debounce]="1000"
-		[value]="this.searchText"
-		(ionInput)="handleSearch($event)"
-	></ion-searchbar>
-
-	<div style="padding-top: 60px; background: var(--ion-item-background)"></div>
+	<ion-searchbar [debounce]="1000" [value]="this.searchText" (ionInput)="handleSearch($event)"></ion-searchbar>
 
 	<ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
 		<ion-refresher-content></ion-refresher-content>
