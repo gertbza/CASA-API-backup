@@ -95,10 +95,6 @@ export class NotificationsService {
 				this.logger.info('Sending token to server...', pushSubscriptionTemp);
 				let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
 				this.logger.info('Server response:', result);
-
-				if (result) {
-					this.popupHelper.showToast('App successfully registered for push notifications', 'success');
-				}
 			});
 
 			// Some issue with our setup and push will not work
