@@ -32,17 +32,10 @@
 
 // Ionic default changes
 
-ion-icon {
-	color: var(--ion-color-dark);
-}
 
-// ion-card {
-// 	color: var(--ion-color-text);
+// ion-searchbar {
+// 	--background: var(--ion-card-background, #fff) !important;
 // }
-
-ion-searchbar {
-	--background: var(--ion-card-background, #fff) !important;
-}
 
 // this stops text being hidden in an ion-select in the special blog editor page
 .alert-checkbox-label.sc-ion-alert-md,

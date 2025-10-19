@@ -20,6 +20,8 @@ export class CategoriesComponent implements OnInit {
 	categories: categoriesType[] = [];
 	addingCategory = '';
 	dataLoaded: boolean = false;
+	editingIndex: number | null = null;
+	originalCategoryName: string = '';
 
 	async ngOnInit() {
 		this.categories = await this.storeService.getCategories(false);
@@ -45,6 +47,54 @@ export class CategoriesComponent implements OnInit {
 		this.addingCategory = '';
 	}
 
+	// start editing a category
+	startEditCategory(index: number) {
+		this.editingIndex = index;
+		this.originalCategoryName = this.categories[index].name;
+	}
+
+	// save edited category
+	async saveEditCategory(index: number) {
+		const category = this.categories[index];
+		
+		// check if name is empty
+		if (!category.name || category.name.trim() === '') {
+			this.popupHelper.showToast('Category name cannot be empty', 'warning');
+			this.categories[index].name = this.originalCategoryName;
+			this.editingIndex = null;
+			return;
+		}
+
+		// check if name hasn't changed
+		if (category.name === this.originalCategoryName) {
+			this.editingIndex = null;
+			return;
+		}
+
+		// check if it already exists (excluding current category)
+		if (this.categories.some((e, i) => i !== index && e.name === category.name)) {
+			this.popupHelper.showToast(`${category.name} already exists.`, 'warning');
+			this.categories[index].name = this.originalCategoryName;
+			this.editingIndex = null;
+			return;
+		}
+
+		// update category
+		await this.storeService.updateCategories(category);
+		this.editingIndex = null;
+	}
+
+	// cancel editing
+	cancelEditCategory(index: number) {
+		this.categories[index].name = this.originalCategoryName;
+		this.editingIndex = null;
+	}
+
+	// check if currently editing
+	isEditing(index: number): boolean {
+		return this.editingIndex === index;
+	}
+
 	async removeCategory(index) {
 		// check if it must be removed
 		if (
@@ -60,6 +110,7 @@ export class CategoriesComponent implements OnInit {
 			this.categories.splice(index, 1);
 		}
 	}
+	
 	closePopover() {
 		this.popoverController.dismiss({ updatedCategories: true });
 	}

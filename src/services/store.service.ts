@@ -211,4 +211,17 @@ export class StoreService {
 			throw error;
 		}
 	}
+
+async updateCategories(category: categoriesType) {
+	try {
+		// Using POST with id parameter for update (since PUT endpoint doesn't exist)
+		let url = this.globalsService.baseUrl + `/dyn/product-categories?id=${category.id}`;
+		let { result } = await lastValueFrom(this.httpClient.post<{ result: categoriesType }>(url, category));
+		this.popupHelper.showToast(`Updated ${category?.name} category`, 'success');
+		return result;
+	} catch (error) {
+		this.popupHelper.showToast('Failed to update category. please try again.', 'danger');
+		throw error;
+	}
+}
 }

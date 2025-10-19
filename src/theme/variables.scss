@@ -128,4 +128,10 @@
 		--ion-card-color: var(--ion-text-color);
 		--ion-card-color-rgb: var(--ion-text-color-rgb);
 	}
+
+	    :root.md {
+        ion-searchbar {
+            --background: var(--ion-card-background, #fff) !important;
+        }
+    }
 }
