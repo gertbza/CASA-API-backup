@@ -817,7 +817,7 @@ export class EventService {
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
-		XLSX.utils.book_append_sheet(workbook, sheet, `Event ${eventId} Import`);
+		XLSX.utils.book_append_sheet(workbook, sheet, `Event-${eventId} Import`);
 
 		// Write workbook to File
 		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
@@ -848,7 +848,7 @@ export class EventService {
 		}
 		const sheet = XLSX.utils.json_to_sheet(excelFile);
 		const workbook = XLSX.utils.book_new();
-		XLSX.utils.book_append_sheet(workbook, sheet, `attendance-register-${eventId}-${this.getDate()}`);
+		XLSX.utils.book_append_sheet(workbook, sheet, `event-${eventId}`);
 
 		// Write workbook to File
 		const base64String = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
