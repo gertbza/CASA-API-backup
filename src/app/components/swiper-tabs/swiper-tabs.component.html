@@ -1,9 +1,16 @@
 <div class="container">
 	<!-- @if (showSegmentBar) { -->
-	<ion-segment *ngIf="showSegmentBar" #test mode="md" [value]="selectedTab" (ionChange)="segmentChanged($event)">
+	<ion-segment
+		*ngIf="showSegmentBar"
+		#test
+		mode="md"
+		[value]="selectedTab"
+		(ionChange)="segmentChanged($event)"
+		[scrollable]="true"
+	>
 		<!-- @for (tab of tabs; track tab; let i = $index) { -->
 		<ion-segment-button *ngFor="let tab of tabs; trackBy: trackByFunction; let i = index" [value]="i">
-			<ion-label class="ion-text-wrap">{{ tab.title }}</ion-label>
+			<ion-label>{{ tab.title }}</ion-label>
 		</ion-segment-button>
 		<!-- } -->
 	</ion-segment>
