@@ -184,7 +184,6 @@ export class StorePage implements OnInit {
 		await this.popover.onDidDismiss().then(async (data) => {
 			if (data.data?.updatedCategories) {
 				// reset values otherwise categories wont render correctly
-				this.categories = [];
 				this.categories = await this.storeService.getCategories();
 			}
 		});
