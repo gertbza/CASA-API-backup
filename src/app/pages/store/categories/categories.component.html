@@ -3,11 +3,28 @@
 	<ion-list>
 		<!-- existing categories-->
 		<ion-item *ngFor="let category of categories; let i = index">
-			<ion-input type="text" [(ngModel)]="category.name" placeholder="Add category"></ion-input>
-			<!-- <ion-label>{{ category.name }}</ion-label> -->
-			<ion-button fill="none" (click)="removeCategory(i)">
-				<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-			</ion-button>
+			<ion-input type="text" [(ngModel)]="category.name" placeholder="Add category" [readonly]="!isEditing(i)">
+			</ion-input>
+
+			<!-- Show save/cancel buttons when editing -->
+			<ng-container *ngIf="isEditing(i)">
+				<ion-button fill="none" (click)="saveEditCategory(i)">
+					<ion-icon slot="icon-only" name="checkmark-outline" color="success"></ion-icon>
+				</ion-button>
+				<ion-button fill="none" (click)="cancelEditCategory(i)">
+					<ion-icon slot="icon-only" name="close-outline" color="danger"></ion-icon>
+				</ion-button>
+			</ng-container>
+
+			<!-- Show edit/delete buttons when not editing -->
+			<ng-container *ngIf="!isEditing(i)">
+				<ion-button fill="none" (click)="startEditCategory(i)">
+					<ion-icon slot="icon-only" name="create-outline"></ion-icon>
+				</ion-button>
+				<ion-button fill="none" (click)="removeCategory(i)">
+					<ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+				</ion-button>
+			</ng-container>
 		</ion-item>
 	</ion-list>
 

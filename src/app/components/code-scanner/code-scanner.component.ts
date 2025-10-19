@@ -82,12 +82,27 @@ export class CodeScannerComponent implements OnInit {
 		// this event lister captures paste data
 		const target = document.getElementById('codeInput');
 		target.addEventListener('paste', this.capturePaste, true);
+		
+		// Add a click listener to the code input to handle focus
+		target.addEventListener('click', this.handleCodeInputClick, true);
 	}
 
 	ionViewCanLeave() {
 		const target = document.getElementById('codeInput');
 		target.removeEventListener('paste', this.capturePaste, true);
+		target.removeEventListener('click', this.handleCodeInputClick, true);
 	}
+
+	// Handler for clicks on the code input component
+	handleCodeInputClick = (event) => {
+		// If the code is empty, focus on the first digit
+		if (!this.manualCode || this.manualCode.trim() === '') {
+			// Prevent the default click behavior
+			event.preventDefault();
+			// Focus on the first field
+			this.codeInput.focusOnField(0);
+		}
+	};
 
 	capturePaste = (event) => {
 		// Stop data actually being pasted into component
@@ -101,23 +116,6 @@ export class CodeScannerComponent implements OnInit {
 
 		return false;
 	};
-
-	// // this function will wait until the page is ready to load the scanner (if this component is used in a html and not in a popover)
-	// checkIfDivIsRendered() {
-	// 	try {
-	// 		if (this.readerElement?.nativeElement?.clientWidth === 0) {
-	// 			setTimeout(() => {
-	// 				this.checkIfDivIsRendered();
-	// 			}, 50); /* this checks the clientWidth every 50 milliseconds*/
-	// 		} else {
-	// 			this.setupScanner();
-	// 		}
-	// 	} catch (error) {
-	// 		// to show error message
-	// 		this.error = true;
-	// 		throw error;
-	// 	}
-	// }
 
 	async setupScanner() {
 		try {

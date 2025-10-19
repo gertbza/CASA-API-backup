@@ -1,34 +1,33 @@
 import { LoggerService } from '@services/logger.service';
 import { Injectable } from '@angular/core';
 import jsPDF from 'jspdf';
-import { EventService, eventInfoViewOnly } from './event.service';
+import { EventService, eventInfoViewOnly, EventCpdDetails } from './event.service';
 import { FileService } from './file.service';
 import { ProfileService, UserProfile } from './profile.service';
 import { PopupHelper } from '@utils/popup-helper';
+import { isSameDay } from 'date-fns';
+import { formatDate } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class CertificateService {
 	filetype = 'eventCpd';
-	// eventLogo: string;
-	// signature: string;
 
 	constructor(
-		public profileService: ProfileService,
-		public eventService: EventService,
-		public fileService: FileService,
+		private profileService: ProfileService,
+		private eventService: EventService,
+		private fileService: FileService,
 		private logger: LoggerService,
-		private popupHelper: PopupHelper
+		private popupHelper: PopupHelper,
+		private http: HttpClient
 	) {}
 
-	async generateCertificate(eventId: number) {
+	async generateCertificate(eventId: number, preview: boolean = false) {
 		try {
-			//Download a pdf preview of the info
-
-			//* We use jsPDF; more info can be found here: http://raw.githack.com/MrRio/jsPDF/master/docs/index.html and a live demo here: http://raw.githack.com/MrRio/jsPDF/master/index.html
-
-			// get file List
+			// Get file list
 			let fileList: any;
 			let fileListFN = async () => {
 				fileList = await this.fileService.getFileList(this.filetype, eventId);
@@ -38,21 +37,25 @@ export class CertificateService {
 			let userDetailsFN = async () => {
 				myUser = await this.profileService.getMyProfileInfo();
 			};
-			let eventDetails: eventInfoViewOnly;
+
+			let eventDetails: EventCpdDetails;
 			let getEventDetailsFN = async () => {
-				eventDetails = await this.eventService.getEventDetailsViewOnly(eventId);
+				eventDetails = await this.eventService.getEventCpdDetails(eventId, preview);
 			};
 
 			await Promise.all([fileListFN(), userDetailsFN(), getEventDetailsFN()]);
 
-			console.log('fileList', fileList);
-
-			// get logo and signature
+			// Get logo and signature
 			let [eventLogo, signature] = await Promise.all([
 				(async () => {
-					let matchedImageNames = fileList.filter((item) => item.includes('logo') === true);
-					if (matchedImageNames.length !== 0) {
-						return await this.fileService.getFile(true, matchedImageNames[0], this.filetype, eventId);
+					try {
+						let blob = await lastValueFrom(
+							this.http.get('/assets/certificate/certificate_background.jpg', { responseType: 'blob' })
+						);
+						return await this.fileService.blobToBase64(blob);
+					} catch (error) {
+						this.logger.error('certificate.generateCertificate - failed to get the logo image.');
+						throw error;
 					}
 				})(),
 				(async () => {
@@ -74,109 +77,110 @@ export class CertificateService {
 				putOnlyUsedFonts: true,
 			}); //page is measured in mm: 210*297
 
+			let defaultFont = { size: 12, font: 'Helvetica', style: 'normal' };
+			let largeFont = { size: 18, font: 'Helvetica', style: 'bold' };
+
 			doc.setProperties({ title: 'CPD Certificate' });
 
-			doc.setLineWidth(0.25);
-			doc.rect(10, 10, 190, 277);
-			//SET LOGO INTO DOCUMENT
+			//Set certificate background
 			let logoAspectRatio = await this.getImageDetails(eventLogo);
 			this.logger.log('logo aspect ratio', logoAspectRatio, ' size: ', 40 * logoAspectRatio);
-			doc.addImage(eventLogo, 'PNG', 105 - (40 * logoAspectRatio) / 2, 25, 40 * logoAspectRatio, 40, 'center'); //7mm from left, 5mm from top, 40mmX40mm dimensions
+			doc.addImage(eventLogo, 'JPG', 0, 0, 210, 297, 'center');
 
-			doc.setFontSize(7);
-			doc.setFont('Helvetica', 'normal');
-			doc.text('This is to certify that', 105, 75, { align: 'center' });
+			let yPosition = 80; // Set the initial line position to 80
 
-			doc.setFontSize(17);
-			doc.setFont('Helvetica', 'bold');
+			// Certify
+			doc.setFontSize(defaultFont.size);
+			doc.setFont(defaultFont.font, defaultFont.style);
+			doc.text('This is to certify that', 105, yPosition, { align: 'center' });
+
+			// Name
+			doc.setFontSize(largeFont.size);
+			doc.setFont(largeFont.font, largeFont.style);
 
 			let text = `${myUser.title ? myUser.title : ''} ${myUser.fname} ${myUser.lname} - ${
 				myUser.councilRegistrationNo ? myUser.councilRegistrationNo : ''
 			}`;
 
-			doc.text(text, 105, 85, {
-				maxWidth: 180,
+			yPosition += 10;
+
+			doc.text(text, 105, yPosition, {
+				maxWidth: 170,
 				align: 'center',
 			});
+
+			// event details
 			// get text height
-			let height = doc.getTextDimensions(text, { maxWidth: 180 }).h;
+			let height = doc.getTextDimensions(text, {
+				maxWidth: 170,
+				fontSize: largeFont.size,
+			}).h;
 
-			let yPosition = 85 + height - 3;
+			yPosition += height + 2;
 
-			doc.setDrawColor(226, 226, 226);
-			doc.line(65, yPosition, 150, yPosition);
+			doc.setFontSize(defaultFont.size);
+			doc.setFont(defaultFont.font, defaultFont.style);
+			doc.text('Has participated in the following CPD activity:', 105, yPosition, { align: 'center' });
 
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'normal');
-			doc.text('Has participated in the following CPD activity:', 105, yPosition + 5, { align: 'center' });
+			// event name
+			yPosition += 15;
+			doc.setFontSize(largeFont.size);
+			doc.setFont(largeFont.font, largeFont.style);
+			doc.text(eventDetails.eventName, 105, yPosition, { align: 'center', maxWidth: 170 });
 
-			doc.setFontSize(14);
-			doc.setFont('Helvetica', 'bold');
-			doc.text(eventDetails.eventName, 105, 115, { align: 'center', maxWidth: 150 });
-
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'normal');
-			doc.text('Held via formally organised special purpose lecture', 105, 135, { align: 'center' });
-
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'bold');
-			doc.text(
-				`On ${
-					eventDetails?.currentUserSignedOut
-						? eventDetails?.currentUserSignedOut?.slice(0, 10)
-						: new Date().toISOString()?.slice(0, 10)
-				}`,
-				105,
-				145,
-				{ align: 'center' }
-			);
+			// event dates
+			yPosition +=
+				doc.getTextDimensions(eventDetails.eventName, { maxWidth: 170, fontSize: largeFont.size }).h + 2;
+			doc.setFontSize(defaultFont.size);
+			doc.setFont(defaultFont.font, defaultFont.style);
+			doc.text(this.getDateString(eventDetails), 105, yPosition, { align: 'center' });
 
 			// Set the initial line position to 155
-			let linePosition = 155;
+			yPosition += 15;
 
 			// Set the font size and style for the CPD/CEU reference number label
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'normal');
+			doc.setFontSize(defaultFont.size);
+			doc.setFont(defaultFont.font, defaultFont.style);
 
 			// Add the CPD/CEU reference number label to the PDF
-			doc.text('CPD/CEU Reference number', 105, linePosition, { align: 'center' });
+			doc.text('CPD/CEU Reference number:', 105, yPosition, { align: 'center' });
 
 			// If there is a CPD reference number for the Clinical section and the number of points is greater than or equal to 0, add it to the PDF
-			if (eventDetails?.cpdRefNoClinical && eventDetails?.cpdPointsClinical >= 0) {
-				linePosition += 5;
+			if (eventDetails?.cpdRefNoClinical && Number(eventDetails?.totalPointsClinical) > 0) {
+				yPosition += 5;
 				doc.setFont('Helvetica', 'bold');
-				doc.text(eventDetails?.cpdRefNoClinical, 105, linePosition, { align: 'center' });
+				doc.text(eventDetails?.cpdRefNoClinical, 105, yPosition, { align: 'center' });
 			}
 
 			// If there is a CPD reference number for the Ethical section and the number of points is greater than or equal to 0, add it to the PDF
-			if (eventDetails?.cpdRefNoEthical && eventDetails?.cpdPointsEthical >= 0) {
-				linePosition += 5;
+			if (eventDetails?.cpdRefNoEthical && Number(eventDetails?.totalPointsEthical) > 0) {
+				yPosition += 5;
 				doc.setFont('Helvetica', 'bold');
-				doc.text(eventDetails?.cpdRefNoEthical, 105, linePosition, { align: 'center' });
+				doc.text(eventDetails?.cpdRefNoEthical, 105, yPosition, { align: 'center' });
 			}
 
 			// Move the line position down by 10 and set the font size and style for the CPD points awarded label
-			linePosition += 10;
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'normal');
+			yPosition += 10;
+			doc.setFontSize(defaultFont.size);
+			doc.setFont(defaultFont.font, defaultFont.style);
 
 			// Add the CPD points awarded label to the PDF
-			doc.text('CPD Points Awarded', 105, linePosition, { align: 'center' });
+			doc.text('CPD Points Awarded', 105, yPosition, { align: 'center' });
 
 			// If there are CPD points awarded for the Clinical section, add them to the PDF
-			if (eventDetails?.cpdRefNoClinical && eventDetails?.cpdPointsClinical >= 0) {
-				linePosition += 5;
-				doc.setFontSize(8);
-				doc.setFont('Helvetica', 'bold');
-				doc.text(`${eventDetails?.cpdPointsClinical} Clinical`, 105, linePosition, { align: 'center' });
+			if (eventDetails?.cpdRefNoClinical && Number(eventDetails?.totalPointsClinical) > 0) {
+				yPosition += 5;
+				doc.setFontSize(defaultFont.size);
+				doc.setFont(defaultFont.font, defaultFont.style);
+				doc.text(`${eventDetails?.totalPointsClinical} Clinical`, 105, yPosition, { align: 'center' });
 			}
 
 			// If there are CPD points awarded for the Ethical section, add them to the PDF
-			if (eventDetails?.cpdRefNoEthical && eventDetails?.cpdPointsEthical >= 0) {
-				linePosition += 5;
-				doc.setFontSize(8);
-				doc.setFont('Helvetica', 'bold');
-				doc.text(`${eventDetails?.cpdPointsEthical} Ethical`, 105, linePosition, { align: 'center' });
+			if (eventDetails?.cpdRefNoEthical && Number(eventDetails?.totalPointsEthical) > 0) {
+				yPosition += 5;
+				doc.setFontSize(defaultFont.size);
+				doc.setFont(defaultFont.font, defaultFont.style);
+				doc.text(`${eventDetails?.totalPointsEthical} Ethical`, 105, yPosition, { align: 'center' });
 			}
 
 			// get image aspect ration
@@ -190,29 +194,26 @@ export class CertificateService {
 			}
 
 			// signature
-			linePosition += 5;
-			doc.setFontSize(8);
-			doc.addImage(signature, 'PNG', 105 - widthSig / 2, linePosition, widthSig, heightSig);
+			yPosition += 15;
 
-			linePosition += heightSig + 2;
+			doc.addImage(signature, 'PNG', 105 - widthSig / 2, yPosition, widthSig, heightSig);
 
-			doc.setDrawColor(226, 226, 226);
-			doc.line(65, linePosition, 150, linePosition);
+			yPosition += heightSig + 2;
 
-			linePosition += 10;
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'bold');
+			// signature name
+			yPosition += 10;
+			doc.setFontSize(largeFont.size);
+			doc.setFont(largeFont.font, largeFont.style);
 			doc.text(
 				eventDetails?.user?.title + ' ' + eventDetails?.user?.fname + ' ' + eventDetails?.user?.lname,
 				105,
-				linePosition,
+				yPosition,
 				{ align: 'center' }
 			);
 
-			linePosition += 10;
-			doc.setFontSize(8);
-			doc.setFont('Helvetica', 'normal');
-			doc.text('Please Keep this Certificate on Record for Audit Purposes', 105, linePosition, {
+			doc.setFontSize(defaultFont.size);
+			doc.setFont(defaultFont.font, defaultFont.style);
+			doc.text('Please Keep this Certificate on Record for AHPCSA Audit Purposes', 105, 270, {
 				align: 'center',
 			});
 
@@ -232,5 +233,19 @@ export class CertificateService {
 		await image.decode();
 
 		return image.width / image.height;
+	}
+
+	getDateString(event: EventCpdDetails) {
+		let startDate = new Date(event.startDate);
+		let endDate = new Date(event.endDate);
+		if (isSameDay(startDate, endDate)) {
+			return formatDate(event.startDate, 'd MMMM y', 'en-SA', '+0200');
+		} else {
+			return (
+				formatDate(event.startDate, 'd MMMM y', 'en-SA', '+0200') +
+				' - ' +
+				formatDate(event.endDate, 'd MMMM y', 'en-SA', '+0200')
+			);
+		}
 	}
 }

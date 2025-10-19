@@ -1,20 +1,19 @@
 <app-popover-modal-toolbar headerTitle="Bulk Upload" (closeButton)="closePopover()"> </app-popover-modal-toolbar>
 <ion-content style="min-height: 70vh">
 	<ion-card>
-		<ion-grid>
-			<ion-row>
-				<ion-col>
-					<app-info-blurb
-						[text]="
-							'In order to bulk upload new ' +
-							context +
-							', download a blank template, complete the user information on the spreadsheet and upload the updated spreadsheet.'
-						"
-					>
-					</app-info-blurb>
-				</ion-col>
-			</ion-row>
-		</ion-grid>
+		<app-info-blurb
+			[text]="
+				'In order to bulk upload new ' +
+				context +
+				', download a blank template, complete the user information on the spreadsheet and upload the updated spreadsheet.'
+			"
+		>
+		</app-info-blurb>
+
+		<app-info-blurb
+			text='When uploading your Excel file, please ensure that it follows the same format as the provided template. Only the data from the sheet named "Import" will be processed.'
+		>
+		</app-info-blurb>
 
 		<div class="bulk-content">
 			<div>

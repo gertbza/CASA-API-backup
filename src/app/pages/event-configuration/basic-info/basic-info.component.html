@@ -1,464 +1,484 @@
-<!-- <ion-content> -->
-<app-info-blurb
-	text="If this event is part of a CONGRESS event, please select the Congress below. The Congress must be defined first"
-></app-info-blurb>
+<ion-content>
+	<form [formGroup]="basicInfoForm" (ngSubmit)="saveFormData()">
+		<ion-card>
+			<app-info-blurb
+				text="If this event is part of a CONGRESS event, please select the Congress below. The Congress must be defined first"
+			></app-info-blurb>
 
-<form [formGroup]="basicInfoForm" (ngSubmit)="saveFormData()">
-	<!-- select congress -->
-	<ion-item>
-		<ion-label position="stacked">Select Congress (if required)</ion-label>
-		<ion-text *ngIf="!this.congressList">
-			<p>No events</p>
-		</ion-text>
-		<ion-select
-			*ngIf="this.congressList"
-			placeholder="Select Congress"
-			[ngModel]="this.basicInfoForm.value.parentEventId"
-			[ngModelOptions]="{ standalone: true }"
-			(ngModelChange)="congressChange($event)"
-			[disabled]="this.congressList.length === 0"
-			interface="popover"
-		>
-			<ion-select-option [value]="null"> None </ion-select-option>
-			<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
-				{{ congress.eventName }}
-			</ion-select-option>
-		</ion-select>
-	</ion-item>
-
-	<app-info-blurb text="Now proceed with defining the event"></app-info-blurb>
-
-	<!-- event name -->
-	<ion-item>
-		<ion-label position="stacked">Event name&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<ion-input
-			formControlName="eventName"
-			type="text"
-			autocomplete="off"
-			placeholder="Enter event name"
-		></ion-input>
-	</ion-item>
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.eventName.invalid && this.basicInfoForm.controls.eventName.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error"> Please enter a valid name. </ion-text>
-	</ion-item>
-
-	<!-- start date time -->
-	<ion-item>
-		<ion-label>Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<ion-datetime-button datetime="datetimeStart"></ion-datetime-button>
-	</ion-item>
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.controls.startDate.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error">
-			Please enter a valid date. Check date isn't after end date.
-		</ion-text>
-	</ion-item>
-
-	<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
-		<ng-template>
-			<ion-datetime
-				id="datetimeStart"
-				formControlName="startDate"
-				[min]="minDate"
-				[max]="maxDate"
-				minuteValues="0,15,30,45"
-				hourCycle="h23"
-			></ion-datetime>
-		</ng-template>
-	</ion-popover>
-
-	<!-- end date time -->
-	<ion-item>
-		<ion-label>End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
-	</ion-item>
-
-	<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
-		<ng-template>
-			<ion-datetime
-				id="datetimeEnd"
-				formControlName="endDate"
-				[min]="minDate"
-				[max]="maxDate"
-				minuteValues="0,15,30,45"
-				hourCycle="h23"
-			></ion-datetime>
-		</ng-template>
-	</ion-popover>
-
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.endDate.invalid && this.basicInfoForm.controls.endDate.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error">
-			Please enter a valid date. Check date isn't after end date of parent event.
-		</ion-text>
-	</ion-item>
-
-	<!-- number of attendees -->
-	<ion-item>
-		<ion-label position="stacked">Maximum attendees</ion-label>
-		<ion-input
-			formControlName="maxAttendees"
-			type="number"
-			autocomplete="off"
-			(keypress)="this.validatorsService.intOnlyInput($event)"
-			placeholder="Enter maximum No. of attendees"
-		></ion-input>
-	</ion-item>
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.maxAttendees.invalid && this.basicInfoForm.controls.maxAttendees.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error"> Please enter a valid number. </ion-text>
-	</ion-item>
-
-	<!-- contact name -->
-	<ion-item>
-		<ion-label position="stacked">Select contact&nbsp; <span class="requiredAsterisk">*</span></ion-label>
-		<ion-select
-			(ionChange)="contactChange($any($event).detail.value)"
-			placeholder="Select contact"
-			formControlName="userId"
-			interface="popover"
-		>
-			<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
-				{{ contact.fname }}
-			</ion-select-option>
-		</ion-select>
-	</ion-item>
-
-	<!-- contact number -->
-	<ion-item>
-		<ion-label position="stacked">Contact number</ion-label>
-		<ion-input
-			readonly
-			type="text"
-			autocomplete="off"
-			placeholder="Select contact above"
-			formControlName="contactNumber"
-		></ion-input>
-	</ion-item>
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.contactNumber.invalid && this.basicInfoForm.controls.contactNumber.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error"> Please enter a valid contact number. </ion-text>
-	</ion-item>
-
-	<!-- meeting link -->
-	<ion-item>
-		<ion-label position="stacked">Meeting link</ion-label>
-		<ion-input
-			formControlName="meetingLink"
-			type="text"
-			autocomplete="off"
-			placeholder="Enter meeting link/URL"
-		></ion-input>
-	</ion-item>
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.meetingLink.invalid && this.basicInfoForm.controls.meetingLink.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error"> Please enter a valid link. </ion-text>
-	</ion-item>
-
-	<!-- venue address -->
-	<ion-item class="ion-item-with-button">
-		<ion-label position="stacked">Registered address</ion-label>
-
-		<GooglePlacesSearchComponent
-			class="input-padding"
-			style="width: 100%"
-			[forceGoogleSelection]="true"
-			(setAddress)="updateAddress($event)"
-			[valueInParentComponent]="this.basicInfoForm.value.venueAddress"
-		>
-		</GooglePlacesSearchComponent>
-	</ion-item>
-
-	<app-info-blurb
-		text="Charge is applicable if at briefing and not a CASA member or not on the invite list"
-	></app-info-blurb>
-
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for member</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForMember"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForMember)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for non member</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForNonMember"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForNonMember)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for student</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForStudents"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForStudents)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for webinar</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForWebinar"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForWebinar)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-	<!-- event cost-->
-	<ion-item>
-		<ion-label position="stacked">Cost for plus one</ion-label>
-		<ion-input
-			min="0"
-			formControlName="costForPlusOne"
-			type="number"
-			autocomplete="off"
-			placeholder="Please enter cost"
-			(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForPlusOne)"
-			(keypress)="this.validatorsService.numberOnlyInput($event)"
-			>R&nbsp;</ion-input
-		>
-	</ion-item>
-
-	<!-- heading RSVP -->
-	<h1 class="ion-text-center">RSVP Configuration</h1>
-
-	<!-- closing date time -->
-	<ion-item>
-		<ion-label class="ion-text-wrap">Closing date and time <span class="requiredAsterisk">*</span></ion-label>
-		<ion-datetime-button datetime="datetimeRSVP"></ion-datetime-button>
-	</ion-item>
-
-	<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
-		<ng-template>
-			<ion-datetime
-				id="datetimeRSVP"
-				formControlName="rsvpDate"
-				[min]="minDate"
-				[max]="maxDate"
-				minuteValues="0,15,30,45"
-				hourCycle="h23"
-			></ion-datetime>
-		</ng-template>
-	</ion-popover>
-
-	<ion-item
-		*ngIf="this.basicInfoForm.controls.rsvpDate.invalid && this.basicInfoForm.controls.rsvpDate.touched"
-		lines="none"
-	>
-		<ion-text color="danger" class="form-error">
-			Please enter a valid date. Check date isn't after end date.
-		</ion-text>
-	</ion-item>
-
-	<app-info-blurb
-		*ngIf="authGuard.canDisplay('4a')"
-		text="To upload the invite list, save the event first"
-	></app-info-blurb>
-	<ion-row>
-		<ion-col>
-			<ion-button
-				[disabled]="
-					this.basicInfoForm.disabled ||
-					!this.basicInfoForm.valid ||
-					this.eventService.eventDetails.value?.eventStatusId == 2
-				"
-				expand="block"
-				type="submit"
-			>
-				<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
-				<ng-container *ngIf="this.eventService.eventDetails.value?.eventStatusId == 2"
-					>(Published)</ng-container
+			<!-- select congress -->
+			<ion-item>
+				<ion-label position="stacked">Select Congress (if required)</ion-label>
+				<ion-text *ngIf="!this.congressList">
+					<p>No events</p>
+				</ion-text>
+				<ion-select
+					*ngIf="this.congressList"
+					placeholder="Select Congress"
+					[ngModel]="this.basicInfoForm.value.parentEventId"
+					[ngModelOptions]="{ standalone: true }"
+					(ngModelChange)="congressChange($event)"
+					[disabled]="this.congressList.length === 0"
+					interface="popover"
 				>
-			</ion-button>
-			<ion-button
-				type="button"
-				expand="block"
-				(click)="this.bulkUpload()"
-				[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
-				*ngIf="authGuard.canDisplay('4a')"
-			>
-				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
-				<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload && authGuard.canDisplay('4a')"
-					><br />
-					&nbsp;&nbsp;&nbsp;(Already uploaded)
-				</ng-container>
-			</ion-button>
+					<ion-select-option [value]="null"> None </ion-select-option>
+					<ion-select-option *ngFor="let congress of this.congressList" [value]="congress.id">
+						{{ congress.eventName }}
+					</ion-select-option>
+				</ion-select>
+			</ion-item>
+		</ion-card>
 
-			<ion-button
-				[disabled]="
-					!this.basicInfoForm.valid ||
-					!this.basicInfoForm.value.id ||
-					!this.eventService.eventDetails.value?.meetingIdSignIn ||
-					!this.eventService.eventDetails.value?.meetingIdSignOut ||
-					!this.basicInfoForm.value.startDate ||
-					!this.basicInfoForm.value.eventName ||
-					!this.basicInfoForm.value.rsvpDate
-				"
-				(click)="downloadQRCode(this.basicInfoForm.value.id)"
-				expand="block"
-				type="button"
-			>
-				<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code
-			</ion-button>
+		<ion-card>
+			<app-info-blurb text="Now proceed with defining the event"></app-info-blurb>
 
-			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id"
-				expand="block"
-				(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
-				type="button"
+			<!-- event name -->
+			<ion-item>
+				<ion-label position="stacked">Event name&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+				<ion-input
+					formControlName="eventName"
+					type="text"
+					autocomplete="off"
+					placeholder="Enter event name"
+				></ion-input>
+			</ion-item>
+			<ion-item
+				*ngIf="this.basicInfoForm.controls.eventName.invalid && this.basicInfoForm.controls.eventName.touched"
+				lines="none"
 			>
-				<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
-			</ion-button>
+				<ion-text color="danger" class="form-error"> Please enter a valid name. </ion-text>
+			</ion-item>
 
-			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id"
-				expand="block"
-				type="button"
-				(click)="imageInput.click()"
+			<!-- start date time -->
+			<ion-item>
+				<ion-label>Start date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+				<ion-datetime-button datetime="datetimeStart"></ion-datetime-button>
+			</ion-item>
+			<ion-item
+				*ngIf="this.basicInfoForm.controls.startDate.invalid && this.basicInfoForm.controls.startDate.touched"
+				lines="none"
 			>
-				<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Upload Attendance
-			</ion-button>
+				<ion-text color="danger" class="form-error">
+					Please enter a valid date. Check date isn't after end date.
+				</ion-text>
+			</ion-item>
 
-			<!-- RSVP popover -->
-			<ion-modal (ionModalDidDismiss)="this.errorList = []" [isOpen]="this.errorList?.length > 0">
+			<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
 				<ng-template>
-					<ion-header>
-						<ion-toolbar>
-							<ion-title>Import errors</ion-title>
-							<ion-buttons slot="end">
-								<ion-button (click)="this.errorList = []">Close</ion-button>
-							</ion-buttons>
-						</ion-toolbar>
-					</ion-header>
-
-					<app-info-blurb
-						[text]="'Please attend to the issues listed and then upload again.'"
-					></app-info-blurb>
-
-					<ion-content>
-						<ion-card *ngFor="let item of this.errorList">
-							<ion-card-header>
-								<ion-card-subtitle
-									><strong>Line number: </strong>{{ item?.index + 1 }}</ion-card-subtitle
-								>
-								<ion-card-subtitle
-									><strong>Id/passport number: </strong>{{ item?.idPassport }}</ion-card-subtitle
-								>
-							</ion-card-header>
-							<ion-card-content>
-								<ul>
-									<li *ngFor="let error of item?.errors">{{ error }}</li>
-								</ul>
-							</ion-card-content>
-						</ion-card>
-					</ion-content>
+					<ion-datetime
+						id="datetimeStart"
+						formControlName="startDate"
+						[max]="maxDate"
+						minuteValues="0,15,30,45"
+						hourCycle="h23"
+					></ion-datetime>
 				</ng-template>
-			</ion-modal>
+			</ion-popover>
 
-			<ion-button
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
-				expand="block"
-				(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
-				type="button"
+			<!-- end date time -->
+			<ion-item>
+				<ion-label>End date/time&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+				<ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
+			</ion-item>
+
+			<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
+				<ng-template>
+					<ion-datetime
+						id="datetimeEnd"
+						formControlName="endDate"
+						[max]="maxDate"
+						minuteValues="0,15,30,45"
+						hourCycle="h23"
+					></ion-datetime>
+				</ng-template>
+			</ion-popover>
+
+			<ion-item
+				*ngIf="this.basicInfoForm.controls.endDate.invalid && this.basicInfoForm.controls.endDate.touched"
+				lines="none"
 			>
-				<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
-			</ion-button>
+				<ion-text color="danger" class="form-error">
+					Please enter a valid date. Check date isn't after end date of parent event.
+				</ion-text>
+			</ion-item>
 
-			<ion-button
-				*ngIf="this.basicInfoForm.value.eventStatusId === 1"
-				[disabled]="
-					this.basicInfoForm.disabled ||
-					!this.basicInfoForm.value.id ||
-					this.basicInfoForm.value.eventStatusId == 2 ||
-					!(
-						(this.eventService.eventDetails.value?.cpdPointsClinical &&
-							this.eventService.eventDetails.value?.cpdRefNoClinical) ||
-						(this.eventService.eventDetails.value?.cpdPointsEthical &&
-							this.eventService.eventDetails.value?.cpdRefNoEthical)
-					) ||
-					!this.eventService.signature ||
-					!this.eventService.eventLogo
+			<!-- number of attendees -->
+			<ion-item>
+				<ion-label position="stacked">Maximum attendees</ion-label>
+				<ion-input
+					formControlName="maxAttendees"
+					type="number"
+					autocomplete="off"
+					(keypress)="this.validatorsService.intOnlyInput($event)"
+					placeholder="Enter maximum No. of attendees"
+				></ion-input>
+			</ion-item>
+			<ion-item
+				*ngIf="
+					this.basicInfoForm.controls.maxAttendees.invalid && this.basicInfoForm.controls.maxAttendees.touched
 				"
-				expand="block"
-				(click)="this.publishEvent(this.basicInfoForm.value.id)"
-				type="button"
+				lines="none"
 			>
-				<ion-icon name="arrow-up-outline"></ion-icon>&nbsp; Publish
-			</ion-button>
+				<ion-text color="danger" class="form-error"> Please enter a valid number. </ion-text>
+			</ion-item>
 
-			<ion-button
-				*ngIf="this.basicInfoForm.value.eventStatusId !== 1"
-				[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
-				expand="block"
-				(click)="this.disableEvent(this.basicInfoForm.value.id)"
-				type="button"
+			<!-- contact name -->
+			<ion-item>
+				<ion-label position="stacked">Select contact&nbsp; <span class="requiredAsterisk">*</span></ion-label>
+				<ion-select
+					(ionChange)="contactChange($any($event).detail.value)"
+					placeholder="Select contact"
+					formControlName="userId"
+					interface="popover"
+				>
+					<ion-select-option *ngFor="let contact of this.contactList" [value]="contact.id">
+						{{ contact.fname }}
+					</ion-select-option>
+				</ion-select>
+			</ion-item>
+
+			<!-- contact number -->
+			<ion-item>
+				<ion-label position="stacked">Contact number</ion-label>
+				<ion-input
+					readonly
+					type="text"
+					autocomplete="off"
+					placeholder="Select contact above"
+					formControlName="contactNumber"
+				></ion-input>
+			</ion-item>
+			<ion-item
+				*ngIf="
+					this.basicInfoForm.controls.contactNumber.invalid &&
+					this.basicInfoForm.controls.contactNumber.touched
+				"
+				lines="none"
 			>
-				<ion-icon
-					[name]="
-						this.eventService.eventDetails.value?.eventStatusId === 3
-							? 'arrow-up-outline'
-							: 'arrow-down-outline'
+				<ion-text color="danger" class="form-error"> Please enter a valid contact number. </ion-text>
+			</ion-item>
+
+			<!-- meeting link -->
+			<ion-item>
+				<ion-label position="stacked">Meeting link</ion-label>
+				<ion-input
+					formControlName="meetingLink"
+					type="text"
+					autocomplete="off"
+					placeholder="Enter meeting link/URL"
+				></ion-input>
+			</ion-item>
+			<ion-item
+				*ngIf="
+					this.basicInfoForm.controls.meetingLink.invalid && this.basicInfoForm.controls.meetingLink.touched
+				"
+				lines="none"
+			>
+				<ion-text color="danger" class="form-error"> Please enter a valid link. </ion-text>
+			</ion-item>
+
+			<!-- venue address -->
+			<ion-item class="ion-item-with-button">
+				<ion-label position="stacked">Registered address</ion-label>
+
+				<GooglePlacesSearchComponent
+					class="input-padding"
+					style="width: 100%"
+					[forceGoogleSelection]="true"
+					(setAddress)="updateAddress($event)"
+					[valueInParentComponent]="this.basicInfoForm.value.venueAddress"
+				>
+				</GooglePlacesSearchComponent>
+			</ion-item>
+		</ion-card>
+
+		<ion-card *ngIf="!this.basicInfoForm.value.parentEventId">
+			<app-info-blurb
+				text="Charge is applicable if at briefing and not a CASA member or not on the invite list"
+			></app-info-blurb>
+
+			<!-- event cost-->
+			<ion-item>
+				<ion-label position="stacked">Cost for member</ion-label>
+				<ion-input
+					min="0"
+					formControlName="costForMember"
+					type="number"
+					autocomplete="off"
+					placeholder="Please enter cost"
+					(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForMember)"
+					(keypress)="this.validatorsService.numberOnlyInput($event)"
+					>R&nbsp;</ion-input
+				>
+			</ion-item>
+			<!-- event cost-->
+			<ion-item>
+				<ion-label position="stacked">Cost for non member</ion-label>
+				<ion-input
+					min="0"
+					formControlName="costForNonMember"
+					type="number"
+					autocomplete="off"
+					placeholder="Please enter cost"
+					(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForNonMember)"
+					(keypress)="this.validatorsService.numberOnlyInput($event)"
+					>R&nbsp;</ion-input
+				>
+			</ion-item>
+			<!-- event cost-->
+			<ion-item>
+				<ion-label position="stacked">Cost for student</ion-label>
+				<ion-input
+					min="0"
+					formControlName="costForStudents"
+					type="number"
+					autocomplete="off"
+					placeholder="Please enter cost"
+					(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForStudents)"
+					(keypress)="this.validatorsService.numberOnlyInput($event)"
+					>R&nbsp;</ion-input
+				>
+			</ion-item>
+			<!-- event cost-->
+			<ion-item>
+				<ion-label position="stacked">Cost for webinar</ion-label>
+				<ion-input
+					min="0"
+					formControlName="costForWebinar"
+					type="number"
+					autocomplete="off"
+					placeholder="Please enter cost"
+					(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForWebinar)"
+					(keypress)="this.validatorsService.numberOnlyInput($event)"
+					>R&nbsp;</ion-input
+				>
+			</ion-item>
+			<!-- event cost-->
+			<ion-item>
+				<ion-label position="stacked">Cost for plus one</ion-label>
+				<ion-input
+					min="0"
+					formControlName="costForPlusOne"
+					type="number"
+					autocomplete="off"
+					placeholder="Please enter cost"
+					(ionBlur)="this.validatorsService.roundCurrencyForm(this.basicInfoForm.controls.costForPlusOne)"
+					(keypress)="this.validatorsService.numberOnlyInput($event)"
+					>R&nbsp;</ion-input
+				>
+			</ion-item>
+		</ion-card>
+
+		<!-- heading RSVP -->
+		<h1 class="ion-text-center">RSVP Configuration</h1>
+		<ion-card>
+			<!-- closing date time -->
+			<ion-item>
+				<ion-label class="ion-text-wrap"
+					>Closing date and time <span class="requiredAsterisk">*</span></ion-label
+				>
+				<ion-datetime-button datetime="datetimeRSVP"></ion-datetime-button>
+			</ion-item>
+
+			<ion-popover [keepContentsMounted]="true" (ionChange)="this.updateDateValidators()">
+				<ng-template>
+					<ion-datetime
+						id="datetimeRSVP"
+						formControlName="rsvpDate"
+						[max]="maxDate"
+						minuteValues="0,15,30,45"
+						hourCycle="h23"
+					></ion-datetime>
+				</ng-template>
+			</ion-popover>
+
+			<ion-item
+				*ngIf="this.basicInfoForm.controls.rsvpDate.invalid && this.basicInfoForm.controls.rsvpDate.touched"
+				lines="none"
+			>
+				<ion-text color="danger" class="form-error">
+					Please enter a valid date. Check date isn't after end date.
+				</ion-text>
+			</ion-item>
+
+			<ng-container *ngIf="!this.basicInfoForm.value.parentEventId">
+				<!-- Exclusive Event Checkbox -->
+				<ion-item>
+					<ion-checkbox slot="start" formControlName="exclusiveEvent"></ion-checkbox>
+					<ion-label class="ion-text-wrap">
+						<h3>Exclusive Event</h3>
+						<p>Only users on the invite list can view and RSVP to this event</p>
+					</ion-label>
+				</ion-item>
+
+				<!-- Show info blurb only if exclusive event is checked -->
+				<app-info-blurb
+					*ngIf="basicInfoForm.value.exclusiveEvent && authGuard.canDisplay('4a')"
+					text="This event is exclusive - only invited users will be able to see and RSVP to it. Upload the invite list below."
+				></app-info-blurb>
+
+				<!-- Existing invite list info blurb - show only if NOT exclusive OR user can't see the exclusive option -->
+				<app-info-blurb
+					*ngIf="!basicInfoForm.value.exclusiveEvent && authGuard.canDisplay('4a')"
+					text="To upload the invite list, save the event first"
+				></app-info-blurb>
+			</ng-container>
+		</ion-card>
+
+		<ion-row>
+			<ion-col>
+				<ion-button
+					[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.valid"
+					expand="block"
+					type="submit"
+				>
+					<ion-icon name="log-out-outline"></ion-icon>&nbsp; Save
+					<ng-container *ngIf="this.eventService.eventDetails.value?.eventStatusId == 2"
+						>(Published)</ng-container
+					>
+				</ion-button>
+				<ion-button
+					type="button"
+					expand="block"
+					(click)="this.bulkUpload()"
+					[disabled]="this.basicInfoForm.value.id == null || this.eventService.eventDetails.value?.bulkUpload"
+					*ngIf="authGuard.canDisplay('4a') && !this.basicInfoForm.value.parentEventId"
+				>
+					<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp;&nbsp;&nbsp; Invite List
+					<ng-container *ngIf="this.eventService.eventDetails.value?.bulkUpload && authGuard.canDisplay('4a')"
+						><br />
+						&nbsp;&nbsp;&nbsp;(Already uploaded)
+					</ng-container>
+				</ion-button>
+
+				<ion-button
+					[disabled]="
+						!this.basicInfoForm.valid ||
+						!this.basicInfoForm.value.id ||
+						!this.eventService.eventDetails.value?.meetingIdSignIn ||
+						!this.eventService.eventDetails.value?.meetingIdSignOut ||
+						!this.basicInfoForm.value.startDate ||
+						!this.basicInfoForm.value.eventName ||
+						!this.basicInfoForm.value.rsvpDate
 					"
-				></ion-icon
-				>&nbsp;
-				{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}
-			</ion-button>
+					(click)="downloadQRCode(this.basicInfoForm.value.id)"
+					expand="block"
+					type="button"
+				>
+					<ion-icon name="download-outline"></ion-icon>&nbsp; QR Code
+				</ion-button>
 
-			<ion-button
-				[disabled]="!this.basicInfoForm.value?.id"
-				expand="block"
-				(click)="this.deleteEvent(this.basicInfoForm.value.id)"
-				type="button"
-			>
-				<ion-icon name="trash-outline"></ion-icon>&nbsp; Delete Event
-			</ion-button>
-		</ion-col>
-	</ion-row>
-</form>
+				<ion-button
+					[disabled]="
+						this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id
+					"
+					expand="block"
+					(click)="this.downloadRSVPExcel(this.basicInfoForm.value.id)"
+					type="button"
+				>
+					<ion-icon name="download-outline"></ion-icon>&nbsp; RSVP'd
+				</ion-button>
 
-<input
-	type="file"
-	#imageInput
-	accept=".xls,.xlsx, application/vnd.ms-excel, .xlsm,"
-	(change)="uploadAttendanceExcel($event)"
-	[hidden]="true"
-/>
-<!-- </ion-content> -->
+				<ion-button
+					[disabled]="
+						this.basicInfoForm.disabled || !this.basicInfoForm.valid || !this.basicInfoForm.value.id
+					"
+					expand="block"
+					type="button"
+					(click)="imageInput.click()"
+				>
+					<ion-icon name="cloud-upload-outline"></ion-icon>&nbsp; Upload Attendance
+				</ion-button>
+
+				<!-- RSVP popover -->
+				<ion-modal (ionModalDidDismiss)="this.errorList = []" [isOpen]="this.errorList?.length > 0">
+					<ng-template>
+						<ion-header>
+							<ion-toolbar>
+								<ion-title>Import errors</ion-title>
+								<ion-buttons slot="end">
+									<ion-button (click)="this.errorList = []">Close</ion-button>
+								</ion-buttons>
+							</ion-toolbar>
+						</ion-header>
+
+						<app-info-blurb
+							[text]="'Please attend to the issues listed and then upload again.'"
+						></app-info-blurb>
+
+						<ion-content>
+							<ion-card *ngFor="let item of this.errorList">
+								<ion-card-header>
+									<ion-card-subtitle
+										><strong>Line number: </strong>{{ item?.index + 1 }}</ion-card-subtitle
+									>
+									<ion-card-subtitle
+										><strong>Id/passport number: </strong>{{ item?.idPassport }}</ion-card-subtitle
+									>
+								</ion-card-header>
+								<ion-card-content>
+									<ul>
+										<li *ngFor="let error of item?.errors">{{ error }}</li>
+									</ul>
+								</ion-card-content>
+							</ion-card>
+						</ion-content>
+					</ng-template>
+				</ion-modal>
+
+				<ion-button
+					[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
+					expand="block"
+					(click)="this.downloadAttendeesExcel(this.basicInfoForm.value.id)"
+					type="button"
+				>
+					<ion-icon name="download-outline"></ion-icon>&nbsp; Attendance Register
+				</ion-button>
+
+				<ion-button
+					*ngIf="this.basicInfoForm.value.eventStatusId === 1"
+					[disabled]="this.disablePublishEvent()"
+					expand="block"
+					(click)="this.publishEvent(this.basicInfoForm.value.id)"
+					type="button"
+				>
+					<ion-icon name="arrow-up-outline"></ion-icon>&nbsp; Publish
+				</ion-button>
+
+				<ion-button
+					*ngIf="this.basicInfoForm.value.eventStatusId !== 1"
+					[disabled]="this.basicInfoForm.disabled || !this.basicInfoForm.value.id"
+					expand="block"
+					(click)="this.disableEvent(this.basicInfoForm.value.id)"
+					type="button"
+				>
+					<ion-icon
+						[name]="
+							this.eventService.eventDetails.value?.eventStatusId === 3
+								? 'arrow-up-outline'
+								: 'arrow-down-outline'
+						"
+					></ion-icon
+					>&nbsp;
+					{{ this.eventService.eventDetails.value?.eventStatusId === 3 ? 'Enable' : 'Disable' }}
+				</ion-button>
+
+				<ion-button
+					[disabled]="!this.basicInfoForm.value?.id"
+					expand="block"
+					(click)="this.deleteEvent(this.basicInfoForm.value.id)"
+					type="button"
+				>
+					<ion-icon name="trash-outline"></ion-icon>&nbsp; Delete Event
+				</ion-button>
+			</ion-col>
+		</ion-row>
+	</form>
+
+	<input
+		type="file"
+		#imageInput
+		accept=".xls,.xlsx, application/vnd.ms-excel, .xlsm,"
+		(change)="uploadAttendanceExcel($event)"
+		[hidden]="true"
+	/>
+</ion-content>

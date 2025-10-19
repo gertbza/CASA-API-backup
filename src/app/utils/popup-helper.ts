@@ -22,6 +22,7 @@ export class PopupHelper {
 		this.loader = await this.loadingCtrl.create({
 			message: new IonicSafeString(message),
 			translucent: false,
+			duration: 20000, // 20 seconds
 		});
 		return await this.loader.present();
 	}

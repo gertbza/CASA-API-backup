@@ -1,35 +1,44 @@
-<ng-container *ngIf="!this.eventService.eventDetails.value?.id">
-	<!-- information point -->
-	<app-info-blurb
-		text="Please fill in events Basic Info tab information and save before accessing the other tabs."
-	></app-info-blurb>
-</ng-container>
+<ion-content>
+	<ng-container *ngIf="!this.eventService.eventDetails.value?.id">
+		<!-- information point -->
+		<ion-card>
+			<app-info-blurb
+				text="Please fill in events Basic Info tab information and save before accessing the other tabs."
+			></app-info-blurb>
+		</ion-card>
+	</ng-container>
 
-<ng-container *ngIf="this.eventService.eventDetails.value?.id">
-	<div class="flexBox">
-		<ion-row>
-			<ion-col size="8">
-				<!-- information point -->
-				<app-info-blurb text="Please note that the tool bar can scroll to show more options"></app-info-blurb>
-			</ion-col>
-			<ion-col style="display: block; margin: auto; padding: 0px" size="4"
-				><ion-button fill="none" style="text-transform: none" (click)="imagesModals()">
-					<ion-icon size="large" name="image-outline"></ion-icon>&nbsp;Manage
-				</ion-button>
-			</ion-col>
-		</ion-row>
-		<div #editorDiv class="tinymceDiv">
-			<editor
-				*ngIf="this.pageLoaded"
-				#editor
-				[initialValue]="initialValue"
-				[init]="tinyMCESettings"
-				style="height: 100%"
-			></editor>
-		</div>
+	<ng-container *ngIf="this.eventService.eventDetails.value?.id">
+		<div class="flexBox">
+			<ion-card>
+				<ion-row>
+					<ion-col size="8">
+						<!-- information point -->
+						<app-info-blurb
+							text="Please note that the tool bar can scroll to show more options"
+						></app-info-blurb>
+					</ion-col>
+					<ion-col style="display: block; margin: auto; padding: 0px" size="4"
+						><ion-button fill="none" style="text-transform: none" (click)="imagesModals()">
+							<ion-icon size="large" name="image-outline"></ion-icon>&nbsp;Manage
+						</ion-button>
+					</ion-col>
+				</ion-row>
+			</ion-card>
 
-		<div class="ion-text-center">
-			<ion-button (click)="Save()" expand="block"> Save </ion-button>
+			<div #editorDiv class="tinymceDiv">
+				<editor
+					*ngIf="this.pageLoaded"
+					#editor
+					[initialValue]="initialValue"
+					[init]="tinyMCESettings"
+					style="height: 100%"
+				></editor>
+			</div>
+
+			<div class="ion-text-center">
+				<ion-button (click)="Save()" expand="block"> Save </ion-button>
+			</div>
 		</div>
-	</div>
-</ng-container>
+	</ng-container>
+</ion-content>

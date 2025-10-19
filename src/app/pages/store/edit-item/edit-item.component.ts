@@ -75,7 +75,7 @@ export class EditItemComponent implements OnInit {
 			collectAtEvent: [false, [Validators.required]],
 		}) as basicInfoFormGroup;
 		this.itemForm.controls.name.valueChanges.subscribe(async (value) => {
-			this.storeService.name = value;
+			// this.storeService.name = value;
 		});
 	}
 

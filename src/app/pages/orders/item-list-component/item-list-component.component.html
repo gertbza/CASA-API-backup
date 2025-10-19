@@ -19,11 +19,11 @@
 					<ion-col style="padding-right: 0px; margin-right: 0px">
 						<p
 							*ngIf="displayType === 'manager-paid'"
-							[innerHTML]="order?.paid | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+							[innerHTML]="order?.paid | date: 'd MMMM y' : '+0200' : 'en-SA' | highlight: searchString"
 						></p>
 						<p
 							*ngIf="displayType === 'manager-complete'"
-							[innerHTML]="order?.packed | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString"
+							[innerHTML]="order?.packed | date: 'd MMMM y' : '+0200' : 'en-SA' | highlight: searchString"
 						></p>
 					</ion-col>
 				</ion-row>
@@ -33,7 +33,7 @@
 					<ion-col style="padding-right: 0px; margin-right: 0px">
 						<p
 							[innerHTML]="
-								(order?.cartCheckOut | date: 'd MMMM y':'+0200':'en-SA' | highlight: searchString) +
+								(order?.cartCheckOut | date: 'd MMMM y' : '+0200' : 'en-SA' | highlight: searchString) +
 								' - R' +
 								order?.totalAmountAtCheckout
 							"

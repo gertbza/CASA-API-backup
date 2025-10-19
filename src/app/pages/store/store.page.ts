@@ -6,14 +6,11 @@ import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
 import { buttonRowObj } from '@components/button-row/button-row.component';
 import { Router } from '@angular/router';
-import { PopoverController } from '@ionic/angular';
-import { categoriesType, productType, shopListType, stockType, StoreService } from '@services/store.service';
+import { PopoverController, SegmentCustomEvent } from '@ionic/angular';
+import { categoriesType, shopListType, stockType, StoreService } from '@services/store.service';
 import Viewer from 'viewerjs';
 import { AuthGuard } from '@guards/auth.guard';
 import { CartService } from '@services/cart.service';
-import { IonicSlides } from '@ionic/angular';
-
-import { Navigation, SwiperOptions } from 'swiper';
 
 @Component({
 	selector: 'app-store',
@@ -21,20 +18,17 @@ import { Navigation, SwiperOptions } from 'swiper';
 	styleUrls: ['./store.page.scss'],
 })
 export class StorePage implements OnInit {
-	@ViewChild('Slides') swiperRef: ElementRef | undefined;
-
-	public searchText: any = '';
-	private currentPage = 0;
+	searchText: any = '';
+	private page = 0;
+	allDataLoaded: boolean = false;
+	shopList: Array<stockType> = [];
 
 	// cart
 	public popover: any;
 
 	// categories
-
 	categories: categoriesType[] = [];
 	selectedCategoryId: number = 0;
-	public showLeftButton: boolean;
-	public showRightButton: boolean = true;
 
 	buttonArray: Array<buttonRowObj> = [
 		{
@@ -70,11 +64,10 @@ export class StorePage implements OnInit {
 
 	constructor(
 		private router: Router,
-		public logger: LoggerService,
+		private logger: LoggerService,
 		private popupHelper: PopupHelper,
 		private popoverController: PopoverController,
-		public storeService: StoreService,
-		private httpErrorInterceptor: HttpErrorInterceptor,
+		private storeService: StoreService,
 		private cartService: CartService,
 		public authGuard: AuthGuard
 	) {}
@@ -82,53 +75,63 @@ export class StorePage implements OnInit {
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		this.doRefresh(null);
+		this.completeRefresh(null);
 	}
 
-	resetVariables() {
-		// reset values
-		this.searchText = '';
-		this.currentPage = 0;
-	}
-
-	async getStockList(addNewDataToList: boolean = false) {
-		await this.storeService.getStoreListWithSearch(this.searchText, this.selectedCategoryId, this.currentPage);
-	}
-
-	searchStock() {
-		this.currentPage = 0;
-		// when searching reset category
-		this.selectedCategoryId = 0;
-		this.swiperRef?.nativeElement?.swiper.slideTo(0);
-
-		this.httpErrorInterceptor.disableLoader = true;
-		// call search stock API
-		this.getStockList();
-		this.httpErrorInterceptor.disableLoader = false;
-	}
-
-	async doRefresh(ev) {
+	completeRefresh(event) {
 		this.resetVariables();
-		// reset values otherwise categories wont render correctly
-		this.categories = [];
-		this.categories = await this.storeService.getCategories();
-		// get stock list
-		this.getStockList();
-		if (ev?.target) {
-			ev.target.complete();
-		}
+		this.refreshData(event);
 	}
 
-	// loads this function every time the user has scrolled bellow 75% of the page
-	async loadDataOnScroll(ev) {
-		this.currentPage += 1;
-		let listLength = this.storeService.shopList?.length;
-		await this.getStockList(true);
-		if (listLength === this.storeService.shopList?.length) {
-			this.currentPage -= 1;
-		}
+	async resetVariables() {
+		this.page = 0;
+		this.allDataLoaded = false;
+		this.searchText = '';
+		this.selectedCategoryId = 0;
+	}
 
-		ev.target.complete();
+	async refreshData(event) {
+		this.logger.debug('Refreshing Users page data');
+
+		this.categories = await this.storeService.getCategories();
+
+		await this.fetchData().catch((error) => {
+			if (event) event.target.complete();
+		});
+
+		if (event) event.target.complete();
+	}
+
+	handleSearch(event) {
+		this.page = 0;
+		this.searchText = event?.detail?.value ? event?.detail?.value : '';
+		this.allDataLoaded = false;
+
+		this.fetchData();
+	}
+
+	async handleScroll(event) {
+		this.page++;
+		await this.fetchData(false).catch((error) => {
+			if (event) event.target.complete();
+		});
+
+		if (event) event.target.complete();
+	}
+
+	async fetchData(newData: boolean = true) {
+		let data = await this.storeService.getStoreListWithSearch(this.searchText, this.selectedCategoryId, this.page);
+
+		if (newData) {
+			this.shopList = data;
+		} else if (data && data.length > 0) {
+			this.shopList = this.shopList.concat(data);
+		}
+		if (data.length === 0) {
+			this.allDataLoaded = true;
+			this.logger.debug('No more messages to load');
+			this.popupHelper.showToast('All messages have been loaded.', 'success');
+		}
 	}
 
 	// this function is called when the user clicks on the button row
@@ -149,7 +152,7 @@ export class StorePage implements OnInit {
 	// remove item from from list
 	removeItem(product: shopListType) {
 		this.storeService.deleteProduct(product.id).then((res) => {
-			this.doRefresh(null);
+			this.completeRefresh(null);
 		});
 	}
 
@@ -181,7 +184,6 @@ export class StorePage implements OnInit {
 		await this.popover.onDidDismiss().then(async (data) => {
 			if (data.data?.updatedCategories) {
 				// reset values otherwise categories wont render correctly
-				this.categories = [];
 				this.categories = await this.storeService.getCategories();
 			}
 		});
@@ -237,36 +239,9 @@ export class StorePage implements OnInit {
 	}
 
 	// ====================slider=====================
-	public async filterData(categoryId: categoriesType) {
-		// Handle what to do when a category is selected
-		this.storeService.shopList = [];
-		this.currentPage = 0;
-		this.selectedCategoryId = categoryId.id;
-		await this.getStockList();
-		return this.storeService.shopList;
-	}
-
-	// Method executed when the slides are changed
-	async slideChanged(ev) {
-		if (await this.swiperRef?.nativeElement?.swiper.isBeginning) {
-			this.showLeftButton = false;
-		} else {
-			this.showLeftButton = true;
-		}
-		if (await this.swiperRef?.nativeElement?.swiper.isEnd) {
-			this.showRightButton = false;
-		} else {
-			this.showRightButton = true;
-		}
-	}
-
-	// Method that shows the next slide
-	public slideNext(): void {
-		this.swiperRef?.nativeElement?.swiper.slideNext();
-	}
-
-	// Method that shows the previous slide
-	public slidePrev(): void {
-		this.swiperRef?.nativeElement?.swiper.slidePrev();
+	public async filterData(event: SegmentCustomEvent) {
+		this.resetVariables();
+		this.selectedCategoryId = Number(event.detail.value);
+		await this.refreshData(null);
 	}
 }

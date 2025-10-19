@@ -9,18 +9,8 @@ import { ProfilePageRoutingModule } from './profile-routing.module';
 import { ProfilePage } from './profile.page';
 import { SharedModule } from '@shared/SharedModules/shared.module';
 
-import { SuperTabsModule } from '@ionic-super-tabs/angular';
-
 @NgModule({
-	imports: [
-		CommonModule,
-		FormsModule,
-		ReactiveFormsModule,
-		IonicModule,
-		SuperTabsModule,
-		ProfilePageRoutingModule,
-		SharedModule,
-	],
+	imports: [CommonModule, FormsModule, ReactiveFormsModule, IonicModule, ProfilePageRoutingModule, SharedModule],
 	declarations: [ProfilePage],
 })
 export class ProfilePageModule {}

@@ -1,10 +1,10 @@
 <ion-header>
-	<ion-title>{{ title }}</ion-title>
 	<ion-toolbar>
+		<ion-title *ngIf="title">{{ title }}</ion-title>
 		<ion-searchbar #searchbar placeholder="Search" inputmode="text" [(ngModel)]="searchText"></ion-searchbar>
 	</ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content style="--background: var(--ion-item-background)">
 	<ion-item *ngIf="multiple" style="--padding-start: 24px">
 		<ion-row style="width: 100%" *ngIf="multiple">
 			<ion-col size="6">
@@ -29,7 +29,7 @@
 				<ng-container *ngSwitchCase="true">
 					<ion-item
 						style="--padding-start: 24px"
-						*cdkVirtualFor="let item of this.dataArray | simpleFilter: searchText:this.propertyToDisplay"
+						*cdkVirtualFor="let item of this.dataArray | simpleFilter: searchText : this.propertyToDisplay"
 					>
 						<ion-checkbox
 							(ionChange)="checkboxSelect($event)"
@@ -37,17 +37,20 @@
 							[value]="item"
 							slot="start"
 						></ion-checkbox>
-						<ion-label style="white-space: normal !important">{{ item[this.propertyToDisplay] }}
-								<p *ngIf="this.includeDescription" style="font-size: 12px; color: #8c8c8c">
-									{{ item['description'] }}
-								</p>
+						<ion-label style="white-space: normal !important"
+							>{{ item[this.propertyToDisplay] }}
+							<p *ngIf="this.includeDescription" style="font-size: 12px; color: #8c8c8c">
+								{{ item['description'] }}
+							</p>
 						</ion-label>
 					</ion-item>
 				</ng-container>
 				<!-- single selection -->
 				<ng-container *ngSwitchDefault
-					><ion-radio-group [(ngModel)]="selectedData" (ionChange)="closePopover()">
-						<ion-item *ngFor="let item of this.dataArray | simpleFilter: searchText:this.propertyToDisplay">
+					><ion-radio-group [(ngModel)]="selectedData" (ionChange)="closePopover(true)">
+						<ion-item
+							*ngFor="let item of this.dataArray | simpleFilter: searchText : this.propertyToDisplay"
+						>
 							<ion-label style="white-space: normal">{{ item[this.propertyToDisplay] }}</ion-label>
 							<ion-radio [value]="item"></ion-radio>
 						</ion-item> </ion-radio-group
@@ -61,7 +64,7 @@
 	<ion-toolbar>
 		<ion-buttons slot="end">
 			<ion-button (click)="cancelChanges()">Cancel</ion-button>
-			<ion-button (click)="closePopover()">Ok</ion-button>
+			<ion-button (click)="closePopover(true)">Ok</ion-button>
 		</ion-buttons>
 	</ion-toolbar>
 </ion-footer>

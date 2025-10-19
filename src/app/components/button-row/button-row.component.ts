@@ -28,6 +28,11 @@ export interface disableButtonById {
 	disable: boolean | string;
 }
 
+export interface hideButtonById {
+	id: string;
+	hide: boolean | string;
+}
+
 @Component({
 	selector: 'app-button-row',
 	templateUrl: './button-row.component.html',
@@ -38,6 +43,7 @@ export class ButtonRowComponent implements OnInit {
 	@Input() index: number = null;
 	@Input() currentStatues: number = null;
 	@Input() disableButtonById: Array<disableButtonById> = [];
+	@Input() hideButtonById: Array<hideButtonById> = [];
 	@Input() addToButtonNameById: Array<addToButtonNameById> = [];
 
 	@Output() iconClick: EventEmitter<any> = new EventEmitter();
@@ -90,6 +96,15 @@ export class ButtonRowComponent implements OnInit {
 	disableById(buttonId: string) {
 		for (const item of this.disableButtonById) {
 			if (item.id === buttonId && item.disable) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	hideById(buttonId: string) {
+		for (const item of this.hideButtonById) {
+			if (item.id === buttonId && item.hide) {
 				return true;
 			}
 		}

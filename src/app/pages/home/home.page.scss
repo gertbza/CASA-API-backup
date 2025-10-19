@@ -1,22 +1,3 @@
-.img-bounding-box {
-	background-repeat: no-repeat;
-	background-size: contain;
-	background-position: center;
-	border-radius: 100%;
-	width: 100px;
-}
-
-.logo {
-	width: 80px;
-}
-
-ion-content {
-	--padding-bottom: 10px;
-	--padding-end: 10px;
-	--padding-start: 10px;
-	--padding-top: 10px;
-}
-
 .home-logo {
 	margin: 10% 20% 10% 20%;
 	max-width: 192px;
@@ -25,16 +6,10 @@ ion-content {
 	width: 50%;
 }
 
-.home-image {
-	border-radius: 5px !important;
-	overflow: hidden;
-	margin-bottom: 10%;
-}
-
 .box {
 	border: 1px solid var(--ion-color-primary);
 	margin: 25px 25px;
 	padding: 25px 25px;
-	box-sizing: border-box; 
+	box-sizing: border-box;
 	background: var(--ion-color-light);
 }

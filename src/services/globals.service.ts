@@ -40,23 +40,68 @@ export class GlobalsService {
 	baseUrl: string = environment.baseUrl;
 	azureDirectImageURL: string = environment.azureDirectImageURL;
 
+	// AppURL
+	appURL: string = environment.appURL;
+
 	// logger settings
 	loggerUrl: string = environment.loggerUrl;
 	loggerLevelConsole: number = environment.loggerLevel;
 	loggerLevelServer: number = loggerLevels.OFF;
 	logUntil: string = '';
 
-	// PayGate configuration
-	paygateId: string = environment.paygateId;
-
 	// max file size for uploading images
 	maxFileSizeInBytes = 500000;
 
 	//Variables used for routing - previousUrl is set in app.component.ts using a subscription to router.events
-	public previousUrl = new BehaviorSubject(this.defaultUrl);
-	public currentUrl = new BehaviorSubject(this.defaultUrl);
+	public urlHistory: string[] = [];
 
-	public autoRefreshMessages: boolean = false;
+	public autoRefreshMessages: boolean = true;
+
+	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
+
+	configData = {
+		// User temp information
+		userName: '',
+		surname: '',
+		userId: 0,
+		userRoles: [],
+		authenticated: false,
+		appInitialized: false,
+		isPwaInstalled: false,
+
+		productionEnv: environment.env.includes('Production'),
+
+		//shared global token Key
+		tokenKey: '',
+
+		// App name
+		appName: 'CASA-app',
+
+		// Version information
+		appVersion: '1.8.1',
+		versionDate: '2025-10-19',
+		changeDetail: 'Small fix & UI improvements',
+
+		// Copyright information
+		companyName: 'SmartMob',
+		copyrightYear: '2022',
+
+		// Temp application variables
+		adsEnabled: true,
+
+		// App settings, can be set by user
+		settings: {
+			downloadProfilePics: true,
+		},
+	};
+
+	// device information
+	deviceInfo: DeviceInfo & DeviceId & { appVersion: string } = null;
+
+	// PWA install related
+	deferredPrompt: any;
+	pwaButton = false;
+
 	public menu: menuType[] = [
 		// TODO - We have to do a better split for public and member access
 		{
@@ -257,14 +302,14 @@ export class GlobalsService {
 			visible: true,
 			helpIndex: 13,
 		},
-		// {
-		// 	title: 'Settings',
-		// 	url: '/app/tabs/settings',
-		// 	icon: 'settings-outline',
-		// 	permissionsIndex: 'allowed',
-		// 	visible: true,
-		// 	helpIndex: 14,
-		// },
+		{
+			title: 'Settings',
+			url: '/app/tabs/settings',
+			icon: 'settings-outline',
+			permissionsIndex: this.configData.productionEnv ? '' : 'allowed',
+			visible: true,
+			helpIndex: 14,
+		},
 		{
 			title: 'Support',
 			url: '/app/tabs/support',
@@ -331,49 +376,6 @@ export class GlobalsService {
 			visible: true,
 		},
 	];
-
-	userPermissions: BehaviorSubject<permissionsType[]> = new BehaviorSubject([]);
-
-	configData = {
-		// User temp information
-		userName: '',
-		surname: '',
-		userId: 0,
-		userRoles: [],
-		authenticated: false,
-		appInitialized: false,
-		isPwaInstalled: false,
-
-		//shared global token Key
-		tokenKey: '',
-
-		// App name
-		appName: 'CASA-app',
-
-		// Version information
-		appVersion: '1.7.0',
-		versionDate: '2025-02-22',
-		changeDetail: 'Updated Support URL',
-
-		// Copyright information
-		companyName: 'SmartMob',
-		copyrightYear: '2022',
-
-		// Temp application variables
-		adsEnabled: true,
-
-		// App settings, can be set by user
-		settings: {
-			downloadProfilePics: true,
-		},
-	};
-
-	// device information
-	deviceInfo: DeviceInfo & DeviceId & { appVersion: string } = null;
-
-	// PWA install related
-	deferredPrompt: any;
-	pwaButton = false;
 
 	constructor(private storageService: StorageService) {
 		this.storageService.get('jwt-token').then((res: any) => {

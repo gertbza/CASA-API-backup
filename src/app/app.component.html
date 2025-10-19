@@ -25,7 +25,7 @@
 
 				<ion-content>
 					<!-- Installation button for PWA -->
-					<ion-grid>
+					<ion-grid style="background: var(--ion-item-background)">
 						<ion-row>
 							<ion-col style="text-align: center">
 								<ion-button *ngIf="globalsService.pwaButton" (click)="addPwaToHomeScreen()">
@@ -35,7 +35,7 @@
 						</ion-row>
 					</ion-grid>
 
-					<ion-list>
+					<ion-list lines="full">
 						<ion-list-header>
 							<ion-label><h1>Menu</h1></ion-label>
 						</ion-list-header>
@@ -63,7 +63,7 @@
 						</ion-menu-toggle>
 					</ion-list>
 
-					<ion-list>
+					<ion-list lines="full">
 						<ion-list-header>
 							<ion-label><h1>General Menu</h1></ion-label>
 						</ion-list-header>
@@ -79,7 +79,7 @@
 						</ion-menu-toggle>
 					</ion-list>
 
-					<ion-list>
+					<ion-list lines="full">
 						<ion-list-header>
 							<ion-label><h1>Other Menu</h1></ion-label>
 						</ion-list-header>

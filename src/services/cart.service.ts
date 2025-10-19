@@ -58,12 +58,6 @@ interface postAddPlusOneType {
 	plusOne: boolean;
 }
 
-interface postEventToCartType {
-	eventId: number;
-	newItem?: boolean;
-	forQuiz?: boolean;
-}
-
 @Injectable({
 	providedIn: 'root',
 })
@@ -149,19 +143,6 @@ export class CartService {
 		} catch (error) {
 			this.logger.error('cart service - postCancelCart - error', error);
 
-			this.popupHelper.showToast(error?.error?.message, 'danger');
-			throw error;
-		}
-	}
-
-	async postEventToCart(data: postEventToCartType) {
-		try {
-			let url = this.globalsService.baseUrl + `/dyn/add-event-to-cart`;
-			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, data));
-
-			this.popupHelper.showToast(message, 'success');
-		} catch (error) {
-			this.logger.error('cart service - postEventToCart - error', error);
 			this.popupHelper.showToast(error?.error?.message, 'danger');
 			throw error;
 		}

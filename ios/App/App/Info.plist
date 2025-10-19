@@ -4,11 +4,15 @@
 <dict>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Photo Libray access is required to upload images of documents/products or a profile image</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+<string>This app requires access to save photos you take or edit to your photo library</string>
 	<key>NSCameraUsageDescription</key>
 	<string
 		>Camera is required to scan QR codes to verify presence at CASA events to issue your CPD certificate or to upload a profile image</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location access will allow us to get accurate location information</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Location access allows us to provide accurate location information for CASA events and services</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>

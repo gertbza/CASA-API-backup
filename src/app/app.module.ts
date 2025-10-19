@@ -13,7 +13,6 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { HttpErrorInterceptor } from '../services/http-error.interceptor';
 import { SharedModule } from '@shared/SharedModules/shared.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SuperTabsModule } from '@ionic-super-tabs/angular';
 import { DecimalPipe } from '@angular/common';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -29,7 +28,6 @@ import { CanDeactivateGuard } from '@guards/canDeactivate.guard';
 		IonicModule.forRoot({ innerHTMLTemplatesEnabled: true }),
 		AppRoutingModule,
 		SharedModule,
-		SuperTabsModule.forRoot(),
 		IonicStorageModule.forRoot(),
 		HttpClientModule,
 		GoogleMapsModule,

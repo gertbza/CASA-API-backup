@@ -30,11 +30,35 @@
 // this is for the image viewer when the image is selected
 @import '~viewerjs/dist/viewer.css';
 
-// App specific fonts
+// Ionic default changes
 
-@font-face {
-	font-family: 'DMSans';
-	src: url('assets/font/DMSans-Regular.ttf');
+
+// ion-searchbar {
+// 	--background: var(--ion-card-background, #fff) !important;
+// }
+
+// this stops text being hidden in an ion-select in the special blog editor page
+.alert-checkbox-label.sc-ion-alert-md,
+.sc-ion-select-popover-md,
+.sc-ion-select-popover-ios {
+	white-space: normal !important;
+}
+ion-select-option {
+	white-space: normal !important;
+}
+
+// allow the text to go onto a new line
+.wrapText {
+	white-space: normal !important;
+}
+.ion-button {
+	color: primary;
+}
+
+// QR scanner css
+body.scanner-active {
+	--background: transparent;
+	--ion-background-color: transparent;
 }
 
 .home-page-header {
@@ -46,7 +70,6 @@
 	align-items: top;
 	padding: 25px 25px;
 	color: var(--ion-color-primary-contrast);
-	font-family: 'DMSans';
 }
 
 .ad {
@@ -73,66 +96,6 @@
 .form-label {
 	font-size: larger;
 	color: var(--ion-color-dark);
-}
-
-// This class is used to auto fit an image in a bounding box. The image has to be loaded as a background-image
-// Sample use:
-//      <img class = "img-bounding-box" src="/assets/1x1.png" style="background-image: url('/assets/logos/serengeti-poa.png')">
-.img-bounding-box {
-	background-repeat: no-repeat;
-	background-size: contain;
-	background-position: center;
-}
-
-* {
-	--ion-font-family: 'DMSans';
-}
-:root {
-	--ion-color-white: #ffffff;
-}
-
-// Class to highlight Search Terms
-
-.success {
-	h2 {
-		color: var(--ion-color-success) !important;
-	}
-}
-
-.invalid,
-.alert-title {
-	h2 {
-		color: var(--ion-color-danger) !important;
-	}
-}
-
-.err-msg {
-	color: var(--ion-color-danger) !important;
-	font-size: 10px;
-	font-weight: bold;
-}
-
-// Profile sliders formatting
-// The following must be in global to work
-
-.swiper-pagination {
-	top: 15px;
-	max-height: 30px;
-}
-
-.swiper-pagination-bullet {
-	width: 30px;
-	height: 30px;
-	text-align: center;
-	line-height: 30px;
-	font-size: 14px;
-	color: var(--ion-color-secondary-contrast);
-	background: var(--ion-color-secondary);
-}
-
-.swiper-pagination-bullet-active {
-	color: var(--ion-color-primary-contrast);
-	background: var(--ion-color-primary);
 }
 
 .popover-width-normal {
@@ -169,31 +132,9 @@
 	--max-width: 600px;
 }
 
-ion-icon {
-	color: var(--ion-color-dark);
-}
-
-// set the hight of the agm-info-window so there is no scroll
-.gm-style-iw,
-.gm-style-iw-d {
-	max-height: 500px !important;
-}
-// set the background of the agm-info-window to black. the only issue is the close button can't be seen
-// .gm-style-iw-d,
-// .gm-style-iw-c {
-// 	background-color: black !important;
-// 	background:black !important
-// }
-
 // This is the css for the required asterisk on input fields
 .requiredAsterisk {
 	color: red;
-}
-
-// fix the super tabs width issue with overflowing when side bar is present
-super-tabs-container,
-super-tab {
-	--super-tab-width: 100%;
 }
 
 // this is for the status ribbon show on item lists
@@ -244,63 +185,4 @@ super-tab {
 			font-size: 26px !important;
 		}
 	}
-}
-
-// this is for the scanned items section on many pages. this is to make then all look similar without having to edit each one
-.productItemWithScanner {
-	margin: 5px 0px 10px 0px;
-	display: block;
-	.productDescription {
-		display: flex;
-		align-items: center;
-		font-size: 18px;
-		ion-button {
-			margin-left: auto;
-		}
-	}
-
-	.productQty {
-		font-size: 15px;
-	}
-	.serialNumberHeading {
-		font-size: 15px;
-	}
-	.serialNumbers {
-		display: flex;
-		align-items: center;
-		font-size: 18px;
-		padding-left: 10px;
-		p {
-			overflow: auto;
-			white-space: initial;
-		}
-		ion-button {
-			margin-left: auto;
-			margin-right: 10px;
-		}
-	}
-}
-
-// this stops text being hidden in an ion-select in the special blog editor page
-.alert-checkbox-label.sc-ion-alert-md,
-.sc-ion-select-popover-md,
-.sc-ion-select-popover-ios {
-	white-space: normal !important;
-}
-ion-select-option {
-	white-space: normal !important;
-}
-
-// allow the text to go onto a new line
-.wrapText {
-	white-space: normal !important;
-}
-.ion-button {
-	color: primary;
-}
-
-// QR scanner css
-body.scanner-active {
-	--background: transparent;
-	--ion-background-color: transparent;
 }

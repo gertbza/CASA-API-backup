@@ -3,6 +3,7 @@ import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { EventService } from '@services/event.service';
 import { LoggerService } from '@services/logger.service';
+import { PopupHelper } from '@utils/popup-helper';
 
 interface passedDataType {
 	eventId: number;
@@ -17,27 +18,36 @@ export class EventConfigurationPage implements OnInit {
 		private location: Location,
 		private activatedRoute: ActivatedRoute,
 		private eventService: EventService,
-		public logger: LoggerService
+		public logger: LoggerService,
+		private popupHelper: PopupHelper
 	) {}
 
 	ngOnInit() {}
 
 	async ionViewWillEnter() {
-		// reset values
-		this.eventService.eventName = '';
+		try {
+			// Display loading indicator while waiting for http request to complete
+			await this.popupHelper.showLoading('Loading ...');
+			// reset values
+			this.eventService.eventName = '';
 
-		// get passed event id
-		let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
-		if (!eventId) {
-			eventId = (this.location.getState() as passedDataType).eventId;
+			// get passed event id
+			let eventId = Number(this.activatedRoute.snapshot.queryParamMap.get('eventId'));
+			if (!eventId) {
+				eventId = (this.location.getState() as passedDataType).eventId;
+			}
+			// get event information if there is an event id
+			if (eventId) {
+				this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(eventId));
+			} else {
+				// set to null so the subscriptions are called knowing there is no event to load
+				this.eventService.eventDetails.next(null);
+			}
+		} catch (error) {
+			this.logger.error('Event Configuration - Error loading event', error);
 		}
-		// get event information if there is an event id
-		if (eventId) {
-			this.eventService.eventDetails.next(await this.eventService.getEventDetailsEditOnly(eventId));
-		} else {
-			// set to null so the subscriptions are called knowing there is no event to load
-			this.eventService.eventDetails.next(null);
-		}
+
+		await this.popupHelper.dismissLoading();
 	}
 
 	ionViewDidLeave() {

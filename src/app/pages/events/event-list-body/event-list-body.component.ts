@@ -3,6 +3,7 @@ import { AuthGuard } from '@guards/auth.guard';
 import { eventType } from '@services/event.service';
 import { LoggerService } from '@services/logger.service';
 import { PopupHelper } from '@utils/popup-helper';
+import { isSameDay, format } from 'date-fns';
 
 @Component({
 	selector: 'app-event-list-body',
@@ -13,10 +14,19 @@ export class EventListBodyComponent implements OnInit {
 	@Input() event: eventType | eventType['childEvents'][0] = null;
 	@Input() search: eventType = null;
 	@Input() past: boolean = false;
+	@Input() childEvent: boolean = false;
 
-	constructor(private logger: LoggerService, private popupHelper: PopupHelper, private authGuard: AuthGuard) {}
+	constructor(
+		private logger: LoggerService,
+		private popupHelper: PopupHelper,
+		private authGuard: AuthGuard
+	) {}
 
 	ngOnInit() {}
+
+	isSameDate(event: eventType | eventType['childEvents'][0]): boolean {
+		return isSameDay(new Date(event.startDate), new Date(event.endDate));
+	}
 
 	//If the user does not have right to configure the event the should be redirected to event view
 	eventDetailOrConfiguration(event: any) {

@@ -508,7 +508,7 @@ export class FileService {
 
 	downloadForWeb(file: File | string | Blob, fileName: string): void {
 		if (typeof file === 'string') {
-			file = this.dataURItoBlob(file);
+			// file = this.dataURItoBlob(file);
 		}
 
 		// this will start a download of the file

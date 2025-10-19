@@ -3,6 +3,8 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms
 import { Component, OnInit } from '@angular/core';
 import { GlobalsService } from '@services/globals.service';
 import { LoggerService } from '@services/logger.service';
+import { environment } from '../../../environments/environment';
+import { SwUpdate } from '@angular/service-worker';
 
 @Component({
 	selector: 'app-support',
@@ -12,11 +14,13 @@ import { LoggerService } from '@services/logger.service';
 export class SupportPage implements OnInit {
 	loggerForm: UntypedFormGroup;
 
+	public environment = environment;
 	constructor(
 		public globalsService: GlobalsService,
 		private logger: LoggerService,
 		private formBuilder: UntypedFormBuilder,
-		private storageService: StorageService
+		private storageService: StorageService,
+		public swUpdate: SwUpdate
 	) {
 		this.loggerForm = this.formBuilder.group({
 			loggerTime: [5, [Validators.required]],
@@ -66,5 +70,5 @@ export class SupportPage implements OnInit {
 		const subject = 'Account Deletion Request';
 		const body = 'I would like to request the deletion of my account. Please proceed with the necessary steps.';
 		window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-	  }
+	}
 }

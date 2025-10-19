@@ -56,10 +56,8 @@ export class CpdComponent implements OnInit {
 	) {
 		this.CPDform = this.formBuilder.group({
 			id: [null, [Validators.required]],
-			// cpdRefNoClinical: ['', [Validators.required, Validators.maxLength(50)]],
-			// cpdPointsClinical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
-			cpdRefNoClinical: ['', []],
-			cpdPointsClinical: [null, []],
+			cpdRefNoClinical: ['', [Validators.required, Validators.maxLength(50)]],
+			cpdPointsClinical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
 			cpdRefNoEthical: ['', [Validators.required, Validators.maxLength(50)]],
 			cpdPointsEthical: [null, [Validators.required, Validators.min(0), Validators.max(4294967295)]],
 			minimumScore: [null, [Validators.min(0), Validators.max(5)]],
@@ -351,6 +349,6 @@ export class CpdComponent implements OnInit {
 
 	async downloadPreview() {
 		//for preview before saving
-		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id);
+		await this.certificateService.generateCertificate(this.eventService.eventDetails.value.id, true);
 	}
 }

@@ -27,7 +27,10 @@ export class SelectWithSearchComponent implements OnInit {
 	originalSelectedData: any[] = [];
 	withFooter: boolean = true;
 
-	constructor(public popoverController: PopoverController, public logger: LoggerService) {}
+	constructor(
+		public popoverController: PopoverController,
+		public logger: LoggerService
+	) {}
 
 	ngOnInit() {
 		// this is to sent the selected data to an empty array so things like .push work
@@ -36,7 +39,10 @@ export class SelectWithSearchComponent implements OnInit {
 		}
 		try {
 			if (this.selectedData) {
-				this.originalSelectedData = JSON.parse(JSON.stringify(this.selectedData));
+				this.originalSelectedData =
+					typeof structuredClone === 'function'
+						? structuredClone(this.selectedData)
+						: JSON.parse(JSON.stringify(this.selectedData));
 			}
 		} catch (error) {
 			this.logger.error('select-with-search.component - failed to parse selected data');
@@ -46,16 +52,22 @@ export class SelectWithSearchComponent implements OnInit {
 		this.searchbar.setFocus();
 		// this is so the click background dismiss can be used that the data will still be emitted
 		(await this.popoverController.getTop()).onWillDismiss().then((data) => {
-			console.log(this.selectedData);
-
+			// this is needed otherwise the ordinal selected data will change due to is using the same memory storage locations
+			if (!data.data) {
+				if (this.multiple) {
+					this.selectedData = this.originalSelectedData;
+				}
+			}
 			this.selectedDataChange.emit(this.selectedData);
-			this.updatedValues.emit(this.selectedData);
+			if (data.data) {
+				this.updatedValues.emit(this.selectedData);
+			}
 		});
 	}
 
 	// closes popover
-	closePopover() {
-		this.popoverController.dismiss();
+	closePopover(dataChanged: boolean = false) {
+		this.popoverController.dismiss(dataChanged);
 	}
 
 	checkboxSelect(ev) {
@@ -88,15 +100,6 @@ export class SelectWithSearchComponent implements OnInit {
 		}
 	}
 
-	clearSelectedData() {
-		if (this.multiple) {
-			this.selectedData = [];
-		} else {
-			this.selectedData = null;
-			this.closePopover();
-		}
-	}
-
 	selectAll() {
 		if (this.selectedData?.length < this.dataArray?.length) {
 			this.clearAllCheckbox.checked = false;
@@ -114,11 +117,6 @@ export class SelectWithSearchComponent implements OnInit {
 	}
 
 	cancelChanges() {
-		// this is needed otherwise the ordinal selected data will change due to is using the same memory storage locations
-		if (this.multiple) {
-			this.selectedData = this.originalSelectedData;
-		}
-
 		this.closePopover();
 	}
 }

@@ -1,193 +1,199 @@
 <app-toolbar></app-toolbar>
-<ion-content>
-	<super-tabs [activeTabIndex]="1">
-		<super-tabs-toolbar slot="top" color="light">
-			<super-tab-button>
-				<ion-label color="dark">PAST</ion-label>
-			</super-tab-button>
 
-			<super-tab-button>
-				<ion-label color="dark">UPCOMING</ion-label>
-			</super-tab-button>
-		</super-tabs-toolbar>
+<app-swiper-tabs [disableSwiping]="true" [selectedTab]="1">
+	<app-tab title="Past" class="ion-page">
+		<ion-content>
+			<!-- search -->
+			<ion-searchbar
+				[debounce]="1000"
+				[value]="this.searchTextPAST "
+				(ionInput)="search($event,'past')"
+			></ion-searchbar>
 
-		<super-tabs-container>
-			<!-- past events -->
-			<super-tab style="overflow: hidden">
-				<!-- search -->
-				<ion-searchbar (ionChange)="search($event,'past')"></ion-searchbar>
-				<ion-content>
-					<!-- shows Loading -->
-					<app-loading-component
-						[enableLoadingSpinner]="this.loadingEvents"
-						[noData]="this.eventListPast?.length === 0"
-						[error]="this.errorLoadingData"
-						[customNoDataMessage]="'No events.'"
-					></app-loading-component>
+			<!-- shows Loading -->
+			<app-loading-component
+				[enableLoadingSpinner]="this.loadingEvents"
+				[noData]="this.eventListPast?.length === 0"
+				[error]="this.errorLoadingData"
+				[customNoDataMessage]="'No events.'"
+			></app-loading-component>
 
-					<!-- used for pull down refresh  -->
-					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-						<ion-refresher-content></ion-refresher-content>
-					</ion-refresher>
+			<!-- used for pull down refresh  -->
+			<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event,true)">
+				<ion-refresher-content></ion-refresher-content>
+			</ion-refresher>
 
-					<div style="padding-top: 10px" *ngIf="!loadingEvents">
-						<div *ngFor="let event of eventListPast ;let i = index">
-							<ion-item>
-								<div
-									*ngIf="event?.event_status?.status"
-									class="corner-ribbon"
-									(click)="toEventDetail(event)"
-								>
-									<p
-										[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
-										[ngStyle]="{ background: event.event_status.html_colour }"
-									></p>
-								</div>
+			<div *ngFor="let event of eventListPast ;trackBy:trackByFunction ;let i = index">
+				<ion-item>
+					<div *ngIf="event?.event_status?.status" class="corner-ribbon" (click)="toEventDetail(event)">
+						<p
+							[innerHTML]="event?.event_status?.status | highlight:searchTextPAST"
+							[ngStyle]="{ background: event.event_status.html_colour }"
+						></p>
+					</div>
 
-								<ion-grid>
-									<app-event-list-body [event]="event" [search]="searchTextPAST" [past]="true">
-									</app-event-list-body>
+					<ion-grid>
+						<app-event-list-body [event]="event" [search]="searchTextPAST" [past]="true">
+						</app-event-list-body>
 
-									<app-button-row
-										[buttonArray]="buttonArray"
-										[index]="i"
-										[currentStatues]="event?.event_status?.id"
-										(iconClick)="buttonRowClick($event,event)"
-										[addToButtonNameById]="[									
-											{
-												id:'RSVP',
-												name:RSVPString(event)
-											},
+						<app-button-row
+							[buttonArray]="buttonArrayPastParent"
+							[index]="i"
+							[currentStatues]="event?.event_status?.id"
+							(iconClick)="buttonRowClick($event,event)"
+							[addToButtonNameById]="[
 											{
 												id:'Certificate',
 												name:CPDString(event),
-												replaceWholeName:true
 											},
 											{
-												id:'Attendance',
-												name:CPDAttendance(event),
+												id:'Quiz',
+												name:quizName(event),
 											}
 										]"
-									></app-button-row>
-								</ion-grid>
-							</ion-item>
-							<!-- show the child events -->
-							<div *ngFor="let childEvent of event.childEvents;let j = index">
-								<ion-item>
-									<div
-										style="
-											width: 3%;
-											height: 100%;
-											top: 25px;
-											left: -60px;
-											line-height: 35px;
-											background-color: grey;
-											overflow: auto;
-											border: 0ch;
-										"
-									></div>
-									<!-- status ribbon -->
-									<div
-										*ngIf="childEvent?.event_status?.status"
-										class="corner-ribbon"
-										(click)="toEventDetail(childEvent)"
-									>
-										<p
-											[innerHTML]="childEvent?.event_status?.status | highlight:searchTextPAST"
-											[ngStyle]="{ background: childEvent.event_status.html_colour }"
-										></p>
-									</div>
-
-									<ion-grid>
-										<app-event-list-body
-											[event]="childEvent"
-											[search]="searchTextPAST"
-											[past]="true"
-										>
-										</app-event-list-body>
-
-										<app-button-row
-											[buttonArray]="buttonArray"
-											[index]="j"
-											[currentStatues]="childEvent?.event_status?.id"
-											(iconClick)="buttonRowClick($event,childEvent)"
-											[addToButtonNameById]="[									
+							[disableButtonById]="
+										[
 											{
-												id:'RSVP',
-												name:RSVPString(childEvent)
+												id:'Quiz',
+												disable: event?.canGetEventCPDCert == 1 || event?.noOfEventQuestions < 1 || this.eventInCart(event)
 											},
 											{
 												id:'Certificate',
-												name:CPDString(childEvent),
-												replaceWholeName:true
-											},
-											{
-												id:'Attendance',
-												name:CPDAttendance(childEvent),
+												disable: !(this.canUserGetCertificate(event)) || this.eventInCart(event)
 											}
-									
 										]"
-										></app-button-row>
-									</ion-grid>
-								</ion-item>
-							</div>
+							[hideButtonById]="
+										[
+											{
+												id:'Quiz',
+												hide: !event?.meetingLink
+											}
+										]"
+						></app-button-row>
+					</ion-grid>
+				</ion-item>
+				<!-- show the child events -->
+				<div *ngFor="let childEvent of event.childEvents ;trackBy:trackByFunction ;let j = index">
+					<ion-item>
+						<div
+							style="
+								width: 3%;
+								height: 100%;
+								top: 25px;
+								left: -60px;
+								line-height: 35px;
+								background-color: grey;
+								overflow: auto;
+								border: 0ch;
+							"
+						></div>
+						<!-- status ribbon -->
+						<div
+							*ngIf="childEvent?.event_status?.status"
+							class="corner-ribbon"
+							(click)="toEventDetail(childEvent)"
+						>
+							<p
+								[innerHTML]="childEvent?.event_status?.status | highlight:searchTextPAST"
+								[ngStyle]="{ background: childEvent.event_status.html_colour }"
+							></p>
 						</div>
+
+						<ion-grid>
+							<app-event-list-body
+								[childEvent]="true"
+								[event]="childEvent"
+								[search]="searchTextPAST"
+								[past]="true"
+							>
+							</app-event-list-body>
+
+							<app-button-row
+								[buttonArray]="buttonArrayPastChild"
+								[index]="j"
+								[currentStatues]="childEvent?.event_status?.id"
+								(iconClick)="buttonRowClick($event,childEvent)"
+								[addToButtonNameById]="[
+											{
+												id:'Quiz',
+												name:quizName(childEvent,event),
+											}
+										]"
+								[disableButtonById]="
+										[
+											{
+												id:'Quiz',
+												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(event)
+											},
+										]"
+								[hideButtonById]="
+											[
+												{
+													id:'Quiz',
+													hide: !childEvent?.meetingLink
+												}
+											]"
+							></app-button-row>
+						</ion-grid>
+					</ion-item>
+				</div>
+			</div>
+
+			<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+			<ion-infinite-scroll
+				[disabled]="this.receivedAllEventsPast"
+				threshold="25%"
+				(ionInfinite)="loadDataOnScroll($event,'past')"
+			>
+				<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+				</ion-infinite-scroll-content>
+			</ion-infinite-scroll>
+
+			<div style="width: 100%; padding-top: 30vh"></div>
+		</ion-content>
+	</app-tab>
+	<app-tab title="Upcoming" class="ion-page">
+		<ion-content>
+			<!-- search -->
+			<ion-searchbar
+				[debounce]="1000"
+				[value]="this.searchTextPLANNED "
+				(ionInput)="search($event,'present')"
+			></ion-searchbar>
+
+			<!-- shows Loading -->
+			<app-loading-component
+				[enableLoadingSpinner]="this.loadingEvents"
+				[noData]="this.eventListPresent?.length === 0"
+				[error]="this.errorLoadingData"
+				[customNoDataMessage]="'No upcoming events.'"
+			></app-loading-component>
+
+			<!-- used for pull down refresh  -->
+			<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event,true)">
+				<ion-refresher-content></ion-refresher-content>
+			</ion-refresher>
+
+			<div *ngFor="let event of eventListPresent ;trackBy:trackByFunction ; let i = index">
+				<!-- Parent event -->
+				<ion-item>
+					<!-- status ribbon -->
+					<div *ngIf="event?.event_status?.status" class="corner-ribbon" (click)="toEventDetail(event)">
+						<p
+							[innerHTML]="event?.event_status?.status | highlight:searchTextPLANNED"
+							[ngStyle]="{ background: event.event_status.html_colour }"
+						></p>
 					</div>
-					<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-					<ion-infinite-scroll
-						[disabled]="this.receivedAllEventsPast"
-						threshold="25%"
-						(ionInfinite)="loadDataOnScroll($event,'past')"
-					>
-						<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
-						</ion-infinite-scroll-content>
-					</ion-infinite-scroll>
-				</ion-content>
-			</super-tab>
-			<!-- current events -->
-			<super-tab style="overflow: hidden">
-				<!-- search -->
-				<ion-searchbar (ionChange)="search($event,'present')"></ion-searchbar>
-				<ion-content>
-					<!-- shows Loading -->
-					<app-loading-component
-						[enableLoadingSpinner]="this.loadingEvents"
-						[noData]="this.eventListPresent?.length === 0"
-						[error]="this.errorLoadingData"
-						[customNoDataMessage]="'No upcoming events.'"
-					></app-loading-component>
 
-					<!-- used for pull down refresh  -->
-					<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-						<ion-refresher-content></ion-refresher-content>
-					</ion-refresher>
+					<ion-grid>
+						<app-event-list-body [event]="event" [search]="searchTextPLANNED"> </app-event-list-body>
 
-					<div *ngIf="!loadingEvents">
-						<div *ngFor="let event of eventListPresent; let i = index">
-							<!-- Parent event -->
-							<ion-item>
-								<!-- status ribbon -->
-								<div
-									*ngIf="event?.event_status?.status"
-									class="corner-ribbon"
-									(click)="toEventDetail(event)"
-								>
-									<p
-										[innerHTML]="event?.event_status?.status | highlight:searchTextPLANNED"
-										[ngStyle]="{ background: event.event_status.html_colour }"
-									></p>
-								</div>
-
-								<ion-grid>
-									<app-event-list-body [event]="event" [search]="searchTextPLANNED">
-									</app-event-list-body>
-
-									<app-button-row
-										[buttonArray]="buttonArray"
-										[index]="i"
-										[currentStatues]="event?.event_status?.id"
-										(iconClick)="buttonRowClick($event,event)"
-										[addToButtonNameById]="[									
+						<app-button-row
+							[buttonArray]="buttonArrayPresentParent"
+							[index]="i"
+							[currentStatues]="event?.event_status?.id"
+							(iconClick)="buttonRowClick($event,event)"
+							[addToButtonNameById]="[									
 													{
 														id:'RSVP',
 														name:RSVPString(event)
@@ -198,11 +204,11 @@
 													}
 											
 												]"
-										[disableButtonById]="
+							[disableButtonById]="
 												[
 													{
 														id:'RSVP',
-														disable: event.currentUserRegistered || event.currentUserEventInCart || (event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) || checkIfDateIsOlderThanNow(event?.rsvpDate)
+														disable: this.eventService.userNotAllowedToRegister(event)
 													},
 													{
 														id:'Attendance',
@@ -214,106 +220,90 @@
 													},
 													{
 														id:'Certificate',
-														disable: !(event.currentUserRegistered && event.currentUserSignedIn && event.currentUserSignedOut)
+														disable: !(this.canUserGetCertificate(event))
 													}
 												]"
-									></app-button-row>
-								</ion-grid>
-							</ion-item>
-							<!-- Child events -->
-							<div *ngFor="let childEvent of event.childEvents;let j = index">
-								<ion-item>
-									<!-- Child indicator border-->
-									<div
-										style="
-											width: 3%;
-											height: 100%;
-											top: 25px;
-											left: -60px;
-											line-height: 35px;
-											background-color: grey;
-											overflow: auto;
-											border: 0ch;
-										"
-									></div>
-									<!-- Flag -->
-									<div
-										*ngIf="childEvent?.event_status?.status"
-										class="corner-ribbon"
-										(click)="toEventDetail(childEvent)"
-									>
-										<p
-											[innerHTML]="childEvent?.event_status?.status | highlight:searchTextPLANNED"
-											[ngStyle]="{ background: childEvent.event_status.html_colour }"
-										></p>
-									</div>
-									<!-- Child event item -->
-									<ion-grid>
-										<app-event-list-body [event]="childEvent" [search]="searchTextPLANNED">
-										</app-event-list-body>
+						></app-button-row>
+					</ion-grid>
+				</ion-item>
+				<!-- Child events -->
+				<div *ngFor="let childEvent of event.childEvents ;trackBy:trackByFunction ;let j = index">
+					<ion-item>
+						<!-- Child indicator border-->
+						<div
+							style="
+								width: 3%;
+								height: 100%;
+								top: 25px;
+								left: -60px;
+								line-height: 35px;
+								background-color: grey;
+								overflow: auto;
+								border: 0ch;
+							"
+						></div>
+						<!-- Flag -->
+						<div
+							*ngIf="childEvent?.event_status?.status"
+							class="corner-ribbon"
+							(click)="toEventDetail(childEvent)"
+						>
+							<p
+								[innerHTML]="childEvent?.event_status?.status | highlight:searchTextPLANNED"
+								[ngStyle]="{ background: childEvent.event_status.html_colour }"
+							></p>
+						</div>
+						<!-- Child event item -->
+						<ion-grid>
+							<app-event-list-body [childEvent]="true" [event]="childEvent" [search]="searchTextPLANNED">
+							</app-event-list-body>
 
-										<app-button-row
-											[buttonArray]="buttonArray"
-											[index]="j"
-											[currentStatues]="childEvent?.event_status?.id"
-											(iconClick)="buttonRowClick($event,childEvent)"
-											[addToButtonNameById]="[									
-											{
-												id:'RSVP',
-												name:RSVPString(childEvent)
-											},
+							<app-button-row
+								[buttonArray]="buttonArrayPresentChild"
+								[index]="j"
+								[currentStatues]="childEvent?.event_status?.id"
+								(iconClick)="buttonRowClick($event,childEvent)"
+								[addToButtonNameById]="[							
+										
 											{
 												id:'Attendance',
-												name:CPDAttendance(childEvent),
+												name:CPDAttendance(childEvent,event),
 											}
 									
 										]"
-											[disableButtonById]="
+								[disableButtonById]="
 														[
-															{
-																id:'RSVP',
-																disable:childEvent.currentUserRegistered || childEvent.currentUserEventInCart || (childEvent?.maxAttendees && childEvent?.totalRegisteredUsers >= childEvent?.maxAttendees) || checkIfDateIsOlderThanNow(childEvent?.rsvpDate)
-															},
+															
 															{
 																id:'Attendance',
-																disable: !childEvent.currentUserRegistered || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
-															},
-															{
-																id:'materialDownload',
-																disable: !childEvent?.currentUserRegistered
-															},
-															{
-																id:'Certificate',
-																disable: !(childEvent.currentUserRegistered && childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
+																disable: (!childEvent.currentUserRegistered && !event.currentUserRegistered) || (childEvent.currentUserSignedIn && childEvent.currentUserSignedOut)
 															}
 														]"
-										></app-button-row>
-									</ion-grid>
-								</ion-item>
-							</div>
-						</div>
-						<!-- loads a function every time the user has scrolled bellow 75% of the page -->
-						<ion-infinite-scroll
-							[disabled]="this.receivedAllEventsPresent"
-							threshold="25%"
-							(ionInfinite)="loadDataOnScroll($event,'present')"
-						>
-							<ion-infinite-scroll-content
-								loadingSpinner="bubbles"
-								loadingText="Loading more messages..."
-							>
-							</ion-infinite-scroll-content>
-						</ion-infinite-scroll>
-					</div>
-				</ion-content>
-			</super-tab>
-		</super-tabs-container>
-	</super-tabs>
+								[hideButtonById]="[]"
+							></app-button-row>
+						</ion-grid>
+					</ion-item>
+				</div>
+			</div>
+			<!-- loads a function every time the user has scrolled bellow 75% of the page -->
+			<ion-infinite-scroll
+				[disabled]="this.receivedAllEventsPresent"
+				threshold="25%"
+				(ionInfinite)="loadDataOnScroll($event,'present')"
+			>
+				<ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more messages...">
+				</ion-infinite-scroll-content>
+			</ion-infinite-scroll>
 
-	<!-- FAB button to add a new event -->
-	<ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="authGuard.canDisplay('2a')">
-		<ion-fab-button color="primary" routerLink="/app/tabs/event-configuration">
-			<ion-icon name="add"></ion-icon>
-		</ion-fab-button>
-	</ion-fab>
-</ion-content>
+			<div style="width: 100%; padding-top: 30vh"></div>
+		</ion-content>
+	</app-tab>
+</app-swiper-tabs>
+
+<!-- FAB button to add a new event -->
+<ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="authGuard.canDisplay('2a')">
+	<ion-fab-button color="primary" routerLink="/app/tabs/event-configuration">
+		<ion-icon name="add"></ion-icon>
+	</ion-fab-button>
+</ion-fab>
+<!-- </ion-content> -->

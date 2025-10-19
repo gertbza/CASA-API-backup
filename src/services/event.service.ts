@@ -29,7 +29,7 @@ export interface BasicInfoType {
 	costForWebinar: number;
 }
 
-export interface eventType {
+interface EventListType {
 	id: number;
 	eventName: string;
 	startDate: string;
@@ -40,48 +40,28 @@ export interface eventType {
 	userId: number;
 	rsvpDate: string;
 	venueAddress: string;
+	eventStatusId: number;
 	event_status: {
 		id: number;
 		status: string;
 		html_colour: string;
 	};
-	currentUserRegistered: string;
-	currentUserPaid: string;
-	currentUserSignedIn: string;
-	currentUserSignedOut: string;
-	currentUserPassedTest: string;
+	currentUserRegistered: string | null;
+	currentUserPaid: string | null;
+	currentUserSignedIn: string | null;
+	currentUserSignedOut: string | null;
+	currentUserPassedTest: string | null;
+	canGetEventCPDCert: number;
 	currentUserPrice: string;
 	currentUserEventInCart: boolean;
 	totalRegisteredUsers: number;
 	noOfEventQuestions: number;
+}
 
-	childEvents: {
-		id: number;
-		eventName: string;
-		startDate: string;
-		parentEventId: number;
-		endDate: string;
-		maxAttendees: number;
-		meetingLink: string;
-		userId: number;
-		rsvpDate: string;
-		venueAddress: string;
-		createdAt: string;
-		event_status: {
-			id: number;
-			status: string;
-			html_colour: string;
-		};
-		currentUserRegistered: string;
-		currentUserPaid: string;
-		currentUserSignedIn: string;
-		currentUserSignedOut: string;
-		currentUserPassedTest: string;
-		currentUserPrice: string;
-		currentUserEventInCart: boolean;
-		totalRegisteredUsers: number;
-		noOfEventQuestions: number;
-	}[];
+export interface ChildEventType extends EventListType {}
+
+export interface eventType extends EventListType {
+	childEvents: ChildEventType[];
 }
 
 export interface eventCongressType {
@@ -201,7 +181,7 @@ export interface eventInfo {
 			correct: number;
 			createdAt: Date;
 			updatedAt: Date;
-		}
+		},
 	];
 }
 
@@ -238,11 +218,6 @@ export interface eventInfoViewOnly {
 	totalRegisteredUsers: number;
 	noOfEventQuestions: number;
 
-	event_status: {
-		id: number;
-		status: string;
-		html_colour: string;
-	};
 	user?: {
 		id: number;
 		title: string;
@@ -319,6 +294,31 @@ export interface contactList {
 	mobileNo: string;
 }
 
+export interface EventCpdDetails {
+	id: number;
+	eventName: string;
+	parentEventId: number | null;
+	cpdRefNoClinical: string;
+	totalPointsClinical: string;
+	cpdRefNoEthical: string;
+	totalPointsEthical: string;
+	startDate: string;
+	endDate: string;
+	user?: {
+		id: number;
+		title: string;
+		fname: string;
+		lname: string;
+		mobileNo: string;
+	};
+}
+
+interface postEventToCartType {
+	eventId: number;
+	newItem?: boolean;
+	forQuiz?: boolean;
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -344,7 +344,7 @@ export class EventService {
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfo }>(url));
 
-			// update time to ISO format with offset timezone
+			// update time to ISO format with offset timezone for ion-datetime elements
 			events.startDate = formatISO(new Date(events.startDate));
 			events.endDate = formatISO(new Date(events.endDate));
 			events.rsvpDate = formatISO(new Date(events.rsvpDate));
@@ -368,7 +368,7 @@ export class EventService {
 
 			let { events } = await lastValueFrom(this.httpClient.get<{ events: eventInfoViewOnly }>(url));
 
-			// update time to ISO format with offset timezone
+			// update time to ISO format with offset timezone for ion-datetime elements
 			events.startDate = formatISO(new Date(events.startDate));
 			events.endDate = formatISO(new Date(events.endDate));
 			events.rsvpDate = formatISO(new Date(events.rsvpDate));
@@ -386,9 +386,14 @@ export class EventService {
 		}
 	}
 
-	async postBasicInfo(basicInfoData: BasicInfoType) {
+	async postBasicInfo(basicInfoData: Partial<BasicInfoType>) {
 		try {
 			let url = this.globalsService.baseUrl + `/dyn/events-basic-info`;
+
+			basicInfoData.startDate = basicInfoData.startDate ? formatISO(new Date(basicInfoData.startDate)) : null;
+			basicInfoData.endDate = basicInfoData.startDate ? formatISO(new Date(basicInfoData.endDate)) : null;
+			basicInfoData.rsvpDate = basicInfoData.startDate ? formatISO(new Date(basicInfoData.rsvpDate)) : null;
+
 			let { result } = await lastValueFrom(this.httpClient.post<{ result: BasicInfoType }>(url, basicInfoData));
 
 			this.popupHelper.showToast('Information Successfully Saved ', 'success');
@@ -853,7 +858,110 @@ export class EventService {
 		this.fileService.downloadFile(base64, `Attendance Register-${eventId}-${this.getDate()}.xlsx`);
 	}
 
+	async getEventCpdDetails(eventId: number, preview): Promise<EventCpdDetails> {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/events-cpd-certificate?eventId=${eventId}&preview=${preview}`;
+			let { events } = await lastValueFrom(this.httpClient.get<{ events: EventCpdDetails }>(url));
+			return events;
+		} catch (error) {
+			this.logger.error('event service - getEventCpdDetails - error', error);
+			this.popupHelper.showToast('Failed to get event CPD details', 'danger');
+			throw error;
+		}
+	}
+
 	getDate() {
 		return formatDate(new Date(), 'yyyyMMdd', 'en-SA', '+0200');
+	}
+
+	async postEventToCart(data: postEventToCartType) {
+		try {
+			let url = this.globalsService.baseUrl + `/dyn/add-event-to-cart`;
+			let { message } = await lastValueFrom(this.httpClient.post<{ message: string }>(url, data));
+
+			this.popupHelper.showToast(message, 'success');
+		} catch (error) {
+			this.logger.error('cart service - postEventToCart - error', error);
+			this.popupHelper.showToast(error?.error?.message, 'danger');
+			throw error;
+		}
+	}
+
+	// ==================== events functions ===================
+
+	async rsvpClicked(event: eventType | ChildEventType | eventInfoViewOnly, parentEvent?: eventType) {
+		if (event.currentUserRegistered) {
+			this.popupHelper.showToast('You have registered for this event already', 'success');
+		} else {
+			if (await this.checkIfEventNeedsPayment(parentEvent ? parentEvent : event)) return;
+
+			let description = 'Will you attend the meeting?';
+
+			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
+				'Confirm attending event',
+				description,
+				'Accept',
+				'Decline'
+			);
+			this.logger.log('Attempt pop up' + confirm);
+
+			if (confirm) {
+				let result = await this.rsvpUser(event.id, this.globalsService.configData.userId);
+				if (this.eventNeedsPayment(parentEvent ? parentEvent : event)) {
+					event.currentUserEventInCart = true;
+				} else {
+					event.currentUserRegistered = new Date().toISOString();
+				}
+			}
+		}
+	}
+
+	// ================== Validation functions ==================
+
+	eventNeedsPayment(event: eventType | ChildEventType | eventInfoViewOnly): boolean {
+		return (
+			event?.currentUserPrice &&
+			Number(event.currentUserPrice) > 0 &&
+			!event?.currentUserPaid &&
+			!('currentUserParentEventPaid' in event && event.currentUserParentEventPaid)
+		);
+	}
+
+	userNotAllowedToRegister(event: eventType | eventType['childEvents'][0] | eventInfoViewOnly) {
+		return (
+			event?.eventStatusId === 1 ||
+			event?.eventStatusId === 3 ||
+			event?.currentUserRegistered ||
+			event?.currentUserEventInCart ||
+			(event?.maxAttendees && event?.totalRegisteredUsers >= event?.maxAttendees) ||
+			this.checkIfDateIsOlderThanNow(event?.rsvpDate)
+		);
+	}
+
+	checkIfDateIsOlderThanNow(date: string) {
+		return new Date(date).getTime() < new Date().getTime();
+	}
+
+	async checkIfEventNeedsPayment(
+		event: eventType | eventInfoViewOnly | ChildEventType,
+		forQuiz: boolean = false
+	): Promise<Boolean> {
+		// check if the user has paid if there is a price
+		if (this.eventNeedsPayment(event)) {
+			let confirm = await this.popupHelper.showConfirmReturnTrueFalse(
+				'Add event to cart',
+				'Please note this event has a cost associated with it. Would you like to add this event to your cart in the Store page?',
+				'Accept',
+				'Decline'
+			);
+			this.logger.log('Attempt pop up' + confirm);
+
+			if (confirm) {
+				await this.postEventToCart({ eventId: event.id, forQuiz: forQuiz });
+				event.currentUserEventInCart = true;
+			}
+			return true;
+		}
+		return false;
 	}
 }

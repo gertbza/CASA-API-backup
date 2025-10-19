@@ -8,12 +8,13 @@ const config: CapacitorConfig = {
 		PushNotifications: {
 			presentationOptions: ['badge', 'sound', 'alert'],
 		},
-		// used to get angular httpClient working
-		CapacitorHttp: {
-			enabled: true,
-		},
 	},
-	server: {},
+	// server: {
+	// 	cleartext: true, // Allows HTTP (insecure) requests in Android
+	// },
+	// android: {
+	// 	allowMixedContent: true, // Allows HTTP (insecure) requests in Android when the main URL Scheme is set to HTTPS
+	// },
 };
 
 export default config;

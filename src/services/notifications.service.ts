@@ -42,8 +42,8 @@ interface swPushNotificationReceivedPayload {
 })
 export class NotificationsService {
 	registeredForPushNotifications: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-	pushNotificationToken: BehaviorSubject<string> = new BehaviorSubject<string>(null);
-	pushNotificationEndpoint: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+	pushNotificationToken: BehaviorSubject<string | null> = new BehaviorSubject(null);
+	pushNotificationEndpoint: BehaviorSubject<PushSubscriptionJSON | null> = new BehaviorSubject(null);
 
 	constructor(
 		private logger: LoggerService,
@@ -76,45 +76,70 @@ export class NotificationsService {
 		}
 	}
 
-	async setupNativePushNotificationsListeners() {
+	async setupPushNotificationsListeners() {
 		if (Capacitor.isNativePlatform()) {
-			this.logger.info('Push notification listeners for native setup.');
+			this.logger.info('Setting up push notification listeners for platform...');
 
 			// On success, we should be able to receive notifications
 			PushNotifications.addListener('registration', async (token: Token) => {
-				this.logger.info('Push notification native registration success', token);
+				this.logger.info('🎉 Push notification native registration SUCCESS!', token);
+				this.logger.info('Token value:', token.value);
+
 				this.registeredForPushNotifications.next(true);
 				this.pushNotificationToken.next(token.value);
 
 				const pushSubscriptionTemp: postPushNotificationData = {
 					token: token.value,
 				};
+
+				this.logger.info('Sending token to server...', pushSubscriptionTemp);
 				let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
+				this.logger.info('Server response:', result);
 			});
 
 			// Some issue with our setup and push will not work
 			PushNotifications.addListener('registrationError', (error: any) => {
-				this.logger.error('Push notification native registrationError', error);
+				this.logger.error('❌ Push notification native registrationError', error);
 			});
+		} else if (this.swPush.isEnabled) {
+			this.swPush.subscription.subscribe((value) => {
+				this.logger.info(
+					'notifications.service - setupPushNotificationsListeners - web push notification subscription',
+					value
+				);
+				if (value) this.pushNotificationEndpoint.next(value.toJSON());
+			});
+
+			this.logger.info('Push notification listeners set up complete');
 		}
 	}
 
-	async registerDeviceForPushNotification(enableToast: boolean = false) {
+	async registerDeviceForPushNotification(enableToast: boolean = false): Promise<boolean> {
 		try {
 			// check if platform is native
 			if (Capacitor.isNativePlatform()) {
-				// if platform is native then register for push notifications
+				this.logger.info('Starting iOS/Android push notification registration...');
+
+				// Check permissions first
 				let permStatus = await PushNotifications.checkPermissions();
+				this.logger.info('Current permission status:', permStatus);
 
 				if (permStatus.receive === 'prompt') {
+					this.logger.info('Requesting push notification permissions...');
 					permStatus = await PushNotifications.requestPermissions();
+					this.logger.info('Permission request result:', permStatus);
 				}
 
 				if (permStatus.receive !== 'granted') {
 					throw new Error('User denied permissions!');
 				}
 
+				this.logger.info('Permissions granted, calling PushNotifications.register()...');
 				await PushNotifications.register();
+				this.logger.info('PushNotifications.register() called successfully');
+
+				// Note: The actual registration success will be handled by the listener
+				// Don't set registeredForPushNotifications.next(true) here
 			}
 			// check if platform is web and has service worker. (Capacitor.getPlatform() === 'ios' && this.globalsService.configData.isPwaInstalled) is used to check if platform is ios and pwa is installed because ios does not support push notifications without installing pwa
 			else if (
@@ -131,6 +156,7 @@ export class NotificationsService {
 					p256dh: pushNotifyData?.keys?.p256dh,
 					auth: pushNotifyData?.keys?.auth,
 				};
+
 				let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
 				this.registeredForPushNotifications.next(true);
 				if (result && enableToast) {
@@ -139,6 +165,7 @@ export class NotificationsService {
 			} else {
 				throw new Error('Device does not support push notifications.');
 			}
+			return true;
 		} catch (error) {
 			this.logger.error(
 				'notifications service - postPushNotificationToken - failed to upload push notification token',
@@ -147,23 +174,49 @@ export class NotificationsService {
 			if (enableToast) {
 				this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
 			}
+			return false;
 		}
 	}
 
-	async getPushNotificationEndpointWeb(): Promise<PushSubscriptionJSON> {
+	async getPushNotificationEndpointWeb(): Promise<PushSubscriptionJSON | null> {
 		try {
-			let result = await this.swPush.requestSubscription({ serverPublicKey: environment.VAPID_PUBLIC_KEY });
+			this.logger.info(
+				'notifications.service - getPushNotificationEndpointWeb - register for web push notifications'
+			);
+
+			if (this.pushNotificationEndpoint?.value) {
+				this.logger.info('notifications.service - Already requested for subscription');
+				return this.pushNotificationEndpoint?.value;
+			}
+
+			let result = await this.swPush
+				.requestSubscription({ serverPublicKey: environment.VAPID_PUBLIC_KEY })
+				.catch(async (error) => {
+					// if there is a key  error like it being changed then this should solve it.
+					if (error.name === 'InvalidAccessError') {
+						this.logger.info(
+							'notifications.service - getPushNotificationEndpointWeb - re-register push notification'
+						);
+						await this.swPush.unsubscribe();
+						return await this.swPush.requestSubscription({
+							serverPublicKey: environment.VAPID_PUBLIC_KEY,
+						});
+					}
+					throw error;
+				});
 			let pushNotifyData = result.toJSON();
 			if (pushNotifyData?.endpoint) {
-				this.pushNotificationEndpoint.next(pushNotifyData.endpoint);
+				this.pushNotificationEndpoint.next(pushNotifyData);
 				return pushNotifyData;
 			} else {
-				throw new Error('Could not get endpoint information for push notifications.');
+				throw new Error(
+					'notifications.service - getPushNotificationEndpointWeb - Could not get endpoint information for push notifications.'
+				);
 			}
 		} catch (error) {
 			this.logger.error('Could not subscribe to notifications', error);
 
-			if (error.message.search('permission denied')) {
+			if (error?.message?.toLowerCase()?.search('permission denied') != -1) {
 				this.pushNotificationsPermissionErrorMessage();
 			}
 			throw error;
@@ -203,7 +256,7 @@ export class NotificationsService {
 				sendUrl.searchParams.append('token', this.pushNotificationToken.value);
 			} else {
 				// get app push notifications endpoint
-				sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value);
+				sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value.endpoint);
 			}
 
 			// if not endpoint or token then return null and show popover message
@@ -226,7 +279,7 @@ export class NotificationsService {
 				'Failed to check if device is registered for push notifications. Please check permissions',
 				'danger'
 			);
-			return null;
+			throw error;
 		}
 	}
 
@@ -234,8 +287,6 @@ export class NotificationsService {
 		try {
 			// let sendUrl = this.globalsService.baseUrl + '/dyn/remove-device-push-notification';
 			let sendUrl = new URL(this.globalsService.baseUrl + '/dyn/remove-device-push-notification');
-
-			let endpoint: PushSubscriptionJSON = null;
 
 			// remove all devices
 			if (removeAllDevices) {
@@ -247,7 +298,7 @@ export class NotificationsService {
 					sendUrl.searchParams.append('token', this.pushNotificationToken.value);
 				} else {
 					// get app push notifications endpoint
-					sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value);
+					sendUrl.searchParams.append('endpoint', this.pushNotificationEndpoint.value.endpoint);
 				}
 				// if not endpoint or token then return null and show popover message
 				if (!this.pushNotificationToken.value && !this.pushNotificationEndpoint.value) {
@@ -259,6 +310,7 @@ export class NotificationsService {
 			let { result }: any = await lastValueFrom(this.httpClient.delete(sendUrl.href));
 			this.pushNotificationToken.next(null);
 			this.pushNotificationEndpoint.next(null);
+			this.registeredForPushNotifications.next(false);
 
 			this.popupHelper.showToast('App successfully removed device/s from push notifications', 'success');
 			return true;
