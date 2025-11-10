@@ -219,7 +219,7 @@ export class CertificateService {
 
 			let blob = doc.output('blob');
 
-			this.fileService.downloadFile(blob, 'Certificate.pdf');
+			this.fileService.downloadFile(blob, 'CASA Certificate.pdf');
 		} catch (error) {
 			this.logger.error('certificate.generateCertificate - failed to generate the certificate.');
 			this.popupHelper.showToast('Failed to generate certificate.', 'warning');
