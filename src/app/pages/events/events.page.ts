@@ -385,21 +385,32 @@ export class EventsPage implements OnInit {
 
 		return string;
 	}
+	
+		isQuizLocked(event: eventType | ChildEventType): boolean {
+	// Locked if: attempted 2+ times AND hasn't passed
+	return (event?.userQuizAttempts >= 2) && !event?.currentUserPassedTest;
+}
 
-	quizName(event: eventType | ChildEventType, parentId?: eventType) {
-		let string = '';
-		if (event?.noOfEventQuestions < 1) {
-			string += '<br>(No Quiz Available)';
-		} else if (this.eventInCart(parentId ? parentId : event)) {
-			string += '<br>(In Cart)';
-		} else if (this.eventService.eventNeedsPayment(parentId ? parentId : event)) {
-			string += '<br>(Add to cart)';
-		} else if (event?.currentUserPassedTest) {
-			string += '<br>(Completed)';
-		}
-
-		return string;
+quizName(event: eventType | ChildEventType, parentId?: eventType) {
+	let string = '';
+	
+	if (event?.noOfEventQuestions < 1) {
+		string += '<br>(No Quiz Available)';
+	} else if (event?.currentUserPassedTest) {
+		string += '<br>(Completed)';
+	} else if (this.isQuizLocked(event)) {
+		string += '<br>(Max Attempts<br>Reached)';
+	} else if (this.eventInCart(parentId ? parentId : event)) {
+		string += '<br>(In Cart)';
+	} else if (this.eventService.eventNeedsPayment(parentId ? parentId : event)) {
+		string += '<br>(Add to cart)';
+	} else if (event?.userQuizAttempts > 0) {
+		const remaining = 2 - (event.userQuizAttempts || 0);
+		string += `<br>(${remaining} attempt${remaining !== 1 ? 's' : ''} left)`;
 	}
+	
+	return string;
+}
 	// ================== Validation functions ==================
 
 	canUserGetCertificate(event: eventType | ChildEventType) {
