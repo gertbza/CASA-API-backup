@@ -55,7 +55,7 @@
 										[
 											{
 												id:'Quiz',
-												disable: event?.canGetEventCPDCert == 1 || event?.noOfEventQuestions < 1 || this.eventInCart(event)
+												disable: event?.canGetEventCPDCert == 1 || event?.noOfEventQuestions < 1 || this.eventInCart(event) || this.isQuizLocked(event)
 											},
 											{
 												id:'Certificate',
@@ -66,7 +66,7 @@
 										[
 											{
 												id:'Quiz',
-												hide: !event?.meetingLink
+												hide: !event?.meetingLink || event?.canGetEventCPDCert == 1
 											}
 										]"
 						></app-button-row>
@@ -123,14 +123,14 @@
 										[
 											{
 												id:'Quiz',
-												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(event)
+												disable: childEvent?.canGetEventCPDCert == 1 || childEvent?.noOfEventQuestions < 1 || this.eventInCart(event) || this.isQuizLocked(childEvent)
 											},
 										]"
 								[hideButtonById]="
 											[
 												{
 													id:'Quiz',
-													hide: !childEvent?.meetingLink
+													hide: !childEvent?.meetingLink || childEvent?.canGetEventCPDCert == 1
 												}
 											]"
 							></app-button-row>
