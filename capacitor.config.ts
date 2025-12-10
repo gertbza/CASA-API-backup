@@ -9,6 +9,9 @@ const config: CapacitorConfig = {
 			presentationOptions: ['badge', 'sound', 'alert'],
 		},
 	},
+	android: {
+		adjustMarginsForEdgeToEdge: 'auto',
+	},
 	// server: {
 	// 	cleartext: true, // Allows HTTP (insecure) requests in Android
 	// },

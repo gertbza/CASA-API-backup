@@ -20,7 +20,7 @@ apply from: "variables.gradle"
 ext {
     compileSdkVersion = 36
     targetSdkVersion = 36
-    minSdkVersion = 21
+    minSdkVersion = 23
 }
 
 allprojects {

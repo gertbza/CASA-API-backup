@@ -521,8 +521,30 @@ export class FileService {
 		}
 
 		try {
+			// Check if file exists and generate unique filename if needed
+			let finalFileName = fileName;
+			let counter = 1;
+			const fileNameParts = fileName.split('.');
+			const extension = fileNameParts.length > 1 ? fileNameParts.pop() : '';
+			const baseName = fileNameParts.join('.');
+
+			while (true) {
+				try {
+					await Filesystem.stat({
+						path: finalFileName,
+						directory: Directory.Documents,
+					});
+					// File exists, try next counter
+					finalFileName = extension ? `${baseName} (${counter}).${extension}` : `${baseName} (${counter})`;
+					counter++;
+				} catch {
+					// File doesn't exist, we can use this filename
+					break;
+				}
+			}
+
 			const savedFile = await Filesystem.writeFile({
-				path: fileName,
+				path: finalFileName,
 				data: file,
 				directory: Directory.Documents,
 			});

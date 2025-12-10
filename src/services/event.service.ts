@@ -56,6 +56,7 @@ interface EventListType {
 	currentUserEventInCart: boolean;
 	totalRegisteredUsers: number;
 	noOfEventQuestions: number;
+	userQuizAttempts: number;
 }
 
 export interface ChildEventType extends EventListType {}
