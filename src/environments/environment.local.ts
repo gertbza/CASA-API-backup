@@ -12,10 +12,10 @@ export const environment = {
 	// URL
 	appURL: 'http://localhost:8100',
 	baseUrl: 'http://localhost:8080/dev',
-	azureDirectImageURL: 'https://sansadevcasaweb001.blob.core.windows.net',
+	azureDirectImageURL: 'https://sansaprodcasaweb010.blob.core.windows.net',
 
 	// logger configuration
-	loggerUrl: 'https://san-wa-dev-logging-api-001.azurewebsites.net/dev/logging',
+	loggerUrl: 'https://san-wa-dev-logging-api-010.azurewebsites.net/dev/logging',
 	loggerLevel: loggerLevels.TRACE,
 
 	// Push notification Public token (Generated on API side)

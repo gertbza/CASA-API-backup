@@ -114,114 +114,128 @@ export class NotificationsService {
 		}
 	}
 
-	async registerDeviceForPushNotification(enableToast: boolean = false): Promise<boolean> {
-		try {
-			// check if platform is native
-			if (Capacitor.isNativePlatform()) {
-				this.logger.info('Starting iOS/Android push notification registration...');
+async registerDeviceForPushNotification(enableToast: boolean = false): Promise<boolean> {
+    try {
+        // check if platform is native
+        if (Capacitor.isNativePlatform()) {
+            this.logger.info('Starting iOS/Android push notification registration...');
 
-				// Check permissions first
-				let permStatus = await PushNotifications.checkPermissions();
-				this.logger.info('Current permission status:', permStatus);
+            // Check permissions first
+            let permStatus = await PushNotifications.checkPermissions();
+            this.logger.info('Current permission status:', permStatus);
 
-				if (permStatus.receive === 'prompt') {
-					this.logger.info('Requesting push notification permissions...');
-					permStatus = await PushNotifications.requestPermissions();
-					this.logger.info('Permission request result:', permStatus);
-				}
+            if (permStatus.receive === 'prompt') {
+                this.logger.info('Requesting push notification permissions...');
+                permStatus = await PushNotifications.requestPermissions();
+                this.logger.info('Permission request result:', permStatus);
+            }
 
-				if (permStatus.receive !== 'granted') {
-					throw new Error('User denied permissions!');
-				}
+            if (permStatus.receive !== 'granted') {
+                throw new Error('User denied permissions!');
+            }
 
-				this.logger.info('Permissions granted, calling PushNotifications.register()...');
-				await PushNotifications.register();
-				this.logger.info('PushNotifications.register() called successfully');
+            this.logger.info('Permissions granted, calling PushNotifications.register()...');
+            await PushNotifications.register();
+            this.logger.info('PushNotifications.register() called successfully');
 
-				// Note: The actual registration success will be handled by the listener
-				// Don't set registeredForPushNotifications.next(true) here
-			}
-			// check if platform is web and has service worker. (Capacitor.getPlatform() === 'ios' && this.globalsService.configData.isPwaInstalled) is used to check if platform is ios and pwa is installed because ios does not support push notifications without installing pwa
-			else if (
-				this.swPush.isEnabled &&
-				((Capacitor.getPlatform() === 'ios' && this.globalsService.configData.isPwaInstalled) ||
-					Capacitor.getPlatform() != 'ios')
-			) {
-				// get web app push notifications endpoint
-				let pushNotifyData = await this.getPushNotificationEndpointWeb();
+            // Note: The actual registration success will be handled by the listener
+            // Don't set registeredForPushNotifications.next(true) here
+        }
+        // check if platform is web and has service worker. (Capacitor.getPlatform() === 'ios' && this.globalsService.configData.isPwaInstalled) is used to check if platform is ios and pwa is installed because ios does not support push notifications without installing pwa
+        else if (
+            this.swPush.isEnabled &&
+            ((Capacitor.getPlatform() === 'ios' && this.globalsService.configData.isPwaInstalled) ||
+                Capacitor.getPlatform() != 'ios')
+        ) {
+            // get web app push notifications endpoint
+            let pushNotifyData = await this.getPushNotificationEndpointWeb();
 
-				const pushSubscriptionTemp = {
-					endpoint: pushNotifyData?.endpoint,
-					expirationTime: pushNotifyData?.expirationTime,
-					p256dh: pushNotifyData?.keys?.p256dh,
-					auth: pushNotifyData?.keys?.auth,
-				};
+            // Guard: if push service is unavailable (e.g. HTTP, firewall, content blocker), bail early
+            if (!pushNotifyData?.endpoint) {
+                this.logger.warn(
+                    'notifications.service - registerDeviceForPushNotification - No push endpoint available. ' +
+                    'Push service may be unreachable (requires HTTPS, check for content blockers or firewall rules).'
+                );
+                if (enableToast) {
+                    this.popupHelper.showToast(
+                        'Push notifications are unavailable. Please ensure you are on a secure connection.',
+                        'warning'
+                    );
+                }
+                return false;
+            }
 
-				let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
-				this.registeredForPushNotifications.next(true);
-				if (result && enableToast) {
-					this.popupHelper.showToast('App successfully registered for push notifications', 'success');
-				}
-			} else {
-				throw new Error('Device does not support push notifications.');
-			}
-			return true;
-		} catch (error) {
-			this.logger.error(
-				'notifications service - postPushNotificationToken - failed to upload push notification token',
-				error
-			);
-			if (enableToast) {
-				this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
-			}
-			return false;
-		}
-	}
+            const pushSubscriptionTemp = {
+                endpoint: pushNotifyData.endpoint,
+                expirationTime: pushNotifyData.expirationTime,
+                p256dh: pushNotifyData.keys?.p256dh,
+                auth: pushNotifyData.keys?.auth,
+            };
 
-	async getPushNotificationEndpointWeb(): Promise<PushSubscriptionJSON | null> {
-		try {
-			this.logger.info(
-				'notifications.service - getPushNotificationEndpointWeb - register for web push notifications'
-			);
+            let result = await this.postPushNotificationInfoForAllDevices(pushSubscriptionTemp);
+            this.registeredForPushNotifications.next(true);
+            if (result && enableToast) {
+                this.popupHelper.showToast('App successfully registered for push notifications', 'success');
+            }
+        } else {
+            throw new Error('Device does not support push notifications.');
+        }
+        return true;
+    } catch (error) {
+        this.logger.error(
+            'notifications service - postPushNotificationToken - failed to upload push notification token',
+            error
+        );
+        if (enableToast) {
+            this.popupHelper.showToast('Failed to register App for push notifications', 'danger');
+        }
+        return false;
+    }
+}
 
-			if (this.pushNotificationEndpoint?.value) {
-				this.logger.info('notifications.service - Already requested for subscription');
-				return this.pushNotificationEndpoint?.value;
-			}
+async getPushNotificationEndpointWeb(): Promise<PushSubscriptionJSON | null> {
+  try {
+    if (this.pushNotificationEndpoint?.value) {
+      return this.pushNotificationEndpoint?.value;
+    }
 
-			let result = await this.swPush
-				.requestSubscription({ serverPublicKey: environment.VAPID_PUBLIC_KEY })
-				.catch(async (error) => {
-					// if there is a key  error like it being changed then this should solve it.
-					if (error.name === 'InvalidAccessError') {
-						this.logger.info(
-							'notifications.service - getPushNotificationEndpointWeb - re-register push notification'
-						);
-						await this.swPush.unsubscribe();
-						return await this.swPush.requestSubscription({
-							serverPublicKey: environment.VAPID_PUBLIC_KEY,
-						});
-					}
-					throw error;
-				});
-			let pushNotifyData = result.toJSON();
-			if (pushNotifyData?.endpoint) {
-				this.pushNotificationEndpoint.next(pushNotifyData);
-				return pushNotifyData;
-			} else {
-				throw new Error(
-					'notifications.service - getPushNotificationEndpointWeb - Could not get endpoint information for push notifications.'
-				);
-			}
-		} catch (error) {
-			this.logger.error('Could not subscribe to notifications', error);
+    let result = await this.swPush
+      .requestSubscription({ serverPublicKey: environment.VAPID_PUBLIC_KEY })
+      .catch(async (error) => {
+        if (error.name === 'InvalidAccessError') {
+          await this.swPush.unsubscribe();
+          return await this.swPush.requestSubscription({
+            serverPublicKey: environment.VAPID_PUBLIC_KEY,
+          });
+        }
+        // ✅ Handle push service being unreachable — non-fatal
+        if (error.name === 'AbortError') {
+          this.logger.warn(
+            'notifications.service - Push service unreachable (AbortError). ' +
+            'This may be caused by a network issue, firewall, or content blocker.'
+          );
+          return null; // treat as "not available right now"
+        }
+        throw error;
+      });
 
-			if (error?.message?.toLowerCase()?.search('permission denied') != -1) {
-				this.pushNotificationsPermissionErrorMessage();
-			}
-			throw error;
-		}
-	}
+    if (!result) return null; // ✅ push service was unreachable, bail silently
+
+    let pushNotifyData = result.toJSON();
+    if (pushNotifyData?.endpoint) {
+      this.pushNotificationEndpoint.next(pushNotifyData);
+      return pushNotifyData;
+    } else {
+      throw new Error('Could not get endpoint information for push notifications.');
+    }
+  } catch (error) {
+    this.logger.error('Could not subscribe to notifications', error);
+    if (error?.message?.toLowerCase()?.search('permission denied') != -1) {
+      this.pushNotificationsPermissionErrorMessage();
+    }
+    throw error;
+  }
+}
 
 	pushNotificationsPermissionErrorMessage() {
 		this.popupHelper.showError(
@@ -245,11 +259,15 @@ export class NotificationsService {
 	}
 
 	async checkIfCurrentDeviceIsRegisteredForPushNotification() {
-		try {
-			if (this.swPush.isEnabled && !Capacitor.isNativePlatform()) {
-				// get web app push notifications endpoint
-				await this.getPushNotificationEndpointWeb();
-			}
+  try {
+    if (this.swPush.isEnabled && !Capacitor.isNativePlatform()) {
+      const endpoint = await this.getPushNotificationEndpointWeb();
+      // ✅ If push service is unavailable, don't proceed
+      if (!endpoint) {
+        this.logger.warn('notifications.service - Push service unavailable, skipping registration check.');
+        return null;
+      }
+    }
 
 			let sendUrl = new URL(this.globalsService.baseUrl + `/dyn/device-registered-for-push-notification`);
 			if (this.pushNotificationToken.value) {
@@ -270,19 +288,18 @@ export class NotificationsService {
 
 			let { result }: any = await lastValueFrom(this.httpClient.get(sendUrl.href));
 			return result;
-		} catch (error) {
-			this.logger.error(
-				'notifications service - checkIfCurrentDeviceIsRegisteredForPushNotification - Failed to check if device is registered for push notifications',
-				error
-			);
-			this.popupHelper.showToast(
-				'Failed to check if device is registered for push notifications. Please check permissions',
-				'danger'
-			);
-			throw error;
-		}
-	}
-
+		}catch (error) {
+    this.logger.error(
+      'notifications service - checkIfCurrentDeviceIsRegisteredForPushNotification - Failed',
+      error
+    );
+    this.popupHelper.showToast(
+      'Failed to check if device is registered for push notifications. Please check permissions',
+      'danger'
+    );
+    return null; // ✅ Don't re-throw — this prevents the uncaught promise rejection
+  }
+}
 	async removeDevicesFromPushNotification(removeAllDevices: boolean = false) {
 		try {
 			// let sendUrl = this.globalsService.baseUrl + '/dyn/remove-device-push-notification';

@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "999338747427",
-    "project_id": "casa-test-5be9a",
-    "storage_bucket": "casa-test-5be9a.appspot.com"
+    "project_number": "456881058218",
+    "project_id": "casa-events-95efc",
+    "storage_bucket": "casa-events-95efc.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:999338747427:android:5d1c959c82600e2c553396",
+        "mobilesdk_app_id": "1:456881058218:android:5ff4b2888029aebeecfbd3",
         "android_client_info": {
           "package_name": "za.co.casaapp.mobile"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB_EwSoA0zrnV3BQpANTRWyt58r3oV_LT4"
+          "current_key": "AIzaSyA3DpGWCecT-Yd_RvRvQTci2frEU6Acb5Y"
         }
       ],
       "services": {
